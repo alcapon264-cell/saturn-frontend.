@@ -27,3 +27,9 @@ test('filters: closed positions off hides sells; trades off keeps only 2x+ buys;
  const b=boot({'sat-pulse-f222':JSON.stringify({a:'perps',tr:true,cl:true,ms:true})});assert.equal(b.Q.pass(buy()),false)});
 test('saved filters are read back; junk asset values fall back to All',()=>{assert.equal(boot({'sat-pulse-f222':JSON.stringify({a:'token',cl:false})}).Q.FL.cl,false);assert.equal(boot({'sat-pulse-f222':JSON.stringify({a:'<x>'})}).Q.FL.a,'all')});
 test('the live socket URL constant is untouched by the build',()=>{const h=SRC;assert.equal((h.match(/const SATURN_LIVE_WS_URL=/g)||[]).length,1)});
+test('r224 perps/stocks/prediction rows: asset chips pick their kind; closes follow "Closed positions"; server P&L kept as-is',()=>{
+ const a={kind:'perp',dir:'Open Long',usd:42000,pnl:{kind:'unrealized',usd:1200,pct:2.8},got:Date.now()},c={kind:'stock',dir:'Close Long',usd:5200,pnl:{kind:'realized',usd:212},got:Date.now()},p={kind:'predict',side:'buy',usd:2100,pnl:null,got:Date.now()};
+ let b=boot({'sat-pulse-f222':JSON.stringify({a:'perps'})});assert.equal(b.Q.pass(a),true);assert.equal(b.Q.pass(c),false);assert.equal(b.Q.pass(p),false);
+ b=boot({'sat-pulse-f222':JSON.stringify({a:'all',cl:false})});assert.equal(b.Q.pass(c),false);assert.equal(b.Q.pass(a),true);
+ assert.equal(b.Q.pl(a).usd,1200);assert.equal(b.Q.pl(c).kind,'realized');assert.equal(b.Q.pl(p),null);
+ assert.equal(b.Q.pl({...a,got:Date.now()-301000}).stale,true)});
