@@ -17805,6 +17805,39 @@ html.q2-lock,html.q2-lock body{overflow:hidden}
 .q2-bar .rf-seg button::after,.q2-bar .rf-seg button::before{display:none!important;content:none!important}
 .q2r .q2-ti *{font-size:11px!important;line-height:1!important;letter-spacing:0!important}
 .q2r .q2-ti>*{display:grid!important;place-items:center;overflow:hidden}
+/* r223: FOMO-scale sizing, no tinted glow */
+.soc.q2::before,.soc.q2::after{display:none!important;background:none!important}
+.soc.q2{padding-top:calc(env(safe-area-inset-top) + 18px)}
+.q2-bar{padding:0 20px 12px}
+.q2-bar .rf-seg{gap:22px}
+.q2-bar .rf-seg button{font:700 17px/1.1 Inter,system-ui,sans-serif!important}
+.q2-fb svg{width:20px;height:20px}
+html body .soc.p2.q2 #soc-feed .sf-i.q2r,html body .soc.p2.q2 #soc-rows>.sf-i.q2r,html body .soc.p2.q2 #soc-rows>.sf-i.q2r:nth-child(2n),.q2-td .q2-sum{grid-template-columns:28px minmax(0,1fr) auto!important;column-gap:10px!important;row-gap:7px!important;padding:13px 20px 12px!important;contain-intrinsic-size:auto 76px}
+.q2r .q2-av,.q2r .q2-av img,.q2r .q2-av svg,.q2r .q2-av .q2-ini{width:28px!important;height:28px!important}
+.q2-ini{font-size:10px}
+.q2r .q2-l1{gap:6px;font-size:13px}
+.q2r .q2-nm{font:600 14px/1.2 Inter,system-ui,sans-serif}
+.q2-vb{font:500 13px/1 Inter,system-ui,sans-serif}
+.q2-bd{font:600 11px/1 Inter,system-ui,sans-serif;padding:3px 6px;border-radius:5px}
+.q2r .q2-tm,.q2-cn{font:500 12.5px/1 Inter,system-ui,sans-serif}
+.q2-cn svg{width:13px;height:13px}
+.q2r .q2-l2{gap:6px;font:500 15.5px/1.2 Inter,system-ui,sans-serif;color:#d9d2c5}
+.q2r .q2-l2 b{font-weight:600}
+.q2r .q2-ti,.q2r .q2-ti img,.q2r .q2-ti>*{width:24px!important;height:24px!important}
+.q2r .q2-ti{margin-right:2px}
+.q2r .q2-ti *{font-size:9px!important}
+.q2-pl{font:700 15px/1 Inter,system-ui,sans-serif}
+.q2-tdh{padding:calc(env(safe-area-inset-top) + 18px) 20px 14px}
+.q2-tdh h2{font-size:18px!important}
+.q2-pan{padding-top:16px}.q2-rh b{font-size:15px}
+.q2-td .cm-av,.q2-td .cm-av img{width:30px!important;height:30px!important}
+.q2-td .cm-m{grid-template-columns:30px minmax(0,1fr)!important;column-gap:11px!important;padding:11px 0!important}
+.q2-td .cm-h b{font-size:13px}.q2-td .cm-t{font-size:15px}
+.q2-ra time,.q2-ra button{font-size:12.5px!important}
+.q2-fsh h3{font-size:16px}.q2-fsl{font-size:13.5px;margin:20px 0 11px}
+.q2-chips button{height:36px;padding:0 15px;font-size:14px}
+.q2-tg{padding:13px 0}.q2-tg b{font-size:15.5px}
+.q2-done{height:48px;font-size:16px!important}
 </style>
 <style id="saturn-r174-stocks-css">
 /* r174 Stocks tab (no border lines) */
@@ -20049,8 +20082,15 @@ window.socItem=function(tr){TR.set(tr.signature,tr);needT(tr.mint);const t=tokOf
 
 /* ---------- Big filter: same list, only big trades (the feed's own filter only knows buy/sell) ---------- */
 /* r222: the feed also keeps the SELL of a wallet whose earlier big buy of the same token is loaded (a closed position, realized P&L) */
-const BUY=new Map(),LPT=new Map();const SELLOK=x=>x&&x.side==='sell'&&!!x.wallet&&BUY.has(x.wallet+'|'+x.mint);
-const keep=x=>BIG(x)||SELLOK(x);
+const BUY=new Map(),LPT=new Map();
+/* r223: stablecoins / SOL wrappers are not "trades" worth showing; a sell is only shown when it is big (>= 2 SOL) and closes an earlier big buy by the same wallet */
+const STB=new Set(['EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v','Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB','USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB','2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo','USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA','2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH','So11111111111111111111111111111111111111112','J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn','mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So','bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1']);
+const STS=/^(usdc|usdt|usd1|pyusd|usds|usdg|fdusd|dai|usde|eurc|sol|wsol|jitosol|msol|bsol)$/i;
+const stable=x=>{if(!x||STB.has(x.mint))return true;const n=NM.get(x.mint);return!!(n&&STS.test(String(n.symbol||'').trim()))};
+const SELLOK=x=>x&&x.side==='sell'&&!!x.wallet&&x.solAmt>=2&&BUY.has(x.wallet+'|'+x.mint);
+const keep=x=>!stable(x)&&(BIG(x)||SELLOK(x));
+/* the same wallet doing the same thing on the same token again within 15 min is one row, not ten */
+const RPT=new Map();const repeat=x=>{const k=x.wallet+'|'+x.mint+'|'+x.side,t=RPT.get(k);if(t!=null&&Math.abs(x.time-t)<900&&x.wallet)return true;RPT.set(k,x.time);if(RPT.size>20000)RPT.clear();return false};
 /* r164 "In profit" = a short board of real winners: only big buys whose live P&L is known and clearly up (>= +10% and >= $20),
    one row per token (that token's best trader), at most 10 rows, biggest profit first. If fewer than 3 qualify, buys up >= +3% fill in. */
 const BMAX=10;
@@ -20207,12 +20247,12 @@ function pTrade(j){if(!j||typeof j.sig!=='string'||!B58.test(j.sig)||typeof j.mi
  if(j.name||j.symbol)NM.set(j.mint,{name:j.name||'',symbol:j.symbol||''});
  const it={pE:Number(j.p)>0?Number(j.p):0,signature:j.sig,mint:j.mint,side:j.side,solAmt:sol>0?sol:0,tokenAmt:tok>0?tok:0,usdAmt:sol>0&&su?sol*su:0,time:Number(j.at)>0?Math.floor(Number(j.at)):Math.floor(Date.now()/1000),wallet:typeof j.w==='string'&&B58.test(j.w)?j.w:null,live:true};
  if(Number(j.p)>0){const mu=Number(j.mcUsd);if(mu>0){MCU.set(j.mint,{mc:mu,p:Number(j.p)});if(j.side==='buy')it.mcIn=mu;it.mcAt=mu}}
- if(j.side==='buy'&&it.wallet&&BIG(it)){const bk=it.wallet+'|'+it.mint,o=BUY.get(bk);if(!o||o.time<=it.time)BUY.set(bk,it);if(BUY.size>20000)BUY.clear()}
+ if(j.side==='buy'&&it.wallet&&BIG(it)&&!stable(it)){const bk=it.wallet+'|'+it.mint,o=BUY.get(bk);if(!o||o.time<=it.time)BUY.set(bk,it);if(BUY.size>20000)BUY.clear()}
  if(j.side==='sell'&&it.wallet){SOLD.add(it.wallet+'|'+it.mint);if(SOLD.size>20000)SOLD.clear()}
  pend.push(it);if(!pT)pT=setTimeout(pFlush,300)}
 function pFlush(){pT=0;const items=pend;pend=[];if(!items.length||S.view!=='social')return;
  const tab=SOC.tab==='global'?'g':'f',T=tab==='g'?SOC.g:SOC.f,F=T&&T.F;if(!F||T.st!=='ok')return;
- const fresh=[];for(const it of items){if(tab==='f'&&!(it.wallet&&SOC.fw.includes(it.wallet)))continue;if(!keep(it))continue;const k=feedKey(it);if(F.pool.has(k))continue;F.pool.set(k,it);fresh.push(it)}
+ const fresh=[];for(const it of items){if(tab==='f'&&!(it.wallet&&SOC.fw.includes(it.wallet)))continue;if(!keep(it))continue;const k=feedKey(it);if(F.pool.has(k))continue;if(repeat(it))continue;F.pool.set(k,it);fresh.push(it)}
  if(!fresh.length)return;fresh.sort((a,b)=>b.time-a.time);
  if(SOC.filt==='profit'){const ks=new Set(fresh.map(feedKey));T.items=fresh.concat(T.items.filter(x=>!ks.has(feedKey(x))));if(T.items.length>3000)T.items.length=3000;BDIRTY=1;return}
  const top=(window.scrollY||0)<160;
@@ -20296,8 +20336,8 @@ const F0={a:'all',tr:true,cl:true,ms:true};
 let FL=(()=>{try{const o=JSON.parse(localStorage.getItem(FK)||'null');if(o&&typeof o==='object')return{...F0,...o,a:['all','token','perps','predict','stocks'].includes(o.a)?o.a:'all'}}catch(x){}return{...F0}})();
 const fSave=()=>{try{localStorage.setItem(FK,JSON.stringify(FL))}catch(x){}};
 const fOn=()=>FL.a!=='all'||!FL.tr||!FL.cl||!FL.ms;
-function pass(x){if(FL.a!=='all'&&FL.a!=='token')return false;
- if(x.side==='sell')return!!FL.cl;
+function pass(x){if(FL.a!=='all'&&FL.a!=='token')return false;if(P2.keep&&!P2.keep(x))return false;
+ if(x.side==='sell')return!!FL.cl&&!!pl(x);
  if(FL.tr)return true;return!!(FL.ms&&mile(pl(x)))}
 
 /* ---- page shell: Everyone / Following + filter button ---- */
