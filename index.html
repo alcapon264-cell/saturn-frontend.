@@ -18074,6 +18074,40 @@ html body .tk2-lift,html body .tk2-new,html body .tk2-fu,html body .tk2-fd{trans
 
 /* r256 ticket PnL card */
 html body .q2-shp canvas{border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
+
+/* r257 Discover filters sheet */
+html body .fs-sh{position:fixed;inset:0;z-index:2147483200;opacity:0;transition:opacity .2s}
+html body .fs-sh.on{opacity:1}
+html body .fs-bd{position:absolute;inset:0;background:rgba(0,0,0,.62)}
+html body .fs-p{position:absolute;left:50%;bottom:0;width:min(100%,560px);max-height:94dvh;transform:translate(-50%,0);background:#0a0908;border-radius:28px 28px 0 0;border-top:1px solid #26211a;display:flex;flex-direction:column;color:#f1ebdf;font-family:Inter,system-ui,sans-serif}
+html body .fs-h{display:flex;justify-content:space-between;align-items:center;padding:22px 24px 4px}
+html body .fs-h h3{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
+html body .fs-rs{background:none;border:0;color:#8f887c;font:600 16px Inter,system-ui,sans-serif;padding:8px 0}
+html body .fs-b{overflow:auto;padding:0 24px 12px;-webkit-overflow-scrolling:touch}
+html body .fs-b h4{margin:22px 0 10px;font-size:12px;letter-spacing:2.2px;text-transform:uppercase;color:#8f887c;font-weight:700}
+html body .fs-cs{display:flex;flex-wrap:wrap;gap:8px}
+html body .fs-c{height:42px;padding:0 16px;border-radius:13px;border:0;background:#1a1714;color:#cfc8ba;font:700 15px Inter,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px}
+html body .fs-c.on{background:#f1ebdf;color:#0a0908}
+html body .fs-d{width:16px;height:16px;border-radius:50%;background:var(--c,#3a342b);display:block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+html body .fs-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html body .fs-in{height:52px;border-radius:14px;background:#1a1714;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#8f887c;font:600 15px Inter,system-ui,sans-serif}
+html body .fs-in input{width:100%;min-width:0;text-align:right;background:none;border:0;outline:0;color:#f1ebdf;font:700 16px Inter,system-ui,sans-serif}
+html body .fs-in input::placeholder{color:#f1ebdf;opacity:.55}
+html body .fs-row{width:100%;margin-top:16px;padding:14px 0;background:none;border:0;border-top:1px solid #1c1812;border-bottom:1px solid #1c1812;display:flex;justify-content:space-between;align-items:center;color:#f1ebdf;text-align:left;font-family:Inter,system-ui,sans-serif}
+html body .fs-row b{display:block;font-size:16px;font-weight:700}
+html body .fs-row small{display:block;margin-top:4px;font-size:13px;color:#8f887c;font-weight:500}
+html body .fs-sw{width:50px;height:30px;border-radius:15px;background:#26211a;position:relative;flex:none}
+html body .fs-sw:after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#8f887c}
+html body .fs-row[aria-checked=true] .fs-sw{background:#f1ebdf}
+html body .fs-row[aria-checked=true] .fs-sw:after{left:24px;background:#0a0908}
+html body .fs-bar{display:flex;gap:10px;padding:12px 24px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(rgba(10,9,8,0),#0a0908 30%)}
+html body .fs-a{height:56px;padding:0 22px;border-radius:16px;border:0;background:#1a1714;color:#cfc8ba;font:700 16px Inter,system-ui,sans-serif}
+html body .fs-go{flex:1;height:56px;border-radius:16px;border:0;background:#f1ebdf;color:#0a0908;font:800 18px Inter,system-ui,sans-serif;background-image:none}
+html body .fs-none{padding:56px 20px;text-align:center;color:#8f887c}
+html body .fs-none b{display:block;color:#f1ebdf;font-size:17px;margin-bottom:14px}
+html body .fs-none button{height:44px;padding:0 20px;border-radius:13px;border:0;background:#f1ebdf;color:#0a0908;font:800 15px Inter,system-ui,sans-serif}
+html body .tk2-fl.fs-on{position:relative}
+html body .tk2-fl.fs-on:after{content:"";position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#f1ebdf}
 </style>
 <style id="saturn-r174-stocks-css">
 /* r174 Stocks tab (no border lines) */
@@ -19208,7 +19242,7 @@ window.DiscoverCard=function(t){const h=DC.apply(this,arguments);try{return card
 function fl(){try{const r=document.querySelector('.rf-home .px-cat');if(!r||r.querySelector('.tk2-fl'))return;
  const b=document.createElement('button');b.type='button';b.className='tk2-fl';b.setAttribute('aria-label','Filter: network');
  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>';
- b.addEventListener('click',ev=>{ev.preventDefault();const p=document.querySelector('#rf-sig .mn-pill');if(p)p.click()});r.append(b)}catch(x){}}
+ b.addEventListener('click',ev=>{ev.preventDefault();if(window.SatFlt){SatFlt.open();return}const p=document.querySelector('#rf-sig .mn-pill');if(p)p.click()});r.append(b);if(window.SatFlt)SatFlt.dot()}catch(x){}}
 const h1=t=>{const v=t&&t.pcg&&t.pcg.h1;return fin(v)?Number(v):null};
 let movers=function(){try{const g=document.querySelector('.rf-home #grid');if(!g)return;let m=document.getElementById('tk2-mv');
  const rows=[...g.querySelectorAll('.dcx.tk2')].map(r=>({r,t:TOK.get(r.dataset.go)})).filter(x=>x.t&&h1(x.t)!=null&&h1(x.t)>0).sort((a,b)=>h1(b.t)-h1(a.t)).slice(0,6);
@@ -19252,7 +19286,8 @@ function animRows(g,before,same){const rows=[...g.querySelectorAll('.dcx.tk2')];
 const DP=window.dcPatch;if(typeof DP==='function')window.dcPatch=function(g){
  let before=new Map(),k=ctxNow(),same=false;
  try{if(g&&g.id==='grid'&&g.closest('.rf-home')){g.querySelectorAll('.dcx.tk2').forEach(r=>{if(vis(r))before.set(r.dataset.go,r.getBoundingClientRect().top)});same=CTX===k&&before.size>0}}catch(x){}
- const res=DP.apply(this,arguments);
+ let args=arguments;try{if(g&&g.id==='grid'&&Array.isArray(args[2])&&window.SatFlt){args=Array.prototype.slice.call(args);args[2]=SatFlt.apply(args[2])}}catch(x){}
+ const res=DP.apply(this,args);try{if(window.SatFlt&&g&&g.id==='grid')SatFlt.empty(g)}catch(x){}
  try{if(g&&g.id==='grid'&&g.closest('.rf-home')){CTX=k;animRows(g,before,same)}}catch(x){}
  return res};
 /* movers chips glide to their new order */
@@ -19613,6 +19648,65 @@ try{const D0=WP.def;WP.def=function(w){const d=D0.apply(this,arguments);return i
 try{const G0=WP.get;WP.get=function(w){const r=G0.apply(this,arguments);try{if(r&&isAddr(w)&&!r.isCustom&&!r.username&&looksBare(r.displayName,w))return Object.assign({},r,{displayName:gen(w)})}catch(e){}return r}}catch(e){}
 try{WP.name=function(w){try{return WP.get(w).displayName}catch(e){return isAddr(w)?gen(w):'Trader'}}}catch(e){}
 try{if(typeof Chat!=='undefined'&&Chat&&typeof Chat.name==='function'){const CN=Chat.name;Chat.name=function(p){const d=CN.apply(this,arguments);return p&&p.wallet&&!p.displayName&&!p.username?gen(p.wallet):d}}}catch(e){}
+})();
+
+
+/* ===== r257 Discover filters: one sheet (Quick picks, Network, Market cap, Age, 24h volume, Has socials). Network uses Saturn's own network switch;
+   the rest filter the tokens Saturn already loaded (mc, vol, born, twitter/website) - nothing is invented, tokens without that data are left out only when that filter is on. ===== */
+(function(){
+'use strict';if(window.SatFlt||typeof S==='undefined')return;
+const KEY='sat-flt2',D={mcMin:null,mcMax:null,age:0,vol:0,soc:false};
+let st=Object.assign({},D);try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object')for(const k in D)if(k in j)st[k]=j[k]}catch(e){}
+const num=v=>typeof v==='number'&&isFinite(v)?v:null,save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const active=()=>st.mcMin!=null||st.mcMax!=null||st.age>0||st.vol>0||st.soc;
+const fmt=v=>v==null?'':v>=1e9?(v/1e9)+'B':v>=1e6?(v/1e6)+'M':v>=1e3?(v/1e3)+'K':String(v);
+const parse=t=>{const m=/^\s*\$?\s*(\d[\d,]*\.?\d*|\.\d+)\s*([kmb]?)/i.exec(String(t||''));if(!m)return null;let v=parseFloat(m[1].replace(/,/g,''));const u=m[2].toLowerCase();if(u==='k')v*=1e3;else if(u==='m')v*=1e6;else if(u==='b')v*=1e9;return isFinite(v)&&v>=0?v:null};
+const pass=t=>{if(!t)return false;
+ if(st.mcMin!=null&&!(num(t.mc)!=null&&t.mc>=st.mcMin))return false;
+ if(st.mcMax!=null&&!(num(t.mc)!=null&&t.mc<=st.mcMax))return false;
+ if(st.age>0&&!(t.born&&Date.now()-t.born<=st.age*1000))return false;
+ if(st.vol>0&&!(num(t.vol)!=null&&t.vol>=st.vol))return false;
+ if(st.soc&&!(t.twitter||t.website||t.web))return false;return true};
+const PICKS=[['rec','Recommended',{vol:100}],['fresh','Fresh',{age:300}],['trend','Trending',{vol:10000}],['low','Low cap',{mcMin:5000,mcMax:100000,vol:1000}]];
+const eq=p=>Object.keys(D).every(k=>(st[k]==null?null:st[k])===((p[k]===undefined?D[k]:p[k])==null?null:(p[k]===undefined?D[k]:p[k])));
+function pool(){const m=new Map();try{(S.items||[]).forEach(t=>t&&t.id&&m.set(t.id,t));const F=window.__satDf199F;if(F)['new','hot'].forEach(k=>F[k]&&Array.isArray(F[k].list)&&F[k].list.forEach(t=>t&&t.id&&m.set(t.id,t)))}catch(e){}
+ const n=window.MCH&&MCH.net||'all';return[...m.values()].filter(t=>n==='all'||(n==='sol'?!(t.chain&&t.chain!=='sol'):t.chain===n))}
+const count=()=>pool().filter(pass).length;
+const api=window.SatFlt={apply(l){return active()&&Array.isArray(l)?l.filter(pass):l},
+ empty(g){const has=g.querySelector('.dcx');let n=g.querySelector(':scope>.fs-none');if(!has&&active()){if(!n){n=document.createElement('div');n.className='fs-none';n.innerHTML='<b>No tokens match your filters</b><button type="button" data-fs="reset">Clear filters</button>';g.appendChild(n)}}else if(n)n.remove()},
+ dot(){const b=document.querySelector('.tk2-fl');if(b)b.classList.toggle('fs-on',active())},open};
+function rerender(){save();api.dot();try{if(typeof renderList==='function')renderList()}catch(e){}paint(true)}
+let sh=null;
+function chip(a,v,l,on,x){return '<button type="button" class="fs-c'+(on?' on':'')+'" data-fs="'+a+'" data-v="'+esc(v)+'" aria-pressed="'+!!on+'">'+(x||'')+esc(l)+'</button>'}
+function body(){const cur=window.MCH&&MCH.net||'all',nets=[{key:'all',name:'All networks',color:'#8f887c'}].concat((MCH.NETS||[]).map(n=>({key:n.key,name:n.key==='robinhood'?'Robinhood':n.name,color:n.color})));
+ return '<div class="fs-h"><h3>Filters</h3><button type="button" class="fs-rs" data-fs="reset">Reset</button></div><div class="fs-b">'
+ +'<h4>Quick picks</h4><div class="fs-cs">'+PICKS.map(([k,l,p])=>chip('pick',k,l,active()&&eq(p))).join('')+'</div>'
+ +'<h4>Network</h4><div class="fs-cs">'+nets.map(n=>chip('net',n.key,n.name,cur===n.key,'<i class="fs-d" style="--c:'+esc(n.color)+'"></i>')).join('')+'</div>'
+ +'<h4>Market cap</h4><div class="fs-two"><label class="fs-in"><span>Min</span><input data-fs-in="mcMin" inputmode="decimal" autocomplete="off" placeholder="Any" value="'+esc(fmt(st.mcMin))+'"></label><label class="fs-in"><span>Max</span><input data-fs-in="mcMax" inputmode="decimal" autocomplete="off" placeholder="Any" value="'+esc(fmt(st.mcMax))+'"></label></div>'
+ +'<h4>Age</h4><div class="fs-cs">'+[[0,'Any'],[300,'< 5m'],[3600,'< 1h'],[86400,'< 24h']].map(([v,l])=>chip('age',v,l,st.age===v)).join('')+'</div>'
+ +'<h4>24h volume</h4><div class="fs-cs">'+[[0,'Any'],[100,'$100+'],[1000,'$1K+'],[10000,'$10K+']].map(([v,l])=>chip('vol',v,l,st.vol===v)).join('')+'</div>'
+ +'<button type="button" class="fs-row" role="switch" aria-checked="'+st.soc+'" data-fs="soc"><span><b>Has socials</b><small>Website or X linked</small></span><i class="fs-sw"></i></button></div>'
+ +'<div class="fs-bar"><button type="button" class="fs-a" data-fs="reset">Reset</button><button type="button" class="fs-go" data-fs="close">Show <span data-fs-n>'+count()+'</span> tokens</button></div>'}
+function paint(keep){if(!sh)return;const p=sh.querySelector('.fs-p');if(!p)return;const sc=p.querySelector('.fs-b'),y=sc?sc.scrollTop:0,ae=document.activeElement,fi=ae&&ae.dataset&&ae.dataset.fsIn;
+ if(fi&&keep){const n=p.querySelector('[data-fs-n]');if(n)n.textContent=count();return}
+ p.innerHTML=body();const b=p.querySelector('.fs-b');if(b)b.scrollTop=y}
+function open(){close(true);sh=document.createElement('div');sh.className='fs-sh';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Filters');
+ sh.innerHTML='<div class="fs-bd" data-fs="close"></div><div class="fs-p">'+body()+'</div>';document.body.appendChild(sh);requestAnimationFrame(()=>sh&&sh.classList.add('on'))}
+function close(now){if(!sh)return;const k=sh;sh=null;if(now){k.remove();return}k.classList.remove('on');setTimeout(()=>k.remove(),220)}
+const setNet=k=>{const cur=window.MCH&&MCH.net||'all';if(k===cur)return;const b=document.createElement('button');b.dataset.mnPick=k;b.dataset.mode='home';b.style.display='none';document.body.appendChild(b);b.click();b.remove();setTimeout(()=>{paint();api.dot()},60)};
+document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-fs]');if(!t)return;ev.preventDefault();const a=t.dataset.fs,v=t.dataset.v;
+ if(a==='close'){close();return}
+ if(a==='reset'){Object.assign(st,D);rerender();return}
+ if(a==='pick'){const p=PICKS.find(x=>x[0]===v);if(p){Object.assign(st,D,p[2]);rerender()}return}
+ if(a==='net'){setNet(v);return}
+ if(a==='age'){st.age=+v;rerender();return}
+ if(a==='vol'){st.vol=+v;rerender();return}
+ if(a==='soc'){st.soc=!st.soc;rerender();return}});
+let tm=0;document.addEventListener('input',ev=>{const i=ev.target&&ev.target.dataset&&ev.target.dataset.fsIn;if(!i)return;st[i]=parse(ev.target.value);clearTimeout(tm);tm=setTimeout(()=>{rerender()},350)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sh){e.stopPropagation();close()}},true);
+setInterval(()=>{if(sh){const n=sh.querySelector('[data-fs-n]');if(n&&!(document.activeElement&&document.activeElement.dataset.fsIn))n.textContent=count()}},2000);
+setTimeout(api.dot,1500);
 })();
 </script>
 <script id="saturn-r159-trader">
