@@ -7511,7 +7511,7 @@ function ctHead(back){return `<div class="ct-top"><button type="button" class="c
 function ctBack(){if(history.length>1)history.back();else location.hash='#/'}
 function ctUp(el){const a=el.selectionStart,b=el.selectionEnd,u=el.value.toUpperCase();if(u!==el.value){el.value=u;try{el.setSelectionRange(a,b)}catch(e){}}}
 function setFB(v){const i=$('#cdb');if(!i)return;i.value=v;fieldCheck(i);prev()}
-function ctSync(){const r=document.querySelector('.ct-rv');if(!r)return;const st=S.createSt,busy=['uploading','preparing','verifying','building','approve','sending','confirming'].includes(st),done=st==='confirmed';
+function ctSync(){try{window.__satLaunchScene&&window.__satLaunchScene(S.createSt)}catch(e){}const r=document.querySelector('.ct-rv');if(!r)return;const st=S.createSt,busy=['uploading','preparing','verifying','building','approve','sending','confirming'].includes(st),done=st==='confirmed';
  r.classList.toggle('ct-busy',busy);r.classList.toggle('ct-done',done);r.classList.toggle('ct-fail',st==='failed');
  const sp=$('#ctsteps');if(sp)sp.outerHTML=ctSteps(busy||done?3:2,done);
  const lb=r.querySelector('[data-act="launch"]');if(lb){lb.disabled=busy||done||!WalletService.address;lb.textContent=WalletService.address?(st==='failed'?'Try again':'Confirm & Create'):'Connect wallet to continue'}
@@ -20248,6 +20248,119 @@ const SPF=window.socPaintProfile;window.socPaintProfile=function(w){const r=SPF.
 setInterval(()=>{const w=curW();if(w&&!document.hidden&&document.querySelector('.prf.tr3'))paint(w)},15000);
 })();
 
+/* ===== r295 Create token, step 3 (Launch): Saturn launch scene. Only the running / success state of step 3 gets this layer; Details and Review are untouched,
+   the launch logic is untouched, and a failed launch removes the scene so the existing error card shows. ===== */
+(function(){'use strict';if(window.__satLS)return;window.__satLS=1;
+const BUSY=['uploading','preparing','verifying','building','approve','sending','confirming'];
+const TGT={uploading:.12,preparing:.24,verifying:.36,building:.48,approve:.58,sending:.78,confirming:.9};
+const STEPS=[['Uploading image & details',['uploading','preparing']],['Creating token on Solana',['verifying','building','approve','sending']],['Confirming on-chain',['confirming']]];
+const MSG={uploading:'Uploading image & metadata…',preparing:'Preparing your launch…',verifying:'Verifying the transaction…',building:'Building the creation transaction…',approve:'Waiting for wallet approval…',sending:'Submitting to Solana…',confirming:'Confirming on-chain…'};
+const HINT={approve:'Approve the request in your wallet. Nothing is sent until you do.',sending:'Your signed transaction is being sent.',confirming:'Waiting for the network to confirm. Keep this page open.'};
+const css=`#ctl{position:fixed;inset:0;z-index:1500;background:radial-gradient(120% 90% at 50% 28%,#3a2a12 0%,#17110a 45%,#080605 100%);color:#f1ebdf;font-family:Inter,system-ui,sans-serif;overflow:hidden;animation:ctlin .5s ease both}
+@keyframes ctlin{from{opacity:0}to{opacity:1}}
+#ctl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ctl .ctl-top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 38px);text-align:center;pointer-events:none}
+#ctl .ctl-top h2,#ctl .ctl-ok h2{text-transform:none!important;letter-spacing:-.3px!important;color:#f1ebdf!important}
+#ctl .ctl-top h2{margin:0;font:500 clamp(34px,10vw,44px)/1.05 'Iowan Old Style',Palatino,Georgia,serif}
+#ctl .ctl-top p{margin:8px 0 0;font:600 14px/1 Inter,system-ui,sans-serif;letter-spacing:1.2px;color:#e8b95a}
+#ctl .ctl-run{position:absolute;left:20px;right:20px;top:60%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);max-width:440px;margin:0 auto}
+#ctl .ctl-pc{text-align:center;font:700 20px/1 Inter,system-ui,sans-serif;color:#e8b95a;margin-bottom:10px;font-variant-numeric:tabular-nums}
+#ctl .ctl-bar{height:6px;border-radius:3px;background:rgba(232,185,90,.16);overflow:hidden;margin-bottom:16px}
+#ctl .ctl-bar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#c99a45,#f6ce78);box-shadow:0 0 12px rgba(246,206,120,.7)}
+#ctl .ctl-st{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:18px;background:rgba(22,20,18,.82);border:1px solid #28251f;margin-bottom:8px;font:500 14.5px/1.25 Inter,system-ui,sans-serif;color:#8f887c}
+#ctl .ctl-st small{display:block;font:500 12px/1.3 Inter,system-ui,sans-serif;color:#8f887c;margin-top:3px}
+#ctl .ctl-st.on{color:#f1ebdf;font-weight:600}
+#ctl .ctl-st.ok{color:#c8c1b3}
+#ctl .ctl-ic{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #3b362e;display:grid;place-items:center;font-size:12px}
+#ctl .ctl-st.on .ctl-ic{border:2px solid rgba(232,185,90,.25);border-top-color:#e8b95a;animation:ctlsp .9s linear infinite}
+#ctl .ctl-st.ok .ctl-ic{border:0;background:#26402f;color:#4fd08a}
+@keyframes ctlsp{to{transform:rotate(360deg)}}
+#ctl .ctl-ok{position:absolute;left:20px;right:20px;top:48%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);max-width:440px;margin:0 auto;text-align:center;opacity:0;pointer-events:none;transition:opacity .6s ease}
+#ctl.ok .ctl-ok{opacity:1;pointer-events:auto}#ctl.ok .ctl-run,#ctl.ok .ctl-top{opacity:0;transition:opacity .3s}
+#ctl .ctl-ok h2{margin:0;font:500 clamp(46px,14vw,64px)/1 'Iowan Old Style',Palatino,Georgia,serif;color:#f6ce78!important}
+#ctl .ctl-ok p{margin:10px 0 0;font:500 16px/1.3 Inter,system-ui,sans-serif;color:#c8c1b3}
+#ctl .ctl-mint{display:flex;align-items:center;gap:10px;margin:18px auto 0;padding:10px 12px 10px 16px;border-radius:999px;background:rgba(22,20,18,.9);border:1px solid #28251f;font:500 14px/1 Inter,system-ui,sans-serif;color:#c8c1b3}
+#ctl .ctl-mint b{width:8px;height:8px;border-radius:50%;background:#4fd08a;flex:none}#ctl .ctl-mint em{font-style:normal;color:#4fd08a;font-weight:600}
+#ctl .ctl-mint code{flex:1;text-align:left;font:500 14px/1 ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis}
+#ctl .ctl-mint button{border:0;border-radius:999px;background:#26231e;color:#f1ebdf;font:600 13px/1 Inter,system-ui,sans-serif;padding:9px 14px}
+#ctl .ctl-btns{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ctl .ctl-btns a,#ctl .ctl-btns button{display:grid;place-items:center;height:52px;border-radius:26px;font:600 16px/1 Inter,system-ui,sans-serif;text-decoration:none;border:1px solid #3b362e;background:transparent;color:#f1ebdf}
+#ctl .ctl-btns .g{grid-column:1/-1;background:#e2b458;border:0;color:#1c1408}
+@media (prefers-reduced-motion:reduce){#ctl .ctl-st.on .ctl-ic{animation:none}}`;
+let el=null,cv=null,cx=null,raf=0,st='',pg=0,tgt=0,t0=0,last=0,phase='run',tIgn=0,tOk=0,ang=.6,coinImg=null,coinSrc='',spos=null,stars=[],conf=[];
+const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const art=()=>{try{return window.__satQ2&&window.__satQ2.satArt?window.__satQ2.satArt(true):null}catch(e){return null}};
+function mkStars(){stars=[];for(let i=0;i<70;i++)stars.push([Math.random(),Math.random(),.6+Math.random()*1.4,.3+Math.random()*.7,Math.random()*6.28,.6+Math.random()*2])}
+function mkConf(){conf=[];const col=['#ffe296','#e8b95a','#f6eedc','#7ff0b5'];for(let i=0;i<70;i++){const a=Math.random()*6.283,v=140+Math.random()*420;conf.push({vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,s:3+Math.random()*6,ph:Math.random()*6.28,w:(Math.random()-.5)*12,c:col[i%4]})}}
+function loadCoin(){const d=S.createDraft||{},u=d.imageDataUrl||'';if(u===coinSrc&&coinImg)return;coinSrc=u;coinImg=null;if(!u)return;const im=new Image();im.onload=()=>{coinImg=im};im.src=u}
+function drawCoin(c,x,y,r,glow){c.save();if(glow){c.shadowColor='rgba(255,205,110,.8)';c.shadowBlur=glow}
+ const g=c.createLinearGradient(x,y-r,x,y+r);g.addColorStop(0,'#fad88c');g.addColorStop(1,'#96642a');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.shadowBlur=0;
+ c.save();c.beginPath();c.arc(x,y,r*.82,0,7);c.clip();
+ if(coinImg){const k=Math.max(r*1.64/coinImg.naturalWidth,r*1.64/coinImg.naturalHeight);c.drawImage(coinImg,x-coinImg.naturalWidth*k/2,y-coinImg.naturalHeight*k/2,coinImg.naturalWidth*k,coinImg.naturalHeight*k)}
+ else{c.fillStyle='#2c1f0f';c.fillRect(x-r,y-r,2*r,2*r);c.fillStyle='#f0c565';c.beginPath();c.arc(x-r*.06,y,r*.5,0,7);c.fill();c.fillStyle='#2c1f0f';c.beginPath();c.arc(x+r*.2,y-r*.08,r*.46,0,7);c.fill()}
+ c.restore();c.restore()}
+function sat(c,x,y,PR,t,orb,dim){const A=art();if(!A)return null;const s=PR/105,K=A.K,tl=A.tilt;c.save();c.translate(x,y);c.scale(s,s);
+ const gl=c.createRadialGradient(0,0,0,0,0,270),pu=1+.14*Math.sin(t*1.3);gl.addColorStop(0,'rgba(233,185,90,'+(.25*pu*dim).toFixed(3)+')');gl.addColorStop(.5,'rgba(233,185,90,'+(.08*pu*dim).toFixed(3)+')');gl.addColorStop(1,'rgba(233,185,90,0)');c.fillStyle=gl;c.fillRect(-280,-280,560,560);
+ const ring=f=>{c.save();c.rotate(tl);c.beginPath();c.rect(-400,f?0:-400,800,400);c.clip();c.drawImage(A.rl,-A.rl.width/2/K,-A.rl.height/2/K,A.rl.width/K,A.rl.height/K);c.restore()};
+ let cp=null;if(orb){const rx=1.78*105,ry=.3*rx,a=orb.ang,px=rx*Math.cos(a),py=ry*Math.sin(a),ca=Math.cos(9*Math.PI/180),sa=Math.sin(9*Math.PI/180);cp={x:px*ca+py*sa,y:-px*sa+py*ca,front:Math.sin(a)>0,r:orb.r}}
+ ring(0);if(cp&&!cp.front)drawCoin(c,cp.x,cp.y,cp.r,0);
+ c.save();c.beginPath();c.arc(0,0,105,0,7);c.clip();c.save();c.rotate(tl);const d=(t*9)%A.TWc;for(let n=0;n<2;n++)c.drawImage(A.tex,-105-d+n*A.TWc,-105,A.TWc,210);c.restore();
+ const g=c.createRadialGradient(-.16*210,-.22*210,0,-.16*210,-.22*210,.88*210);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.42,'rgba(0,0,0,.18)');g.addColorStop(.74,'rgba(5,3,2,.78)');g.addColorStop(1,'rgba(3,2,1,.95)');c.fillStyle=g;c.fillRect(-105,-105,210,210);
+ const l=c.createRadialGradient(0,0,0,0,0,105);l.addColorStop(.86,'rgba(0,0,0,0)');l.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=l;c.fillRect(-105,-105,210,210);c.restore();
+ ring(1);if(cp&&cp.front)drawCoin(c,cp.x,cp.y,cp.r,14);c.restore();
+ return cp?{x:x+cp.x*s,y:y+cp.y*s,r:cp.r*s}:null}
+function coinRing(c,x,y,R,t,k){const A=art();if(!A)return;const s=R/105*k;c.save();c.translate(x,y);c.scale(s,s);const K=A.K,tl=A.tilt;
+ const ring=f=>{c.save();c.rotate(tl);c.beginPath();c.rect(-400,f?0:-400,800,400);c.clip();c.drawImage(A.rl,-A.rl.width/2/K,-A.rl.height/2/K,A.rl.width/K,A.rl.height/K);c.restore()};
+ ring(0);c.restore();return ring}
+function frame(now){raf=requestAnimationFrame(frame);if(!el||!cv)return;if(now-last<28)return;const dt=Math.min(.1,(now-last)/1000||.016);last=now;const t=(now-t0)/1000,rm=RM();
+ const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+ const c=cx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+ const ig=phase==='ign'?(now-tIgn)/1000:0,okT=phase==='ok'?(now-tOk)/1000:0;
+ /* stars */
+ const sp=phase==='ign'?18+90*Math.min(1,ig/1.4):phase==='ok'?8:16;c.fillStyle='#fff3d6';
+ for(const s of stars){const y=((s[1]*h+(rm?0:sp*t*(s[2]/1.2)))%h+h)%h;c.globalAlpha=s[3]*(.55+.45*Math.sin(t*s[5]+s[4]));c.beginPath();c.arc(s[0]*w,y,s[2],0,7);c.fill()}c.globalAlpha=1;
+ /* progress */
+ const cap=tgt+.05;if(!rm&&pg<tgt)pg+=(tgt-pg)*Math.min(1,dt*1.6);if(!rm&&pg<Math.min(cap,.95)&&phase==='run')pg+=dt*.012;if(rm)pg=tgt;
+ const bar=el.querySelector('.ctl-bar i'),pc=el.querySelector('.ctl-pc');if(bar)bar.style.width=(pg*100).toFixed(1)+'%';if(pc)pc.textContent=Math.round(pg*100)+'%';
+ const PR=Math.min(w*.2,100),cxs=w/2,cys=h*.33;
+ if(phase==='run'){ang+=dt*(rm?0:1+3.4*pg);const cp=sat(c,cxs,cys,PR,t,{ang,r:26},1);spos=cp;
+  if(cp&&!rm){for(let k=1;k<=18;k++){const a2=ang-k*(.06+.02*pg),A=art(),rx=1.78*105,ry=.3*rx,px=rx*Math.cos(a2),py=ry*Math.sin(a2),ca=Math.cos(9*Math.PI/180),sa=Math.sin(9*Math.PI/180),s=PR/105;c.fillStyle='rgba(255,214,130,'+(.5*(1-k/18)*(.3+pg)).toFixed(3)+')';c.beginPath();c.arc(cxs+(px*ca+py*sa)*s,cys+(-px*sa+py*ca)*s,PR*.05*(1-k/22),0,7);c.fill()}}}
+ else if(phase==='ign'){
+  const shk=ig<.5?Math.sin(ig*90)*3*ig*2:0;sat(c,cxs+shk,cys+shk*.6,PR,t,null,1);
+  for(let j=0;j<3;j++){const kk=(ig-.15*j)/1.1;if(kk>0&&kk<1){const r=PR*.7+Math.max(w,h)*.7*(1-Math.pow(1-kk,3));c.strokeStyle='rgba(255,226,160,'+(.45*(1-kk)).toFixed(3)+')';c.lineWidth=6-4*kk;c.beginPath();c.ellipse(cxs,cys,r,r*.8,0,0,7);c.stroke()}}
+  const kk=Math.min(1,Math.max(0,(ig-.25)/1.2)),sx=spos?spos.x:cxs+PR*.6,sy=spos?spos.y:cys-PR*.3,ex=cxs,ey=h*.26,e=1-Math.pow(1-kk,3);
+  const px=sx+(ex-sx)*e,py=sy+(ey-sy)*kk*kk*(3-2*kk),r=PR*.24+(Math.min(w*.19,80)-PR*.24)*kk;
+  for(let q=1;q<20;q++){const k2=Math.max(0,kk-q*.018),x2=sx+(ex-sx)*(1-Math.pow(1-k2,3)),y2=sy+(ey-sy)*k2*k2*(3-2*k2);c.fillStyle='rgba(255,205,110,'+(.32*(1-q/20)).toFixed(3)+')';c.beginPath();c.arc(x2,y2,r*(1-q/24),0,7);c.fill()}
+  if(ig>.25)drawCoin(c,px,py,r,22);
+  if(ig>1.35&&ig<1.9){c.fillStyle='rgba(255,232,186,'+Math.min(1,(ig-1.35)/.4).toFixed(3)+')';c.fillRect(0,0,w,h)}
+  if(ig>=1.9){phase='ok';tOk=now;mkConf();el.classList.add('ok')}}
+ else if(phase==='ok'){
+  const R=Math.min(w*.19,80),Y=h*.26,k=Math.min(1,okT/.9),ek=1-Math.pow(1-k,3);
+  const gl=c.createRadialGradient(cxs,Y,0,cxs,Y,R*3.4);gl.addColorStop(0,'rgba(233,185,90,'+(.3*(1+.2*Math.sin(t*2.2))).toFixed(3)+')');gl.addColorStop(1,'rgba(233,185,90,0)');c.fillStyle=gl;c.fillRect(cxs-R*3.5,Y-R*3.5,R*7,R*7);
+  const ringF=(f)=>{const A=art();if(!A)return;const s=R/105*ek,K=A.K;c.save();c.translate(cxs,Y);c.scale(Math.max(.001,s),Math.max(.001,s));c.rotate(A.tilt);c.beginPath();c.rect(-400,f?0:-400,800,400);c.clip();c.drawImage(A.rl,-A.rl.width/2/K,-A.rl.height/2/K,A.rl.width/K,A.rl.height/K);c.restore()};
+  ringF(0);drawCoin(c,cxs,Y+(rm?0:Math.sin(t*2)*4),R,24);ringF(1);
+  if(!rm&&okT>.1&&okT<3.2){const tt=okT-.1;for(const p of conf){const x=cxs+p.vx*tt*(1-.3*Math.min(tt,1.5)/1.5),y=Y+p.vy*tt+320*tt*tt,al=tt>1.6?Math.max(0,1-(tt-1.6)/1.5):1;if(al<=0)continue;c.globalAlpha=al;c.fillStyle=p.c;const a=p.ph+p.w*tt;c.beginPath();for(let q=0;q<4;q++){const xx=x+p.s*Math.cos(a+q*1.5708),yy=y+p.s*Math.sin(a+q*1.5708)*(.4+.6*Math.abs(Math.cos(tt*3+p.ph)));q?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.fill()}c.globalAlpha=1}
+  if(okT<.9){c.fillStyle='rgba(255,232,186,'+(1-okT/.9).toFixed(3)+')';c.fillRect(0,0,w,h)}}}
+function setSteps(s){const idx=STEPS.findIndex(x=>x[1].includes(s));el.querySelectorAll('.ctl-st').forEach((r,i)=>{const on=i===idx,ok=i<idx||s==='confirmed';r.className='ctl-st'+(on?' on':ok?' ok':'');r.querySelector('.ctl-ic').textContent=ok?'✓':'';
+  const sub=r.querySelector('.ctl-tx');sub.innerHTML=on?`${esc(MSG[s]||STEPS[i][0])}${HINT[s]?`<small>${esc(HINT[s])}</small>`:''}`:esc(STEPS[i][0])})}
+function mount(){if(el)return;const d=S.createDraft||{},sym=String(d.symbol||'').toUpperCase();if(!document.getElementById('ctl-css')){const st0=document.createElement('style');st0.id='ctl-css';st0.textContent=css;document.head.appendChild(st0)}
+ el=document.createElement('div');el.id='ctl';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+ el.innerHTML=`<canvas aria-hidden="true"></canvas><div class="ctl-top"><h2>Launching</h2><p>${esc(d.name||'')} · $${esc(sym)}</p></div>
+ <div class="ctl-run"><div class="ctl-pc">0%</div><div class="ctl-bar"><i></i></div>${STEPS.map(()=>'<div class="ctl-st"><span class="ctl-ic"></span><span class="ctl-tx"></span></div>').join('')}</div>
+ <div class="ctl-ok"><h2>Launched</h2><p>${esc(d.name||'Your token')} is live on Saturn</p><div class="ctl-mint"><b></b><em>Live</em><code></code><button type="button" data-act="copy" data-v="">Copy</button></div>
+ <div class="ctl-btns"><a class="g" href="#/token/">View token</a><button type="button" data-act="share" data-id="">Share</button><button type="button" data-ctl="done">Done</button></div></div>`;
+ document.body.appendChild(el);cv=el.querySelector('canvas');cx=cv.getContext('2d');mkStars();loadCoin();phase='run';pg=0;tgt=.04;ang=.6;t0=last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
+function destroy(){cancelAnimationFrame(raf);raf=0;if(el){el.remove()}el=null;cv=null;cx=null;phase='run';st=''}
+window.__satLaunchScene=function(s){if(!document.querySelector('.ct-rv')){destroy();return}
+ if(BUSY.includes(s)){if(!el)mount();loadCoin();tgt=Math.max(tgt,TGT[s]);setSteps(s);st=s}
+ else if(s==='confirmed'){if(!el||phase!=='run')return;const m=S.createMint||'';tgt=1;pg=Math.max(pg,.95);setSteps('confirmed');
+  const c=el.querySelector('.ctl-mint code');if(c)c.textContent=m.length>14?m.slice(0,6)+'…'+m.slice(-6):m;const b=el.querySelector('.ctl-mint button');if(b)b.dataset.v=m;const a=el.querySelector('.ctl-btns a');if(a)a.setAttribute('href','#/token/'+m);const sh=el.querySelector('[data-act="share"]');if(sh)sh.dataset.id=m;
+  el.querySelector('.ctl-top h2').textContent='Liftoff';phase='ign';tIgn=performance.now()}
+ else destroy()};
+document.addEventListener('click',ev=>{const t=ev.target&&ev.target.closest&&ev.target.closest('#ctl [data-ctl="done"],#ctl .ctl-btns a');if(t)destroy()});
+setInterval(()=>{if(el&&!document.querySelector('.ct-rv'))destroy()},1000);
+})();
+
 /* ===== r168 Rewards: with no wallet connected the page used to sit on "Reading your rewards…" forever (nothing is read without a wallet).
    It now says what is needed and offers the existing Connect wallet button. ===== */
 (function(){'use strict';if(window.__satR168||typeof window.RewardsBase!=='function')return;window.__satR168=1;
@@ -21342,7 +21455,7 @@ document.addEventListener('change',ev=>{const c=ev.target&&ev.target.closest&&ev
 /* You (bottom navigation) opens the signed-in account's own profile: the wallet is read at the moment of the tap, never remembered from an earlier session */
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(pf){closePf();return}if(card){closeCard();return}if(fs){closeFs();return}if(td){closeTd();return}}
  const r=ev.target&&ev.target.closest&&ev.target.closest('#soc-feed .q2r[data-p2]');if(r&&ev.target===r&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();ev.stopPropagation();openTd(r.dataset.p2)}},true);
-window.__satQ2={pl,pnlHtml,pnlWhy,pass,get FL(){return FL},openTd,openCard,openFs,drawCard};
+window.__satQ2={pl,pnlHtml,pnlWhy,pass,get FL(){return FL},openTd,openCard,openFs,drawCard,satArt};
 })();
 /* ===== r227 Pulse scroller. While Pulse is open the feed container (#app) scrolls instead of the document (see pulse160.css r227). Everything that reads window.scrollY (the
    "at the top?" checks) reads the container instead, and its scroll events are forwarded as window scroll events so the existing infinite-scroll listeners keep working. ===== */
