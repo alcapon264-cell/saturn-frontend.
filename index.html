@@ -17878,6 +17878,19 @@ html body nav.rn .rn-pill,html body nav.rn .rn-s{border-color:transparent!import
 .q2-cat{font-style:normal;font-size:9px;font-weight:700;letter-spacing:.08em;color:#8f887c;margin-left:6px;background:none;border:0;padding:0}
 
 #soc-feed .q2r .q2-av,#soc-feed .q2r .q2-nm{cursor:pointer}
+/* r231 Share PnL sheet */
+.q2-sh{position:fixed;inset:0;z-index:9000;opacity:0;transition:opacity .2s}.q2-sh.on{opacity:1}
+.q2-shbg{position:absolute;inset:0;background:rgba(5,5,4,.78)}
+.q2-shp{position:absolute;left:50%;bottom:0;width:min(100vw,480px);max-height:94vh;overflow:auto;transform:translate(-50%,40px);transition:transform .26s cubic-bezier(.2,.8,.2,1);background:#12100d;border-radius:30px 30px 0 0;padding:10px 0 calc(22px + env(safe-area-inset-bottom));text-align:center}
+.q2-sh.on .q2-shp{transform:translate(-50%,0)}
+.q2-shh{display:block;margin:0 auto;width:80px;height:28px;border:0;background:none;padding:0}.q2-shh i{display:block;width:44px;height:5px;border-radius:3px;background:rgba(241,235,223,.2);margin:10px auto}
+.q2-shp h3{margin:2px 0 14px;font-size:19px;font-weight:700;color:#f4efe6}
+.q2-shp canvas{display:block;width:calc(100% - 64px);height:auto;margin:0 auto;border-radius:20px;box-shadow:0 0 60px rgba(0,0,0,.6)}
+.q2-sha{display:flex;justify-content:center;gap:34px;margin:22px 0 14px}
+.q2-sha button{border:0;background:none;color:#8f887c;font-size:14px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;min-width:72px}
+.q2-sha button span{width:60px;height:60px;border-radius:50%;background:rgba(232,185,90,.12);color:#e8b95a;display:grid;place-items:center}
+.q2-sha button:active span{background:rgba(232,185,90,.24)}
+.q2-shn{margin:10px 0 0;font-size:14px;color:#6d675d}
 </style>
 <style id="saturn-r174-stocks-css">
 /* r174 Stocks tab (no border lines) */
@@ -20534,46 +20547,75 @@ setInterval(()=>{try{document.documentElement.classList.toggle('q2-soc',S.view==
 /* ================= P&L card ================= */
 let card=null;
 const IMG={};const img=src=>IMG[src]||(IMG[src]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src}));
-async function drawCard(x,P,cv){const W=1080,H=1350,c=cv.getContext('2d');cv.width=W;cv.height=H;
- const T=x.kind?{tick:x.kind==='predict'?x.sym:x.sym}:tkOf(x.mint),nm=x.kind?actName(x):x.wallet?WP.name(x.wallet):'Trader',up=P.usd>=0,col=up?'#4fd08a':'#ff7a52',GOLD='#e8b95a',CR='#f1ebdf',MU='#8f887c';
- c.fillStyle='#0b0a08';c.fillRect(0,0,W,H);
- {const gr=c.createRadialGradient(W-60,260,0,W-60,260,820);gr.addColorStop(0,up?'rgba(79,208,138,.26)':'rgba(255,122,82,.22)');gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(0,0,W,H)}
- const pl_=await img('saturn-planet.png');if(pl_){c.save();c.globalAlpha=.22;const s=760;c.drawImage(pl_,W-s+190,H*.5-s*.42,s,s*pl_.height/pl_.width);c.restore()}
- const mk=await img('saturn-mark.png');if(mk){const s=74;c.drawImage(mk,72,70,s,s*mk.height/mk.width)}
- c.fillStyle=CR;c.font='600 40px Georgia,serif';c.textBaseline='middle';c.fillText('Saturn',164,108);
- c.fillStyle=MU;c.font='600 30px Inter,system-ui,sans-serif';c.textAlign='right';c.fillText(new Date((x.time||Date.now()/1000)*1000).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),W-72,108);c.textAlign='left';
+/* r231: Share PnL sheet and card, as designed in the v2 video. The chart is Saturn's own candle history for the token (/v1/tok/candles); with no data there is no chart (nothing is drawn from made-up points). */
+const CAPI='https://saturn-perps-staging.onrender.com/v1/tok/candles';
+async function cardSeries(x,P){if(x.kind||!x.mint||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x.mint))return null;const su=typeof SOLUSD==='number'&&SOLUSD>0?SOLUSD:0;if(!su)return null;
+ const nowS=Date.now()/1000,t0=P.kind==='realized'&&P.buy&&P.buy.time>0?P.buy.time:(x.time||nowS),age=Math.max(60,nowS-t0),tf=age<1800?5:age<4*3600?60:age<3*86400?300:3600;
+ let j=null;const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),5000);try{const r=await fetch(CAPI+'?mint='+encodeURIComponent(x.mint)+'&tf='+tf,{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});if(r.ok)j=await r.json()}catch(z){}finally{clearTimeout(to)}
+ if(!j||!j.ok||!Array.isArray(j.candles))return null;
+ const from=t0-Math.max(age*.3,tf*3),cs=j.candles.filter(a=>Array.isArray(a)&&a[0]>=from&&a[0]<=nowS+60&&a[4]>0&&isFinite(a[4])).sort((a,b)=>a[0]-b[0]);if(cs.length<3)return null;
+ const N=90,step=Math.max(1,Math.ceil(cs.length/N)),pts=[];for(let i=0;i<cs.length;i+=step){const g=cs.slice(i,i+step),l=g[g.length-1];pts.push({t:l[0],v:l[4]*su})}
+ if(pts.length<3)return null;let ei=0,bd=1e18;pts.forEach((p,i)=>{const d=Math.abs(p.t-t0);if(d<bd){bd=d;ei=i}});return{pts,ei}}
+async function drawCard(x,P,cv,S){const W=1080,hasCh=!!(S&&S.pts&&S.pts.length>2),H=hasCh?1350:1090,c=cv.getContext('2d');cv.width=W;cv.height=H;
+ const nm=x.kind?actName(x):x.wallet?WP.name(x.wallet):'Trader',up=P.usd>=0,GR=up?'#2fe4a2':'#ff7a52',GOLD='#e8b95a',CR='#f4efe6',MU='#8f887c',DIM='#6d675d',fp=v=>x.kind==='predict'?Math.round(v*100)+'¢':fpx(v);
+ const rr=(x0,y0,w,h,r)=>{c.beginPath();c.moveTo(x0+r,y0);c.arcTo(x0+w,y0,x0+w,y0+h,r);c.arcTo(x0+w,y0+h,x0,y0+h,r);c.arcTo(x0,y0+h,x0,y0,r);c.arcTo(x0,y0,x0+w,y0,r);c.closePath()};
+ const sp=(t,x0,y0,ls)=>{try{c.letterSpacing=ls+'px'}catch(z){}c.fillText(t,x0,y0);try{c.letterSpacing='0px'}catch(z){}};
+ c.fillStyle='#0a0907';c.fillRect(0,0,W,H);
+ {const g=c.createRadialGradient(120,60,0,120,60,700);g.addColorStop(0,'rgba(232,185,90,.07)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+ /* the planet: a green sphere with a gold ring (ring passes behind the top and in front of the bottom) */
+ {const cx=770,cy=262,r=168,rx=300,ry=96,rot=-.2;
+  c.save();c.translate(cx,cy);c.rotate(rot);c.strokeStyle=GOLD;c.lineWidth=6;c.beginPath();c.ellipse(0,0,rx,ry,0,Math.PI,2*Math.PI);c.stroke();c.restore();
+  const g=c.createRadialGradient(cx-50,cy-60,10,cx,cy,r);if(up){g.addColorStop(0,'#3fd9a0');g.addColorStop(.55,'#12775a');g.addColorStop(1,'#04201a')}else{g.addColorStop(0,'#ff9a6b');g.addColorStop(.55,'#9a3518');g.addColorStop(1,'#2a0d06')}
+  c.fillStyle=g;c.beginPath();c.arc(cx,cy,r,0,7);c.fill();
+  c.save();c.translate(cx,cy);c.rotate(rot);c.strokeStyle=GOLD;c.lineWidth=6;c.beginPath();c.ellipse(0,0,rx,ry,0,0,Math.PI);c.stroke();c.restore()}
+ const mk=await img('saturn-mark.png');if(mk){const s=52;c.drawImage(mk,72,70,s,s*mk.height/mk.width)}
+ c.fillStyle=CR;c.font='800 48px Inter,system-ui,sans-serif';c.textBaseline='middle';c.textAlign='left';c.fillText('saturn',mk?138:72,98);
+ {const t=P.kind==='realized'?'CLOSED':'OPEN';c.font='800 26px Inter,system-ui,sans-serif';try{c.letterSpacing='4px'}catch(z){}const w=c.measureText(t).width+56;try{c.letterSpacing='0px'}catch(z){}
+  c.fillStyle='rgba(232,185,90,.14)';rr(W-72-w,68,w,60,30);c.fill();c.fillStyle=GOLD;c.textAlign='center';sp(t,W-72-w/2+2,99,4);c.textAlign='left'}
  /* trader */
- const hy=262;c.fillStyle=`hsl(${hue(x.wallet||x.who)},45%,38%)`;c.beginPath();c.arc(112,hy,40,0,7);c.fill();c.fillStyle=CR;c.font='700 34px Inter,system-ui,sans-serif';c.textAlign='center';c.fillText((nm[0]||'?').toUpperCase(),112,hy+2);c.textAlign='left';
- c.font='700 40px Inter,system-ui,sans-serif';c.fillStyle=CR;c.fillText(nm.slice(0,22),172,hy-16);
- c.font='500 28px Inter,system-ui,sans-serif';c.fillStyle=MU;{const a=x.wallet||x.who||'';c.fillText(a?a.slice(0,4+(a.startsWith('0x')?2:0))+'…'+a.slice(-4):'',172,hy+26)}
- /* token + side */
- c.fillStyle=GOLD;c.font='800 30px Inter,system-ui,sans-serif';const side=x.kind?(x.kind==='predict'?(x.side==='buy'?'BOUGHT ':'SOLD ')+String(x.sym).toUpperCase():x.dir?(/^Open/.test(x.dir)?'OPENED ':'CLOSED ')+(x.lev?x.lev+'X ':'')+(/Long$/.test(x.dir)?'LONG':'SHORT'):(x.side==='buy'?'BOUGHT':'SOLD')+(x.kind==='stock'?' · STOCK':' · PERP')):P.kind==='realized'?'CLOSED':'BOUGHT';c.fillText(side,72,400);
- c.fillStyle=CR;if(x.kind==='predict'){c.font='800 52px Inter,system-ui,sans-serif';const ws=String(x.title||'').split(' ');let ln='',y0=462,n=0;for(const w of ws){if(c.measureText(ln+w).width>W-144&&ln){c.fillText(ln.trim(),72,y0);y0+=62;ln='';if(++n>=2){ln='…';break}}ln+=w+' '}if(ln)c.fillText(ln.trim().slice(0,40),72,y0)}
- else{c.font='800 96px Inter,system-ui,sans-serif';c.fillText((x.kind?'':'$')+String(T.tick||'').replace(/^\$/,'').slice(0,12),72,488)}
- /* P&L: the result is the hero (r228) */
- {const lab=P.kind==='realized'?'REALIZED P&L':P.kind==='mark'?'P&L SINCE THIS TRADE':'UNREALIZED P&L',sg=P.pct!=null?(P.pct>=0?'+':'−')+Math.abs(P.pct).toFixed(Math.abs(P.pct)>=1000?0:1)+'%':sU(P.usd);
-  c.fillStyle=MU;c.font='700 30px Inter,system-ui,sans-serif';c.fillText(lab,72,596);
-  let fs=200;c.font='800 '+fs+'px Inter,system-ui,sans-serif';while(c.measureText(sg).width>W-130&&fs>90){fs-=10;c.font='800 '+fs+'px Inter,system-ui,sans-serif'}
-  c.fillStyle=col;c.fillText(sg,66,596+fs*.95);
-  if(P.pct!=null){c.font='800 84px Inter,system-ui,sans-serif';c.fillText(sU(P.usd),72,596+fs*.95+128)}}
- let stats;const hS=x.kind?null:P.kind==='realized'?(P.buy&&P.buy.time>0?x.time-P.buy.time:null):(x.time>0?Date.now()/1000-x.time:null);
- if(x.kind){const fp=v=>x.kind==='predict'?Math.round(v*100)+'¢':fpx(v);stats=[['SIZE',kU(x.usd)],['ENTRY',fp(x.px)],['NOW',P.now>0?fp(P.now):'—']]}
- else stats=[[P.kind==='realized'?'BOUGHT':'PAID',kU(P.cost)],[P.kind==='realized'?'SOLD':'WORTH NOW',kU(P.value)],['HELD',heldS(hS)]];
- {const cw=(W-144)/3;stats.forEach(([a,b],i)=>{c.fillStyle=MU;c.font='700 26px Inter,system-ui,sans-serif';c.fillText(a,72+i*cw,1030);c.fillStyle=CR;c.font='800 48px Inter,system-ui,sans-serif';c.fillText(b,72+i*cw,1092)})}
- if(!x.kind){const mi=(P.kind==='realized'?P.buy&&(P.buy.mcIn||P.buy.mcAt):(x.mcIn||x.mcAt))||null,mo=P.kind==='realized'?x.mcAt:null;if(mi||mo){const cw=(W-144)/3;[['ENTRY MC',mi],['EXIT MC',mo]].forEach(([a,b],i)=>{if(!b)return;c.fillStyle=MU;c.font='700 26px Inter,system-ui,sans-serif';c.fillText(a,72+i*cw,1150);c.fillStyle=CR;c.font='800 40px Inter,system-ui,sans-serif';c.fillText(mcS(b),72+i*cw,1198)})}}
- c.fillStyle=MU;c.font='500 26px Inter,system-ui,sans-serif';
- const note=x.kind?(x.kind==='predict'?'Polymarket · price now from its order book':P.kind==='realized'?'Hyperliquid closed P&L':'Hyperliquid · live price · '+new Date(P.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})):P.kind==='realized'?(P.partial?'Partial sell · vs this wallet’s buy':'vs this wallet’s buy price'):'Live price · '+new Date(P.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
- c.fillText(note,72,H-80);c.textAlign='right';c.fillStyle=GOLD;c.fillText('Traded on Saturn',W-72,H-80);c.textAlign='left'}
-function closeCard(){if(!card)return;const k=card;card=null;k.classList.remove('on');setTimeout(()=>k.remove(),200)}
+ {const hy=222,ini=(/\s/.test(nm)?nm.split(/\s+/).map(a=>a[0]).join('').slice(0,2):nm.slice(0,2)).toUpperCase();c.fillStyle=GOLD;c.beginPath();c.arc(120,hy,48,0,7);c.fill();c.fillStyle='#14110d';c.font='800 38px Inter,system-ui,sans-serif';c.textAlign='center';c.fillText(ini,120,hy+2);c.textAlign='left';
+  c.fillStyle=CR;c.font='800 46px Inter,system-ui,sans-serif';c.fillText(nm.slice(0,18),188,hy-18);c.fillStyle=MU;c.font='500 30px Inter,system-ui,sans-serif';c.fillText(new Date((x.time||Date.now()/1000)*1000).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),188,hy+26)}
+ /* what was traded */
+ {const T=x.kind?null:tkOf(x.mint),tk=x.kind?(x.kind==='predict'?String(x.title||x.sym).slice(0,22):String(x.sym||'').slice(0,12)):String(T.tick||'').replace(/^\$/,'').slice(0,12),dirTxt=x.kind&&x.kind!=='predict'&&x.dir?(' · '+(/^Open/.test(x.dir)?'OPENED ':'CLOSED ')+(x.lev?x.lev+'X ':'')+(/Long$/.test(x.dir)?'LONG':'SHORT')):x.kind==='predict'?' · '+String(x.sym||'').toUpperCase():'';
+  c.fillStyle=GOLD;c.beginPath();c.arc(100,356,30,0,7);c.fill();c.fillStyle='#14110d';c.font='800 30px Inter,system-ui,sans-serif';c.textAlign='center';c.fillText((tk[0]||'?').toUpperCase(),100,358);c.textAlign='left';
+  c.fillStyle=CR;c.font='800 44px Inter,system-ui,sans-serif';c.fillText(tk,148,356);if(dirTxt){const w=c.measureText(tk).width;c.fillStyle=GOLD;c.font='700 28px Inter,system-ui,sans-serif';c.fillText(dirTxt,148+w+4,358)}}
+ /* the result is the hero */
+ const lab=P.kind==='realized'?'REALIZED':P.kind==='mark'?'SINCE THIS TRADE':'UNREALIZED',hero=P.pct!=null?(P.pct>=0?'+':'−')+Math.abs(P.pct).toFixed(Math.abs(P.pct)>=1000?0:1)+'%':sU(P.usd);
+ c.textBaseline='alphabetic';{let fs=210;c.font='800 '+fs+'px Inter,system-ui,sans-serif';while(c.measureText(hero).width>W-130&&fs>90){fs-=10;c.font='800 '+fs+'px Inter,system-ui,sans-serif'}c.fillStyle=GR;c.fillText(hero,64,590);}
+ {const ab=P.usd>=0?'+':'−',av=Math.abs(P.usd),amt=ab+'$'+(av>=1000?av.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):av.toFixed(2)),top=P.pct!=null?amt:'';
+  if(top){c.fillStyle=GR;c.font='800 80px Inter,system-ui,sans-serif';c.fillText(top,72,716);const w=c.measureText(top).width;c.fillStyle=MU;c.font='700 26px Inter,system-ui,sans-serif';sp(lab,72+w+22,716,4)}else{c.fillStyle=MU;c.font='700 26px Inter,system-ui,sans-serif';sp(lab,72,716,4)}}
+ /* Saturn's own price history for the token, entry marked */
+ let by=760;
+ if(hasCh){const top=790,bot=1125,pts=S.pts,mn=Math.min(...pts.map(p=>p.v)),mx=Math.max(...pts.map(p=>p.v)),rg=mx-mn||mx*.02||1,X=i=>i/(pts.length-1)*W,Y=v=>bot-30-(v-mn)/rg*(bot-top-70);
+  const path=()=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(X(i),Y(p.v)):c.moveTo(X(i),Y(p.v)))};
+  const g=c.createLinearGradient(0,top,0,bot);g.addColorStop(0,up?'rgba(47,228,162,.34)':'rgba(255,122,82,.30)');g.addColorStop(1,'rgba(0,0,0,0)');path();c.lineTo(W,bot);c.lineTo(0,bot);c.closePath();c.fillStyle=g;c.fill();
+  c.save();c.shadowColor=GR;c.shadowBlur=22;c.strokeStyle=GR;c.lineWidth=6;c.lineJoin='round';path();c.stroke();c.restore();
+  const ex=X(S.ei),ey=Y(pts[S.ei].v);c.save();c.setLineDash([6,8]);c.strokeStyle='rgba(232,185,90,.45)';c.lineWidth=2;c.beginPath();c.moveTo(ex,ey);c.lineTo(ex,bot);c.stroke();c.restore();
+  c.fillStyle='rgba(232,185,90,.28)';c.beginPath();c.arc(ex,ey,20,0,7);c.fill();c.fillStyle=GOLD;c.beginPath();c.arc(ex,ey,11,0,7);c.fill();
+  const em=x.kind?null:(P.kind==='realized'?P.buy&&(P.buy.mcIn||P.buy.mcAt):(x.mcIn||x.mcAt)),lb=em?'Entry '+mcS(em):'Entry';c.fillStyle=GOLD;c.font='700 28px Inter,system-ui,sans-serif';c.textAlign=ex>W*.7?'right':'left';c.fillText(lb,ex+(ex>W*.7?-18:18),ey-44);c.textAlign='left';
+  const lx=X(pts.length-1),ly=Y(pts[pts.length-1].v);c.fillStyle=up?'rgba(47,228,162,.35)':'rgba(255,122,82,.35)';c.beginPath();c.arc(lx-6,ly,19,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(lx-6,ly,10,0,7);c.fill();by=bot}
+ /* numbers */
+ const hh=hasCh?H-by:230,y0=H-hh;c.fillStyle='#100e0b';c.fillRect(0,y0,W,hh);
+ let L,R;if(x.kind)L=['Size',kU(x.usd),x.kind==='predict'?'Polymarket':'Hyperliquid'],R=['Now',P.now>0?fp(P.now):'—','Entry '+fp(x.px)];
+ else L=[P.kind==='realized'?'Invested':P.kind==='mark'?'Trade':'Invested',kU(P.cost),'Traded on Saturn'],R=[P.kind==='realized'?'Sold for':'Current',kU(P.value),P.kind==='realized'?'Closed':'Live price · '+new Date(P.at||Date.now()).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})];
+ {const ty=y0+(hasCh?56:50);c.fillStyle=MU;c.font='500 28px Inter,system-ui,sans-serif';c.fillText(L[0],72,ty);c.textAlign='right';c.fillText(R[0],W-72,ty);c.textAlign='left';
+  c.fillStyle=CR;c.font='800 58px Inter,system-ui,sans-serif';c.fillText(L[1],72,ty+66);c.textAlign='right';c.fillText(R[1],W-72,ty+66);c.textAlign='left';
+  c.fillStyle=DIM;c.font='500 24px Inter,system-ui,sans-serif';sp(L[2],72,ty+112,1);c.textAlign='right';sp(R[2],W-72,ty+112,1);c.textAlign='left'}}
+function closeCard(){if(!card)return;const k=card;card=null;k.classList.remove('on');setTimeout(()=>k.remove(),240)}
 async function openCard(sig){const x=TR.get(sig);if(!x)return;const P=pl(x);if(!P||P.stale){toast('P&L isn’t available for this trade right now');return}
- closeCard();const o=document.createElement('div');o.className='q2-cd';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','P&L card');
- o.innerHTML=`<div class="q2-cdbg" data-q2="cx"></div><div class="q2-cdp"><button type="button" class="q2-cdx" data-q2="cx" aria-label="Close">✕</button><canvas aria-label="${P.kind==='realized'?'Realized':'Unrealized'} P&L card"></canvas>
- <div class="q2-cdb"><button type="button" class="btn pri" data-q2="cshare">Share</button><button type="button" class="btn" data-q2="ccopy">Copy image</button></div></div>`;
- document.body.append(o);card=o;o._x=x;o._P=P;await drawCard(x,P,o.querySelector('canvas'));requestAnimationFrame(()=>o.classList.add('on'))}
+ closeCard();const o=document.createElement('div');o.className='q2-sh';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Share PnL');
+ const ic=d=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`,
+  note=P.kind==='realized'?'Realized PnL':P.kind==='mark'?'PnL since this trade':'Unrealized PnL · live price';
+ o.innerHTML=`<div class="q2-shbg" data-q2="cx"></div><div class="q2-shp"><button type="button" class="q2-shh" data-q2="cx" aria-label="Close"><i></i></button><h3>Share PnL</h3><canvas aria-label="${P.kind==='realized'?'Realized':'Unrealized'} PnL card"></canvas>
+ <div class="q2-sha"><button type="button" data-q2="cshare"><span>${ic('<path d="M7 17 17 7M8 7h9v9"/>')}</span>Share</button><button type="button" data-q2="ccopy"><span>${ic('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>')}</span>Copy image</button><button type="button" data-q2="csave"><span>${ic('<path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/>')}</span>Save</button></div>
+ <p class="q2-shn">${note}</p></div>`;
+ document.body.append(o);card=o;o._x=x;o._P=P;const cv=o.querySelector('canvas');await drawCard(x,P,cv,null);requestAnimationFrame(()=>o.classList.add('on'));
+ cardSeries(x,P).then(S=>{if(S&&card===o)drawCard(x,P,cv,S)}).catch(()=>{})}
 const blobOf=()=>new Promise(r=>{const cv=card&&card.querySelector('canvas');if(!cv)return r(null);cv.toBlob(b=>r(b),'image/png')});
 async function share(){const b=await blobOf();if(!b)return;const T=card&&(card._x.kind?{tick:card._x.sym}:tkOf(card._x.mint)),f=new File([b],'saturn-pnl-'+(T?String(T.tick).replace(/[^\w]/g,''):'trade')+'.png',{type:'image/png'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(x){if(x&&x.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Image saved')}
+async function save(){const b=await blobOf();if(!b)return;const T=card&&(card._x.kind?{tick:card._x.sym}:tkOf(card._x.mint)),n='saturn-pnl-'+(T?String(T.tick).replace(/[^\w]/g,''):'trade')+'.png',a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Image saved')}
 async function copy(){try{if(!navigator.clipboard||typeof ClipboardItem==='undefined')throw 0;await navigator.clipboard.write([new ClipboardItem({'image/png':blobOf()})]);toast('Image copied')}catch(x){toast('Copying images isn’t supported here — use Share')}}
 
 /* ================= Trade discussion screen ================= */
@@ -20640,6 +20682,7 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)retur
  if(a==='cx'){ev.preventDefault();closeCard();return}
  if(a==='cshare'){ev.preventDefault();share();return}
  if(a==='ccopy'){ev.preventDefault();copy();return}
+ if(a==='csave'){ev.preventDefault();save();return}
  if(a==='tdx'){ev.preventDefault();closeTd();return}
  if(a==='filt'){ev.preventDefault();ev.stopPropagation();openFs();return}
  if(a==='fsx'){ev.preventDefault();closeFs();return}
