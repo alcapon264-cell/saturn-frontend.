@@ -8456,7 +8456,9 @@ async function socHoldings(w){const rs=await Promise.all([TOKEN_PROGRAM_ID,TOKEN
 function socHoldingsCached(w,fresh){const m=(SOC.hc=SOC.hc||new Map()),c=m.get(w);if(!fresh&&c&&Date.now()-c.ts<45000)return c.p;
  const p=socHoldings(w),e={p,ts:Date.now()};m.set(w,e);p.catch(()=>{if(m.get(w)===e)m.delete(w)});if(m.size>40)m.delete(m.keys().next().value);return p}
 async function socSolBalanceCached(w,force){const m=(SOC.sb=SOC.sb||new Map()),c=m.get(w);if(!force&&c&&Date.now()-c.ts<10000)return c.value;
- let r,er;for(let i=0;i<4;i++){try{r=await solRpc('getBalance',[w]);er=null;break}catch(x){er=x;if(i<3)await sleep(700*Math.pow(2,i)+Math.floor(Math.random()*300))}}if(er)throw er;   /* r285 transient RPC failures (429 / timeout) are retried with backoff before the balance is called unavailable */
+ let r,er;for(let i=0;i<4;i++){try{r=await solRpc('getBalance',[w]);er=null;break}catch(x){er=x;if(i<3)await sleep(700*Math.pow(2,i)+Math.floor(Math.random()*300))}}if(er){/* r287 the browser's RPC path failed: ask Saturn's own server (read-only, provider key stays server-side) */
+  try{const rs=await fetch('https://saturn-perps-staging.onrender.com/v1/sol/balance?w='+encodeURIComponent(w),{headers:{accept:'application/json'},cache:'no-store',referrerPolicy:'no-referrer'});const js=rs.ok?await rs.json():null;if(js&&js.ok&&Number.isFinite(js.lamports)){er=null;r={value:js.lamports}}}catch(x){}
+  if(er)throw er}   /* r285 transient RPC failures (429 / timeout) are retried with backoff before the balance is called unavailable */
  const v=r&&r.value!=null?r.value:r,n=typeof v==='number'?v/1e9:null;if(n!=null)m.set(w,{value:n,ts:Date.now()});if(m.size>80)m.delete(m.keys().next().value);return n}
 const socEnsureTokens=async ms=>{const need=[...new Set(ms)].filter(m=>MINT.test(m)&&!socTok(m)).slice(0,40);if(need.length){try{await fetchTokens(need)}catch(e){}}};
 
