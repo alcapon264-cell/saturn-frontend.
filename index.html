@@ -18067,6 +18067,10 @@ html body .sv2-sw:after{background:#8f887c!important;box-shadow:none!important}
 html body .sv2-row[aria-checked=true] .sv2-sw{background:#f1ebdf!important}
 html body .sv2-row[aria-checked=true] .sv2-sw:after{background:#0a0908!important}
 html body .sv2-list{border:0!important;background:none!important;border-radius:0!important;box-shadow:none!important}
+
+/* r255 steady list: nothing slides, flashes or fades when rows update */
+html body #grid .dcx,html body #grid .dcx *,html body #grid .dcx:before,html body #grid .dcx:after,html body .dcx-list,html body .dcx-list>*{animation:none!important;transition:none!important}
+html body .tk2-lift,html body .tk2-new,html body .tk2-fu,html body .tk2-fd{transform:none!important;opacity:1!important;background-color:transparent!important}
 </style>
 <style id="saturn-r174-stocks-css">
 /* r174 Stocks tab (no border lines) */
@@ -19226,6 +19230,7 @@ let CTX=null;
 const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>-40&&r.top<innerHeight+40};
 function countMc(b,from,to){const t0=performance.now(),D=900;const step=n=>{if(!b.isConnected)return;const k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3);b.textContent=money(from+(to-from)*e);if(k<1)requestAnimationFrame(step);else b.textContent=money(to)};requestAnimationFrame(step)}
 function animRows(g,before,same){const rows=[...g.querySelectorAll('.dcx.tk2')];
+ if(1){rows.forEach(r=>{delete r.dataset.tk2Mc0;delete r.dataset.tk2Tag;r.classList.remove('tk2-fu','tk2-fd','tk2-lift','tk2-new')});return}/*r255 no row motion: no slide, flash or count-up*/
  if(!same){rows.forEach(r=>{delete r.dataset.tk2Mc0;delete r.dataset.tk2Tag});return}
  const rm=RM();let idx=0;
  for(const r of rows){const i=idx++,go=r.dataset.go,on=vis(r);
