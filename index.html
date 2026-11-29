@@ -15046,18 +15046,18 @@ const e2=s=>typeof esc==='function'?esc(s):String(s);
 const seg=(k,arr,cur)=>'<div class="sv2-seg" role="group">'+arr.map(([v,l,d,i])=>'<button type="button" data-v2="'+k+'" data-v="'+v+'" class="'+(cur===v?'on':'')+'" aria-pressed="'+(cur===v)+'" '+(d?'disabled':'')+'>'+(i?'<span class="sv2-si">'+ic(i,18)+'</span>':'')+'<span>'+l+'</span></button>').join('')+'</div>';
 const row=(grp,k,icon,label,sub,on,dis)=>'<button type="button" class="sv2-row'+(dis?' dis':'')+'" role="switch" aria-checked="'+(!!on&&!dis)+'" '+(dis?'aria-disabled="true" disabled ':'')+'data-v2="'+grp+'" data-k="'+k+'"><span class="sv2-ri">'+ic(icon,20)+'</span><span class="sv2-rl">'+label+(sub?'<small>'+sub+'</small>':'')+'</span><i class="sv2-sw"></i></button>';
 SChart.sheetHtml=function(){const t=this.cur(),C=V.c,O=V.o;
- const head='<div class="sv2-grip" data-grip="1"><i></i></div><div class="sv2-hd" data-grip="1"><span class="sv2-gi">'+ic(IC.gear,22)+'</span><h3>Chart Settings</h3><button type="button" class="sv2-x" data-v2="close" aria-label="Close settings">'+ic(IC.x,20)+'</button></div>';
+ const head='<div class="sv2-grip" data-grip="1"><i></i></div><div class="sv2-hd" data-grip="1"><span class="sv2-gi">'+ic(IC.gear,22)+'</span><h3>Chart</h3><button type="button" class="sv2-x" data-v2="close" aria-label="Close settings">'+ic(IC.x,20)+'</button></div>';
  const tfs=[['1s'],['5s'],['15s'],['1m'],['5m'],['15m'],['1h'],['4h'],['1D','1d']],ind=[['ema','EMA',IC.ema],['sma','SMA',IC.ema],['rsi','RSI',IC.ema],['macd','MACD',IC.macd],['bb','BB',IC.bb]],
-  sty=[['classic','Classic'],['depth','Depth'],['hollow','Hollow'],['heikin','Heikin Ashi']];
+  sty=[['classic','Classic'],['depth','Area'],['hollow','Hollow'],['heikin','Heikin Ashi']];
  const body='<div class="sv2-body" data-scr="chart"><div class="sv2-top"><span></span><button type="button" class="sv2-rst" data-v2="resetc">'+ic(IC.rst,16)+'Reset chart</button></div>'
   +'<h4>Chart Type</h4>'+seg('type',[['candle','Candlestick',0,IC.candle],['line','Line',0,IC.line]],this.type).replace('sv2-seg','sv2-seg big')
   +'<h4>Time Interval</h4><div class="sv2-tf" role="group">'+tfs.map(([v,l])=>'<button type="button" data-v2="tf" data-v="'+v+'" class="'+(this.tf===v?'on':'')+'" aria-pressed="'+(this.tf===v)+'">'+(l||v)+'</button>').join('')+'</div>'
   +'<h4>Display</h4><div class="sv2-grid2">'+row('tog','volume',IC.vol,'Volume','',C.volume)+row('tog','grid',IC.grid,'Grid','',C.grid)+row('tog','crosshair',IC.cross,'Crosshair','',C.crosshair)+row('tog','priceLine',IC.price,'Price line','',C.priceLine)+'</div>'
   +'<h4>Indicators</h4><div class="sv2-chips" role="group">'+ind.map(([k,l,i])=>'<button type="button" data-v2="tog" data-k="'+k+'" class="'+(C[k]?'on':'')+'" aria-pressed="'+!!C[k]+'">'+ic(i,16)+l+'</button>').join('')+'</div>'
   +'<h4>Chart Style</h4><div class="sv2-sty" role="group">'+sty.map(([v,l])=>'<button type="button" data-v2="style" data-v="'+v+'" class="'+(C.style===v?'on':'')+'" aria-pressed="'+(C.style===v)+'"><span>'+STY_SVG[v]+'</span><b>'+l+'</b></button>').join('')+'</div>'
-  +'<div class="sv2-two"><div><h4>'+ic(IC.scale,16)+'Price Scale</h4>'+seg('scale',[['auto','Auto'],['log','Log'],['linear','Linear']],C.scale)+'</div><div><h4>'+ic(IC.theme,16)+'Theme</h4>'+seg('theme',[['saturn','Saturn'],['dark','Dark'],['light','Light']],C.theme)+'</div></div>'
+  +'<h4>Price Scale</h4>'+seg('scale',[['auto','Auto'],['log','Log'],['linear','Linear']],C.scale)
   +'<h4>Value</h4><div class="sv2-two"><div>'+seg('mode',[['mcap','Market cap',!this.sf()],['price','Price']],this.mode)+'</div><div>'+seg('ccy',[['usd','USD'],['sol','SOL',!(typeof SOLUSD==="number"&&SOLUSD>0)]],this.ccy)+'</div></div>'
-  +'<div class="sv2-al"><div><b>Price alert</b></div><button type="button" data-v2="alert">Set alert</button></div></div>';
+  +'<h4>Trades on chart</h4>'+seg('tm',[['all','All'],['large','Large'],['mine','Mine']],this.tradeFilter||'all')+'<div class="sv2-al"><div><b>Price alert</b></div><button type="button" data-v2="alert">Set alert</button></div><button type="button" class="sv2-done" data-v2="close">Done</button></div>';
  return head+body};
 SChart.sheetPaint=function(){const s=this._sheet;if(!s)return;const b=s.sh.querySelector('.sv2-body'),top=b?b.scrollTop:0;s.sh.innerHTML=this.sheetHtml();const nb=s.sh.querySelector('.sv2-body');if(nb)nb.scrollTop=top};
 const setTf=(S,v)=>{if(S.tf!==v){S.tf=v;S.vw=null;S.hover=null;CanvasSChart.tf=v;S.renderTradePop(null);S.syncChips();S.loadHist();S.sched()}};
@@ -18005,6 +18005,38 @@ html body .q2-fb.on::after{background:#f1ebdf!important}
 html body .btn.pri,html body .btn.sell,html body .btn.buy,html body .q2-done,html body button.q2-done{background:#f1ebdf!important;background-image:none!important;color:#0a0908!important;border:0!important;border-radius:12px!important;font-weight:700!important;box-shadow:none!important}
 html body .btn.pri[disabled],html body .btn.sell[disabled]{opacity:.45}
 html body .q2-done{height:52px!important}
+
+/* r253 Discover rows no longer blink: no flash overlays, no colour pulses, no fade-in, no change badges */
+html body #grid .dcx.tk2:after,html body #grid .dcx.tk2.tk2-fu:after,html body #grid .dcx.tk2.tk2-fd:after,html body #grid .dcx.tk2.tk2-new:after,html body .tk2-on .rf-home #grid .dcx.tk2:after{animation:none!important;background:none!important;opacity:0!important}
+html body .tk2-fu .tk2-mc b,html body .tk2-fd .tk2-mc b,html body .tk2-fu .tk2-ch,html body .tk2-fd .tk2-ch,html body .tk2-tpop,html body .tk2-spop{animation:none!important}
+html body .tk2-dl{display:none!important}
+html body .df-in,html body #grid .df-in,html body .dcx.df-in{animation:none!important;opacity:1!important;transform:none!important}
+
+/* r253 Deposit to buy + Buy/Sell in the trade card: cream */
+html body .trd-cta .btn,html body [data-act="tsdeposit"],html body .trd-cta .btn.pri{background:#f1ebdf!important;background-image:none!important;color:#0a0908!important;border:0!important;border-radius:12px!important;font-weight:700!important;box-shadow:none!important}
+
+/* r253 Chart settings: new look */
+html body .sv2-sheet{background:#0a0908!important;border:0!important;box-shadow:none!important}
+html body .sv2-hd h3{font-weight:800!important;font-size:26px!important;letter-spacing:-.4px}
+html body .sv2-x{background:#1a1714!important}
+html body .sv2-body h4{font:700 13px/1.2 Inter,system-ui,sans-serif!important;color:#8f887c!important;text-transform:uppercase;letter-spacing:.6px;margin:26px 0 12px!important}
+html body .sv2-rst{background:#1a1714!important;border:0!important;color:#a39c8f!important;border-radius:12px!important}
+html body .sv2-seg{background:#15120f!important;border:0!important;border-radius:14px!important}
+html body .sv2-seg button,html body .sv2-tf button,html body .sv2-chips button{background:#1a1714!important;border:0!important;border-radius:12px!important;color:#a39c8f!important;box-shadow:none!important;font-weight:700!important}
+html body .sv2-seg button{background:transparent!important}
+html body .sv2-seg button.on,html body .sv2-tf button.on,html body .sv2-chips button.on{background:#f1ebdf!important;color:#0a0908!important;border:0!important;box-shadow:none!important}
+html body .sv2-grid2 .sv2-row{background:#15120f!important;border:0!important;border-radius:14px!important}
+html body .sv2-row[aria-checked=true] .sv2-sw{background:#f1ebdf!important}
+html body .sv2-row[aria-checked=true] .sv2-sw:after{background:#0a0908!important}
+html body .sv2-sty span{background:#15120f!important;border:0!important;box-shadow:none!important}
+html body .sv2-sty button.on span{box-shadow:inset 0 0 0 2px #f1ebdf!important}
+html body .sv2-sty button.on b{color:#f1ebdf!important}
+html body .sv2-al{background:#15120f!important;border:0!important}
+html body .sv2-al button{background:#1a1714!important;border:0!important;color:#f1ebdf!important;border-radius:12px!important}
+html body .sv2-done{display:block;width:100%;height:52px;margin:26px 0 8px;border:0;border-radius:12px;background:#f1ebdf;color:#0a0908;font:800 17px Inter,system-ui,sans-serif;cursor:pointer}
+html body .sv2-gi,html body .sv2-gi svg{color:#f1ebdf!important}
+html body .sv2-grip i{background:#3a3631!important}
+html body .sv2-row .sv2-ri,html body .sv2-row .sv2-ri svg{color:#a39c8f!important}
 </style>
 <style id="saturn-r174-stocks-css">
 /* r174 Stocks tab (no border lines) */
