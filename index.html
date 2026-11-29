@@ -17956,6 +17956,16 @@ html body,html body .soc.p2,html body .soc.p2.q2{background:#0a0908!important}
 /* r242 one flat black from edge to edge: no tinted band down the sides */
 html,html body{background:#0a0908!important}
 html body::before,html body::after{display:none!important}
+
+/* r248 header: photo + balance + Deposit + bell */
+#hd-bal,#hd-dep{display:none}
+html.hd-w header .hd #hd-bal{display:block;order:2;flex:1;min-width:0;font-size:28px;line-height:1;letter-spacing:-.5px;color:#f4efe6;margin-left:10px;white-space:nowrap}
+html.hd-w header .hd #hd-bal b{font-weight:700}
+html.hd-w header .hd #hd-dep{display:inline-flex;order:3;align-items:center;height:38px;padding:0 16px;margin:0 8px;border:0;border-radius:12px;background:#f1ebdf;color:#0a0908;font:700 15px Inter,system-ui,sans-serif}
+html.hd-w header .hd .profile-wrap,html.hd-w header .hd .sp,html.hd-w header .hd .chip,html.hd-w header .hd .hd-create,html.hd-w header .hd .hd-search{display:none!important}
+html.hd-w header .hd>.pop-wrap:has(#wbtn){order:1}
+html.hd-w header .hd>.pop-wrap:has(#bellbtn){order:4}
+html:not(.hd-w) header .hd .profile-wrap,html:not(.hd-w) header .hd .chip{display:none!important}
 </style>
 <style id="saturn-r174-stocks-css">
 /* r174 Stocks tab (no border lines) */
@@ -20605,6 +20615,15 @@ setInterval(collect,20000);
 try{const S0=SocialData.searchProfiles;SocialData.searchProfiles=async function(q){let r;try{r=await S0.call(this,q)}catch(e){r={st:'unavailable'}}
  const loc=match(q);if(!loc.length)return r;const base=r&&r.st==='ok'&&Array.isArray(r.items)?r.items:[],have=new Set(base.map(p=>p.wallet));return{st:'ok',items:base.concat(loc.filter(p=>!have.has(p.wallet)))}}}catch(e){}
 })();
+/* r248 header like pump.fun: your photo, your balance, Deposit, bell (no logo, no SOL price) */
+(function(){const fmt=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});let last=0;
+function mount(){const hd=document.querySelector('header .hd');if(!hd||document.getElementById('hd-bal'))return;
+ const b=document.createElement('div');b.id='hd-bal';b.innerHTML='<b></b>';const d=document.createElement('button');d.type='button';d.id='hd-dep';d.textContent='Deposit';
+ d.addEventListener('click',()=>{try{wxOpen('deposit')}catch(e){}});const sp=hd.querySelector('.sp');(sp||hd.firstChild).after(b);b.after(d)}
+function tick(){try{mount();const w=typeof WalletService!=='undefined'&&WalletService.address;document.documentElement.classList.toggle('hd-w',!!w);const el=document.querySelector('#hd-bal b');if(!el||!w)return;
+ const T=pfTotals(),v=T.total!=null?T.total:T.solUsd;el.textContent=v!=null&&isFinite(v)?fmt(v):'…';
+ if(Date.now()-last>30000&&!document.hidden){last=Date.now();try{refreshSolBalance()}catch(e){}}}catch(e){}}
+setInterval(tick,1500);setTimeout(tick,300)})();
 const ACTS=['Open Long','Add Long','Reduce Long','Close Long','Open Short','Add Short','Reduce Short','Close Short','Long > Short','Short > Long'];
 const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 function roomOf(id){let h=2166136261;const t='pulse:'+id;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}let o='';for(let i=0;i<44;i++){h=(Math.imul(h,1103515245)+12345)>>>0;o+=B58[(h>>>8)%58]}return o}
