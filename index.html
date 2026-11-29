@@ -20942,7 +20942,8 @@ function actBadge(x){
  if(x.kind==='perp'){const a=x.act||'',m=/^(Open|Add|Reduce|Close) (Long|Short)$/.exec(a),fl=/^(Long|Short) > (Long|Short)$/.exec(a);
   if(fl)return`<span class="q2-vb">flipped</span><i class="q2-bd ${fl[2]==='Long'?'b':'s'}">${x.lev?x.lev+'x ':''}${fl[1]} → ${fl[2]}</i>`;
   if(m){const vb={Open:'opened',Add:'added',Reduce:'reduced',Close:'closed'}[m[1]];return`<span class="q2-vb">${vb}</span><i class="q2-bd ${m[2]==='Long'?'b':'s'}">${x.lev?x.lev+'x ':''}${m[2]}</i>`}
-  return''}
+  /* r290 a fill whose position change is not known yet: say what it verifiably is (a buy or a sell), never leave the tag blank */
+  return`<i class="q2-bd ${x.side==='buy'?'b':'s'}">${x.lev?x.lev+'x ':''}${x.side==='buy'?'Buy':'Sell'}</i>`}
  return`<i class="q2-bd ${x.side==='buy'?'b':'s'}">${x.side==='buy'?'Buy':'Sell'}</i>`}
 function actIcon(x){if(x.kind==='predict'&&x.icon)return`<img src="${e(x.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'q2-ic q2p',textContent:'%'}))">`;
  if(x.kind==='predict')return'<span class="q2-ic q2p">%</span>';const s=String(x.sym||'?');return`<span class="q2-ic${x.kind==='stock'?' q2sq':''}" style="background:hsl(${hue(s)},70%,62%)">${e(s[0]||'?')}</span>`}
