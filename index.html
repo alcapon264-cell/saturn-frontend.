@@ -3402,6 +3402,28 @@ html body #ts-root .rc .fd-qs svg rect{rx:12px}
 html body #ts-root .rc .rc-st .ts-msg:not(.bad)::before{background:#f1ebdf;opacity:.6;animation:none}
 html body #ts-root .rc .fd-act .ts-cta{background:#f1ebdf;color:#0a0908;border-radius:14px;min-height:54px}
 html body #ts-root .rc .fd-sh{background:#141416;color:#f1ebdf;border-radius:14px;width:54px;height:54px}
+/* r270 home Deposit window matches the new deposit design */
+html body #wx .km-c.wxd{display:flex;flex-direction:column;gap:0!important;padding-bottom:0!important}
+html body #wx .km-c.wxd .wxd-top{display:flex;justify-content:space-between;align-items:center}
+html body #wx .km-c.wxd .wxd-bk,html body #wx .km-c.wxd .wxd-rf{appearance:none;border:0;background:#141416;color:#f1ebdf;border-radius:12px;height:40px;font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
+html body #wx .km-c.wxd .wxd-bk{width:40px;font-size:22px;line-height:1}
+html body #wx .km-c.wxd .wxd-rf{padding:0 14px}
+html body #wx .km-c.wxd h3{font:400 34px/1.05 Georgia,serif;letter-spacing:-.01em;margin:16px 0 0}
+html body #wx .km-c.wxd .wxd-sub{color:#9a948a;font-size:14px;margin-top:4px}
+html body #wx .km-c.wxd .wxd-card{background:#141416;border-radius:22px;padding:18px;margin-top:16px}
+html body #wx .km-c.wxd .wx-qr{background:none!important;padding:0!important;border-radius:0!important;width:clamp(150px,min(52vw,26dvh),200px);margin:0 auto!important}
+html body #wx .km-c.wxd .wx-qr svg{width:100%;height:auto;display:block}
+html body #wx .km-c.wxd .wx-addr{margin-top:16px;background:#1b1b1e!important;border-radius:12px!important;padding:12px 14px!important;text-align:center;box-shadow:none!important;font-size:13.5px!important}
+html body #wx .km-c.wxd .wxd-chips{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+html body #wx .km-c.wxd .wxd-chips em{font-style:normal;background:#1b1b1e;border-radius:10px;padding:6px 10px;font-size:13px;color:#9a948a}
+html body #wx .km-c.wxd .wxd-w{margin-top:12px;color:#7d786f;font-size:12.5px;line-height:1.4;text-align:center}
+html body #wx .km-c.wxd .wxd-st{margin-top:12px;text-align:center;color:#9a948a;font-size:14px}
+html body #wx .km-c.wxd .wxd-bal{text-align:center;color:#7d786f;font-size:13px;margin-top:6px}
+html body #wx .km-c.wxd .wxd-bal b{color:#f1ebdf;font-weight:500}
+html body #wx .km-c.wxd .wxd-bar{position:sticky;bottom:0;display:flex;gap:10px;margin-top:auto;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(10,9,8,0),#0a0908 30%)}
+html body #wx .km-c.wxd .wxd-bar .btn{height:54px;border-radius:14px!important;font-size:17px!important;font-weight:600!important}
+html body #wx .km-c.wxd .wxd-bar .btn.pri{flex:1}
+html body #wx .km-c.wxd .wxd-bar .wxd-done{width:84px;background:#141416!important;color:#f1ebdf!important}
 </style></head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -7070,17 +7092,23 @@ function wxClose(){clearInterval(WX.poll);WX.poll=null;WX.mode=null;WX.addr=null
 function wxGuard(){if(WX.mode&&WalletService.address!==WX.addr){wxClose();toast('The connected wallet changed, so the window was closed.')}}
 function wxEl(){return document.getElementById('wx')}
 function wxSolscanLink(sig){return'<a href="'+SOLSCAN_TX(sig)+'" target="_blank" rel="noopener noreferrer">View on Solscan ↗</a>'}
+function wxDotQr(a){let q;try{q=QR.matrix(a)}catch(e){return ''}
+ const N=q.length,c=10,lo=Math.floor(N/2)-2,hi=lo+4;let d='';const fin=(x,y)=>(x<8&&y<8)||(x>=N-8&&y<8)||(x<8&&y>=N-8);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!q[y][x]||fin(x,y))continue;if(x>=lo&&x<=hi&&y>=lo&&y<=hi)continue;d+='<circle cx="'+(x*c+c/2)+'" cy="'+(y*c+c/2)+'" r="'+c*.45+'"/>'}
+ const fp=(ox,oy)=>'<rect x="'+(ox+.5)*c+'" y="'+(oy+.5)*c+'" width="'+6*c+'" height="'+6*c+'" rx="'+1.2*c+'" fill="none" stroke="#f1ebdf" stroke-width="'+c+'"/><rect x="'+(ox+2)*c+'" y="'+(oy+2)*c+'" width="'+3*c+'" height="'+3*c+'" rx="'+.6*c+'" fill="#f1ebdf"/>';
+ const m=Math.floor(N/2)*c-c*2+c/2;
+ return '<svg viewBox="0 0 '+N*c+' '+N*c+'" width="100%" height="100%" role="img" aria-label="QR code of your wallet address"><g fill="#f1ebdf">'+d+'</g>'+fp(0,0)+fp(N-7,0)+fp(0,N-7)+'<rect x="'+(lo*c)+'" y="'+(lo*c)+'" width="'+5*c+'" height="'+5*c+'" rx="'+1.4*c+'" fill="#f1ebdf"/><circle cx="'+(lo+2.5)*c+'" cy="'+(lo+2.5)*c+'" r="'+1.3*c+'" fill="#141416"/></svg>'}
 function wxRender(){const m=wxEl();if(!m)return;m.classList.remove('wxs');m.classList.remove('wdp-on');
  if(!WalletService.address||WalletService.address!==WX.addr){wxClose();toast('The connected wallet changed, so the window was closed.');return}
  const a=WX.addr,lab=esc(wxLabel());
  if(WX.mode==='deposit'){const balTxt=WX.bal==null?'…':fmtL(WX.bal)+' SOL',st=WX.dep;
-  m.innerHTML='<div class="km-c"><h3>Deposit SOL</h3><div class="note" style="text-align:left">Network: <b>Solana mainnet</b> · Wallet: <b>'+lab+'</b></div>'
-   +'<div class="wx-qr">'+QR.svg(a,176)+'</div><code class="wx-addr" id="wx-addr">'+esc(a)+'</code>'
-   +'<div class="btns"><button type="button" class="btn" data-act="copy" data-v="'+esc(a)+'">Copy address</button><button type="button" class="btn" data-act="wxrefresh">Refresh balance</button></div>'
-   +'<div class="est"><span>On-chain balance</span><b id="wx-bal">'+esc(balTxt)+'</b></div>'
-   +'<div class="note wx-st" id="wx-st" aria-live="polite" style="text-align:left">'+(st.st==='pending'?'⏳ Incoming transfer detected (+'+fmtL(st.delta)+' SOL) — waiting for confirmation…':st.st==='confirmed'?'✓ Confirmed: your SOL balance increased by '+fmtL(st.delta)+' SOL.'+(st.sig?' '+wxSolscanLink(st.sig)+' <span class="mu">(latest transaction on this address)</span>':''):'Watching for deposits while this window is open.')+'</div>'
-   +'<div class="km-warn">Send only <b>SOL</b> (or tokens on the <b>Solana</b> network) to this address. Funds sent on another network, or to the wrong address, can be lost permanently.</div>'
-   +'<div class="btns"><button type="button" class="btn pri" data-act="wxclose" style="grid-column:1/-1">Done</button></div></div>';return}
+  const wq=wxDotQr(a);
+  m.innerHTML='<div class="km-c wxd"><div class="wxd-top"><button type="button" class="wxd-bk" data-act="wxclose" aria-label="Back">\u2039</button><button type="button" class="wxd-rf" data-act="wxrefresh">Refresh balance</button></div><h3>Deposit</h3><div class="wxd-sub">Solana network only</div>'
+   +'<div class="wxd-card"><div class="wx-qr">'+(wq||QR.svg(a,176))+'</div><code class="wx-addr" id="wx-addr">'+esc(a.slice(0,Math.ceil(a.length/2)))+'<br>'+esc(a.slice(Math.ceil(a.length/2)))+'</code><div class="wxd-chips"><em>SOL + SPL tokens</em><em>'+lab+'</em></div></div>'
+   +'<div class="wxd-w">Send only SOL or tokens on the Solana network to this address. Funds sent on another network can be lost permanently.</div>'
+   +'<div class="wxd-st note wx-st" id="wx-st" aria-live="polite">'+(st.st==='pending'?'\u23f3 Incoming transfer detected (+'+fmtL(st.delta)+' SOL) \u2014 waiting for confirmation\u2026':st.st==='confirmed'?'\u2713 Confirmed: your SOL balance increased by '+fmtL(st.delta)+' SOL.'+(st.sig?' '+wxSolscanLink(st.sig):''):'Waiting for your deposit')+'</div>'
+   +'<div class="wxd-bal">Balance <b id="wx-bal">'+esc(balTxt)+'</b></div>'
+   +'<div class="wxd-bar"><button type="button" class="btn pri" data-act="copy" data-v="'+esc(a)+'">Copy address</button><button type="button" class="btn wxd-done" data-act="wxclose">Done</button></div></div>';return}
  if(WX.mode==='withdraw'){const w=WX.wd,balTxt=WX.bal==null?'…':fmtL(WX.bal)+' SOL';if(w.step==='form'){wdForm(m,w);return}if(w.rv&&w.rv.evm){wdEvmRender(m,w);return}
   if(w.step==='form'){m.innerHTML='<div class="km-c"><h3>Withdraw SOL</h3><div class="note" style="text-align:left">From <b>'+lab+'</b> · <code>'+esc(short(a))+'</code> · Solana mainnet</div>'
    +'<label class="fl" for="wx-to">Recipient address</label><input class="in" id="wx-to" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Solana address" value="'+esc(w.to)+'">'
