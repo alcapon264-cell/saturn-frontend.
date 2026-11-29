@@ -17919,6 +17919,9 @@ html body .soc.p2.q2 #soc-feed .sf-i.q2r{box-shadow:inset 0 -1px 0 rgba(241,235,
 /* r237 solid black: no coloured glow behind the feed */
 html body .soc.p2::before{display:none!important}
 html body,html body .soc.p2,html body .soc.p2.q2{background:#0a0908!important}
+
+#soc-feed{padding-bottom:calc(170px + env(safe-area-inset-bottom))!important}   /* the last row stays reachable above the fixed navigation */
+.q2r .q2-l2 .q2-ti,.q2r .q2-l2>b{cursor:pointer}
 </style>
 <style id="saturn-r174-stocks-css">
 /* r174 Stocks tab (no border lines) */
@@ -20470,6 +20473,8 @@ const fOn=()=>FL.a!=='all'||!FL.tr||!FL.cl||!FL.ms;
 const KA={perp:'perps',stock:'stocks',predict:'predict'};
 function pass(x){if(x.kind){if(FL.a!=='all'&&FL.a!==KA[x.kind])return false;const cl=!!(x.dir&&/^Close/.test(x.dir));return cl?!!FL.cl:!!FL.tr}
  if(FL.a!=='all'&&FL.a!=='token')return false;if(P2.keep&&!P2.keep(x))return false;
+ if(!x.ms){const u=usdOf(x);if(!(u>=500))return false;   /* r240 policy: an ordinary buy or sell is meaningful only from $500 */
+  const P=pl(x);if(!(P&&P.usd!=null&&isFinite(P.usd)&&!P.stale))return false}   /* and it shows its P&L: no figure, no row */
  if(x.side==='sell')return!!FL.cl;   /* r226: a real sell is shown even when its cost basis is unknown (PnL stays blank, never invented) */
  if(FL.tr)return true;return!!(FL.ms&&mile(pl(x)))}
 
@@ -20541,7 +20546,7 @@ window.socItem=function(tr){TR.set(tr.signature,tr);if(tr.kind)return actRow(tr)
 const PF=window.socPaintFeed;window.socPaintFeed=function(){const T=SOC.tab==='global'?SOC.g:SOC.f,all=T&&T.items;SOC.filt='bigall';
  if(!T||!Array.isArray(all))return PF.apply(this,arguments);
  const merged=SOC.tab==='global'&&ACT.size?all.concat([...ACT.values()]).sort((a,b)=>(b.time||0)-(a.time||0)):all;
- const fl=merged.filter(pass);let r;T.items=fl;try{r=PF.apply(this,arguments)}finally{T.items=all}
+ const seen=new Set(),fl=merged.filter(pass).filter(x=>{const w=x.kind?x.who:x.wallet;if(!w)return true;if(seen.has(w))return false;seen.add(w);return true});let r;   /* r240: one row per trader at a time */T.items=fl;try{r=PF.apply(this,arguments)}finally{T.items=all}
  try{const el=document.getElementById('soc-feed');if(el&&!fl.length&&(T.st==='ok')&&!(SOC.tab==='following'&&!SOC.fw.length)){
   const other=FL.a==='perps'?'Perps':FL.a==='predict'?'Prediction':FL.a==='stocks'?'Stock':'';
   const msg=other?['No '+other.toLowerCase()+' trades yet','Big '+other.toLowerCase()+' trades show here as they happen.']:merged.length?['Nothing matches these filters','Turn a filter back on to see more activity.']:null;
@@ -20554,7 +20559,7 @@ const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 function roomOf(id){let h=2166136261;const t='pulse:'+id;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}let o='';for(let i=0;i<44;i++){h=(Math.imul(h,1103515245)+12345)>>>0;o+=B58[(h>>>8)%58]}return o}
 function actIt(a,got){if(!a||typeof a.id!=='string'||!['perp','stock','predict'].includes(a.kind)||!(a.at>0)||!(a.usd>0))return null;
  if(a.kind==='perp'&&!ACTS.includes(a.act))return null;   /* r231: a perp row only exists with its verified position action (never inferred from Buy/Sell) */
-  const sig='x'+a.id.replace(/[^A-Za-z0-9_]/g,'').slice(0,90);  const it={signature:sig,kind:a.kind,time:Math.floor(a.at/1000),side:a.side==='sell'?'sell':'buy',who:String(a.who||''),name:typeof a.name==='string'?a.name.slice(0,30):null,sym:String(a.sym||'').slice(0,24),title:typeof a.title==='string'?a.title.slice(0,120):'',
+  const sig='x'+a.id.replace(/[^A-Za-z0-9_]/g,'').slice(0,90);  const it={signature:sig,kind:a.kind,time:Math.floor(a.at/1000),side:a.side==='sell'?'sell':'buy',who:String(a.who||''),name:typeof a.name==='string'?a.name.slice(0,30):null,sym:String(a.sym||'').slice(0,24),title:typeof a.title==='string'?a.title.slice(0,120):'',slug:typeof a.slug==='string'&&/^[A-Za-z0-9._-]{1,200}$/.test(a.slug)?a.slug:null,
    icon:typeof a.icon==='string'&&/^https:\/\//.test(a.icon)?a.icon:null,usd:Number(a.usd),px:Number(a.px),sz:Number(a.sz),lev:a.lev>0?Math.round(a.lev):null,dir:typeof a.dir==='string'&&/^(Open|Close) (Long|Short)$/.test(a.dir)?a.dir:null,act:ACTS.includes(a.act)?a.act:null,
    room:typeof a.room==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,88}$/.test(a.room)?a.room:roomOf(a.id),pnl:a.pnl&&isFinite(Number(a.pnl.usd))?{kind:['realized','unrealized','mark'].includes(a.pnl.kind)?a.pnl.kind:'mark',usd:Number(a.pnl.usd),pct:a.pnl.pct==null?null:Number(a.pnl.pct),now:Number(a.pnl.now)||null,at:Number(a.pnl.at)||got}:null,got,mint:''};
  return it}
@@ -20754,6 +20759,15 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest||!pf)
  const k=b.dataset.q2pf;if(k==='x'){closePf();return}if(k==='r'){pf._load();return}
  if(k==='o'||k==='c')pf._tab=k==='o'?'open':'closed';if(b.dataset.q2pff)pf._flt=b.dataset.q2pff;
  if(pf._r)pf.querySelector('.q2-pfb').innerHTML=pfBody(pf._x,pf._r,pf._tab,pf._flt)},true);
+
+/* r240: where a traded asset lives in Saturn */
+let STKC=null;
+async function openAsset(x){
+ if(!x.kind){if(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x.mint||''))location.hash='#/token/'+x.mint;return}
+ if(x.kind==='perp'){location.hash='#/perps/trade/'+encodeURIComponent(String(x.sym||'').toUpperCase()+'-PERP');return}
+ if(x.kind==='predict'){location.hash=x.slug?'#/predict/e/'+encodeURIComponent(x.slug):'#/predict';return}
+ if(x.kind==='stock'){let m=null;try{if(!STKC){const r=await fetch(PAPI+'/v1/stocks',{headers:{accept:'application/json'}});if(r.ok){const j=await r.json();STKC=new Map((j&&j.stocks||[]).filter(s=>s&&s.ticker&&/^Xs[1-9A-HJ-NP-Za-km-z]{30,42}$/.test(s.mint)).map(s=>[String(s.ticker).toUpperCase(),s.mint]))}}m=STKC&&STKC.get(String(x.sym||'').toUpperCase())}catch(z){}
+  location.hash=m?'#/token/'+m:'#/stocks'}}
 /* ================= events ================= */
 document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;
  const pb=t.closest('[data-q2pl]');if(pb){ev.preventDefault();ev.stopPropagation();openCard(pb.dataset.q2pl);return}
@@ -20776,6 +20790,8 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)retur
  /* a name or picture opens that trader's profile first */
  {const wk=t.closest('#soc-feed .q2r[data-p2] .q2-av,#soc-feed .q2r[data-p2] .q2-nm,.q2-td .q2-sum .q2-av,.q2-td .q2-sum .q2-nm');if(wk){const rr=wk.closest('.q2r[data-p2]'),tx=rr&&TR.get(rr.dataset.p2);if(tx&&tx.kind){ev.preventDefault();ev.stopPropagation();openPf(tx);return}}}
  const wh=t.closest('#soc-feed .q2r[data-p2] .q2-av,#soc-feed .q2r[data-p2] .q2-nm');if(wh){const rr=wh.closest('.q2r[data-p2]'),tx=rr&&TR.get(rr.dataset.p2);if(tx&&!tx.kind&&typeof tx.wallet==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(tx.wallet)){ev.preventDefault();ev.stopPropagation();location.hash='#/u/'+tx.wallet;return}}
+ /* r240 the coin itself (picture or symbol) opens its page: token, perp, stock or prediction */
+ {const as=t.closest('#soc-feed .q2r[data-p2] .q2-l2 .q2-ti,#soc-feed .q2r[data-p2] .q2-l2>b');if(as){const rr=as.closest('.q2r[data-p2]'),tx=rr&&TR.get(rr.dataset.p2);if(tx){ev.preventDefault();ev.stopPropagation();openAsset(tx);return}}}
  /* a row opens its Trade screen (the P&L amount and links keep their own actions) */
  const r=t.closest('#soc-feed .q2r[data-p2]');if(r&&!t.closest('a,button,input,textarea')){ev.preventDefault();ev.stopPropagation();openTd(r.dataset.p2)}},true);
 document.addEventListener('change',ev=>{const c=ev.target&&ev.target.closest&&ev.target.closest('[data-q2t]');if(c&&FD)FD[c.dataset.q2t]=!!c.checked});
