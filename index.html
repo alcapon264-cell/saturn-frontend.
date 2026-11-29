@@ -17915,6 +17915,10 @@ html body nav.rn .rn-pill,html body nav.rn .rn-s{border-color:transparent!import
 html body .soc.p2.q2 #soc-feed .sf-i.q2r{box-shadow:inset 0 -1px 0 rgba(241,235,223,.08)!important}
 .q2-td [data-q2pn]{display:none}   /* the mockup's Trade screen goes straight from the trade to the replies; the profit tap opens the P&L card */
 .q2r .q2-vb{color:#8f887c;font-weight:500;font-size:15px}
+
+/* r237 solid black: no coloured glow behind the feed */
+html body .soc.p2::before{display:none!important}
+html body,html body .soc.p2,html body .soc.p2.q2{background:#0a0908!important}
 </style>
 <style id="saturn-r174-stocks-css">
 /* r174 Stocks tab (no border lines) */
@@ -20472,7 +20476,7 @@ function pass(x){if(x.kind){if(FL.a!=='all'&&FL.a!==KA[x.kind])return false;cons
 /* ---- page shell: Everyone / Following + filter button ---- */
 const SVGF='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M7 12h10M10 17.5h4"/></svg>';
 const SVGC='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5c4.4 0 8 3 8 6.8s-3.6 6.8-8 6.8c-1 0-2-.15-2.9-.45L4.5 19l1.3-3.6C4.7 14.2 4 12.8 4 11.3 4 7.5 7.6 4.5 12 4.5Z"/></svg>';
-const cnH=n=>!n?'':`<i class="q2-cn" role="button" aria-label="${n?n+' comment'+(n===1?'':'s'):'Comments'}">${SVGC}${n?`<span>${n}</span>`:''}</i>`;
+const cnH=n=>`<i class="q2-cn${n?'':' z'}" role="button" aria-label="${n?n+' comment'+(n===1?'':'s'):'Comments'}">${SVGC}${n?`<span>${n}</span>`:''}</i>`;
 const SP=window.SocialPage;window.SocialPage=function(){SOC.filt='bigall';let h=SP.apply(this,arguments);try{
  h=h.replace('<div class="soc rf-soc p2">','<div class="soc rf-soc p2 q2">');
  h=h.replace(/<div class="rf-flt">[\s\S]*?<\/div>(?=<div id="soc-feed")/,'');
@@ -20549,8 +20553,7 @@ const ACTS=['Open Long','Add Long','Reduce Long','Close Long','Open Short','Add 
 const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 function roomOf(id){let h=2166136261;const t='pulse:'+id;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}let o='';for(let i=0;i<44;i++){h=(Math.imul(h,1103515245)+12345)>>>0;o+=B58[(h>>>8)%58]}return o}
 function actIt(a,got){if(!a||typeof a.id!=='string'||!['perp','stock','predict'].includes(a.kind)||!(a.at>0)||!(a.usd>0))return null;
- if(a.kind==='perp'&&!ACTS.includes(a.act))return null;
- if(!(a.pnl&&isFinite(Number(a.pnl.usd))))return null;   /* r235: a perp, stock or prediction row exists only with a verified P&L: no "No P&L" rows */   /* r231: a perp row only exists with its verified position action (never inferred from Buy/Sell) */
+ if(a.kind==='perp'&&!ACTS.includes(a.act))return null;   /* r231: a perp row only exists with its verified position action (never inferred from Buy/Sell) */
   const sig='x'+a.id.replace(/[^A-Za-z0-9_]/g,'').slice(0,90);  const it={signature:sig,kind:a.kind,time:Math.floor(a.at/1000),side:a.side==='sell'?'sell':'buy',who:String(a.who||''),name:typeof a.name==='string'?a.name.slice(0,30):null,sym:String(a.sym||'').slice(0,24),title:typeof a.title==='string'?a.title.slice(0,120):'',
    icon:typeof a.icon==='string'&&/^https:\/\//.test(a.icon)?a.icon:null,usd:Number(a.usd),px:Number(a.px),sz:Number(a.sz),lev:a.lev>0?Math.round(a.lev):null,dir:typeof a.dir==='string'&&/^(Open|Close) (Long|Short)$/.test(a.dir)?a.dir:null,act:ACTS.includes(a.act)?a.act:null,
    room:typeof a.room==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,88}$/.test(a.room)?a.room:roomOf(a.id),pnl:a.pnl&&isFinite(Number(a.pnl.usd))?{kind:['realized','unrealized','mark'].includes(a.pnl.kind)?a.pnl.kind:'mark',usd:Number(a.pnl.usd),pct:a.pnl.pct==null?null:Number(a.pnl.pct),now:Number(a.pnl.now)||null,at:Number(a.pnl.at)||got}:null,got,mint:''};
