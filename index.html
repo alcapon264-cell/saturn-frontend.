@@ -19277,7 +19277,7 @@ let CTX=null;
 const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>-40&&r.top<innerHeight+40};
 function countMc(b,from,to){const t0=performance.now(),D=900;const step=n=>{if(!b.isConnected)return;const k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3);b.textContent=money(from+(to-from)*e);if(k<1)requestAnimationFrame(step);else b.textContent=money(to)};requestAnimationFrame(step)}
 function animRows(g,before,same){const rows=[...g.querySelectorAll('.dcx.tk2')];
- if(1){rows.forEach(r=>{delete r.dataset.tk2Mc0;delete r.dataset.tk2Tag;r.classList.remove('tk2-fu','tk2-fd','tk2-lift','tk2-new')});return}/*r255 no row motion: no slide, flash or count-up*/
+ if(1){const rm0=RM();rows.forEach(r=>{const m0=r.dataset.tk2Mc0;delete r.dataset.tk2Mc0;delete r.dataset.tk2Tag;r.classList.remove('tk2-fu','tk2-fd','tk2-lift','tk2-new');if(same&&m0!=null&&!rm0&&vis(r)){const t=TOK.get(r.dataset.go),to=t&&fin(t.mc)?Number(t.mc):null,from=Number(m0);if(to!=null&&from>0&&to!==from){const bb=r.querySelector('.tk2-mc b');if(bb)countMc(bb,from,to)}}});return}/*r259 no slide or flash; the market-cap number still rolls to its new value*/
  if(!same){rows.forEach(r=>{delete r.dataset.tk2Mc0;delete r.dataset.tk2Tag});return}
  const rm=RM();let idx=0;
  for(const r of rows){const i=idx++,go=r.dataset.go,on=vis(r);
