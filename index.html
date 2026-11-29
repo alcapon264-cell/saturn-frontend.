@@ -20351,13 +20351,40 @@ window.socLoadProfile=async function(w,force){if(!SATURN_WALLET_ADDR.test(w))ret
  await Promise.allSettled([H,B,T])};
 setInterval(()=>{if(typeof S==='undefined'||S.view!=='profile-u'||document.hidden)return;let w='';try{w=decodeURIComponent((location.hash.match(/^#\/u\/([^/?#]+)/)||[])[1]||'')}catch(x){}
  const P=SOC.pf[w];if(!P||!Array.isArray(P.hold))return;socHoldingsCached(w,true).then(v=>{if(SOC.pf[w]===P){P.hold=v;socPaintProfile(w)}},()=>{})},20000);
+/* r293 Hyperliquid live feed: the browser listens to Hyperliquid's own public WebSocket for the address on screen, so balance, open positions and open P&L move in real time and still show when Saturn's server lookup fails. Read-only, no key. */
+const HLW={ws:null,w:'',st:{},at:0,rt:0,t:0,pt:0};window.__satHLLive=w=>HLW.w===w?HLW.at:0;
+const hlN=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
+const hlPos=(st,stock)=>{const out=[];for(const a of (st&&Array.isArray(st.assetPositions)?st.assetPositions:[])){const p=a&&a.position;if(!p)continue;const szi=hlN(p.szi),ep=hlN(p.entryPx);if(szi===null||!(ep>0)||szi===0)continue;
+  const fu=p.cumFunding?hlN(p.cumFunding.sinceOpen):null,up=hlN(p.unrealizedPnl),pv=hlN(p.positionValue),lv=p.leverage?hlN(p.leverage.value):null;
+  out.push({coin:String(p.coin).slice(0,24),sym:String(p.coin).replace(/^xyz:/,'').slice(0,24),stock,side:szi>0?'Long':'Short',size:Math.abs(szi),entryPx:ep,value:pv,lev:lv>0&&lv<=100?Math.round(lv):null,pnl:up===null?null:up-(fu||0),cost:Math.abs(szi)*ep,funding:fu||0})}return out};
+function hlMerge(w){const P=SOC.pf[w];if(!P||!Array.isArray(P.ex)||HLW.w!==w)return false;const m=HLW.st.main,x=HLW.st.xyz;if(!m&&!x)return false;
+ const ps=[...(m?hlPos(m,false):[]),...(x?hlPos(x,true):[])],av=m&&m.marginSummary?hlN(m.marginSummary.accountValue):null,avx=x&&x.marginSummary?hlN(x.marginSummary.accountValue):null;
+ let h=P.ex.find(o=>o&&o.venue==='hyperliquid');if(!h){h={ok:true,venue:'hyperliquid',addr:w,stats:null};P.ex.unshift(h)}
+ h.balance=av===null&&avx===null?null:(av||0)+(avx||0);h.positions=ps;h.openPnl=ps.length&&ps.every(p=>p.pnl!==null)?ps.reduce((a,p)=>a+p.pnl,0):null;h.live=HLW.at;
+ if(!Array.isArray(P.exHas))P.exHas=[];if(!P.exHas.includes(h)&&(ps.length||h.balance>0||(h.stats&&h.stats.trades>0)))P.exHas.push(h);
+ if(P.exHas.includes(h)&&!/Hyperliquid/.test(P.exLabel||''))P.exLabel=P.exHas.some(o=>o.venue==='polymarket')?'Hyperliquid · Polymarket':'Hyperliquid';
+ P.te=false;return true}
+function hlStop(){clearTimeout(HLW.rt);clearInterval(HLW.pt);const w=HLW.ws;HLW.ws=null;if(w){w.onclose=w.onerror=w.onmessage=w.onopen=null;try{w.close()}catch(x){}}}
+function hlOpen(w){hlStop();HLW.w=w;HLW.st={};HLW.at=0;let ws;try{ws=new WebSocket('wss://api.hyperliquid.xyz/ws')}catch(x){return}HLW.ws=ws;
+ ws.onopen=()=>{if(HLW.ws!==ws)return;[{type:'webData2',user:w},{type:'clearinghouseState',user:w,dex:'xyz'}].forEach(sub=>{try{ws.send(JSON.stringify({method:'subscribe',subscription:sub}))}catch(x){}});clearInterval(HLW.pt);HLW.pt=setInterval(()=>{try{ws.readyState===1&&ws.send('{"method":"ping"}')}catch(x){}},30000)};
+ ws.onmessage=ev=>{if(HLW.ws!==ws||typeof ev.data!=='string'||ev.data.length>400000)return;let j;try{j=JSON.parse(ev.data)}catch(x){return}const d=j&&j.data;if(!d||typeof d!=='object')return;
+  if(String(d.user||'').toLowerCase()!==w.toLowerCase())return;const c=d.clearinghouseState;if(!c||typeof c!=='object')return;
+  if(j.channel==='webData2')HLW.st.main=c;else if(j.channel==='clearinghouseState'&&d.dex==='xyz')HLW.st.xyz=c;else return;
+  HLW.at=Date.now();if(!HLW.t)HLW.t=setTimeout(()=>{HLW.t=0;try{if(hlMerge(w)&&typeof S!=='undefined'&&S.view==='profile-u')socPaintProfile(w)}catch(x){}},400)};
+ ws.onclose=ws.onerror=()=>{if(HLW.ws!==ws)return;HLW.ws=null;clearInterval(HLW.pt);HLW.rt=setTimeout(()=>{if(HLW.w===w&&!HLW.ws)hlOpen(w)},3000)}}
+setInterval(()=>{let w='';if(typeof S!=='undefined'&&S.view==='profile-u'){try{w=decodeURIComponent((location.hash.match(/^#\/u\/([^/?#]+)/)||[])[1]||'')}catch(x){}}
+ if(!/^0x[0-9a-fA-F]{40}$/.test(w)||document.hidden){if(HLW.ws||HLW.w){hlStop();HLW.w='';HLW.st={}}return}
+ if(HLW.w!==w||(!HLW.ws&&!HLW.rt))hlOpen(w);
+ try{if(HLW.st.main||HLW.st.xyz){if(hlMerge(w)&&Date.now()-HLW.at<60000)socPaintProfile(w)}}catch(x){}},2000);
 /* r292 live trader page: balance and open positions keep moving while you look at them (every 8 s: 0x traders re-read the exchange, Solana wallets re-read SOL and refresh token prices) */
 let LIVEBUSY=0;setInterval(async()=>{if(LIVEBUSY||typeof S==='undefined'||S.view!=='profile-u'||document.hidden)return;let w='';try{w=decodeURIComponent((location.hash.match(/^#\/u\/([^/?#]+)/)||[])[1]||'')}catch(x){}
  const P=w&&SOC.pf[w];if(!P)return;LIVEBUSY=1;try{
   if(/^0x[0-9a-fA-F]{40}$/.test(w)){if(!Array.isArray(P.ex))return;
    const get=v=>fetch('https://saturn-perps-staging.onrender.com/v1/pulse/trader?addr='+encodeURIComponent(w)+'&venue='+v,{headers:{accept:'application/json'},cache:'no-store',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).catch(()=>null);
    const [a,b]=await Promise.all([get('hl'),get('pm')]);if(SOC.pf[w]!==P)return;const ok=x=>x&&x.ok===true,has=x=>ok(x)&&((x.positions&&x.positions.length)||(x.stats&&x.stats.trades>0)||(x.balance>0));
-   const ex=[a,b].filter(ok);if(!ex.length)return;P.ex=ex;P.exHas=[a,b].filter(has);socPaintProfile(w)}
+   let ex=[a,b].filter(ok),exh=[a,b].filter(has);const live=window.__satHLLive&&Date.now()-window.__satHLLive(w)<20000,cur=P.ex.find(o=>o&&o.venue==='hyperliquid');
+   if(live&&cur){if(ok(a)&&a.stats)cur.stats=a.stats;ex=ex.filter(o=>o.venue!=='hyperliquid');ex.unshift(cur);exh=exh.filter(o=>o.venue!=='hyperliquid');if(P.exHas&&P.exHas.includes(cur))exh.unshift(cur)}
+   if(!ex.length)return;P.ex=ex;P.exHas=exh;socPaintProfile(w)}
   else{const jobs=[];
    if(P.sol!=null||P.se)jobs.push(socSolBalanceCached(w,true).then(v=>{if(v!=null&&SOC.pf[w]===P){P.sol=v;P.se=false}},()=>{}));
    const ms=typeof window.__tr3Mints==='function'?window.__tr3Mints():[];if(ms.length)jobs.push(fetchTokens(ms.slice(0,40),true).catch(()=>{}));
