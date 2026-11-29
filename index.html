@@ -7733,7 +7733,7 @@ const SChart={
  largeCut(){const r=[...CanvasSChart.trades.values()].filter(x=>x&&x.sig&&x.time>0&&x.pu>0&&x.sol>0).map(x=>x.sol).sort((a,b)=>b-a);return r.length>=5?r[Math.max(0,Math.ceil(r.length*.2)-1)]:null},
  tradeSet(){const all=[...CanvasSChart.trades.values()].filter(x=>x&&x.sig&&x.time>0&&x.pu>0);if(!all.length)return[];const mine=typeof WalletService!=='undefined'&&WalletService.address?WalletService.address:null;
   const ranked=all.filter(x=>x.sol>0).sort((a,b)=>b.sol-a.sol),cut=ranked.length>=5?ranked[Math.max(0,Math.ceil(ranked.length*.2)-1)].sol:(ranked.length?ranked[ranked.length-1].sol:null);
-  let f=all;if(this.tradeFilter==='mine')f=mine?all.filter(x=>x.wallet===mine):[];else if(this.tradeFilter==='large')f=cut!=null?all.filter(x=>x.sol!=null&&x.sol>=cut):[];
+  let f=all;if(this.tradeFilter==='mine')f=mine?all.filter(x=>x.wallet===mine):[];else if(this.tradeFilter==='large')f=cut!=null?all.filter(x=>x.sol!=null&&x.sol>=cut):[];else if(this.tradeFilter==='following'){const fw0=this.fw||new Set();f=all.filter(x=>fw0.has(x.wallet))}
   const fk=this.fw||new Set();return f.sort((a,b)=>a.time-b.time).filter((x,i,a)=>fk.has(x.wallet)||i>=a.length-150)},
  draw(){const g=this.g;if(!g||!this.cv||!(this.w>0&&this.h>0))return;const t=this.cur(),W=this.w,H=this.h,mob=innerWidth<720,{pts,vols,cands}=this.series(),live=$('#sc-live');this.pts=pts;if(this.hover&&!pts.includes(this.hover.pt))this.hover=null;g.clearRect(0,0,W,H);
   if(pts.length<2){this.geo=null;this.groups=[];if(live)live.hidden=true;this.showEmpty(t,pts.length);this.renderTradeFilter(0);this.status(t);this.header(t);return}
@@ -14863,7 +14863,7 @@ const LS='sat-v2-';
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(LS+k)||'null');return Object.assign({},d,v&&typeof v==='object'?v:{})}catch(e){return Object.assign({},d)}};
 const wr=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
 const DC={style:'classic',scale:'auto',theme:'saturn',volume:true,grid:true,crosshair:true,priceLine:true,ema:false,sma:false,rsi:false,macd:false,bb:false};
-const DO={you:true,following:true,top:false,dev:false,whales:true,callouts:false,markers:true,avatars:true,mine:false,avg:false,tpsl:false};
+const DO={you:true,following:true,top:false,dev:false,whales:true,callouts:false,markers:true,avatars:true,mine:false,avg:true,alerts:false,tpsl:false};
 /* honest support map: no data source exists in Saturn for these, so they are shown disabled and never drawn */
 const UNS={top:'No trader-ranking data',dev:'No creator-wallet data',callouts:'No callout data',tpsl:'No open-order data'};
 const V={c:rd('chart',DC),o:rd('ovl',DO),screen:'chart'};
@@ -14992,6 +14992,13 @@ SChart.draw=function(){
  /* ---- average entry (your real buys among the loaded trades) ---- */
  const mine=typeof WalletService!=='undefined'&&WalletService.address?WalletService.address:null;
  /* ---- trade dots removed (r84): trade data stays in CanvasSChart.trades / Activity; nothing is drawn or hit-tested for buy/sell dots ---- */
+ {const all=[...CanvasSChart.trades.values()].filter(x=>x&&x.sig&&x.time>0&&x.pu>0),cr='rgb(241,235,223)',inY=y=>y>=y0&&y<=yp,
+  tag=(txt,y,col)=>{g.save();g.font='700 '+(mob?10:11)+'px '+MONO;const w=g.measureText(txt).width+12;g.fillStyle='rgba(10,9,8,.92)';rr(x0+6,y-9,w,18,6);g.fill();g.strokeStyle=col;g.lineWidth=1;g.stroke();g.fillStyle=col;g.textAlign='left';g.textBaseline='middle';g.fillText(txt,x0+12,y+.5);g.restore()},
+  hline=(v,txt,col)=>{if(!(v>0))return;const y=toY(v);if(!inY(y))return;g.save();g.setLineDash([6,5]);g.lineWidth=1.2;g.strokeStyle=col;g.beginPath();g.moveTo(x0,Math.round(y)+.5);g.lineTo(x1,Math.round(y)+.5);g.stroke();g.restore();tag(txt,y,col)};
+ for(const x of set){const X=toX(x.time),Y=toY(x.pu*m);if(X<x0||X>x1||!inY(Y))continue;g.beginPath();g.arc(X,Y,2.6,0,6.2832);g.fillStyle=x.side==='buy'?P.up:P.dn;g.globalAlpha=.8;g.fill();g.globalAlpha=1}
+ if(O.whales){const cut2=this.largeCut();if(cut2!=null)for(const x of all){if(!(x.sol>=cut2)||x.time<tmin||x.time>tmax)continue;const X=toX(x.time),Y=toY(x.pu*m);if(X<x0||X>x1||!inY(Y))continue;g.beginPath();g.arc(X,Y,7,0,6.2832);g.lineWidth=1.6;g.strokeStyle=cr;g.stroke()}}
+ if(O.avg&&mine){let s1=0,s2=0;for(const x of all)if(x.wallet===mine&&x.side==='buy'&&x.sol>0){s1+=x.sol;s2+=x.sol/x.pu}if(s2>0)hline(s1/s2*m,'Your entry',cr)}
+ if(O.alerts){try{const a=SAlert.get();if(a&&a.target>0){const mc=this.mode==='mcap'&&this.sf();let v=null;if(a.metric==='mc'&&mc)v=a.target;else if(a.metric!=='mc'&&!mc)v=a.target;if(v!=null&&this.ccy==='sol'&&typeof SOLUSD==='number'&&SOLUSD>0)v=v/SOLUSD;hline(v,'Alert '+(a.dir==='up'?'≥':'≤')+' '+SAlert.fmt(a.target,a.metric),'#e8b95a')}}catch(e){}}}
  const fwS=this.fw||new Set(),groups=[];
  this.groups=groups;
  /* ---- crosshair + OHLC ---- */
@@ -15045,20 +15052,22 @@ const STY_SVG={
 const e2=s=>typeof esc==='function'?esc(s):String(s);
 const seg=(k,arr,cur)=>'<div class="sv2-seg" role="group">'+arr.map(([v,l,d,i])=>'<button type="button" data-v2="'+k+'" data-v="'+v+'" class="'+(cur===v?'on':'')+'" aria-pressed="'+(cur===v)+'" '+(d?'disabled':'')+'>'+(i?'<span class="sv2-si">'+ic(i,18)+'</span>':'')+'<span>'+l+'</span></button>').join('')+'</div>';
 const row=(grp,k,icon,label,sub,on,dis)=>'<button type="button" class="sv2-row'+(dis?' dis':'')+'" role="switch" aria-checked="'+(!!on&&!dis)+'" '+(dis?'aria-disabled="true" disabled ':'')+'data-v2="'+grp+'" data-k="'+k+'"><span class="sv2-ri">'+ic(icon,20)+'</span><span class="sv2-rl">'+label+(sub?'<small>'+sub+'</small>':'')+'</span><i class="sv2-sw"></i></button>';
-SChart.sheetHtml=function(){const t=this.cur(),C=V.c,O=V.o;
- const head='<div class="sv2-grip" data-grip="1"><i></i></div><div class="sv2-hd" data-grip="1"><span class="sv2-gi">'+ic(IC.gear,22)+'</span><h3>Chart</h3><button type="button" class="sv2-x" data-v2="close" aria-label="Close settings">'+ic(IC.x,20)+'</button></div>';
- const tfs=[['1s'],['5s'],['15s'],['1m'],['5m'],['15m'],['1h'],['4h'],['1D','1d']],ind=[['ema','EMA',IC.ema],['sma','SMA',IC.ema],['rsi','RSI',IC.ema],['macd','MACD',IC.macd],['bb','BB',IC.bb]],
-  sty=[['classic','Classic'],['depth','Area'],['hollow','Hollow'],['heikin','Heikin Ashi']];
- const body='<div class="sv2-body" data-scr="chart"><div class="sv2-top"><span></span><button type="button" class="sv2-rst" data-v2="resetc">'+ic(IC.rst,16)+'Reset chart</button></div>'
-  +'<h4>Chart Type</h4>'+seg('type',[['candle','Candlestick',0,IC.candle],['line','Line',0,IC.line]],this.type).replace('sv2-seg','sv2-seg big')
-  +'<h4>Time Interval</h4><div class="sv2-tf" role="group">'+tfs.map(([v,l])=>'<button type="button" data-v2="tf" data-v="'+v+'" class="'+(this.tf===v?'on':'')+'" aria-pressed="'+(this.tf===v)+'">'+(l||v)+'</button>').join('')+'</div>'
-  +'<h4>Display</h4><div class="sv2-grid2">'+row('tog','volume',IC.vol,'Volume','',C.volume)+row('tog','grid',IC.grid,'Grid','',C.grid)+row('tog','crosshair',IC.cross,'Crosshair','',C.crosshair)+row('tog','priceLine',IC.price,'Price line','',C.priceLine)+'</div>'
-  +'<h4>Indicators</h4><div class="sv2-chips" role="group">'+ind.map(([k,l,i])=>'<button type="button" data-v2="tog" data-k="'+k+'" class="'+(C[k]?'on':'')+'" aria-pressed="'+!!C[k]+'">'+ic(i,16)+l+'</button>').join('')+'</div>'
-  +'<h4>Chart Style</h4><div class="sv2-sty" role="group">'+sty.map(([v,l])=>'<button type="button" data-v2="style" data-v="'+v+'" class="'+(C.style===v?'on':'')+'" aria-pressed="'+(C.style===v)+'"><span>'+STY_SVG[v]+'</span><b>'+l+'</b></button>').join('')+'</div>'
-  +'<h4>Price Scale</h4>'+seg('scale',[['auto','Auto'],['log','Log'],['linear','Linear']],C.scale)
-  +'<h4>Value</h4><div class="sv2-two"><div>'+seg('mode',[['mcap','Market cap',!this.sf()],['price','Price']],this.mode)+'</div><div>'+seg('ccy',[['usd','USD'],['sol','SOL',!(typeof SOLUSD==="number"&&SOLUSD>0)]],this.ccy)+'</div></div>'
-  +'<h4>Trades on chart</h4>'+seg('tm',[['all','All'],['large','Large'],['mine','Mine']],this.tradeFilter||'all')+'<div class="sv2-al"><div><b>Price alert</b></div><button type="button" data-v2="alert">Set alert</button></div><button type="button" class="sv2-done" data-v2="close">Done</button></div>';
- return head+body};
+SChart.sheetHtml=function(){const C=V.c,O=V.o,sel=this.type==='line'?'line':(C.style==='depth'?'area':C.style==='hollow'?'hollow':C.style==='heikin'?'heikin':'candle'),
+ chip=(a,k,v,l,on,d)=>'<button type="button" data-v2="'+a+'"'+(k?' data-k="'+k+'"':'')+' data-v="'+v+'" class="'+(on?'on':'')+'" aria-pressed="'+!!on+'"'+(d?' disabled':'')+'>'+l+'</button>',
+ sw=(a,k,l,sub,on)=>'<button type="button" class="sv2-row" role="switch" aria-checked="'+!!on+'" data-v2="'+a+'" data-k="'+k+'"><span class="sv2-rl">'+l+(sub?'<small>'+sub+'</small>':'')+'</span><i class="sv2-sw"></i></button>',
+ head='<div class="sv2-grip" data-grip="1"><i></i></div><div class="sv2-hd" data-grip="1"><h3>Chart</h3><button type="button" class="sv2-x" data-v2="close" aria-label="Close settings">'+ic(IC.x,20)+'</button></div>',
+ tfs=['1s','5s','15s','1m','5m','15m','1h','4h','1D'],tm=this.tradeFilter||'all';
+ return head+'<div class="sv2-body" data-scr="chart"><button type="button" class="sv2-rst" data-v2="resetc">Reset to default</button>'
+  +'<h4>Type</h4><div class="sv2-chips">'+[['candle','Candles'],['line','Line'],['area','Area'],['hollow','Hollow'],['heikin','Heikin Ashi']].map(([v,l])=>chip('kt','',v,l,sel===v)).join('')+'</div>'
+  +'<h4>Interval</h4><div class="sv2-chips">'+tfs.map(v=>chip('tf','',v,v==='1D'?'1d':v,this.tf===v)).join('')+'</div>'
+  +'<h4>Show value as</h4><div class="sv2-two"><div>'+seg('mode',[['mcap','Market cap',!this.sf()],['price','Price']],this.mode)+'</div><div>'+seg('ccy',[['usd','USD'],['sol','SOL',!(typeof SOLUSD==="number"&&SOLUSD>0)]],this.ccy)+'</div></div>'
+  +'<h4>Trades on chart</h4><div class="sv2-chips">'+[['all','All'],['large','Large'],['mine','Mine'],['following','Following']].map(([v,l])=>chip('tm','',v,l,tm===v)).join('')+'</div>'
+  +'<div class="sv2-list">'+sw('ov','avg','My entry price','Line at your average buy price',O.avg)+sw('ov','whales','Whale buys','Big buyers marked with a ring',O.whales)+sw('ov','alerts','Price alerts','Lines for your active alerts',O.alerts)+'</div>'
+  +'<h4>Indicators</h4><div class="sv2-chips">'+[['volume','Volume'],['ema','EMA'],['sma','SMA'],['rsi','RSI'],['macd','MACD'],['bb','Bollinger']].map(([k,l])=>chip('tog',k,'',l,C[k])).join('')+'</div>'
+  +'<h4>Display</h4><div class="sv2-list">'+sw('tog','grid','Grid','',C.grid)+sw('tog','crosshair','Crosshair','Press and hold to read a price',C.crosshair)+sw('tog','priceLine','Live price line','',C.priceLine)+'</div>'
+  +'<h4>Price scale</h4>'+seg('scale',[['auto','Auto'],['log','Log'],['linear','Linear']],C.scale)
+  +'<h4>Price alert</h4><div class="sv2-al"><div><b>Alert me at a price</b></div><button type="button" data-v2="alert">Set alert</button></div>'
+  +'<button type="button" class="sv2-done" data-v2="close">Done</button></div>'};
 SChart.sheetPaint=function(){const s=this._sheet;if(!s)return;const b=s.sh.querySelector('.sv2-body'),top=b?b.scrollTop:0;s.sh.innerHTML=this.sheetHtml();const nb=s.sh.querySelector('.sv2-body');if(nb)nb.scrollTop=top};
 const setTf=(S,v)=>{if(S.tf!==v){S.tf=v;S.vw=null;S.hover=null;CanvasSChart.tf=v;S.renderTradePop(null);S.syncChips();S.loadHist();S.sched()}};
 const setType=(S,v)=>{if(S.type===v)return;S.type=v;try{localStorage.setItem('sat-ctype',v)}catch(e){}S.hover=null;S.renderTradePop(null);S.syncChips();S.sched()};
@@ -15073,6 +15082,9 @@ SChart.openSheet=function(){if(!this.cur())return;this.closeSheet(true);const bd
   if(a==='type')setType(this,v);
   else if(a==='tf')setTf(this,v);
   else if(a==='tog'){V.c[k]=!V.c[k];saveC();sv2Sync();this.sched()}
+  else if(a==='ov'){V.o[k]=!V.o[k];saveO();this.sched()}
+  else if(a==='tm'){this.tradeFilter=v;try{this.renderTradePop(null)}catch(_){}this.sched()}
+  else if(a==='kt'){if(v==='line'){setType(this,'line');V.c.style='classic'}else{setType(this,'candle');V.c.style=({candle:'classic',area:'depth',hollow:'hollow',heikin:'heikin'})[v]||'classic'}saveC();this.sched()}
   else if(a==='style'){V.c.style=v;saveC();this.sched()}
   else if(a==='scale'){V.c.scale=v;saveC();this.sched()}
   else if(a==='theme'){V.c.theme=v;saveC();applyTheme();this.sched()}
@@ -18037,6 +18049,24 @@ html body .sv2-done{display:block;width:100%;height:52px;margin:26px 0 8px;borde
 html body .sv2-gi,html body .sv2-gi svg{color:#f1ebdf!important}
 html body .sv2-grip i{background:#3a3631!important}
 html body .sv2-row .sv2-ri,html body .sv2-row .sv2-ri svg{color:#a39c8f!important}
+
+/* r254 chart sheet: tall, full height, like the approved picture */
+html body .sv2-sheet{top:0!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;width:min(100%,560px)!important}
+html body .sv2-hd{padding:calc(env(safe-area-inset-top) + 12px) 20px 4px!important}
+html body .sv2-body{padding:0 20px calc(env(safe-area-inset-bottom) + 36px)!important}
+html body .sv2-grip{display:none!important}
+html body .sv2-rst{display:block!important;height:auto!important;padding:0 0 4px!important;background:none!important;color:#8f887c!important;font:600 14px Inter,system-ui,sans-serif!important;border-radius:0!important}
+html body .sv2-chips button{height:44px!important;padding:0 17px!important;font-size:15px!important}
+html body .sv2-list{margin:12px -20px 0}
+html body .sv2-list .sv2-row{padding:14px 20px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:inset 0 -1px 0 rgba(241,235,223,.07)}
+html body .sv2-rl{flex:1;font:600 16px/1.2 Inter,system-ui,sans-serif;color:#f4efe6}
+html body .sv2-rl small{display:block;margin-top:4px;font:500 13px/1.3 Inter,system-ui,sans-serif;color:#8f887c}
+html body .sv2-two .sv2-seg button{font-size:15px!important}
+html body .sv2-sw{background:#221e18!important}
+html body .sv2-sw:after{background:#8f887c!important;box-shadow:none!important}
+html body .sv2-row[aria-checked=true] .sv2-sw{background:#f1ebdf!important}
+html body .sv2-row[aria-checked=true] .sv2-sw:after{background:#0a0908!important}
+html body .sv2-list{border:0!important;background:none!important;border-radius:0!important;box-shadow:none!important}
 </style>
 <style id="saturn-r174-stocks-css">
 /* r174 Stocks tab (no border lines) */
