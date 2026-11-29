@@ -20594,18 +20594,17 @@ const PF=window.socPaintFeed;window.socPaintFeed=function(){const T=SOC.tab==='g
 /* ---- r224: perps / stocks / prediction activity from Saturn's server (big public trades only), refreshed every 15 s on Pulse ---- */
 /* r246 search finds the traders you see in Pulse by their name (same names the feed shows), also after a reload */
 (function(){const KEY='sat_seen_traders';let seen={};try{seen=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
-const okW=w=>/^0x[0-9a-fA-F]{40}$/.test(w)||(typeof SATURN_WALLET_ADDR!=='undefined'&&SATURN_WALLET_ADDR.test(w));
+const okW=w=>typeof SATURN_WALLET_ADDR!=='undefined'&&SATURN_WALLET_ADDR.test(w);
 function collect(){const add=x=>{const w=String(x&&(x.wallet||x.who)||'');if(!w||!okW(w))return;seen[w]={t:Date.now(),n:String(x.name||'').slice(0,40)}};
  try{for(const x of TR.values())add(x);for(const x of ACT.values())add(x)}catch(e){}
  const ks=Object.keys(seen);if(ks.length>600)ks.sort((a,b)=>seen[a].t-seen[b].t).slice(0,ks.length-600).forEach(k=>delete seen[k]);
  try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}}
 function match(q){collect();const ql=String(q||'').trim().toLowerCase();if(ql.length<2)return[];const out=[];
- for(const w in seen){let nm='';try{nm=seen[w].n||WP.name(w)}catch(e){}if(nm&&nm.toLowerCase().includes(ql)){out.push({wallet:w,username:'',displayName:nm,bio:'',avatar:''});if(out.length>=8)break}}return out}
+ for(const w in seen){if(!okW(w))continue;let nm='';try{nm=seen[w].n||WP.name(w)}catch(e){}if(nm&&nm.toLowerCase().includes(ql)){out.push({wallet:w,username:'',displayName:nm,bio:'',avatar:''});if(out.length>=8)break}}return out}
 setInterval(collect,20000);
 try{const S0=SocialData.searchProfiles;SocialData.searchProfiles=async function(q){let r;try{r=await S0.call(this,q)}catch(e){r={st:'unavailable'}}
  const loc=match(q);if(!loc.length)return r;const base=r&&r.st==='ok'&&Array.isArray(r.items)?r.items:[],have=new Set(base.map(p=>p.wallet));return{st:'ok',items:base.concat(loc.filter(p=>!have.has(p.wallet)))}}}catch(e){}
-document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('a.sr-lk');if(!a)return;const m=/#\/u\/(0x[0-9a-fA-F]{40})/.exec(a.getAttribute('href')||'');if(!m)return;
- ev.preventDefault();ev.stopPropagation();try{if(typeof socCloseSearch==='function')socCloseSearch()}catch(e){}try{openPf({who:m[1]})}catch(e){}},true)})();
+})();
 const ACTS=['Open Long','Add Long','Reduce Long','Close Long','Open Short','Add Short','Reduce Short','Close Short','Long > Short','Short > Long'];
 const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 function roomOf(id){let h=2166136261;const t='pulse:'+id;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}let o='';for(let i=0;i<44;i++){h=(Math.imul(h,1103515245)+12345)>>>0;o+=B58[(h>>>8)%58]}return o}
@@ -20804,7 +20803,7 @@ function pfBody(x,r,tab,flt){
  <div class="q2-pfsh"><h3>Positions</h3><span class="q2-oc"><button type="button" data-q2pf="o" class="${tab==='open'?'on':''}">Open ${(r.positions||[]).length}</button><button type="button" data-q2pf="c" class="${tab==='open'?'':'on'}">Closed ${st?st.closes:0}</button></span></div>
  ${hl?`<div class="q2-chips">${[['all','All'],['perps','Perps'],['stocks','Stocks']].map(([k,l])=>`<button type="button" data-q2pff="${k}" class="${flt===k?'on':''}">${l}</button>`).join('')}</div>`:''}
  <div class="q2-pfl">${list||`<div class="q2-pfe">${tab==='open'?'No open positions right now':'No closed positions on record'}</div>`}</div>`}
-async function openPf(x){const who=String(x.who||'');if(!/^0x[0-9a-fA-F]{40}$/.test(who))return;closePf();
+async function openPf(x){return;const who=String(x.who||'');closePf();
  const hl=x.kind!=='predict',nm=actName(x),o=document.createElement('div');o.className='q2-pf';o.setAttribute('role','dialog');o.setAttribute('aria-label',nm+' profile');
  o.innerHTML=`<div class="q2-pfh"><button type="button" class="q2-back" data-q2pf="x" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button></div>
  <div class="q2-pfcov"><span class="q2-av">${avH(who,64,nm)}</span><div><h2>${e(nm)}</h2><small>${pfShort(who)} · <i>${hl?'Hyperliquid':'Polymarket'}</i></small></div></div><div class="q2-pfb"><div class="q2-pfe">Loading…</div></div>`;
@@ -20846,7 +20845,7 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)retur
  if(t.closest('.q2-td a[href^="#/"]')){return}
  const cn=t.closest('#soc-feed .q2r[data-p2] .q2-cn');if(cn){const rr=cn.closest('.q2r[data-p2]');ev.preventDefault();ev.stopPropagation();openTd(rr.dataset.p2);setTimeout(()=>{try{const i=td&&td.querySelector('.r18-cin input.in');i&&i.focus()}catch(z){}},450);return}
  /* a name or picture opens that trader's profile first */
- {const wk=t.closest('#soc-feed .q2r[data-p2] .q2-av,#soc-feed .q2r[data-p2] .q2-nm,.q2-td .q2-sum .q2-av,.q2-td .q2-sum .q2-nm');if(wk){const rr=wk.closest('.q2r[data-p2]'),tx=rr&&TR.get(rr.dataset.p2);if(tx&&tx.kind){ev.preventDefault();ev.stopPropagation();openPf(tx);return}}}
+
  const wh=t.closest('#soc-feed .q2r[data-p2] .q2-av,#soc-feed .q2r[data-p2] .q2-nm');if(wh){const rr=wh.closest('.q2r[data-p2]'),tx=rr&&TR.get(rr.dataset.p2);if(tx&&!tx.kind&&typeof tx.wallet==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(tx.wallet)){ev.preventDefault();ev.stopPropagation();location.hash='#/u/'+tx.wallet;return}}
  /* r240 the coin itself (picture or symbol) opens its page: token, perp, stock or prediction */
  {const as=t.closest('#soc-feed .q2r[data-p2] .q2-l2 .q2-ti,#soc-feed .q2r[data-p2] .q2-l2>b');if(as){const rr=as.closest('.q2r[data-p2]'),tx=rr&&TR.get(rr.dataset.p2);if(tx){ev.preventDefault();ev.stopPropagation();openAsset(tx);return}}}
