@@ -14135,7 +14135,7 @@ const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const CHK='<svg class="mn-ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const curOf=m=>m==='search'?MCH.snet:MCH.net;
 const pill=m=>{const k=curOf(m),n=BY[k],all=k==='all',nm=all?'All networks':n.name;return `<button type="button" class="mn-pill" data-mn-open="${m}" aria-haspopup="dialog" aria-label="Network: ${esc(nm)}. Change network">${all?ALLI:lg(k,18,'mn-li')}<span class="mn-pn">${esc(nm)}</span>${CHEV}</button>`};
-MCH.pill=pill;
+MCH.pill=pill;MCH.lg=lg;MCH.ALLI=ALLI;
 function paintPills(){document.querySelectorAll('[data-mn-open]').forEach(b=>{const m=b.dataset.mnOpen;b.outerHTML=pill(m)})}
 function openSheet(m){closeSheet(true);const cur=curOf(m),sh=document.createElement('div');sh.id='mn-sheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Choose network');
  const rows=[{key:'all',name:'All networks',sub:m==='search'?'Search every supported network':'Tokens from every supported network',ab:'ALL',color:'#8f897b'}].concat(NETS.map(n=>({key:n.key,name:n.name,sub:SUBL[n.key],ab:n.ab,color:n.color})));
@@ -14998,7 +14998,7 @@ SChart.draw=function(){
  for(const x of set){const X=toX(x.time),Y=toY(x.pu*m);if(X<x0||X>x1||!inY(Y))continue;g.beginPath();g.arc(X,Y,2.6,0,6.2832);g.fillStyle=x.side==='buy'?P.up:P.dn;g.globalAlpha=.8;g.fill();g.globalAlpha=1}
  if(O.whales){const cut2=this.largeCut();if(cut2!=null)for(const x of all){if(!(x.sol>=cut2)||x.time<tmin||x.time>tmax)continue;const X=toX(x.time),Y=toY(x.pu*m);if(X<x0||X>x1||!inY(Y))continue;g.beginPath();g.arc(X,Y,7,0,6.2832);g.lineWidth=1.6;g.strokeStyle=cr;g.stroke()}}
  if(O.avg&&mine){let s1=0,s2=0;for(const x of all)if(x.wallet===mine&&x.side==='buy'&&x.sol>0){s1+=x.sol;s2+=x.sol/x.pu}if(s2>0)hline(s1/s2*m,'Your entry',cr)}
- if(O.alerts){try{const a=SAlert.get();if(a&&a.target>0){const mc=this.mode==='mcap'&&this.sf();let v=null;if(a.metric==='mc'&&mc)v=a.target;else if(a.metric!=='mc'&&!mc)v=a.target;if(v!=null&&this.ccy==='sol'&&typeof SOLUSD==='number'&&SOLUSD>0)v=v/SOLUSD;hline(v,'Alert '+(a.dir==='up'?'≥':'≤')+' '+SAlert.fmt(a.target,a.metric),'#e8b95a')}}catch(e){}}}
+ if(1){try{const a=SAlert.get();if(a&&a.target>0){const mc=this.mode==='mcap'&&this.sf();let v=null;if(a.metric==='mc'&&mc)v=a.target;else if(a.metric!=='mc'&&!mc)v=a.target;if(v!=null&&this.ccy==='sol'&&typeof SOLUSD==='number'&&SOLUSD>0)v=v/SOLUSD;hline(v,'Alert '+(a.dir==='up'?'≥':'≤')+' '+SAlert.fmt(a.target,a.metric),'#e8b95a')}}catch(e){}}}
  const fwS=this.fw||new Set(),groups=[];
  this.groups=groups;
  /* ---- crosshair + OHLC ---- */
@@ -15052,20 +15052,18 @@ const STY_SVG={
 const e2=s=>typeof esc==='function'?esc(s):String(s);
 const seg=(k,arr,cur)=>'<div class="sv2-seg" role="group">'+arr.map(([v,l,d,i])=>'<button type="button" data-v2="'+k+'" data-v="'+v+'" class="'+(cur===v?'on':'')+'" aria-pressed="'+(cur===v)+'" '+(d?'disabled':'')+'>'+(i?'<span class="sv2-si">'+ic(i,18)+'</span>':'')+'<span>'+l+'</span></button>').join('')+'</div>';
 const row=(grp,k,icon,label,sub,on,dis)=>'<button type="button" class="sv2-row'+(dis?' dis':'')+'" role="switch" aria-checked="'+(!!on&&!dis)+'" '+(dis?'aria-disabled="true" disabled ':'')+'data-v2="'+grp+'" data-k="'+k+'"><span class="sv2-ri">'+ic(icon,20)+'</span><span class="sv2-rl">'+label+(sub?'<small>'+sub+'</small>':'')+'</span><i class="sv2-sw"></i></button>';
-SChart.sheetHtml=function(){const C=V.c,O=V.o,sel=this.type==='line'?'line':(C.style==='depth'?'area':C.style==='hollow'?'hollow':C.style==='heikin'?'heikin':'candle'),
+SChart.sheetHtml=function(){const C=V.c,O=V.o;C.grid=C.crosshair=C.priceLine=true;const sel=this.type==='line'?'line':(C.style==='depth'?'area':C.style==='hollow'?'hollow':C.style==='heikin'?'heikin':'candle'),
  chip=(a,k,v,l,on,d)=>'<button type="button" data-v2="'+a+'"'+(k?' data-k="'+k+'"':'')+' data-v="'+v+'" class="'+(on?'on':'')+'" aria-pressed="'+!!on+'"'+(d?' disabled':'')+'>'+l+'</button>',
  sw=(a,k,l,sub,on)=>'<button type="button" class="sv2-row" role="switch" aria-checked="'+!!on+'" data-v2="'+a+'" data-k="'+k+'"><span class="sv2-rl">'+l+(sub?'<small>'+sub+'</small>':'')+'</span><i class="sv2-sw"></i></button>',
  head='<div class="sv2-grip" data-grip="1"><i></i></div><div class="sv2-hd" data-grip="1"><h3>Chart</h3><button type="button" class="sv2-x" data-v2="close" aria-label="Close settings">'+ic(IC.x,20)+'</button></div>',
- tfs=['1s','5s','15s','1m','5m','15m','1h','4h','1D'],tm=this.tradeFilter||'all';
+ tfs=['1s','15s','1m','5m','15m','1h','4h','1D'],tm=this.tradeFilter||'all';
  return head+'<div class="sv2-body" data-scr="chart"><button type="button" class="sv2-rst" data-v2="resetc">Reset to default</button>'
-  +'<h4>Type</h4><div class="sv2-chips">'+[['candle','Candles'],['line','Line'],['area','Area'],['hollow','Hollow'],['heikin','Heikin Ashi']].map(([v,l])=>chip('kt','',v,l,sel===v)).join('')+'</div>'
+  +'<h4>Type</h4><div class="sv2-chips">'+[['candle','Candles'],['line','Line'],['area','Area']].map(([v,l])=>chip('kt','',v,l,sel===v||(v==='candle'&&(sel==='hollow'||sel==='heikin')))).join('')+'</div>'
   +'<h4>Interval</h4><div class="sv2-chips">'+tfs.map(v=>chip('tf','',v,v==='1D'?'1d':v,this.tf===v)).join('')+'</div>'
   +'<h4>Show value as</h4><div class="sv2-two"><div>'+seg('mode',[['mcap','Market cap',!this.sf()],['price','Price']],this.mode)+'</div><div>'+seg('ccy',[['usd','USD'],['sol','SOL',!(typeof SOLUSD==="number"&&SOLUSD>0)]],this.ccy)+'</div></div>'
-  +'<h4>Trades on chart</h4><div class="sv2-chips">'+[['all','All'],['large','Large'],['mine','Mine'],['following','Following']].map(([v,l])=>chip('tm','',v,l,tm===v)).join('')+'</div>'
-  +'<div class="sv2-list">'+sw('ov','avg','My entry price','Line at your average buy price',O.avg)+sw('ov','whales','Whale buys','Big buyers marked with a ring',O.whales)+sw('ov','alerts','Price alerts','Lines for your active alerts',O.alerts)+'</div>'
-  +'<h4>Indicators</h4><div class="sv2-chips">'+[['volume','Volume'],['ema','EMA'],['sma','SMA'],['rsi','RSI'],['macd','MACD'],['bb','Bollinger']].map(([k,l])=>chip('tog',k,'',l,C[k])).join('')+'</div>'
-  +'<h4>Display</h4><div class="sv2-list">'+sw('tog','grid','Grid','',C.grid)+sw('tog','crosshair','Crosshair','Press and hold to read a price',C.crosshair)+sw('tog','priceLine','Live price line','',C.priceLine)+'</div>'
-  +'<h4>Price scale</h4>'+seg('scale',[['auto','Auto'],['log','Log'],['linear','Linear']],C.scale)
+  +'<h4>Trades on chart</h4><div class="sv2-chips">'+[['all','All'],['large','Large'],['mine','Mine']].map(([v,l])=>chip('tm','',v,l,tm===v)).join('')+'</div>'
+  +'<div class="sv2-list">'+sw('ov','avg','My entry price','Line at your average buy price',O.avg)+sw('ov','whales','Whale buys','Big buyers marked with a ring',O.whales)+sw('logs','scale','Log scale','Easier to read big price moves',C.scale==='log')+'</div>'
+  +'<h4>Indicators</h4><div class="sv2-chips">'+[['volume','Volume'],['ema','EMA'],['rsi','RSI']].map(([k,l])=>chip('tog',k,'',l,C[k])).join('')+'</div>'
   +'<h4>Price alert</h4><div class="sv2-al"><div><b>Alert me at a price</b></div><button type="button" data-v2="alert">Set alert</button></div>'
   +'<button type="button" class="sv2-done" data-v2="close">Done</button></div>'};
 SChart.sheetPaint=function(){const s=this._sheet;if(!s)return;const b=s.sh.querySelector('.sv2-body'),top=b?b.scrollTop:0;s.sh.innerHTML=this.sheetHtml();const nb=s.sh.querySelector('.sv2-body');if(nb)nb.scrollTop=top};
@@ -15083,6 +15081,7 @@ SChart.openSheet=function(){if(!this.cur())return;this.closeSheet(true);const bd
   else if(a==='tf')setTf(this,v);
   else if(a==='tog'){V.c[k]=!V.c[k];saveC();sv2Sync();this.sched()}
   else if(a==='ov'){V.o[k]=!V.o[k];saveO();this.sched()}
+  else if(a==='logs'){V.c.scale=V.c.scale==='log'?'auto':'log';saveC();this.sched();this.sheetPaint()}
   else if(a==='tm'){this.tradeFilter=v;try{this.renderTradePop(null)}catch(_){}this.sched()}
   else if(a==='kt'){if(v==='line'){setType(this,'line');V.c.style='classic'}else{setType(this,'candle');V.c.style=({candle:'classic',area:'depth',hollow:'hollow',heikin:'heikin'})[v]||'classic'}saveC();this.sched()}
   else if(a==='style'){V.c.style=v;saveC();this.sched()}
@@ -18108,6 +18107,8 @@ html body .fs-none b{display:block;color:#f1ebdf;font-size:17px;margin-bottom:14
 html body .fs-none button{height:44px;padding:0 20px;border-radius:13px;border:0;background:#f1ebdf;color:#0a0908;font:800 15px Inter,system-ui,sans-serif}
 html body .tk2-fl.fs-on{position:relative}
 html body .tk2-fl.fs-on:after{content:"";position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#f1ebdf}
+html body .fs-c .mn-all{width:22px;height:22px;flex:none}
+html body .fs-c .mn-li{flex:none}
 </style>
 <style id="saturn-r174-stocks-css">
 /* r174 Stocks tab (no border lines) */
@@ -19682,7 +19683,7 @@ function chip(a,v,l,on,x){return '<button type="button" class="fs-c'+(on?' on':'
 function body(){const cur=window.MCH&&MCH.net||'all',nets=[{key:'all',name:'All networks',color:'#8f887c'}].concat((MCH.NETS||[]).map(n=>({key:n.key,name:n.key==='robinhood'?'Robinhood':n.name,color:n.color})));
  return '<div class="fs-h"><h3>Filters</h3><button type="button" class="fs-rs" data-fs="reset">Reset</button></div><div class="fs-b">'
  +'<h4>Quick picks</h4><div class="fs-cs">'+PICKS.map(([k,l,p])=>chip('pick',k,l,active()&&eq(p))).join('')+'</div>'
- +'<h4>Network</h4><div class="fs-cs">'+nets.map(n=>chip('net',n.key,n.name,cur===n.key,'<i class="fs-d" style="--c:'+esc(n.color)+'"></i>')).join('')+'</div>'
+ +'<h4>Network</h4><div class="fs-cs">'+nets.map(n=>chip('net',n.key,n.name,cur===n.key,(function(){try{return n.key==='all'?(MCH.ALLI||''):(MCH.lg?MCH.lg(n.key,24,'mn-li'):'')}catch(e){return''}})()||'<i class="fs-d" style="--c:'+esc(n.color)+'"></i>')).join('')+'</div>'
  +'<h4>Market cap</h4><div class="fs-two"><label class="fs-in"><span>Min</span><input data-fs-in="mcMin" inputmode="decimal" autocomplete="off" placeholder="Any" value="'+esc(fmt(st.mcMin))+'"></label><label class="fs-in"><span>Max</span><input data-fs-in="mcMax" inputmode="decimal" autocomplete="off" placeholder="Any" value="'+esc(fmt(st.mcMax))+'"></label></div>'
  +'<h4>Age</h4><div class="fs-cs">'+[[0,'Any'],[300,'< 5m'],[3600,'< 1h'],[86400,'< 24h']].map(([v,l])=>chip('age',v,l,st.age===v)).join('')+'</div>'
  +'<h4>24h volume</h4><div class="fs-cs">'+[[0,'Any'],[100,'$100+'],[1000,'$1K+'],[10000,'$10K+']].map(([v,l])=>chip('vol',v,l,st.vol===v)).join('')+'</div>'
