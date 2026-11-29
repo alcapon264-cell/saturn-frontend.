@@ -17507,6 +17507,30 @@ html.sat-prf210 .prf.tr3 .tr3-lc{margin-left:-16px!important;margin-right:-16px!
 #th219 .th-t{flex:1;min-width:0}#th219 .th-t b{display:block;font:500 15px/1.2 Inter,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#th219 .th-t small{font-size:12px;color:#8d857b}
 #th219 .th-a{font:500 14px/1 Inter,system-ui,sans-serif;color:#cfc6b8;font-variant-numeric:tabular-nums}
 #th219 .th-e{padding:30px 0;text-align:center;color:#8d857b;font-size:14px}
+.prf.tr3 .tr3-bv.n{color:#8d857b;font-size:24px!important}
+/* r221 Transactions page */
+#tx221{position:fixed;inset:0;z-index:3000;background:#0b0a09;color:#f1ebe0;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);padding-top:env(safe-area-inset-top,0px);font-family:Inter,system-ui,-apple-system,sans-serif}
+#tx221.in{transform:none}
+#tx221 .tx-hd{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:54px;padding:0 10px;border-bottom:1px solid #1a1815}
+#tx221 .tx-hd b{text-align:center;font-weight:600;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tx221 .tx-bk{width:40px;height:40px;border:0;background:none;color:#f1ebe0;display:grid;place-items:center;cursor:pointer}
+#tx221 .tx-sr{padding:12px 16px 4px}
+#tx221 .tx-q{display:flex;align-items:center;gap:10px;height:46px;border-radius:14px;background:#141210;border:1px solid #221f1a;padding:0 14px;color:#8d857b}
+#tx221 .tx-q input{flex:1;border:0;background:none;color:#f1ebe0;font:400 16px/1 inherit;outline:none;min-width:0}
+#tx221 .tx-ch{display:flex;gap:8px;padding:10px 16px 6px;overflow-x:auto;scrollbar-width:none}
+#tx221 .tx-ch button{flex:none;height:34px;padding:0 14px;border-radius:12px;border:0;background:#171513;color:#8f8982;font:500 13.5px/1 inherit;cursor:pointer}
+#tx221 .tx-ch button.on{background:#e5b95c;color:#17110a}
+#tx221 .tx-l{flex:1;overflow-y:auto;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 20px);-webkit-overflow-scrolling:touch}
+#tx221 .tx-g{font-size:13.5px;color:#8d857b;font-weight:500;padding:16px 0 6px}
+#tx221 .tx-r{display:flex;align-items:center;gap:14px;padding:11px 0;text-decoration:none;color:inherit;border-bottom:1px solid #161411}
+#tx221 .tx-av{position:relative;flex:none;width:46px;height:46px}
+#tx221 .tx-av>img,#tx221 .tx-av>b{width:46px;height:46px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#1d1a16;color:#e5b95c;font-weight:700;font-size:17px}
+#tx221 .tx-bd{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;border:2px solid #0b0a09;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;color:#0b0a09}
+#tx221 .tx-bd.o{background:#f39c3d}#tx221 .tx-bd.o::after{content:"↗"}#tx221 .tx-bd.i{background:#4fd08a}#tx221 .tx-bd.i::after{content:"↙"}
+#tx221 .tx-bd.b{background:#4fd08a}#tx221 .tx-bd.b::after{content:"+"}#tx221 .tx-bd.s{background:#ff6b6b}#tx221 .tx-bd.s::after{content:"−"}
+#tx221 .tx-m{flex:1;min-width:0}#tx221 .tx-m b{display:block;font-weight:600;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tx221 .tx-m small{display:block;margin-top:3px;color:#8d857b;font-size:13px}
+#tx221 .tx-a{flex:none;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}#tx221 .tx-a.g{color:#4fd08a}#tx221 .tx-a.r{color:#ff6b6b}
+#tx221 .tx-e{padding:40px 0;text-align:center;color:#8d857b;font-size:14px}
 </style>
 <style id="saturn-r160-pulse-css">
 /* r160 Pulse redesign — no border lines */
@@ -19315,7 +19339,36 @@ const H=new Map(),P1=40,PG=40,AUTO=240,CAP=1500,API='https://saturn-perps-stagin
 const key=x=>(x.signature||'')+'|'+x.mint;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function parseTx(w,sig,tx,out){const ms=new Set();[...(tx.meta.preTokenBalances||[]),...(tx.meta.postTokenBalances||[])].forEach(b=>{if(b.owner===w&&b.mint!==SOLM)ms.add(b.mint)});
- ms.forEach(m=>{const p=parseTradeFromTx(tx,m,w);if(p)out.push({...p,signature:sig,mint:m})})}
+ ms.forEach(m=>{const p=parseTradeFromTx(tx,m,w),q=p&&satMove(tx,m,w,p,SOLM);if(q)out.push({...q,signature:sig,mint:m});else satXfer(w,sig,tx,m)});
+ if(!ms.size)satXfer(w,sig,tx,SOLM)}
+/* r221: token and SOL transfers (sent / received) are kept for the Transactions page. They are never counted as buys, sells or profit. */
+const XF=new Map();window.__satXfers=w=>[...((XF.get(w)||new Map()).values())];
+function satXfer(w,sig,tx,m){try{const meta=tx.meta;if(!meta||meta.err)return;let delta=0,dec=9,cp=null;
+ if(m===SOLM){const ks=((tx.transaction&&tx.transaction.message&&tx.transaction.message.accountKeys)||[]).map(k=>(k&&k.pubkey)||k),i=ks.indexOf(w);if(i<0)return;
+  const d=meta.postBalances[i]-meta.preBalances[i]+(ks[0]===w?(meta.fee||0):0);if(Math.abs(d)<100000)return;delta=d/1e9;
+  let best=0;ks.forEach((k,j)=>{if(j===i)return;const o=meta.postBalances[j]-meta.preBalances[j];if(Math.sign(o)===-Math.sign(d)&&Math.abs(o)>best){best=Math.abs(o);cp=k}})}
+ else{const amt=(arr,own)=>{const b=(arr||[]).filter(x=>x.mint===m&&(own?x.owner===w:x.owner!==w));return b};
+  const pre=amt(meta.preTokenBalances,1)[0],post=amt(meta.postTokenBalances,1)[0];const raw=b=>b?BigInt(b.uiTokenAmount.amount):0n;const dr=raw(post)-raw(pre);if(dr===0n)return;
+  dec=(post||pre).uiTokenAmount.decimals;delta=Number(dr)/Math.pow(10,dec);
+  const others=new Map();amt(meta.preTokenBalances,0).forEach(b=>others.set(b.owner,(others.get(b.owner)||0n)-raw(b)));amt(meta.postTokenBalances,0).forEach(b=>others.set(b.owner,(others.get(b.owner)||0n)+raw(b)));
+  let best=0n;others.forEach((v,k)=>{if((dr>0n?v<0n:v>0n)&&(v<0n?-v:v)>best){best=v<0n?-v:v;cp=k}})}
+ let mp=XF.get(w);if(!mp){mp=new Map();XF.set(w,mp);if(XF.size>40)XF.delete(XF.keys().next().value)}
+ mp.set(sig+'|'+m,{side:delta>0?'receive':'send',mint:m,tokenAmt:Math.abs(delta),cp,time:tx.blockTime||null,signature:sig})}catch(e){}}
+/*SATMOVE-START r220: a token movement only counts as a buy/sell when SOL actually moved for it.
+   - The network fee is only taken out of the wallet's SOL change when THIS wallet paid it (accountKeys[0]); a wallet that merely received
+     tokens in someone else's transaction used to be recorded as "bought for the sender's fee" (0.000005 SOL), i.e. near-free tokens with a
+     huge fake profit.
+   - With no wrapped-SOL leg, a net SOL change no bigger than a token account's rent (0.00204 SOL) is a transfer or an account opening/closing,
+     not a trade. Sending all tokens away and closing the account used to look like "sold everything for 0.002 SOL" (a fake loss). */
+function satMove(tx,mint,w,p,SOLM){const meta=tx&&tx.meta;if(!meta||!p)return null;const RENT=0.0021;
+ const own=b=>b&&b.owner===w&&b.mint===SOLM,wl=(meta.preTokenBalances||[]).some(own)||(meta.postTokenBalances||[]).some(own);
+ if(wl)return p.solAmt>0?p:null;
+ const ks=((tx.transaction&&tx.transaction.message&&tx.transaction.message.accountKeys)||[]).map(k=>(k&&k.pubkey)||k),idx=ks.indexOf(w);
+ if(idx<0||!meta.preBalances||!meta.postBalances)return null;
+ const payer=ks[0]===w,native=(meta.postBalances[idx]-meta.preBalances[idx]+(payer?(meta.fee||0):0))/1e9;
+ const sol=p.side==='buy'?-native:native;if(!(sol>RENT))return null;
+ return Object.assign({},p,{solAmt:sol,usdAmt:p.usdAmt!=null&&p.solAmt>0?p.usdAmt/p.solAmt*sol:p.usdAmt,price:p.price!=null&&p.solAmt>0?p.price/p.solAmt*sol:p.price})}
+/*SATMOVE-END*/
 async function fetchTxs(w,list){const F=window.SATURN_FTX,rs=await F.many(list),out=[],miss=[];
  rs.forEach((tx,i)=>{if(tx&&tx.meta){if(!tx.meta.err)parseTx(w,list[i],tx,out)}else miss.push(list[i])});return{out,miss}}
 async function page(w,before,limit){const sigs=await solRpc('getSignaturesForAddress',[w,before?{limit,before}:{limit}]);if(!Array.isArray(sigs))throw new Error('rpc');
@@ -19438,7 +19491,7 @@ function model(w){const P=SOC.pf[w];if(!P||!Array.isArray(P.trades))return null;
   const h=hm.has(r.mint)?hm.get(r.mint):holdKnown?0:null;
   const isOpen=(h==null||h>=r.eT*0.02)&&r.sT<r.eT*0.98;
   if(isOpen){const q=h!=null?Math.min(h,r.eT):Math.max(0,r.eT-r.sT),cost=q*avg,val=ns>0?q*ns:null;
-   open.push({k:'o'+r.mint,mint:r.mint,t,q,cost,avg,ns,pnl:val!=null?val-cost:null,pct:val!=null&&cost>0?(val/cost-1)*100:null,from:mcAt(avg),to:mc,at:r.tb||r.t0})}
+   open.push({k:'o'+r.mint,mint:r.mint,t,q,cost,avg,ns,pnl:val!=null?val-cost:null,pct:val!=null&&cost>0?(val/cost-1)*100:null,from:mcAt(avg),to:mc,at:r.tb||r.t0,unv:h==null})}
   else if(r.sT>0){const frac=Math.min(1,r.sT/r.eT),cs=r.eS*frac,real=r.sS-cs,fk=r.mint+'|'+r.sS.toFixed(9)+'|'+r.eS.toFixed(9);
    let fz=FROZE.get(fk);if(!fz||(fz.from==null&&mc!=null)){fz={from:mcAt(avg),to:mcAt(r.sS/r.sT)};FROZE.set(fk,fz);if(FROZE.size>3000)FROZE.delete(FROZE.keys().next().value)}
    closed.push({k:'c'+r.mint,mint:r.mint,t,pnl:real,pct:cs>0?real/cs*100:null,from:fz.from,to:fz.to,at:r.t1||r.tb,held:r.t0!=null&&r.t1!=null&&r.t1>=r.t0?r.t1-r.t0:null,n:r.n});cl.push({t1:r.t1,real,t0:r.t0})}}
@@ -19477,7 +19530,7 @@ function chart(M){const pts=series(M),u=su()||1,W=353,H=150,vs=pts.map(p=>p.v*u)
  ${empty?'':`<div class="tr3-ax">${lab.map(l=>`<span>${e(l)}</span>`).join('')}</div>`}`}
 function row(o,isOpen){const t=o.t,nm=t?e(t.tick&&t.tick!=='?'?t.tick:t.name):e(short(o.mint)),u=su();
  const cm=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(v<1e7?2:1)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v);const path=o.from!=null&&o.to!=null?cm(o.from)+' → '+cm(o.to):isOpen&&o.avg>0?'in at '+prPx(o.avg)+' SOL':'';
- const sub=(isOpen?['Token',path,o.at?'bought '+(ago(o.at)==='now'?'just now':ago(o.at)+' ago'):'']:[path||'Token',o.n>2?o.n+' trades':o.held!=null?'held '+spanTxt(o.held):'',o.at?'closed '+(ago(o.at)==='now'?'just now':ago(o.at)+' ago'):'']).filter(Boolean).join(' · ');const cls=o.pnl==null?'':o.pnl>=0?'g':'r';
+ const sub=(isOpen?[o.unv?'balance not verified':'Token',path,o.at?'bought '+(ago(o.at)==='now'?'just now':ago(o.at)+' ago'):'']:[path||'Token',o.n>2?o.n+' trades':o.held!=null?'held '+spanTxt(o.held):'',o.at?'closed '+(ago(o.at)==='now'?'just now':ago(o.at)+' ago'):'']).filter(Boolean).join(' · ');const cls=o.pnl==null?'':o.pnl>=0?'g':'r';
  if(o.hv!=null&&o.pnl==null){const u2=su(),val=u2?'$'+(o.hv*u2).toLocaleString('en-US',{maximumFractionDigits:o.hv*u2<100?2:0}):o.hv.toFixed(3)+' SOL';
   return `<a class="tr3-ro" href="#/token/${e(t?t.id:o.mint)}" data-k="${e(o.k)}" data-m="${e(o.mint)}"><span class="tr3-tk">${prAv(o.mint,t,42)}</span><span class="tr3-m"><b>${nm}</b><small>Holding${o.to!=null?' · MC '+e(cm(o.to)):''}</small></span><span class="tr3-x"><b>${e(val)}</b><small>value now</small></span></a>`}
  return `<a class="tr3-ro" href="#/token/${e(t?t.id:o.mint)}" data-k="${e(o.k)}"${isOpen?` data-m="${e(o.mint)}"`:''}><span class="tr3-tk">${prAv(o.mint,t,42)}</span><span class="tr3-m"><b>${nm}</b><small>${e(sub)}</small></span><span class="tr3-x"><b class="${cls}" data-v="${o.pnl==null?'':o.pnl}">${o.pnl==null?'—':e(money(o.pnl))}</b><small class="${cls}">${o.pct==null?(isOpen?'price loading':''):pctT(o.pct)}</small></span></a>`}
@@ -19500,10 +19553,16 @@ document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.
 /* r167 header: balance (on-chain SOL + live value of held tokens) and live open P&L, left-aligned, no sentence */
 function balHtml(w,M){const P=SOC.pf[w];if(!P)return'';if(prHide(w,'b'))return'<div class="tr3-bal"><div><small>Balance</small><div class="tr3-bv p">Private</div></div></div>';
  const u=su();if(P.sol==null&&!P.se)return'<div class="tr3-bal"><div><small>Balance</small><div class="tr3-bv"><i class="tr3-skl"></i></div></div></div>';
+ /* r220: the headline is only a total when every part of it was actually read. A failed SOL read is "unavailable" (never $0); token balances
+    that are still loading or could not be read are said so, and held tokens without a price are counted, not silently dropped. */
  let tok=0,unp=0;for(const h of(P.hold||[])){const ns=nowSol(h.mint);if(ns>0)tok+=ns*h.amt;else unp++}
- const solV=P.sol!=null?P.sol:0,tot=u?(solV+tok)*u:null;
- const big=tot!=null?(()=>{const s=tot.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),k=s.lastIndexOf('.');return'$'+s.slice(0,k)+'<em>'+s.slice(k)+'</em>'})():(solV+tok).toFixed(2)+' SOL';
- const sub=[P.sol!=null?'◎ '+(P.sol>=100?P.sol.toFixed(1):P.sol.toFixed(2))+' SOL':'SOL unavailable'];if(tok>0&&u)sub.push(usd(tok*u)+' in tokens');else if(tok>0)sub.push(tok.toFixed(2)+' SOL in tokens');
+ const hOk=Array.isArray(P.hold)&&!P.he,hLoad=!Array.isArray(P.hold)&&!P.he;
+ if(P.sol==null){const sb=['SOL balance unavailable'];if(hOk&&tok>0)sb.push((u?usd(tok*u):tok.toFixed(2)+' SOL')+' in tokens');
+  return `<div class="tr3-bal"><div class="tr3-bl"><small>Balance</small><div class="tr3-bv n">Unavailable</div><div class="tr3-bs">${sb.map(e).join('<i>·</i>')}</div></div></div>`}
+ const solV=P.sol,tot=u?(solV+(hOk?tok:0))*u:null;
+ const big=tot!=null?(()=>{const s=tot.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),k=s.lastIndexOf('.');return'$'+s.slice(0,k)+'<em>'+s.slice(k)+'</em>'})():(solV+(hOk?tok:0)).toFixed(2)+' SOL';
+ const sub=['◎ '+(P.sol>=100?P.sol.toFixed(1):P.sol.toFixed(2))+' SOL'];
+ if(hLoad)sub.push('tokens loading…');else if(P.he)sub.push('token balances unavailable');else{if(tok>0&&u)sub.push(usd(tok*u)+' in tokens');else if(tok>0)sub.push(tok.toFixed(2)+' SOL in tokens');if(unp)sub.push(unp+' token'+(unp>1?'s':'')+' without a price');}
  const op=M&&M.open.length?(M.known?`<b class="${M.unreal>=0?'g':'r'}" data-tr3="op" data-v="${M.unreal}">${e(money(M.unreal))}</b><span class="lv">live</span>`:'<b class="n">—</b><span class="lv">loading</span>'):'<b class="n">—</b><span class="nl">no open trades</span>';
  return `<div class="tr3-bal"><div class="tr3-bl"><small>Balance</small><div class="tr3-bv">${big}</div><div class="tr3-bs">${sub.map(e).join('<i>·</i>')}</div></div>${prHide(w,'p')?'':`<div class="tr3-op"><small>Open P&amp;L</small>${op}</div>`}</div>`}
 function act(w){const P=SOC.pf[w];let last=0;if(P&&Array.isArray(P.trades))for(const x of P.trades)if(x.time>last)last=x.time;const pr=document.querySelector('.prf.tr3');if(pr)pr.classList.toggle('tr3-on',!!last&&Date.now()/1000-last<3600)}
@@ -19636,7 +19695,8 @@ window.__satRC=RC;
 window.socHoldings=async function(w){const rs=await Promise.all([TOKEN_PROGRAM_ID,TOKEN22_PROGRAM_ID].map(p=>solRpc('getTokenAccountsByOwner',[w,{programId:p},{encoding:'jsonParsed',commitment:'confirmed'}])));
  const by=new Map();rs.forEach(r=>((r&&r.value)||[]).forEach(a=>{const i=a&&a.account&&a.account.data&&a.account.data.parsed&&a.account.data.parsed.info;if(!i||!i.tokenAmount)return;
   const amt=parseFloat(i.tokenAmount.uiAmountString);if(!(amt>0))return;by.set(i.mint,(by.get(i.mint)||0)+amt)}));
- return[...by].map(([mint,amt])=>({mint,amt})).slice(0,300)};
+ /* r220: every token account the wallet owns is kept (a wallet with many spam tokens used to lose real holdings past the 300th account) */
+ return[...by].map(([mint,amt])=>({mint,amt}))};
 window.socLoadProfile=async function(w,force){if(!SATURN_WALLET_ADDR.test(w))return;const nav=S.nav,P=SOC.pf[w]={hold:null,sol:null,trades:null,he:false,te:false},fresh=!!force||w===socMe();
  socPaintProfile(w);try{socLoadRegistry(w)}catch(x){}
  const paint=()=>{if(nav===S.nav&&SOC.pf[w]===P)socPaintProfile(w)},tokens=ms=>{try{socEnsureTokens(ms).then(paint,()=>{})}catch(x){}};
@@ -19654,8 +19714,9 @@ setInterval(()=>{try{if(document.hidden||!window.__satTr164)return;const ms=pool
    (3) Share, History and Settings buttons top-right on your own profile (Share on everyone's); (4) calmer, lighter type sizes. ===== */
 (function(){'use strict';
 if(window.__satPr208)return;window.__satPr208=1;
-const KEY='sat-cover-v1';
-const myCover=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return''}};
+/* r220: the cover belongs to one wallet (it used to be one cover per device, so switching wallets showed the previous wallet's cover) */
+const KEY0='sat-cover-v1',KEYW=()=>{const w=(()=>{try{return socMe()||''}catch(e){return''}})();return w?KEY0+':'+w:''};let KEY='';
+const myCover=()=>{KEY=KEYW();if(!KEY)return'';try{return localStorage.getItem(KEY)||''}catch(e){return''}};
 const curW=()=>{try{return decodeURIComponent((location.hash.match(/^#\/u\/([^/?#]+)/)||[])[1]||'')}catch(x){return''}};
 const meW=()=>{try{return socMe()||''}catch(e){return''}};
 const IC={share:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>',
@@ -19676,26 +19737,53 @@ function paint(){const p=document.querySelector('.prf.tr3');const onP=!!p&&/^#\/
  /* top-right buttons */
  const rt=p.querySelector('.pr-rt');if(rt&&rt.dataset.r208!==(mine?'m':'o')){rt.dataset.r208=mine?'m':'o';rt.querySelectorAll('.pr-208').forEach(x=>x.remove());
   const mk=(k,lab,ic,href)=>{const b=document.createElement(href?'a':'button');b.className='pr-ic pr-208';b.setAttribute('aria-label',lab);b.innerHTML=ic;if(href)b.href=href;else{b.type='button';b.dataset.r208=k}return b};
-  if(mine){rt.prepend(mk('share','Share profile',IC.share),mk('','History',IC.hist,'#/history'),mk('','Settings',IC.gear,'#/settings'))}else rt.prepend(mk('share','Share profile',IC.share),mk('hist','Trade history',IC.hist));
+  if(mine){rt.prepend(mk('share','Share profile',IC.share),mk('hist','Transactions',IC.hist),mk('','Settings',IC.gear,'#/settings'))}else rt.prepend(mk('share','Share profile',IC.share),mk('hist','Trade history',IC.hist));
   const cp=rt.querySelector('[data-act="copy"]');if(cp)cp.classList.toggle('pr-hide208',mine)}}
 async function share(){const w=curW();if(!w)return;const url=location.origin+location.pathname+'#/u/'+encodeURIComponent(w);let nm='Saturn trader';try{nm=WP.name(w)}catch(e){}
  try{if(navigator.share){await navigator.share({title:nm+' on Saturn',url});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url);toast('Profile link copied')}catch(e){try{toast(url)}catch(x){}}}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-r208="share"]');if(!b)return;e.preventDefault();share()});
-/* r219: Trade history on anyone's profile: a sheet with the wallet's buys and sells (newest first), each linking to the transaction on Solscan */
-function hist(){const w=curW();if(!w)return;const c=SOC.wt&&SOC.wt.get(w),items=(c&&c.items||[]).slice(0,300);let nm='Trader';try{nm=WP.name(w)}catch(e){}
- const tn=m=>{try{const t=socTok(m);if(t)return t.tick&&t.tick!=='?'?t.tick:t.name}catch(e){}return m.slice(0,4)+'…'+m.slice(-4)};
- const ago=t=>{const d=Math.max(0,Date.now()/1000-t);return d<60?Math.floor(d)+'s':d<3600?Math.floor(d/60)+'m':d<86400?Math.floor(d/3600)+'h':Math.floor(d/86400)+'d'};
+/* r221: Transactions page (History button, on every profile): the wallet's buys, sells, sends and receives, newest first, grouped by day,
+   with token search and a type filter. Built only from what this wallet's transactions show; each row opens the transaction on Solscan. */
+function hist(){const w=curW();if(!w)return;let nm='Trader';try{nm=w===meW()?'Your':WP.name(w)}catch(e){}
  const E=x=>String(x==null?'':x).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
- const rows=items.length?items.map(x=>`<a class="th-r" href="https://solscan.io/tx/${encodeURIComponent(x.signature||'')}" target="_blank" rel="noopener noreferrer"><span class="th-s ${x.side==='buy'?'b':'s'}">${x.side==='buy'?'Buy':'Sell'}</span><span class="th-t"><b>${E(tn(x.mint))}</b><small>${x.time?ago(x.time)+' ago':''}</small></span><span class="th-a">${(Number(x.solAmt)||0).toFixed(3)} SOL</span></a>`).join(''):'<div class="th-e">No trades loaded for this wallet yet.</div>';
- const d=document.createElement('div');d.id='th219';d.innerHTML=`<div class="th-bg"></div><div class="th-sh" role="dialog" aria-label="Trade history"><div class="th-hd"><b>${E(nm)} · Trade history</b><button type="button" class="th-x" aria-label="Close">✕</button></div><div class="th-l">${rows}</div></div>`;
- const cl=()=>{d.classList.remove('in');setTimeout(()=>d.remove(),250)};d.querySelector('.th-bg').onclick=cl;d.querySelector('.th-x').onclick=cl;document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('in'))}
+ const SOLM0='So11111111111111111111111111111111111111112',sh=a=>a?a.slice(0,4)+'…'+a.slice(-4):'';
+ const tk=m=>{if(m===SOLM0)return{n:'SOL',s:'SOL',img:null};try{const t=socTok(m);if(t)return{n:t.name||t.tick||sh(m),s:t.tick&&t.tick!=='?'?t.tick:'',img:t.img||t.image||null}}catch(e){}return{n:sh(m),s:'',img:null}};
+ const cmp=v=>{const a=Math.abs(v);return a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(2)+'K':a>=1?a.toFixed(2):a>=0.0001?a.toPrecision(3):a.toExponential(2)};
+ const F={q:'',k:'all'};
+ function items(){const c=SOC.wt&&SOC.wt.get(w),tr=(c&&c.items||[]).map(x=>({side:x.side,mint:x.mint,tokenAmt:x.tokenAmt,sol:x.solAmt,time:x.time,signature:x.signature}));
+  let xf=[];try{xf=window.__satXfers(w)}catch(e){}
+  const bySig=new Map();xf.forEach(x=>{const g=bySig.get(x.signature)||[];g.push(x);bySig.set(x.signature,g)});
+  xf=xf.map(x=>{const g=bySig.get(x.signature);return g.some(y=>y.side==='send')&&g.some(y=>y.side==='receive')?{...x,swap:true}:x});
+  const tsig=new Set(tr.map(x=>x.signature+'|'+x.mint));return tr.concat(xf.filter(x=>!tsig.has(x.signature+'|'+x.mint))).sort((a,b)=>(b.time||0)-(a.time||0))}
+ const day=t=>{if(!t)return'Earlier';const d=new Date(t*1000),n=new Date(),y=new Date(Date.now()-864e5);const same=(a,b)=>a.toDateString()===b.toDateString();return same(d,n)?'Today':same(d,y)?'Yesterday':d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})};
+ function row(x){const t=tk(x.mint),lab=t.s&&t.n!==t.s?t.n+' ('+t.s+')':t.n;let ttl,sub,amt,cls,badge;
+  if(x.side==='buy'){ttl='Bought '+lab;sub='for '+cmp(x.sol)+' SOL';amt='+'+cmp(x.tokenAmt);cls='g';badge='b'}
+  else if(x.side==='sell'){ttl='Sold '+lab;sub='for '+cmp(x.sol)+' SOL';amt='−'+cmp(x.tokenAmt);cls='r';badge='s'}
+  else if(x.side==='send'){ttl=(x.swap?'Swapped ':'Sent ')+lab;sub=x.swap?'swap':x.cp?'To '+sh(x.cp):'Sent';amt='−'+cmp(x.tokenAmt);cls='r';badge='o'}
+  else{ttl=(x.swap?'Got ':'Received ')+lab;sub=x.swap?'swap':x.cp?'From '+sh(x.cp):'Received';amt='+'+cmp(x.tokenAmt);cls='g';badge='i'}
+  const av=t.img?`<img src="${E(t.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'${E((t.s||t.n||'?')[0]).replace(/'/g,'')}'}))">`:`<b>${E((t.s||t.n||'?')[0])}</b>`;
+  return `<a class="tx-r" href="https://solscan.io/tx/${encodeURIComponent(x.signature||'')}" target="_blank" rel="noopener noreferrer"><span class="tx-av">${av}<i class="tx-bd ${badge}"></i></span><span class="tx-m"><b>${E(ttl)}</b><small>${E(sub)}</small></span><span class="tx-a ${cls}">${E(amt)}</span></a>`}
+ function paint(){const L=items().filter(x=>{if(F.k==='buy'&&x.side!=='buy')return false;if(F.k==='sell'&&x.side!=='sell')return false;if(F.k==='send'&&x.side!=='send')return false;if(F.k==='receive'&&x.side!=='receive')return false;
+   if(F.q){const t=tk(x.mint),q=F.q.toLowerCase();if(!(String(t.n).toLowerCase().includes(q)||String(t.s).toLowerCase().includes(q)||x.mint===F.q))return false}return true});
+  const el=d.querySelector('.tx-l');if(!L.length){el.innerHTML='<div class="tx-e">'+(items().length?'Nothing matches.':'No transactions loaded for this wallet yet.')+'</div>';return}
+  let h='',cur='';for(const x of L.slice(0,400)){const g=day(x.time);if(g!==cur){cur=g;h+=`<div class="tx-g">${E(g)}</div>`}h+=row(x)}el.innerHTML=h}
+ const d=document.createElement('div');d.id='tx221';d.setAttribute('role','dialog');d.setAttribute('aria-label','Transactions');
+ d.innerHTML=`<div class="tx-hd"><button type="button" class="tx-bk" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>${E(w===meW()?'Transactions':nm+' · Transactions')}</b><span></span></div>
+ <div class="tx-sr"><label class="tx-q"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search tokens" aria-label="Search tokens"></label></div>
+ <div class="tx-ch">${[['all','All'],['buy','Buys'],['sell','Sells'],['send','Sent'],['receive','Received']].map(([k,l])=>`<button type="button" data-k="${k}" class="${k==='all'?'on':''}">${l}</button>`).join('')}</div><div class="tx-l"></div>`;
+ const cl=()=>{d.classList.remove('in');setTimeout(()=>d.remove(),260);try{if(history.state&&history.state.sat==='tx')history.back()}catch(e){}};
+ d.querySelector('.tx-bk').onclick=cl;d.querySelector('input').oninput=e=>{F.q=e.target.value.trim();paint()};
+ d.querySelector('.tx-ch').onclick=e=>{const b=e.target.closest('button');if(!b)return;F.k=b.dataset.k;d.querySelectorAll('.tx-ch button').forEach(x=>x.classList.toggle('on',x===b));paint()};
+ document.body.appendChild(d);try{history.pushState({sat:'tx'},'',location.href)}catch(e){}requestAnimationFrame(()=>d.classList.add('in'));paint();
+ const iv=setInterval(()=>{if(!document.body.contains(d)){clearInterval(iv);return}if(!d.querySelector('input:focus'))paint()},4000)}
+addEventListener('popstate',()=>{const d=document.getElementById('tx221');if(d){d.classList.remove('in');setTimeout(()=>d.remove(),260)}});
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-r208="hist"]');if(!b)return;e.preventDefault();hist()});
-addEventListener('hashchange',()=>{const d=document.getElementById('th219');if(d)d.remove()});
+addEventListener('hashchange',()=>{const d=document.getElementById('tx221');if(d)d.remove()});
 function pick(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';document.body.appendChild(i);setTimeout(()=>{try{i.remove()}catch(e){}},120000);i.onchange=()=>{const f=i.files&&i.files[0];try{i.remove()}catch(e){}if(!f)return;if(f.size>15e6){try{toast('That picture is too big.')}catch(e){}return}
  const url=URL.createObjectURL(f);{const im=new Image();im.onload=()=>{URL.revokeObjectURL(url);const W=1200,H=520,s=Math.max(W/im.width,H/im.height),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   g.drawImage(im,(W-im.width*s)/2,(H-im.height*s)/2,im.width*s,im.height*s);let d='';try{d=cv.toDataURL('image/jpeg',.82)}catch(e){}
-  if(!d){try{toast('Could not use that picture.')}catch(e){}return}try{let tc='#1a130a';try{const px=g.getImageData(0,0,W,6).data;let r=0,gg=0,b=0,n=0;for(let k=0;k<px.length;k+=16){r+=px[k];gg+=px[k+1];b+=px[k+2];n++}tc='#'+[r,gg,b].map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('')}catch(e){}localStorage.setItem(KEY,d);localStorage.setItem(KEY+'-c',tc);const cv0=document.getElementById('pr-cv212');if(cv0)cv0.dataset.k='';toast('Cover updated')}catch(e){try{toast('Not enough space on this device to save the cover.')}catch(x){}}paint()};im.onerror=()=>{URL.revokeObjectURL(url);try{toast('Could not open that picture. Try a JPG or PNG.')}catch(e){}};im.src=url}};i.click()}
+  if(!d){try{toast('Could not use that picture.')}catch(e){}return}try{let tc='#1a130a';try{const px=g.getImageData(0,0,W,6).data;let r=0,gg=0,b=0,n=0;for(let k=0;k<px.length;k+=16){r+=px[k];gg+=px[k+1];b+=px[k+2];n++}tc='#'+[r,gg,b].map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('')}catch(e){}KEY=KEYW();if(!KEY)throw new Error('nowallet');localStorage.setItem(KEY,d);localStorage.setItem(KEY+'-c',tc);const cv0=document.getElementById('pr-cv212');if(cv0)cv0.dataset.k='';toast('Cover updated')}catch(e){try{toast('Not enough space on this device to save the cover.')}catch(x){}}paint()};im.onerror=()=>{URL.revokeObjectURL(url);try{toast('Could not open that picture. Try a JPG or PNG.')}catch(e){}};im.src=url}};i.click()}
 new MutationObserver(()=>{try{paint()}catch(e){}}).observe(document.documentElement,{childList:true,subtree:true});
 addEventListener('hashchange',()=>setTimeout(()=>{try{paint()}catch(e){}},0));addEventListener('resize',()=>{try{paint()}catch(e){}});setInterval(()=>{if(!document.hidden&&document.querySelector('.prf.tr3'))try{paint()}catch(e){}},1500);
 })();
@@ -19751,7 +19839,7 @@ function pass(D,k){k=k==null?1:k;const W=1000,H=700,c=document.createElement('ca
  const pl=img('saturn-planet.png?v=208');if(pl.complete&&pl.naturalWidth){const pw=230,ph=pw*pl.naturalHeight/pl.naturalWidth;g.drawImage(pl,cx-pw/2,440,pw,ph)}
  return c}
 function poster(D,k){k=k==null?1:k;const W=800,H=1250,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');rr(g,0,0,W,H,60);g.save();g.clip();g.fillStyle='#0b0a09';g.fillRect(0,0,W,H);
- let cov=null;try{if(D.w===meW())cov=localStorage.getItem('sat-cover-v1')}catch(e){}const bi=img(cov||'saturn-cover.jpg?v=212');
+ let cov=null;try{if(D.w===meW())cov=localStorage.getItem('sat-cover-v1:'+D.w)}catch(e){}const bi=img(cov||'saturn-cover.jpg?v=212');
  if(bi.complete&&bi.naturalWidth){const s=Math.max(W/bi.naturalWidth,(H*.7)/bi.naturalHeight);const iw=bi.naturalWidth*s,ih=bi.naturalHeight*s;g.drawImage(bi,(W-iw)/2,0,iw,ih)}
  const fd=g.createLinearGradient(0,H*.25,0,H*.66);fd.addColorStop(0,'rgba(11,10,9,0)');fd.addColorStop(1,'rgba(11,10,9,.96)');g.fillStyle=fd;g.fillRect(0,0,W,H);g.fillStyle='#0b0a09';g.fillRect(0,H*.66,W,H);
  const L=60;g.textAlign='left';g.fillStyle='#e5b95c';g.font=F(700,26);g.fillText('PROFIT · '+(ST.per==='7d'?'7 DAYS':'30 DAYS'),L,H-470);
