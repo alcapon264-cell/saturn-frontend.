@@ -20483,14 +20483,14 @@ const CATL={token:'TOKEN',perp:'PERP',stock:'STOCK',predict:'PREDICTION',predict
 const msAm=x=>x.ms.cost>0?kU(x.ms.cost):'';   /* r230: a milestone row looks like any other row (no gold badge, no extra text) */
 const mlab=L=>'+$'+(L>=1e6?L/1e6+'M':L>=1e3?L/1e3+'K':L);
 function badge(x,P){if(x.side==='buy')return'<i class="q2-bd b">Buy</i>'+(!x.ms&&mile(P)?`<i class="q2-bd m">${mile(P)}</i>`:'');
- return'<span class="q2-vb">sold</span><i class="q2-bd s">Sell</i>'}
+ return'<i class="q2-bd s">Sell</i>'}
 /* r227 PnL contract (docs/PNL-CONTRACT.md): amount = executed trade value (always shown); realized = a sell matched to THIS wallet's recorded buy; unrealized = a buy marked to a fresh live price;
    anything else is UNAVAILABLE and says why. Never $0.00 for an unknown value; a known value too small to show is "<$0.01". */
 function pnlWhy(x,P){if(P&&P.stale)return'Price is out of date';if(!x)return'Not available';if(x.kind)return'The market feed gave no P&L for this trade';
  if(x.side==='sell'){const b=x.wallet&&P2.BUY.get(x.wallet+'|'+x.mint);return!x.wallet?'Trader unknown':!b?'No earlier purchase by this wallet on record, so the cost basis is unknown':'Sale could not be matched to the purchase'}
  return!(P2.LP.get(x.mint)>0)?'Waiting for a live price':'Entry price unknown'}
 const sUp=v=>Math.abs(v)<0.005?(v>=0?'+':'−')+'<$0.01':sU(v);
-const naShort=(x,P)=>P&&P.stale?'Price old':x.kind?'No P&L':x.side==='sell'?'No basis':!(P2.LP.get(x.mint)>0)?'No price':'No entry';   /* r231: an unknown profit is said, not shown as a dash */
+const naShort=()=>'';   /* r236: an unknown profit is simply not shown: no diagnostic wording in the feed */
 function pnlHtml(x,P,k){if(!P||P.stale){const w=pnlWhy(x,P);return`<span class="q2-pl n" data-na="1" title="P&L unavailable: ${e(w)}" aria-label="P&L unavailable. ${e(w)}">${naShort(x,P)}</span>`}
  const c=P.usd>=0?'g':'r';return`<button type="button" class="q2-pl ${c}" data-q2pl="${k}" data-v="${P.usd}" aria-label="${P.kind==='realized'?'Realized':'Unrealized'} P&L ${e(sUp(P.usd))}. Open P&L card">${e(sUp(P.usd))}</button>`}
 /* r228 position panel (FOMO/pump.fun style): value + gain, invested / avg. entry, Share. Unknown P&L says so and why. */
