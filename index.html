@@ -20148,7 +20148,7 @@ function chart(M){const pts=series(M),u=su()||1,W=353,H=150,vs=pts.map(p=>p.v*u)
  <div class="tr3-lc">${empty?'<div class="tr3-em">No finished trades in this range yet</div>':`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Profit over time"><defs><linearGradient id="tr3f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".16"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><i class="tr3-dot" style="left:${(lx/W*100).toFixed(2)}%;top:${(ly/H*100).toFixed(2)}%;background:${col};color:${col}"></i><span class="tr3-end ${up?'g':'r'}" data-tr3="end" style="top:${Math.max(0,ly/H*100-16).toFixed(1)}%">${e(su()?fmtUsd(end):(end>=0?'+':'−')+Math.abs(end).toFixed(3)+' SOL')}</span><span class="tr3-z" style="top:${(z/H*100-10).toFixed(1)}%">$0</span>`}</div>
  ${empty?'':`<div class="tr3-ax">${lab.map(l=>`<span>${e(l)}</span>`).join('')}</div>`}`}
 function row(o,isOpen){if(o.ex){const c=o.pnl==null?'':o.pnl>=0?'g':'r',sq=o.cat==='stock',pc=o.cat==='predict';
-  return `<div class="tr3-ro" data-k="${e(o.k)}"><span class="tr3-tk"><span class="q2-ic${sq?' q2sq':''}${pc?' q2p':''}" style="width:42px;height:42px;font-size:17px;${pc?'':'background:hsl('+hue(o.ic)+',70%,62%)'}">${e((o.ic||'?')[0])}</span></span><span class="tr3-m"><b>${e(o.nm)}</b><small>${e(o.sub)}</small></span><span class="tr3-x"><b class="${c}">${o.pnl==null?'—':e(money(o.pnl))}</b><small class="${c}">${o.pct==null?(o.val!=null&&isOpen?'$'+Math.round(o.val).toLocaleString('en-US'):''):pctT(o.pct)}</small></span></div>`}
+  return `<div class="tr3-ro" data-k="${e(o.k)}"><span class="tr3-tk"><span class="q2-ic${sq?' q2sq':''}${pc?' q2p':''}" style="width:42px;height:42px;font-size:17px;${pc?'':'background:hsl('+hue(o.ic)+',70%,62%)'}">${e((o.ic||'?')[0])}</span></span><span class="tr3-m"><b>${e(o.nm)}</b><small>${e(o.sub)}</small></span><span class="tr3-x"><b class="${c}" data-v="${o.pnl==null?'':o.pnl}">${o.pnl==null?'—':e(money(o.pnl))}</b><small class="${c}">${o.pct==null?(o.val!=null&&isOpen?'$'+Math.round(o.val).toLocaleString('en-US'):''):pctT(o.pct)}</small></span></div>`}
  const t=o.t,nm=t?e(t.tick&&t.tick!=='?'?t.tick:t.name):e(short(o.mint)),u=su();
  const cm=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(v<1e7?2:1)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v);const path=o.from!=null&&o.to!=null?cm(o.from)+' → '+cm(o.to):isOpen&&o.avg>0?'in at '+prPx(o.avg)+' SOL':'';
  const sub=(isOpen?[o.unv?'balance not verified':'Token',path,o.at?'bought '+(ago(o.at)==='now'?'just now':ago(o.at)+' ago'):'']:[path||'Token',o.n>2?o.n+' trades':o.held!=null?'held '+spanTxt(o.held):'',o.at?'closed '+(ago(o.at)==='now'?'just now':ago(o.at)+' ago'):'']).filter(Boolean).join(' · ');const cls=o.pnl==null?'':o.pnl>=0?'g':'r';
@@ -20226,6 +20226,7 @@ function paint(w){const box=document.getElementById('tr3'),ld=document.getElemen
   if(cp&&np){if(cp.textContent!==np.textContent)cp.textContent=np.textContent;cp.hidden=np.hidden}
   nr.forEach((n,i)=>{const c=cr[i],ns=n.querySelector('.tr3-m small'),cs=c.querySelector('.tr3-m small');if(ns&&cs&&cs.textContent!==ns.textContent)cs.textContent=ns.textContent;
    const nb=n.querySelector('.tr3-x b'),cb=c.querySelector('.tr3-x b'),nsm=n.querySelector('.tr3-x small'),csm=c.querySelector('.tr3-x small');
+   if(nb&&cb&&nb.dataset.v===undefined&&cb.dataset.v===undefined&&cb.textContent!==nb.textContent)cb.textContent=nb.textContent;
    if(nb&&cb&&nb.dataset.v!==cb.dataset.v){const o=cb.dataset.v===''?null:Number(cb.dataset.v),v=nb.dataset.v===''?null:Number(nb.dataset.v);cb.className=nb.className;cb.dataset.v=nb.dataset.v;if(o!=null&&v!=null)roll(cb,o,v);else cb.textContent=nb.textContent}
    if(nsm&&csm&&(csm.textContent!==nsm.textContent||csm.className!==nsm.className)){csm.textContent=nsm.textContent;csm.className=nsm.className}
    const nm0=n.querySelector('.tr3-m b'),cm0=c.querySelector('.tr3-m b');if(nm0&&cm0&&cm0.textContent!==nm0.textContent)cm0.textContent=nm0.textContent;
@@ -20350,7 +20351,7 @@ window.socLoadProfile=async function(w,force){if(!SATURN_WALLET_ADDR.test(w))ret
  await Promise.allSettled([H,B,T])};
 setInterval(()=>{if(typeof S==='undefined'||S.view!=='profile-u'||document.hidden)return;let w='';try{w=decodeURIComponent((location.hash.match(/^#\/u\/([^/?#]+)/)||[])[1]||'')}catch(x){}
  const P=SOC.pf[w];if(!P||!Array.isArray(P.hold))return;socHoldingsCached(w,true).then(v=>{if(SOC.pf[w]===P){P.hold=v;socPaintProfile(w)}},()=>{})},20000);
-/* r292 live trader page: balance and open positions keep moving while you look at them (0x traders re-read the exchange every 10 s; Solana wallets re-read SOL and refresh token prices every 12 s) */
+/* r292 live trader page: balance and open positions keep moving while you look at them (every 8 s: 0x traders re-read the exchange, Solana wallets re-read SOL and refresh token prices) */
 let LIVEBUSY=0;setInterval(async()=>{if(LIVEBUSY||typeof S==='undefined'||S.view!=='profile-u'||document.hidden)return;let w='';try{w=decodeURIComponent((location.hash.match(/^#\/u\/([^/?#]+)/)||[])[1]||'')}catch(x){}
  const P=w&&SOC.pf[w];if(!P)return;LIVEBUSY=1;try{
   if(/^0x[0-9a-fA-F]{40}$/.test(w)){if(!Array.isArray(P.ex))return;
@@ -20359,9 +20360,9 @@ let LIVEBUSY=0;setInterval(async()=>{if(LIVEBUSY||typeof S==='undefined'||S.view
    const ex=[a,b].filter(ok);if(!ex.length)return;P.ex=ex;P.exHas=[a,b].filter(has);socPaintProfile(w)}
   else{const jobs=[];
    if(P.sol!=null||P.se)jobs.push(socSolBalanceCached(w,true).then(v=>{if(v!=null&&SOC.pf[w]===P){P.sol=v;P.se=false}},()=>{}));
-   const ms=typeof window.__tr3Mints==='function'?window.__tr3Mints():[];if(ms.length)jobs.push(fetchTokens(ms.slice(0,40)).catch(()=>{}));
+   const ms=typeof window.__tr3Mints==='function'?window.__tr3Mints():[];if(ms.length)jobs.push(fetchTokens(ms.slice(0,40),true).catch(()=>{}));
    await Promise.all(jobs);if(SOC.pf[w]===P)socPaintProfile(w)}
- }catch(x){}finally{LIVEBUSY=0}},10000);
+ }catch(x){}finally{LIVEBUSY=0}},8000);
 setInterval(()=>{try{if(document.hidden||!window.__satTr164)return;const ms=pool().filter(t=>t&&!t.img&&t.id).slice(0,40).map(t=>t.id);if(ms.length)window.__satTr164.need(ms)}catch(x){}},10000);
 })();
 
