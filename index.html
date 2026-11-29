@@ -19392,6 +19392,8 @@ let CTX=null;
 const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>-40&&r.top<innerHeight+40};
 function countMc(b,from,to){const t0=performance.now(),D=900;const step=n=>{if(!b.isConnected)return;const k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3);b.textContent=money(from+(to-from)*e);if(k<1)requestAnimationFrame(step);else b.textContent=money(to)};requestAnimationFrame(step)}
 function animRows(g,before,same){const rows=[...g.querySelectorAll('.dcx.tk2')];
+ /* live refreshes stay still: no row flash, count-up, slide or fade (they made the list blink and shake) */
+ rows.forEach(r=>{delete r.dataset.tk2Mc0;delete r.dataset.tk2Tag});return;
  if(!same){rows.forEach(r=>{delete r.dataset.tk2Mc0;delete r.dataset.tk2Tag});return}
  const rm=RM();let idx=0;
  for(const r of rows){const i=idx++,go=r.dataset.go,on=vis(r);
@@ -19415,7 +19417,7 @@ const DP=window.dcPatch;if(typeof DP==='function')window.dcPatch=function(g){
  try{if(g&&g.id==='grid'&&g.closest('.rf-home')){CTX=k;animRows(g,before,same)}}catch(x){}
  return res};
 /* movers chips glide to their new order */
-const MV0=movers;movers=function(){const m=document.getElementById('tk2-mv'),pos=new Map();if(m)m.querySelectorAll('.tk2-mvc').forEach(c=>pos.set(c.getAttribute('href'),c.getBoundingClientRect().left));
+const MV0=movers;movers=function(){MV0();return;const m=document.getElementById('tk2-mv'),pos=new Map();if(m)m.querySelectorAll('.tk2-mvc').forEach(c=>pos.set(c.getAttribute('href'),c.getBoundingClientRect().left));
  MV0();const m2=document.getElementById('tk2-mv');if(!m2||RM()||!pos.size)return;
  m2.querySelectorAll('.tk2-mvc').forEach(c=>{const h=c.getAttribute('href'),x=c.getBoundingClientRect().left;if(!c.animate)return;
   if(pos.has(h)){const dx=pos.get(h)-x;if(Math.abs(dx)>2)c.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:600,easing:'cubic-bezier(.65,0,.35,1)'})}
