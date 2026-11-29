@@ -19983,7 +19983,7 @@ window.socWalletTrades=async function(w,force){const c=SOC.wt.get(w),h0=H.get(w)
  return items};
 async function more(w,lim){const h=H.get(w),c=SOC.wt.get(w);if(!h||!c||h.busy||h.done||h.read>=CAP)return false;h.busy=true;const L=lim||PG;
  try{const p=await page(w,h.before,L);h.err=0;h.before=p.last||h.before;h.read+=p.n;if(p.n<L||!p.last)h.done=true;h.miss.push(...p.miss);merge(w,p.out);return true}
- catch(x){h.err++;return false}
+ catch(x){h.err++;h.lastErr=String(x&&x.message||x).slice(0,160);return false}
  finally{h.busy=false;if(curW()===w)repaint()}}
 async function retryMiss(w){const h=H.get(w);if(!h||!h.miss.length||h.busy)return;h.busy=true;try{const list=h.miss.splice(0,30),r=await fetchTxs(w,list);h.miss.push(...r.miss.filter(()=>(h.tries=(h.tries||0)+1)<400));merge(w,r.out)}catch(x){}finally{h.busy=false;if(curW()===w)repaint()}}
 async function auto(w){if(auto.on&&auto.on===w)return;auto.on=w;try{for(let i=0;i<40;i++){const h=H.get(w);if(!h||curW()!==w)return;
@@ -19991,6 +19991,9 @@ async function auto(w){if(auto.on&&auto.on===w)return;auto.on=w;try{for(let i=0;
   if(h.done||h.read>=AUTO||h.err>3)return;const ok=await more(w,h.read<AUTO?AUTO-h.read:0);await sleep(ok?(h.read<AUTO?0:3500):5000)}}finally{if(auto.on===w)auto.on=null}}
 /* r218: the wallet's history counts as loaded once the automatic pages are in (or there is no more), the transactions the RPC skipped have been
    retried once, or 40 s have passed. Until then the profile shows the stats as loading instead of a number that keeps climbing. */
+/* r277 honest history status: what the chain read actually achieved for this wallet (never shown as complete when transactions were skipped) */
+window.__satHistInfo=w=>{const h=H.get(w);return h?{miss:h.miss.length,err:h.err,read:h.read,done:h.done,lastErr:h.lastErr||null,r429:(window.SATURN_FTX&&SATURN_FTX.stats.r429)||0}:null};
+window.__satHistRetry=w=>{const h=H.get(w);if(!h)return;h.tries=0;h.err=0;retryMiss(w).then(()=>{if(h.read<CAP&&!h.done)return more(w,PG)}).catch(()=>{})};
 window.__satHistReady=w=>{const h=H.get(w);if(!h)return false;if(Date.now()-(h.t0||0)>40000)return true;return(h.done||h.read>=AUTO||h.err>3)&&!h.busy&&(!h.miss.length||!!h.tries)};
 setInterval(()=>{const w=curW();if(!w||!document.querySelector('.prf.tr3'))return;const r=window.__satHistReady(w);if(r!==auto.rd){auto.rd=r;repaint()}},1000);
 let rpT=0;function repaint(){if(rpT)return;rpT=setTimeout(()=>{rpT=0;const w=curW();if(!w)return;const P=SOC.pf[w];if(!P)return;try{socPaintProfile(w)}catch(x){}},250)}
@@ -20151,7 +20154,11 @@ const list=T.open?M.open:M.closed;let body;const w=curW(),S1=snap(list,w+'|'+(T.
  else if(T.filt==='predictions')body='<div class="tr3-em">No predictions from this wallet on Saturn yet</div>';
  else body=`<button type="button" class="tr3-new" data-tr3n="1"${S1.pend?'':' hidden'}>↑ ${S1.pend} new ${T.open?'open':'closed'} position${S1.pend===1?'':'s'} · show</button>`+(S1.shown.length?S1.shown.map(o=>row(o,T.open)).join(''):`<div class="tr3-em">${T.open?'No open positions right now':'No closed positions yet'}</div>`);
  return `<div class="tr3-sh"><h3>Positions</h3><span class="tr3-oc"><button type="button" data-tr3o="1" class="${T.open?'on':''}">Open ${M.open.length}</button><button type="button" data-tr3o="0" class="${T.open?'':'on'}">Closed ${M.closed.length}</button></span></div>
- <div class="tr3-chips">${[['all','All'],['tokens','Tokens'],['perps','Perps'],['stocks','Stocks'],['predictions','Predictions']].map(([k,l])=>`<button type="button" data-tr3f="${k}" class="${T.filt===k?'on':''}">${l}</button>`).join('')}</div><div class="tr3-rows">${body}</div>`}
+ <div class="tr3-chips">${[['all','All'],['tokens','Tokens'],['perps','Perps'],['stocks','Stocks'],['predictions','Predictions']].map(([k,l])=>`<button type="button" data-tr3f="${k}" class="${T.filt===k?'on':''}">${l}</button>`).join('')}</div>${hnote()}<div class="tr3-rows">${body}</div>`}
+function hnote(){try{const i=window.__satHistInfo&&window.__satHistInfo(curW());if(!i||!(i.miss>0||i.err>0))return'';
+ const why=i.r429>0?'the Solana RPC was rate limiting requests':i.lastErr?e(i.lastErr):'the Solana RPC did not answer for some transactions';
+ return `<div class="tr3-em" style="text-align:left;margin:0 0 10px">History incomplete: ${i.miss>0?i.miss+' transaction'+(i.miss===1?'':'s')+' could not be read':'part of this wallet\u2019s history could not be read'} (${why}). Some trades and profit figures may be missing. <button type="button" class="tr3-rt" data-tr3rt="1">Retry</button></div>`}catch(x){return''}}
+document.addEventListener('click',ev=>{const rt=ev.target&&ev.target.closest&&ev.target.closest('[data-tr3rt]');if(rt){ev.preventDefault();try{window.__satHistRetry(curW())}catch(x){}return}});
 document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('[data-tr3n]');if(!b)return;ev.preventDefault();SNAP.k='';const w=curW();if(w)paint(w)});
 /* r167 header: balance (on-chain SOL + live value of held tokens) and live open P&L, left-aligned, no sentence */
 function balHtml(w,M){const P=SOC.pf[w];if(!P)return'';if(prHide(w,'b'))return'<div class="tr3-bal"><div><small>Balance</small><div class="tr3-bv p">Private</div></div></div>';
@@ -20186,7 +20193,7 @@ function paint(w){const box=document.getElementById('tr3'),ld=document.getElemen
  const h2=chart(M);if(s2._h!==h2){s2.innerHTML=h2;s2._h=h2}
  const tmp=document.createElement('div');tmp.innerHTML=positions(M);
  const nr=[...tmp.querySelectorAll('.tr3-ro')],cr=[...s3.querySelectorAll('.tr3-ro')],np=tmp.querySelector('.tr3-new'),cp=s3.querySelector('.tr3-new');
- const same=s3.firstChild&&nr.length===cr.length&&nr.every((r,i)=>r.dataset.k===cr[i].dataset.k)&&!!np===!!cp&&!tmp.querySelector('.tr3-em')===!s3.querySelector('.tr3-em');
+ const same=s3.firstChild&&nr.length===cr.length&&nr.every((r,i)=>r.dataset.k===cr[i].dataset.k)&&!!np===!!cp&&!!tmp.querySelector('[data-tr3rt]')===!!s3.querySelector('[data-tr3rt]')&&!tmp.querySelector('.tr3-em')===!s3.querySelector('.tr3-em');
  if(!same){s3.innerHTML=tmp.innerHTML}
  else{const sh0=s3.querySelector('.tr3-sh'),sh1=tmp.querySelector('.tr3-sh');if(sh0&&sh1&&sh0.innerHTML!==sh1.innerHTML)sh0.innerHTML=sh1.innerHTML;
   const ch0=s3.querySelector('.tr3-chips'),ch1=tmp.querySelector('.tr3-chips');if(ch0&&ch1&&ch0.innerHTML!==ch1.innerHTML)ch0.innerHTML=ch1.innerHTML;
