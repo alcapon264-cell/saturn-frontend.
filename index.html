@@ -24081,4 +24081,64 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
 })();
 </script>
 
+<style id="saturn-r296-css">
+/* r296 chart FX: left buy/sell pills drift gently (translate is independent of the pills' own transform) */
+@keyframes nxFloat{0%,100%{translate:0 0}50%{translate:3px -3px}}
+.sat-fi,.pm-fi{animation:nxFloat 3.4s ease-in-out infinite}
+.sat-fi:nth-child(2n),.pm-fi:nth-child(2n){animation-duration:4.1s;animation-delay:-1.2s}
+.sat-fi:nth-child(3n),.pm-fi:nth-child(3n){animation-duration:3.7s;animation-delay:-2.1s}
+@media (prefers-reduced-motion:reduce){.sat-fi,.pm-fi{animation:none}}
+</style>
+<script id="saturn-r296-chart-fx">
+/* ===== r296 token chart FX — a canvas laid ON TOP of the chart only. It reads what the chart already plotted (SChart.geo / SChart.pts) and draws:
+   draw-on reveal (line + candles), a ring for each real price move at the live point, and a soft light sweep across candles.
+   It never changes chart data, trading, wallet, auth, RPC or any WebSocket. pointer-events none. Off for prefers-reduced-motion. ===== */
+(function(){'use strict';
+if(window.__satNx||typeof SChart==='undefined')return;window.__satNx=1;
+const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),eo=k=>1-Math.pow(1-k,3);
+const REV=1500,RING=1100,UP='47,213,138',DN='255,93,108';
+const N=window.SatNx={cv:null,g:null,host:null,key:null,t0:0,raf:0,last:null,lastV:null,rings:[],bg:'#090806',
+ attach(){const host=document.getElementById('sc-cv');if(!host||!SChart.cv)return false;
+  let cv=host.querySelector('canvas.sc-nx');
+  if(!cv){cv=document.createElement('canvas');cv.className='sc-nx';cv.setAttribute('aria-hidden','true');cv.style.cssText='position:absolute;left:0;top:0;pointer-events:none;z-index:2';if(getComputedStyle(host).position==='static')host.style.position='relative';host.appendChild(cv);this.bg=this.findBg(host)}
+  this.cv=cv;this.g=cv.getContext('2d');this.host=host;return true},
+ findBg(host){try{for(let e=host;e;e=e.parentElement){const c=getComputedStyle(e).backgroundColor,m=c&&c.match(/rgba?\(([^)]+)\)/);if(!m)continue;const p=m[1].split(',').map(Number);if(p.length>=4&&p[3]===0)continue;if(p.length>=3)return'rgb('+p[0]+','+p[1]+','+p[2]+')'}}catch(e){}return'#090806'},
+ size(){const c=SChart.cv,cv=this.cv;if(!c||!cv)return false;if(cv.width!==c.width||cv.height!==c.height){cv.width=c.width;cv.height=c.height}
+  const cw=c.style.width||(c.clientWidth+'px'),ch=c.style.height||(c.clientHeight+'px');if(cv.style.width!==cw)cv.style.width=cw;if(cv.style.height!==ch)cv.style.height=ch;
+  const w=parseFloat(cw)||c.clientWidth||1;this.d=c.width/w;return true},
+ model(){const geo=SChart.geo,pts=SChart.pts;if(!geo||!pts||pts.length<5||!geo.toX||!geo.toY)return null;
+  const a=pts[0],b=pts[pts.length-1];if(!isFinite(b.v)||!isFinite(geo.toX(b.t)))return null;
+  return{geo,pts,hx:geo.toX(b.t),hy:geo.toY(b.v),up:b.v>=pts[Math.max(0,pts.length-2)].v,trendUp:b.v>=a.v,last:b.v}},
+ update(){ // called after every chart draw
+  if(RM()){this.clear();return}
+  if(!this.attach())return;if(!this.size())return;
+  const m=this.model();if(!m){this.clear();this.key=null;return}
+  const key=(SChart.mint||'')+'|'+SChart.tf+'|'+SChart.type+'|'+SChart.mode;
+  if(key!==this.key){this.key=key;this.t0=performance.now();this.rings=[];this.lastV=m.last}
+  else if(this.lastV!=null&&m.last!==this.lastV&&performance.now()-this.t0>REV){this.rings.push({t:performance.now(),up:m.last>this.lastV});if(this.rings.length>5)this.rings.shift();this.lastV=m.last}
+  this.start()},
+ start(){if(this.raf)return;const step=()=>{this.raf=0;if(!this.cv||!this.cv.isConnected||document.hidden){return}this.paint();this.raf=requestAnimationFrame(step)};this.raf=requestAnimationFrame(step)},
+ clear(){if(this.g&&this.cv)this.g.clearRect(0,0,this.cv.width,this.cv.height)},
+ paint(){const g=this.g,cv=this.cv;if(!g||!cv)return;const m=this.model();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);if(!m||!this.size()){return}
+  g.setTransform(this.d,0,0,this.d,0,0);const now=performance.now(),{geo}=m,x0=geo.x0,x1=geo.x1,y0=Math.max(0,geo.y0-8),y1=geo.y1+4,col=m.trendUp?UP:DN;
+  const k=clamp((now-this.t0)/REV,0,1);
+  // 1) draw-on reveal: hide the not-yet-drawn part, glow along the moving edge
+  if(k<1){const e=eo(k),ex=x0+(x1-x0)*e,soft=26;
+   g.save();g.beginPath();g.rect(ex,y0,cv.width,y1-y0);g.clip();g.fillStyle=this.bg;g.fillRect(ex-1,y0,cv.width,y1-y0);g.restore();
+   const gr=g.createLinearGradient(ex-soft,0,ex,0);gr.addColorStop(0,this.bg.replace('rgb(','rgba(').replace(')',',0)'));gr.addColorStop(1,this.bg);if(this.bg[0]==='r'){g.fillStyle=gr;g.fillRect(ex-soft,y0,soft,y1-y0)}
+   const eg=g.createLinearGradient(ex-60,0,ex+4,0);eg.addColorStop(0,'rgba('+col+',0)');eg.addColorStop(1,'rgba('+col+','+(.28*(1-k*.6))+')');g.fillStyle=eg;g.fillRect(ex-60,y0,64,y1-y0);
+   g.fillStyle='rgba(255,255,255,'+(.5*(1-k))+')';g.fillRect(ex,y0,1.2,y1-y0)}
+  // 2) rings at the live point for each real move
+  if(k>=1||true){const hx=m.hx,hy=m.hy;this.rings=this.rings.filter(r=>now-r.t<RING);
+   for(const r of this.rings){const q=(now-r.t)/RING;g.beginPath();g.arc(hx,hy,6+q*34,0,6.2832);g.strokeStyle='rgba('+(r.up?UP:DN)+','+(.55*(1-q)).toFixed(3)+')';g.lineWidth=1.6;g.stroke()}
+   if(k>=1&&hx>=x0&&hx<=x1+8){const ph=(now/1250)%1;g.beginPath();g.arc(hx,hy,5+ph*16,0,6.2832);g.strokeStyle='rgba('+col+','+(.34*(1-ph)).toFixed(3)+')';g.lineWidth=1.3;g.stroke()}}
+  // 3) soft light sweep across candles
+  if(SChart.type==='candle'&&k>=1){const T=7000,q=((now-this.t0-REV)%T)/T,sw=1.4,pos=q*sw-.2;if(pos>-.2&&pos<1.2){const sx=x0+(x1-x0)*pos,gr=g.createLinearGradient(sx-44,0,sx+44,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,.06)');gr.addColorStop(1,'rgba(255,255,255,0)');g.save();g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();g.fillStyle=gr;g.fillRect(sx-44,y0,88,y1-y0);g.restore()}}
+ }};
+const _d=SChart.draw;SChart.draw=function(){const r=_d.apply(this,arguments);try{N.update()}catch(e){}return r};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&N.cv)N.start()});
+})();
+</script>
+
 </body></html>
