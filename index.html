@@ -14863,11 +14863,11 @@ const LS='sat-v2-';
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(LS+k)||'null');return Object.assign({},d,v&&typeof v==='object'?v:{})}catch(e){return Object.assign({},d)}};
 const wr=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
 const DC={style:'classic',scale:'auto',theme:'saturn',volume:true,grid:true,crosshair:true,priceLine:true,ema:false,sma:false,rsi:false,macd:false,bb:false};
-const DO={you:true,following:true,top:false,dev:false,whales:true,callouts:false,markers:true,avatars:true,mine:false,avg:true,alerts:false,tpsl:false};
+const DO={you:true,following:true,top:false,dev:false,whales:false,callouts:false,markers:true,avatars:true,mine:false,avg:false,alerts:false,tpsl:false};
 /* honest support map: no data source exists in Saturn for these, so they are shown disabled and never drawn */
 const UNS={top:'No trader-ranking data',dev:'No creator-wallet data',callouts:'No callout data',tpsl:'No open-order data'};
 const V={c:rd('chart',DC),o:rd('ovl',DO),screen:'chart'};
-Object.keys(UNS).forEach(k=>{V.o[k]=false});V.o.following=true;
+Object.keys(UNS).forEach(k=>{V.o[k]=false});V.o.following=true;try{if(!localStorage.getItem('sat-v2-r261')){localStorage.setItem('sat-v2-r261','1');V.o.whales=false;V.o.avg=false;wr('ovl',V.o)}}catch(e){} /* r261: the chart looks like before (no whale rings or entry line) until switched on */
 window.SatChartV2=V;
 const saveC=()=>wr('chart',V.c),saveO=()=>wr('ovl',V.o);
 /* intervals: 5s / 15s are built ONLY from real live ticks (like the existing 1s view). No history exists for them. */
@@ -14995,7 +14995,7 @@ SChart.draw=function(){
  {const all=[...CanvasSChart.trades.values()].filter(x=>x&&x.sig&&x.time>0&&x.pu>0),cr='rgb(241,235,223)',inY=y=>y>=y0&&y<=yp,
   tag=(txt,y,col)=>{g.save();g.font='700 '+(mob?10:11)+'px '+MONO;const w=g.measureText(txt).width+12;g.fillStyle='rgba(10,9,8,.92)';rr(x0+6,y-9,w,18,6);g.fill();g.strokeStyle=col;g.lineWidth=1;g.stroke();g.fillStyle=col;g.textAlign='left';g.textBaseline='middle';g.fillText(txt,x0+12,y+.5);g.restore()},
   hline=(v,txt,col)=>{if(!(v>0))return;const y=toY(v);if(!inY(y))return;g.save();g.setLineDash([6,5]);g.lineWidth=1.2;g.strokeStyle=col;g.beginPath();g.moveTo(x0,Math.round(y)+.5);g.lineTo(x1,Math.round(y)+.5);g.stroke();g.restore();tag(txt,y,col)};
- for(const x of set){const X=toX(x.time),Y=toY(x.pu*m);if(X<x0||X>x1||!inY(Y))continue;g.beginPath();g.arc(X,Y,2.6,0,6.2832);g.fillStyle=x.side==='buy'?P.up:P.dn;g.globalAlpha=.8;g.fill();g.globalAlpha=1}
+ if(this.tradeFilter&&this.tradeFilter!=='all')for(const x of set){const X=toX(x.time),Y=toY(x.pu*m);if(X<x0||X>x1||!inY(Y))continue;g.beginPath();g.arc(X,Y,2.6,0,6.2832);g.fillStyle=x.side==='buy'?P.up:P.dn;g.globalAlpha=.8;g.fill();g.globalAlpha=1}
  if(O.whales){const cut2=this.largeCut();if(cut2!=null)for(const x of all){if(!(x.sol>=cut2)||x.time<tmin||x.time>tmax)continue;const X=toX(x.time),Y=toY(x.pu*m);if(X<x0||X>x1||!inY(Y))continue;g.beginPath();g.arc(X,Y,7,0,6.2832);g.lineWidth=1.6;g.strokeStyle=cr;g.stroke()}}
  if(O.avg&&mine){let s1=0,s2=0;for(const x of all)if(x.wallet===mine&&x.side==='buy'&&x.sol>0){s1+=x.sol;s2+=x.sol/x.pu}if(s2>0)hline(s1/s2*m,'Your entry',cr)}
  if(1){try{const a=SAlert.get();if(a&&a.target>0){const mc=this.mode==='mcap'&&this.sf();let v=null;if(a.metric==='mc'&&mc)v=a.target;else if(a.metric!=='mc'&&!mc)v=a.target;if(v!=null&&this.ccy==='sol'&&typeof SOLUSD==='number'&&SOLUSD>0)v=v/SOLUSD;hline(v,'Alert '+(a.dir==='up'?'≥':'≤')+' '+SAlert.fmt(a.target,a.metric),'#e8b95a')}}catch(e){}}}
