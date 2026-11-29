@@ -14992,31 +14992,13 @@ SChart.draw=function(){
  /* ---- average entry (your real buys among the loaded trades) ---- */
  const mine=typeof WalletService!=='undefined'&&WalletService.address?WalletService.address:null;
  /* ---- trade dots removed (r84): trade data stays in CanvasSChart.trades / Activity; nothing is drawn or hit-tested for buy/sell dots ---- */
- {const all=[...CanvasSChart.trades.values()].filter(x=>x&&x.sig&&x.time>0&&x.pu>0),cr='rgb(241,235,223)',inY=y=>y>=y0&&y<=yp,now=performance.now(),eo=t=>t<0?0:t>1?1:1-Math.pow(1-t,3),ob=t=>{const c1=1.7,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2)};let anim=false;
-  const tag=(txt,y,col,al)=>{g.save();g.globalAlpha=al==null?1:al;g.font='700 '+(mob?10:11)+'px '+MONO;const w=g.measureText(txt).width+12;g.fillStyle='rgba(10,9,8,.92)';rr(x0+6,y-9,w,18,6);g.fill();g.strokeStyle=col;g.lineWidth=1;g.stroke();g.fillStyle=col;g.textAlign='left';g.textBaseline='middle';g.fillText(txt,x0+12,y+.5);g.restore()},
-  hline=(v,txt,col,p)=>{if(!(v>0))return;const y=toY(v);if(!inY(y))return;p=p==null?1:p;g.save();g.setLineDash([6,5]);g.lineWidth=1.2;g.strokeStyle=col;g.beginPath();g.moveTo(x0,Math.round(y)+.5);g.lineTo(x0+(x1-x0)*p,Math.round(y)+.5);g.stroke();g.restore();tag(txt,y,col,p)};
- if(this.tradeFilter==='large'||this.tradeFilter==='following'){for(const x of set){const X=toX(x.time),Y=toY(x.pu*m);if(X<x0||X>x1||!inY(Y))continue;g.beginPath();g.arc(X,Y,2.6,0,6.2832);g.fillStyle=x.side==='buy'?P.up:P.dn;g.globalAlpha=.8;g.fill();g.globalAlpha=1}}
- /* mine: pop-in halo around your own trades when "Mine" is picked */
- if(this.tradeFilter==='mine'){if(this._mpf!=='mine'){this._mpf='mine';this._mps=this._mpi?now:now-5000;this._mpi=true}const a=(now-this._mps)/600;for(const x of set){const X=toX(x.time),Y=toY(x.pu*m);if(X<x0||X>x1||!inY(Y))continue;const pp=ob(Math.min(1,a));g.beginPath();g.arc(X,Y,3.4*pp,0,6.2832);g.fillStyle=cr;g.fill();g.beginPath();g.arc(X,Y,(6+4*pp),0,6.2832);g.lineWidth=1.4;g.strokeStyle='rgba(241,235,223,.55)';g.stroke()}if(a<1)anim=true}else this._mpf=this.tradeFilter||'all';
- /* whales (r260): at most six biggest buys in view, one ring each with an "N SOL" tag; rings pop in one after another, a single soft ripple on arrival; hidden while Mine is picked */
- if(O.whales&&this.tradeFilter!=='mine'){const cut2=this.largeCut();if(cut2!=null){if(this._wm!==this.mint){this._wm=this.mint;this._ws=new Map();this._wp=false;this._wi=false}const ws=this._ws;
-  const sz=all.map(x=>x.sol).filter(v=>v>0).sort((a,b)=>a-b),med=sz.length?sz[sz.length>>1]:0,cut3=Math.max(cut2,med*4),cand=all.filter(x=>x.side==='buy'&&x.sol>=cut3&&x.time>=tmin&&x.time<=tmax).sort((a,b)=>b.sol-a.sol),pk=[];
-  for(const x of cand){const X=toX(x.time),Y=toY(x.pu*m);if(X<x0||X>x1||!inY(Y))continue;if(pk.some(q=>Math.hypot(q.X-X,q.Y-Y)<28))continue;pk.push({x,X,Y});if(pk.length>=6)break}
-  pk.sort((a,b)=>a.x.time-b.x.time);
-  if(!this._wp){this._wp=true;pk.forEach((q,i)=>ws.set(q.x.sig,this._wi?now+i*260:now-5000));this._wi=true}
-  const placed=[];g.font='700 '+(mob?10:11)+'px '+MONO;
-  for(const q of pk){const x=q.x,X=q.X,Y=q.Y;if(!ws.has(x.sig))ws.set(x.sig,now);const a=now-ws.get(x.sig);if(a<0){anim=true;continue}
-   const pp=ob(Math.min(1,a/450));
-   if(a<1100){const r=eo(a/1100);g.beginPath();g.arc(X,Y,9+20*r,0,6.2832);g.lineWidth=1.2;g.strokeStyle='rgba(241,235,223,'+(.32*(1-r)).toFixed(3)+')';g.stroke();anim=true}
-   g.beginPath();g.arc(X,Y,Math.max(0,6.5*pp),0,6.2832);g.fillStyle='rgba(10,9,8,.55)';g.fill();g.lineWidth=1.8;g.strokeStyle=cr;g.stroke();
-   const s=x.sol,txt=(s>=100?Math.round(s):s>=10?s.toFixed(0):s.toFixed(1))+' SOL',w=Math.ceil(g.measureText(txt).width)+14,h=18;let lx=Math.max(x0+2,Math.min(x1-w-2,X-w/2)),ly=null;
-   for(const[ox,dy]of[[0,-24],[0,24],[-.62,-24],[.62,-24],[-.62,24],[.62,24],[0,-46],[0,46]]){const yy=Y+dy-h/2,xx=Math.max(x0+2,Math.min(x1-w-2,X-w/2+ox*w));if(yy<y0||yy+h>yp)continue;if(placed.some(b=>xx<b.x+b.w+3&&xx+w+3>b.x&&yy<b.y+b.h+3&&yy+h+3>b.y))continue;ly=yy;lx=xx;break}
-   if(ly!=null){placed.push({x:lx,y:ly,w,h});const la=Math.max(0,Math.min(1,(a-140)/260)),sl=(1-eo(la))*6;if(la>0){g.save();g.globalAlpha=la;g.fillStyle='rgba(10,9,8,.92)';rr(lx,ly+sl,w,h,6);g.fill();g.lineWidth=1;g.strokeStyle='rgba(241,235,223,.55)';g.stroke();g.fillStyle=cr;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,lx+w/2,ly+sl+h/2+.5);g.restore()}if(a<400)anim=true}
-   if(a<450)anim=true}}}else{this._wp=false}
- /* your entry: the dashed line slides in when switched on */
- if(O.avg){if(!this._ap){this._ap=true;this._as=this._ai?now:now-5000;this._ai=true}const p=eo((now-this._as)/700);if(mine){let s1=0,s2=0;for(const x of all)if(x.wallet===mine&&x.side==='buy'&&x.sol>0){s1+=x.sol;s2+=x.sol/x.pu}if(s2>0)hline(s1/s2*m,'Your entry',cr,p)}if(p<1)anim=true}else this._ap=false;
- if(1){try{const a=SAlert.get();if(a&&a.target>0){const mc=this.mode==='mcap'&&this.sf();let v=null;if(a.metric==='mc'&&mc)v=a.target;else if(a.metric!=='mc'&&!mc)v=a.target;if(v!=null&&this.ccy==='sol'&&typeof SOLUSD==='number'&&SOLUSD>0)v=v/SOLUSD;hline(v,'Alert '+(a.dir==='up'?'≥':'≤')+' '+SAlert.fmt(a.target,a.metric),'#e8b95a')}}catch(e){}}
- if(anim)setTimeout(()=>{try{this.sched()}catch(e){}},16)}
+ {const all=[...CanvasSChart.trades.values()].filter(x=>x&&x.sig&&x.time>0&&x.pu>0),cr='rgb(241,235,223)',inY=y=>y>=y0&&y<=yp,
+  tag=(txt,y,col)=>{g.save();g.font='700 '+(mob?10:11)+'px '+MONO;const w=g.measureText(txt).width+12;g.fillStyle='rgba(10,9,8,.92)';rr(x0+6,y-9,w,18,6);g.fill();g.strokeStyle=col;g.lineWidth=1;g.stroke();g.fillStyle=col;g.textAlign='left';g.textBaseline='middle';g.fillText(txt,x0+12,y+.5);g.restore()},
+  hline=(v,txt,col)=>{if(!(v>0))return;const y=toY(v);if(!inY(y))return;g.save();g.setLineDash([6,5]);g.lineWidth=1.2;g.strokeStyle=col;g.beginPath();g.moveTo(x0,Math.round(y)+.5);g.lineTo(x1,Math.round(y)+.5);g.stroke();g.restore();tag(txt,y,col)};
+ for(const x of set){const X=toX(x.time),Y=toY(x.pu*m);if(X<x0||X>x1||!inY(Y))continue;g.beginPath();g.arc(X,Y,2.6,0,6.2832);g.fillStyle=x.side==='buy'?P.up:P.dn;g.globalAlpha=.8;g.fill();g.globalAlpha=1}
+ if(O.whales){const cut2=this.largeCut();if(cut2!=null)for(const x of all){if(!(x.sol>=cut2)||x.time<tmin||x.time>tmax)continue;const X=toX(x.time),Y=toY(x.pu*m);if(X<x0||X>x1||!inY(Y))continue;g.beginPath();g.arc(X,Y,7,0,6.2832);g.lineWidth=1.6;g.strokeStyle=cr;g.stroke()}}
+ if(O.avg&&mine){let s1=0,s2=0;for(const x of all)if(x.wallet===mine&&x.side==='buy'&&x.sol>0){s1+=x.sol;s2+=x.sol/x.pu}if(s2>0)hline(s1/s2*m,'Your entry',cr)}
+ if(1){try{const a=SAlert.get();if(a&&a.target>0){const mc=this.mode==='mcap'&&this.sf();let v=null;if(a.metric==='mc'&&mc)v=a.target;else if(a.metric!=='mc'&&!mc)v=a.target;if(v!=null&&this.ccy==='sol'&&typeof SOLUSD==='number'&&SOLUSD>0)v=v/SOLUSD;hline(v,'Alert '+(a.dir==='up'?'≥':'≤')+' '+SAlert.fmt(a.target,a.metric),'#e8b95a')}}catch(e){}}}
  const fwS=this.fw||new Set(),groups=[];
  this.groups=groups;
  /* ---- crosshair + OHLC ---- */
@@ -15099,7 +15081,7 @@ SChart.openSheet=function(){if(!this.cur())return;this.closeSheet(true);const bd
   else if(a==='tf')setTf(this,v);
   else if(a==='tog'){V.c[k]=!V.c[k];saveC();sv2Sync();this.sched()}
   else if(a==='ov'){V.o[k]=!V.o[k];saveO();this.sched()}
-  else if(a==='logs'){try{const cv0=this.cv;if(cv0&&cv0.parentNode){const c2=document.createElement('canvas');c2.width=cv0.width;c2.height=cv0.height;c2.getContext('2d').drawImage(cv0,0,0);c2.style.cssText='position:absolute;left:'+cv0.offsetLeft+'px;top:'+cv0.offsetTop+'px;width:'+cv0.offsetWidth+'px;height:'+cv0.offsetHeight+'px;pointer-events:none;z-index:5;opacity:1;transition:opacity .55s ease';cv0.parentNode.appendChild(c2);requestAnimationFrame(()=>requestAnimationFrame(()=>{c2.style.opacity='0'}));setTimeout(()=>c2.remove(),750)}}catch(_){}V.c.scale=V.c.scale==='log'?'auto':'log';saveC();this.sched();this.sheetPaint()}
+  else if(a==='logs'){V.c.scale=V.c.scale==='log'?'auto':'log';saveC();this.sched();this.sheetPaint()}
   else if(a==='tm'){this.tradeFilter=v;try{this.renderTradePop(null)}catch(_){}this.sched()}
   else if(a==='kt'){if(v==='line'){setType(this,'line');V.c.style='classic'}else{setType(this,'candle');V.c.style=({candle:'classic',area:'depth',hollow:'hollow',heikin:'heikin'})[v]||'classic'}saveC();this.sched()}
   else if(a==='style'){V.c.style=v;saveC();this.sched()}
@@ -19430,7 +19412,7 @@ window.SatChart177={fill};
 (function(){'use strict';
 const F=window.SatFeedCol;if(!F||window.__satFc177)return;window.__satFc177=1;
 const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
-const RISE_S=170;/*r258 pills stay for the full 3 minutes the column keeps trades (was 18 s, so slow tokens showed an empty column)*/   /* seconds a pill takes to travel the whole column with no new trades */
+const RISE_S=18;   /* seconds a pill takes to travel the whole column with no new trades */
 const usdTxt=v=>{if(!(v>0)||!isFinite(v))return'';if(v<0.01)return'<$0.01';if(v<1000)return'$'+v.toFixed(2);if(v<100000)return'$'+Math.round(v).toLocaleString('en-US');if(v<1e6)return'$'+Math.round(v/1e3)+'K';if(v<1e9)return'$'+(v/1e6).toFixed(1).replace(/\.0$/,'')+'M';return''};
 const st={L:[],Lat:0,raf:0,last:0,disp:new Map()};
 function node(x){const n=document.createElement('div');n.className='sat-fi '+(x.side==='buy'?'b':'s');n.dataset.side=x.side;n.style.transition='none';n.style.opacity='0';
