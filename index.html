@@ -18144,12 +18144,6 @@ html body .btn.pri,html body .btn.sell,html body .btn.buy,html body .q2-done,htm
 html body .btn.pri[disabled],html body .btn.sell[disabled]{opacity:.45}
 html body .q2-done{height:52px!important}
 
-/* r253 Discover rows no longer blink: no flash overlays, no colour pulses, no fade-in, no change badges */
-html body #grid .dcx.tk2:after,html body #grid .dcx.tk2.tk2-fu:after,html body #grid .dcx.tk2.tk2-fd:after,html body #grid .dcx.tk2.tk2-new:after,html body .tk2-on .rf-home #grid .dcx.tk2:after{animation:none!important;background:none!important;opacity:0!important}
-html body .tk2-fu .tk2-mc b,html body .tk2-fd .tk2-mc b,html body .tk2-fu .tk2-ch,html body .tk2-fd .tk2-ch,html body .tk2-tpop,html body .tk2-spop{animation:none!important}
-html body .tk2-dl{display:none!important}
-html body .df-in,html body #grid .df-in,html body .dcx.df-in{animation:none!important;opacity:1!important;transform:none!important}
-
 /* r253 Deposit to buy + Buy/Sell in the trade card: cream */
 html body .trd-cta .btn,html body [data-act="tsdeposit"],html body .trd-cta .btn.pri{background:#f1ebdf!important;background-image:none!important;color:#0a0908!important;border:0!important;border-radius:12px!important;font-weight:700!important;box-shadow:none!important}
 
@@ -18193,10 +18187,6 @@ html body .sv2-sw:after{background:#8f887c!important;box-shadow:none!important}
 html body .sv2-row[aria-checked=true] .sv2-sw{background:#e9b95a!important}
 html body .sv2-row[aria-checked=true] .sv2-sw:after{background:#0a0908!important}
 html body .sv2-list{border:0!important;background:none!important;border-radius:0!important;box-shadow:none!important}
-
-/* r255 steady list: nothing slides, flashes or fades when rows update */
-html body #grid .dcx,html body #grid .dcx *,html body #grid .dcx:before,html body #grid .dcx:after,html body .dcx-list,html body .dcx-list>*{animation:none!important;transition:none!important}
-html body .tk2-lift,html body .tk2-new,html body .tk2-fu,html body .tk2-fd{transform:none!important;opacity:1!important;background-color:transparent!important}
 
 /* r256 ticket PnL card */
 html body .q2-shp canvas{border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
@@ -19395,7 +19385,6 @@ let CTX=null;
 const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>-40&&r.top<innerHeight+40};
 function countMc(b,from,to){const t0=performance.now(),D=900;const step=n=>{if(!b.isConnected)return;const k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3);b.textContent=money(from+(to-from)*e);if(k<1)requestAnimationFrame(step);else b.textContent=money(to)};requestAnimationFrame(step)}
 function animRows(g,before,same){const rows=[...g.querySelectorAll('.dcx.tk2')];
- if(1){const rm0=RM();rows.forEach(r=>{const m0=r.dataset.tk2Mc0;delete r.dataset.tk2Mc0;delete r.dataset.tk2Tag;r.classList.remove('tk2-fu','tk2-fd','tk2-lift','tk2-new');if(same&&m0!=null&&!rm0&&vis(r)){const t=TOK.get(r.dataset.go),to=t&&fin(t.mc)?Number(t.mc):null,from=Number(m0);if(to!=null&&from>0&&to!==from){const bb=r.querySelector('.tk2-mc b');if(bb)countMc(bb,from,to)}}});return}/*r259 no slide or flash; the market-cap number still rolls to its new value*/
  if(!same){rows.forEach(r=>{delete r.dataset.tk2Mc0;delete r.dataset.tk2Tag});return}
  const rm=RM();let idx=0;
  for(const r of rows){const i=idx++,go=r.dataset.go,on=vis(r);
