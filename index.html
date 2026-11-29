@@ -10135,7 +10135,7 @@ window.dcPatch=function(g,open,list){
  list.forEach(t=>{const sig=sigOf(t);let el=have.get(gk(t));
   if(el&&el.dataset.sig===sig){have.delete(gk(t))}
   else{const tmp=document.createElement('div');tmp.innerHTML=DiscoverCard(t).trim();const ne=tmp.firstElementChild;ne.dataset.sig=sig;ne.__pts=dcSeries(t);
-   if(el){if(el.__raf)cancelAnimationFrame(el.__raf);animTrend(el,ne,t);el.replaceWith(ne);have.delete(gk(t))}el=ne}
+   if(el){if(el.__raf)cancelAnimationFrame(el.__raf);try{const oa=el.querySelector('.tk2-av'),na=ne.querySelector('.tk2-av'),oi=oa&&oa.querySelector('img'),ni=na&&na.querySelector('img');if(oa&&na&&((oi&&ni&&oi.getAttribute('src')===ni.getAttribute('src'))||(!oi&&!ni&&oa.innerHTML===na.innerHTML)))na.replaceWith(oa)}catch(x){}animTrend(el,ne,t);el.replaceWith(ne);have.delete(gk(t))}el=ne}
   const ref=prev?prev.nextElementSibling:wrap.firstElementChild;if(el!==ref)wrap.insertBefore(el,ref);prev=el});
  have.forEach(e=>e.remove())};
 /* token chart: ease only the latest point from the previous REAL value to the new REAL value */
