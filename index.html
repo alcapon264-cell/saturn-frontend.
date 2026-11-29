@@ -3385,6 +3385,23 @@ html body #ts-root .rc .rc-b{margin-top:6px}
 html body #ts-root .rc .fd-act{position:sticky;bottom:0;z-index:3;margin-top:12px;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(11,10,9,0),#0b0a09 28%)}
 html body #ts-root .rc .fd-act .ts-cta{min-height:52px}
 html body #ts-root .rc .fd-sh{width:52px;height:52px}
+/* r269 deposit design */
+html body #ts-root .rc .rc-card{background:#141416;border-radius:22px;padding:18px;margin-top:16px}
+html body #ts-root .rc .rc-card .rc-qr{margin-top:0;width:clamp(150px,min(52vw,24dvh),200px)}
+html body #ts-root .rc .rc-card .fd-ad{margin-top:16px;background:#1b1b1e;border-radius:12px;padding:12px 14px}
+html body #ts-root .rc .rc-card .rc-m{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+html body #ts-root .rc .rc-m em{font-style:normal;background:#1b1b1e;border-radius:10px;padding:6px 10px;font-size:13px;color:#9a948a}
+html body #ts-root .rc .rc-s{color:#9a948a}
+html body #ts-root .rc .rc-h{font-size:clamp(32px,9vw,36px)}
+html body #ts-root .rc .fd-bk,html body #ts-root .rc .rc-nets{background:#141416;border-radius:12px;min-height:40px;min-width:40px;padding:0 14px}
+html body #ts-root .rc .fd-bk{padding:0;display:grid;place-items:center}
+html body #ts-root .rc .rc-hd{margin:0}
+html body #ts-root .rc .fd-lg stop{stop-color:#f1ebdf}
+html body #ts-root .rc .fd-qs svg stop{stop-color:#f1ebdf}
+html body #ts-root .rc .fd-qs svg rect{rx:12px}
+html body #ts-root .rc .rc-st .ts-msg:not(.bad)::before{background:#f1ebdf;opacity:.6;animation:none}
+html body #ts-root .rc .fd-act .ts-cta{background:#f1ebdf;color:#0a0908;border-radius:14px;min-height:54px}
+html body #ts-root .rc .fd-sh{background:#141416;color:#f1ebdf;border-radius:14px;width:54px;height:54px}
 </style></head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -12095,7 +12112,7 @@ function fdQr(a){ // gold dotted QR built from the real QR.matrix(address) alrea
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!q[y][x]||fin(x,y))continue;if(x>=lo&&x<=hi&&y>=lo&&y<=hi)continue;d+=`<circle cx="${x*c+c/2}" cy="${y*c+c/2}" r="${c*.45}"/>`}
  const fp=(ox,oy)=>`<rect x="${(ox+.5)*c}" y="${(oy+.5)*c}" width="${6*c}" height="${6*c}" rx="${.2*c}" fill="none" stroke="url(#fdg)" stroke-width="${c}"/><rect x="${(ox+2)*c}" y="${(oy+2)*c}" width="${3*c}" height="${3*c}" rx="${.2*c}" fill="url(#fdg)"/>`;
  return `<svg viewBox="0 0 ${N*c} ${N*c}" width="100%" height="100%" role="img" aria-label="QR code of your wallet address"><defs><linearGradient id="fdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9b95a"/><stop offset="1" stop-color="#e9b95a"/></linearGradient></defs><g fill="url(#fdg)">${d}</g>${fp(0,0)}${fp(N-7,0)}${fp(0,N-7)}</svg>`}
-function rcHead(sub){return `<div class="fd-hd rc-hd"><button type="button" class="fd-bk" data-ts="dback" aria-label="Back">${FD_I.back}</button><button type="button" class="rc-nets" data-ts="dnets">Networks</button></div><h2 class="rc-h">Receive</h2><p class="rc-s">${E(sub||'')}</p>`}
+function rcHead(sub){return `<div class="fd-hd rc-hd"><button type="button" class="fd-bk" data-ts="dback" aria-label="Back">${FD_I.back}</button><button type="button" class="rc-nets" data-ts="dnets">Networks</button></div><h2 class="rc-h">Deposit</h2><p class="rc-s">${E(sub||'')}</p>`}
 function fdHead(title,back){return `<div class="fd-hd"><button type="button" class="fd-bk" data-ts="dback" aria-label="Back">${FD_I.back}</button><h2>${E(title)}</h2><span></span></div>`}
 function fdNetRow(id,name,desc,coin,tag){return `<button type="button" class="fd-row" data-ts="dnet" data-v="${id}"><span class="fd-l">${coin}<span><span class="fd-n">${E(name)}${tag}</span><span class="fd-d">${E(desc)}</span></span></span>${FD_I.chev}</button>`}
 function nwAvail(){const X=SaturnEVM,s=X.NETS.map(n=>X.status(n.key).state),tot=s.length+1,live=s.filter(x=>x==='live').length+1;
@@ -12118,9 +12135,11 @@ function depositHtml(){
  if(!a)return `${fdHead('Solana deposit')}<div class="ts-card">Connect a wallet to see your Solana deposit address.</div><button type="button" class="ts-cta" data-ts="connect">Connect wallet</button>`;
  const qr=fdQr(a),minL=st.need!=null?st.need:(BUY_RES.BASE+BUY_RES.JUP_PRIO+BUY_RES.JUP_WSOL+BUY_RES.ATA+TS_MIN_TRADE); // minimum = Saturn's own reserve + smallest-buy constants already used by the balance gate
  return `<div class="rc">${rcHead('Solana network only')}${need}
+  <div class="rc-card">
   ${qr?`<div class="rc-qr"><div class="fd-qs">${qr}<div class="fd-lg">${FD_I.logo}</div></div></div>`:''}
   <div class="fd-ad" id="ts-addr" data-full="${E(a)}">${E(a.slice(0,Math.ceil(a.length/2)))}<br>${E(a.slice(Math.ceil(a.length/2)))}</div>
-  <p class="rc-m">SOL and SPL tokens <i>·</i> Min <span>${fmtRaw(minL,9,4)}</span> SOL to trade</p>
+  <p class="rc-m"><em>SOL + SPL tokens</em><em>Min <span>${fmtRaw(minL,9,4)}</span> SOL</em></p>
+  </div>
   <p class="rc-w">Sending from another network may result in lost funds. This is not an Ethereum or EVM address.</p>
   <div id="ts-dok" class="rc-st"><div class="ts-msg">Waiting for your deposit</div></div>
   <p class="rc-b">Balance <b id="ts-dbal">${st.nat!=null?fmtBal(st.nat,9)+' SOL':'…'}</b></p>
@@ -12136,9 +12155,11 @@ function evmDepositHtml(n){
  if(!dv.addr)return `${hd}<div class="ts-card"><b>Create your EVM address</b><br>Saturn creates a separate address for Ethereum-compatible networks. It is different from your Solana address, and the same address works on every EVM network Saturn lists. Funds you send to it stay in your own wallet.</div>${dv.err?`<div class="ts-msg bad">${E(dv.err)}</div>`:''}<div class="fd-act"><button type="button" class="ts-cta" data-ts="evmcreate"${dv.busy?' disabled':''}>${dv.busy?'Creating\u2026':'Create EVM address'}</button></div></div>`;
  const a=dv.addr,qr=fdQr(a);
  return `<div class="rc">${rcHead(sub)}
+  <div class="rc-card">
   ${qr?`<div class="rc-qr"><div class="fd-qs" data-qr-for="${E(a)}">${qr}<div class="fd-lg">${FD_I.logo}</div></div></div>`:''}
   <div class="fd-ad" id="ts-addr" data-full="${E(a)}">${E(a.slice(0,Math.ceil(a.length/2)))}<br>${E(a.slice(Math.ceil(a.length/2)))}</div>
-  <p class="rc-m">${E(n.native.sym)} and ${tok} tokens <i>\u00b7</i> No minimum set by Saturn</p>
+  <p class="rc-m"><em>${E(n.native.sym)} + ${tok}</em><em>No minimum</em></p>
+  </div>
   <p class="rc-w">Send only on ${E(n.name)}. Sending from another network may result in lost funds. This is not your Solana address.</p>
   <div id="ts-dok" class="rc-st"><div class="ts-msg">Waiting for your deposit</div></div>
   <p class="rc-b">Balance <b id="ts-dbal">${dv.bal!=null?fmtRaw(dv.bal,18)+' '+E(n.native.sym):'\u2026'}</b></p>
