@@ -17849,13 +17849,16 @@ html body .soc.p2.q2 #soc-feed .sf-i.q2r,html body .soc.p2.q2 #soc-rows>.sf-i.q2
 .q2r .q2-ti{border-radius:0!important;overflow:visible!important}.q2r .q2-ti>img,.q2r .q2-ti>.sv{border-radius:50%;overflow:hidden}
 .q2r .q2-ti{height:24px!important;width:24px!important;flex:none!important;align-self:center}
 .q2r .q2-ti>.q2-ic{width:24px!important;height:24px!important;min-height:0!important;max-height:24px!important;box-sizing:border-box}
-/* ===== r226 fixed bottom navigation. The bar is fixed to the VISIBLE viewport: on iOS Safari the layout viewport grows/shrinks as the toolbar collapses while scrolling,
-   which slid a plain "bottom:12px" bar down; --rn-dy (set from visualViewport in pulse160.js) cancels that. Body no longer clips with overflow-x:hidden (a scroll container
-   on iOS), it uses overflow-x:clip. The last trade is always reachable above the bar. ===== */
-html body{overflow-x:clip!important}
-html body nav.rn{position:fixed!important;left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;top:auto!important;margin:0 auto!important;transform:translate3d(0,var(--rn-dy,0px),0)!important;-webkit-transform:translate3d(0,var(--rn-dy,0px),0)!important;will-change:transform;backface-visibility:hidden;contain:layout;z-index:40}
-html.q2-soc body #app{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
-html.q2-soc,html.q2-soc body{max-width:100%}
+/* ===== r227 Pulse app shell. On Pulse the DOCUMENT does not scroll: html/body are locked to the visible viewport, one dedicated container (#app) scrolls, and the bottom nav
+   is a fixed layer over it. iOS Safari can then not resize the viewport under the nav (its toolbar only collapses when the document itself scrolls).
+   Other screens are untouched. ===== */
+html.q2-soc,html.q2-soc body{height:100%;overflow:hidden!important;overscroll-behavior:none}
+html.q2-soc body{position:fixed;top:0;left:0;right:0;width:100%;padding-bottom:0!important}
+html.q2-soc .shell,html.q2-soc .cont{height:100%;min-height:0;padding-top:0}
+html.q2-soc main#app{position:fixed;top:0;left:0;right:0;bottom:0;width:auto;max-width:none;height:auto;margin:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+ padding:env(safe-area-inset-top,0px) max(20px,calc(50% - 360px)) calc(112px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+html.q2-soc nav.rn{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40}
+.q2-grp{font-style:normal;margin-left:6px;padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.08);color:#8f887c;font:600 11px/1.4 Inter,system-ui,sans-serif;white-space:nowrap}
 </style>
 <style id="saturn-r174-stocks-css">
 /* r174 Stocks tab (no border lines) */
@@ -20061,7 +20064,7 @@ window.__satShareCard={open,data};
 (function(){'use strict';
 if(window.__satR160||typeof window.SocialPage!=='function'||typeof window.socItem!=='function')return;window.__satR160=1;
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MIN=Math.max(0.01,Number(window.SAT_PULSE_DUST_SOL)||0.1),WHALE=20;   /* r226: MIN is NOT a size filter any more: it is only the anti-dust floor (0.1 SOL, ~$15; configurable via window.SAT_PULSE_DUST_SOL). Every verified trade above it is shown. whale >= 20 SOL */
+const MIN=Math.max(0.01,Number(window.SAT_PULSE_DUST_SOL)||0.5),WHALE=20;   /* r227: MIN is not a display filter: it is the same 0.5 SOL (~$75) transport floor the backend uses so the free instance can carry the stream. What the user SEES is chosen by the selector below (pick), never by size. whale >= 20 SOL */
 const BIG=x=>x&&x.side==='buy'&&x.solAmt>=MIN;
 const LP=new Map(),NM=new Map();               /* live price (SOL) per token from the socket; names/symbols sent with trades */
 const entryOf=x=>x.pE>0?x.pE:(x.solAmt>0&&x.tokenAmt>0?x.solAmt/x.tokenAmt:null);
@@ -20076,7 +20079,7 @@ const X64=()=>window.__satTr164||null;
 const tokOf=m=>{try{const x=X64();return x?x.tokOf(m):socTok(m)}catch(x){return null}};   /* r166: also names + pictures for coins the market list lacks */
 let NEEDQ=new Set(),NEEDT=0;const needT=m=>{NEEDQ.add(m);if(!NEEDT)NEEDT=setTimeout(()=>{NEEDT=0;const x=X64(),l=[...NEEDQ];NEEDQ=new Set();try{x&&x.need(l)}catch(e){}},400)};
 let PVER=0;setInterval(()=>{try{const x=X64();if(!x||S.view!=='social'||document.hidden)return;const v=x.ver();if(v!==PVER&&!(sh)){PVER=v;const el=document.getElementById('soc-feed');if(el)el._tag=null;socPaintFeed()}}catch(e){}},3000);
-const TR=new Map();window.__p2TR=TR;window.__p2T={get LP(){return LP},get LPT(){return LPT},get BUY(){return BUY},get MCU(){return MCU},get SOLD(){return SOLD},get NM(){return NM},pnl:x=>pnl(x),entryOf:x=>entryOf(x),pTrade:j=>pTrade(j),tokOf:m=>tokOf(m),keep:x=>keep(x),apply:()=>pApply(),flush:()=>pFlush(),get QU(){return QU},get LAT(){return LAT},calm:()=>calm()};   /* signature -> trade (for the sheet) */
+const TR=new Map();window.__p2TR=TR;window.__p2T={get LP(){return LP},get LPT(){return LPT},get BUY(){return BUY},get MCU(){return MCU},get SOLD(){return SOLD},get NM(){return NM},pnl:x=>pnl(x),entryOf:x=>entryOf(x),pTrade:j=>pTrade(j),tokOf:m=>tokOf(m),keep:x=>keep(x),apply:()=>pApply(),flush:()=>pFlush(),get QU(){return QU},get LAT(){return LAT},get ST(){return ST},get HIST(){return HIST},calm:()=>calm()};   /* signature -> trade (for the sheet) */
 try{if(typeof FEED==='object'&&FEED)FEED.MAXV=Math.max(FEED.MAXV||0,3000)}catch(x){}
 
 /* ---------- page shell: Big filter + heartbeat ---------- */
@@ -20268,23 +20271,42 @@ function pTrade(j){if(!j||typeof j.sig!=='string'||!B58.test(j.sig)||typeof j.mi
  if(j.side==='buy'&&it.wallet&&BIG(it)&&!stable(it)){const bk=it.wallet+'|'+it.mint,o=BUY.get(bk);if(!o||o.time<=it.time)BUY.set(bk,it);if(BUY.size>20000)BUY.clear()}
  if(j.side==='sell'&&it.wallet){SOLD.add(it.wallet+'|'+it.mint);if(SOLD.size>20000)SOLD.clear()}
  try{const lg=Date.now()-it.time*1000;if(j.recent!==true&&lg>=0&&lg<600000){LAT.push(lg);if(LAT.length>60)LAT.shift()}}catch(x){}
- pend.push(it);if(!pT)pT=setTimeout(pFlush,300)}
+ ST.recv++;pend.push(it);if(!pT)pT=setTimeout(pFlush,300)}
 /* ===== r226 controlled delivery. Every verified trade enters ONE queue per tab (Everyone / Following) whether or not that tab is open.
    Queued trades are applied in batch windows (default 2.5 s, window.SAT_PULSE_BATCH_MS): at the very top and untouched they slide in; otherwise they are counted in the
    "N new trades ↑" pill and nothing moves under the thumb. Nothing is dropped while waiting: a queue the tab is not ready for is kept and retried. ===== */
-const LAT=[];const QU={g:[],f:[]},SEEN=new Set();let pW=0,pTouch=0;
-const BATCH=()=>Math.max(500,Number(window.SAT_PULSE_BATCH_MS)||2500);
+const LAT=[];const QU={g:[],f:[]},SEEN=new Set(),HIST=new Map(),WSEEN=new Map();let pW=0,pTouch=0;
+/* r227 ingestion counters (window.__p2T.ST): raw socket trades -> not qualifying / duplicate / repeat -> queued -> shown / held in history */
+const ST={recv:0,rej:0,dupe:0,rep:0,queued:0,shown:0,held:0,windows:0};
+const BATCH=()=>Math.max(500,Number(window.SAT_PULSE_BATCH_MS)||3000);
+const BUDGET=()=>Math.max(1,Number(window.SAT_PULSE_BUDGET)||2),BUDGET0=()=>Math.max(5,Number(window.SAT_PULSE_BUDGET_INIT)||30);
 ['touchstart','touchmove','wheel','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{pTouch=Date.now()},{passive:true,capture:true}));
 const calm=()=>(window.scrollY||0)<=8&&Date.now()-pTouch>1500&&!document.querySelector('.r18-ov,#td222,.q2-sheet,body.mtrade-open');
 window.__pCalm=calm;
+const evKey=it=>it.signature+':'+it.mint+':'+it.side+':'+(it.wallet||'');   /* one tx can carry several instructions (same key = one trade) and several different trades (different mint/side/wallet = separate rows) */
 function pFlush(){pT=0;const items=pend;pend=[];
- for(const it of items){if(!keep(it))continue;const k=feedKey(it);if(SEEN.has(k))continue;if(repeat(it))continue;SEEN.add(k);if(SEEN.size>30000)SEEN.clear();
-  QU.g.push(it);if(it.wallet&&SOC.fw.includes(it.wallet))QU.f.push(it)}
+ for(const it of items){if(!keep(it)){ST.rej++;continue}const k=evKey(it);if(SEEN.has(k)){ST.dupe++;continue}if(repeat(it)){ST.rep++;continue}SEEN.add(k);if(SEEN.size>30000)SEEN.clear();
+  ST.queued++;QU.g.push(it);if(it.wallet&&SOC.fw.includes(it.wallet))QU.f.push(it)}
  if((QU.g.length||QU.f.length)&&!pW)pW=setTimeout(pApply,BATCH())}
-function pApply(){pW=0;let left=0;
+/* r227 selector: when a window holds more trades than the visible feed can carry, the most informative ones are shown, at most one row per token and per wallet; the rest stay in HIST (full record,
+   nothing is deleted) and the shown row carries "+N" for the other trades on its token. Quiet periods show everything. Following is never thinned: it only holds traders you chose. */
+function pscore(it,T){const u=it.usdAmt>0?it.usdAmt:(it.solAmt>0&&typeof SOLUSD==='number'&&SOLUSD>0?it.solAmt*SOLUSD:0);let sc=Math.log10(u+1);try{if(P2.pnl&&P2.pnl(it))sc+=0.4}catch(x){}
+ if(it.wallet&&!WSEEN.has(it.wallet))sc+=0.3;const top=(T.items||[]).slice(0,20);sc-=0.7*top.filter(x=>x.mint===it.mint).length;sc-=0.4*top.filter(x=>it.wallet&&x.wallet===it.wallet).length;return sc}
+function pick(fresh,T,tab,initial){if(tab==='f')return{sel:fresh,held:[]};
+ const cap=initial?BUDGET0():BUDGET(),rk=fresh.map(it=>({it,s:pscore(it,T)})).sort((a,b)=>b.s-a.s),sel=[],held=[],tk=new Map(),tn=new Map(),wl=new Set();
+ for(const r of rk){const it=r.it;if(sel.length>=cap){held.push(it);if(tk.has(it.mint))tk.get(it.mint).grp=(tk.get(it.mint).grp||0)+1;continue}
+  const n=tn.get(it.mint)||0;if(n>=(initial?3:1)){if(tk.has(it.mint))tk.get(it.mint).grp=(tk.get(it.mint).grp||0)+1;held.push(it);continue}
+  if(it.wallet&&wl.has(it.wallet)){held.push(it);continue}
+  sel.push(it);if(!tk.has(it.mint))tk.set(it.mint,it);tn.set(it.mint,n+1);if(it.wallet)wl.add(it.wallet)}
+ return{sel,held}}
+function pApply(){pW=0;let left=0;ST.windows++;
  for(const tab of['g','f']){const q=QU[tab];if(!q.length)continue;const T=tab==='g'?SOC.g:SOC.f,F=T&&T.F;
   if(S.view!=='social'||!F||T.st!=='ok'){left+=q.length;continue}
-  const fresh=[];for(const it of q){const k=feedKey(it);if(F.pool.has(k))continue;F.pool.set(k,it);fresh.push(it)}QU[tab]=[];if(!fresh.length)continue;fresh.sort((a,b)=>b.time-a.time);
+  const cand=[];for(const it of q){if(F.pool.has(feedKey(it)))continue;cand.push(it)}QU[tab]=[];if(!cand.length)continue;
+  const{sel,held}=pick(cand,T,tab,!T.items.length);
+  for(const h of held){HIST.set(evKey(h),h);if(HIST.size>5000)HIST.delete(HIST.keys().next().value);ST.held++}
+  const fresh=sel;fresh.forEach(it=>{F.pool.set(feedKey(it),it);if(it.wallet)WSEEN.set(it.wallet,Date.now());ST.shown++});
+  if(WSEEN.size>20000)WSEEN.clear();if(!fresh.length)continue;fresh.sort((a,b)=>b.time-a.time);
   const active=(SOC.tab==='global')===(tab==='g');
   const merge=a=>{const ks=new Set(a.map(feedKey));T.items=a.concat(T.items.filter(x=>!ks.has(feedKey(x))));if(T.items.length>3000)T.items.length=3000};
   if(!active||SOC.filt==='profit'){merge(fresh);BDIRTY=1;continue}
@@ -20294,7 +20316,7 @@ function pApply(){pW=0;let left=0;
  if(left&&!pW)pW=setTimeout(pApply,BATCH())}
 /* the "new trades ↑" pill: put the waiting live trades on top */
 document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('#soc-new');if(!b)return;const T=SOC.tab==='global'?SOC.g:SOC.f,F=T&&T.F;if(!F||!F.pending||!F.pending.length)return;
- const keys=new Set(F.pending.map(feedKey));T.items=F.pending.sort((a,b)=>b.time-a.time).concat(T.items.filter(x=>!keys.has(feedKey(x))));F.pending=[]},true);
+ const keys=new Set(F.pending.map(feedKey));T.items=F.pending.sort((a,b)=>b.time-a.time).concat(T.items.filter(x=>!keys.has(feedKey(x))));F.pending=[];F.newN=0;setTimeout(()=>{try{window.__satScrollTop&&window.__satScrollTop(true)}catch(x){}},30)},true);
 /* live times on the rows */
 setInterval(()=>{if(S.view!=='social'||document.hidden)return;document.querySelectorAll('#soc-feed .p2r[data-p2]').forEach(r=>{const tr=TR.get(r.dataset.p2),el=r.querySelector('.p2-tm');if(tr&&el){const v=agoSec(tr.time);if(el.textContent!==v)el.textContent=v}})},5000);
 /* ---------- r163 the P&L moves: every second the visible rows recompute value from the live price; "In profit" hides rows that turn red ---------- */
@@ -20389,8 +20411,14 @@ const SP=window.SocialPage;window.SocialPage=function(){SOC.filt='bigall';let h=
 /* ---- one activity = one compact two-line row ---- */
 function badge(x,P){if(x.side==='buy')return'<i class="q2-bd b">Buy</i>'+(mile(P)?`<i class="q2-bd m">${mile(P)}</i>`:'');
  return'<span class="q2-vb">sold</span><i class="q2-bd s">Sell</i>'}
-function pnlHtml(x,P,k){if(!P||P.stale)return`<span class="q2-pl n" title="${P&&P.stale?'Price is out of date':'P&L not known yet'}">—</span>`;
- const c=P.usd>=0?'g':'r';return`<button type="button" class="q2-pl ${c}" data-q2pl="${k}" data-v="${P.usd}" aria-label="${P.kind==='realized'?'Realized':'Unrealized'} P&L ${e(sU(P.usd))}. Open P&L card">${e(sU(P.usd))}</button>`}
+/* r227 PnL contract (docs/PNL-CONTRACT.md): amount = executed trade value (always shown); realized = a sell matched to THIS wallet's recorded buy; unrealized = a buy marked to a fresh live price;
+   anything else is UNAVAILABLE and says why. Never $0.00 for an unknown value; a known value too small to show is "<$0.01". */
+function pnlWhy(x,P){if(P&&P.stale)return'Price is out of date';if(!x)return'Not available';if(x.kind)return'The market feed gave no P&L for this trade';
+ if(x.side==='sell'){const b=x.wallet&&P2.BUY.get(x.wallet+'|'+x.mint);return!x.wallet?'Trader unknown':!b?'No earlier purchase by this wallet on record, so the cost basis is unknown':'Sale could not be matched to the purchase'}
+ return!(P2.LP.get(x.mint)>0)?'Waiting for a live price':'Entry price unknown'}
+const sUp=v=>Math.abs(v)<0.005?(v>=0?'+':'−')+'<$0.01':sU(v);
+function pnlHtml(x,P,k){if(!P||P.stale){const w=pnlWhy(x,P);return`<span class="q2-pl n" data-na="1" title="P&L unavailable: ${e(w)}" aria-label="P&L unavailable. ${e(w)}">—</span>`}
+ const c=P.usd>=0?'g':'r';return`<button type="button" class="q2-pl ${c}" data-q2pl="${k}" data-v="${P.usd}" aria-label="${P.kind==='realized'?'Realized':'Unrealized'} P&L ${e(sUp(P.usd))}. Open P&L card">${e(sUp(P.usd))}</button>`}
 /* ---- other markets (perps / stocks / predictions) ---- */
 const fpx=v=>!(v>0)?'—':'$'+(v>=1000?Math.round(v).toLocaleString('en-US'):v>=1?v.toFixed(2):v.toPrecision(4).replace(/0+$/,''));
 const actName=x=>x.name||WP.name(x.who);
@@ -20415,7 +20443,7 @@ window.socItem=function(tr){TR.set(tr.signature,tr);if(tr.kind)return actRow(tr)
  return `<article class="sf-i p2r q2r ${tr.side}" data-p2="${k}" tabindex="0" role="button" aria-label="${nm} ${tr.side==='buy'?'bought':'sold'} ${tk}. Open trade">
  <span class="q2-av">${av}</span>
  <span class="q2-l1"><b class="q2-nm">${nm}</b>${badge(tr,P)}<span class="q2-tm p2-tm">${e(agoSec(tr.time))}</span>${cnH(cn)}</span>
- <span class="q2-l2"><span class="q2-ti">${ti}</span><b>${tk}</b><span class="q2-am">${u!=null?kU(u):socSol(tr.solAmt)}${mc?` at ${mc} MC`:''}</span></span>
+ <span class="q2-l2"><span class="q2-ti">${ti}</span><b>${tk}</b><span class="q2-am">${u!=null?kU(u):socSol(tr.solAmt)}${mc?` at ${mc} MC`:''}</span>${tr.grp>0?`<i class="q2-grp" title="${tr.grp} more trade${tr.grp>1?'s':''} on ${tk} in this moment">+${tr.grp}</i>`:''}</span>
  <span class="q2-r">${pnlHtml(tr,P,k)}</span></article>`};
 
 /* ---- filtering wraps the existing paint (Pulse's own filters stay underneath) ---- */
@@ -20574,15 +20602,18 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)retur
 document.addEventListener('change',ev=>{const c=ev.target&&ev.target.closest&&ev.target.closest('[data-q2t]');if(c&&FD)FD[c.dataset.q2t]=!!c.checked});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(card){closeCard();return}if(fs){closeFs();return}if(td){closeTd();return}}
  const r=ev.target&&ev.target.closest&&ev.target.closest('#soc-feed .q2r[data-p2]');if(r&&ev.target===r&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();ev.stopPropagation();openTd(r.dataset.p2)}},true);
-window.__satQ2={pl,pass,get FL(){return FL},openTd,openCard,openFs,drawCard};
+window.__satQ2={pl,pnlHtml,pnlWhy,pass,get FL(){return FL},openTd,openCard,openFs,drawCard};
 })();
-/* ===== r226 keep the bottom nav on the visible bottom edge (see pulse160.css r226) ===== */
-(function(){if(window.__satR226nav)return;window.__satR226nav=1;const vv=window.visualViewport;let raf=0,last=null;
- const sync=()=>{raf=0;try{let dy=0;if(vv&&Math.abs((vv.scale||1)-1)<0.01){dy=Math.round((vv.offsetTop+vv.height-innerHeight)*2)/2;if(Math.abs(dy)<1)dy=0}
-  if(dy!==last){last=dy;document.documentElement.style.setProperty('--rn-dy',dy+'px')}}catch(x){}};
- const q=()=>{if(!raf)raf=requestAnimationFrame(sync)};
- addEventListener('scroll',q,{passive:true});addEventListener('resize',q);addEventListener('orientationchange',q);addEventListener('touchmove',q,{passive:true});
- if(vv){vv.addEventListener('resize',q);vv.addEventListener('scroll',q)}q();window.__satNavSync=sync})();
+/* ===== r227 Pulse scroller. While Pulse is open the feed container (#app) scrolls instead of the document (see pulse160.css r227). Everything that reads window.scrollY (the
+   "at the top?" checks) reads the container instead, and its scroll events are forwarded as window scroll events so the existing infinite-scroll listeners keep working. ===== */
+(function(){if(window.__satR227shell)return;window.__satR227shell=1;
+ const d=Object.getOwnPropertyDescriptor(window,'scrollY'),orig=d&&d.get?d.get:null,shell=()=>document.documentElement.classList.contains('q2-soc');
+ try{Object.defineProperty(window,'scrollY',{configurable:true,get(){if(shell()){const a=document.getElementById('app');return a?a.scrollTop:0}return orig?orig.call(window):(document.documentElement.scrollTop||0)}});
+  Object.defineProperty(window,'pageYOffset',{configurable:true,get(){return window.scrollY}})}catch(x){}
+ let was=false;const app=()=>document.getElementById('app');
+ document.addEventListener('scroll',ev=>{const a=app();if(ev.target===a&&shell())window.dispatchEvent(new Event('scroll'))},true);
+ setInterval(()=>{const on=shell();if(on&&!was){const a=app();if(a)a.scrollTop=0}was=on},200);
+ window.__satScrollTop=smooth=>{const a=app();if(shell()&&a)a.scrollTo({top:0,behavior:smooth?'smooth':'auto'});else window.scrollTo({top:0,behavior:smooth?'smooth':'auto'})}})();
 </script>
 <script id="saturn-r174-stocks">
 /* ===== r174 Stocks: tokenized US stocks & ETFs on Solana (xStocks), as a 4th Discover tab after Prediction =====
