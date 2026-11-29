@@ -21137,6 +21137,8 @@ function repaint(){const el=document.getElementById('soc-feed');if(el)el._tag=nu
    Saturn's own profile page is for Solana wallets. For these traders the server reads the exchange's PUBLIC data for that address
    (/v1/pulse/trader): balance, open positions, and stats from the trader's own fills / closed positions. Unknown stays unknown. */
 let pf=null;
+/* r286 tapping the picture or name of a perps / stock / prediction trader opens their exchange profile (Hyperliquid or Polymarket on Polygon), not the Solana profile page */
+document.addEventListener('click',ev=>{const t=ev.target,a=t&&t.closest&&t.closest('a.q2-pl');if(!a)return;const rr=a.closest('.q2r[data-p2]'),tx=rr&&TR.get(rr.dataset.p2);if(tx&&tx.kind){ev.preventDefault();ev.stopPropagation();openPf(tx)}},true);
 function closePf(){if(!pf)return;const o=pf;pf=null;o.classList.remove('on');setTimeout(()=>o.remove(),220)}
 const pfShort=a=>a?a.slice(0,6)+'…'+a.slice(-4):'';
 const pfAgo=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<90?'now':s<5400?Math.round(s/60)+'m ago':s<172800?Math.round(s/3600)+'h ago':Math.round(s/86400)+'d ago'};
@@ -21151,14 +21153,14 @@ function pfBody(x,r,tab,flt){
  const rowC=c=>hl?`<div class="q2-pfr"><span class="q2-ic${c.stock?' q2sq':''}" style="background:hsl(${hue(c.sym)},70%,62%)">${e((c.sym[0]||'?'))}</span><div><b>${e(c.sym)}</b><small>closed · ${pfAgo(c.at)}</small></div><div class="q2-pfv"><b class="${c.usd>=0?'g':'r'}">${sUp(c.usd)}</b></div></div>`
   :`<div class="q2-pfr"><span class="q2-ic q2p">%</span><div><b class="q2-pft">${e(c.title)}</b><small>${e(c.outcome)} · avg ${Math.round((c.avg||0)*100)}¢</small></div><div class="q2-pfv"><b class="${c.pnl>=0?'g':'r'}">${sUp(c.pnl)}</b></div></div>`;
  const list=tab==='open'?open.map(rowO).join(''):cls.map(hl?rowC:rowC).join('');
- return`<div class="q2-pfbal"><div><small>${hl?'Account value':'Portfolio value'}</small><div class="q2-pfbv">${bal}</div></div><div class="q2-pfop"><small>Open P&amp;L</small><b class="${r.openPnl==null?'':r.openPnl>=0?'g':'r'}">${r.openPnl==null?'—':sUp(r.openPnl)}</b></div></div>
+ return`<div class="q2-pfbal"><div><small>${hl?'Hyperliquid account value':'Polymarket portfolio · Polygon'}</small><div class="q2-pfbv">${bal}</div></div><div class="q2-pfop"><small>Open P&amp;L</small><b class="${r.openPnl==null?'':r.openPnl>=0?'g':'r'}">${r.openPnl==null?'—':sUp(r.openPnl)}</b></div></div>
  <div class="q2-pfsh"><h3>Trade stats</h3><small>${st?e(st.covers):'unavailable'}</small></div>
  <div class="q2-pfst"><div><b class="${st&&st.realized!=null?(st.realized>=0?'g':'r'):''}">${st?M(st.realized):'—'}</b><small>Profit</small></div><div><b>${st&&st.winRate!=null?Math.round(st.winRate)+'%':'—'}</b><small>Win rate</small></div><div><b>${st?st.trades:'—'}</b><small>Trades</small></div></div>
  ${st&&st.curve&&st.curve.length>=3?`<div class="q2-pfsh"><h3>Profit</h3><small>${st.windowDays?st.windowDays+'d':'all'}</small></div>${pfChart(st.curve)}`:''}
  <div class="q2-pfsh"><h3>Positions</h3><span class="q2-oc"><button type="button" data-q2pf="o" class="${tab==='open'?'on':''}">Open ${(r.positions||[]).length}</button><button type="button" data-q2pf="c" class="${tab==='open'?'':'on'}">Closed ${st?st.closes:0}</button></span></div>
  ${hl?`<div class="q2-chips">${[['all','All'],['perps','Perps'],['stocks','Stocks']].map(([k,l])=>`<button type="button" data-q2pff="${k}" class="${flt===k?'on':''}">${l}</button>`).join('')}</div>`:''}
  <div class="q2-pfl">${list||`<div class="q2-pfe">${tab==='open'?'No open positions right now':'No closed positions on record'}</div>`}</div>`}
-async function openPf(x){return;const who=String(x.who||'');closePf();
+async function openPf(x){const who=String(x.who||'');if(!/^0x[0-9a-fA-F]{40}$/.test(who))return;closePf();
  const hl=x.kind!=='predict',nm=actName(x),o=document.createElement('div');o.className='q2-pf';o.setAttribute('role','dialog');o.setAttribute('aria-label',nm+' profile');
  o.innerHTML=`<div class="q2-pfh"><button type="button" class="q2-back" data-q2pf="x" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button></div>
  <div class="q2-pfcov"><span class="q2-av">${avH(who,64,nm)}</span><div><h2>${e(nm)}</h2><small>${pfShort(who)} · <i>${hl?'Hyperliquid':'Polymarket'}</i></small></div></div><div class="q2-pfb"><div class="q2-pfe">Loading…</div></div>`;
