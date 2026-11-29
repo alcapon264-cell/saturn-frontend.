@@ -19850,7 +19850,7 @@ if(typeof window.prPerf==='function'){const PF=window.prPerf;window.prPerf=funct
 const ago=s=>{const d=Math.max(0,Date.now()/1000-s);return d<90?'just now':d<3600?Math.round(d/60)+'m ago':d<86400?Math.round(d/3600)+'h ago':Math.round(d/86400)+'d ago'};
 function tags(w){try{const nm=document.querySelector('.prf.tr2 .pr-nm');if(!nm)return;let el=nm.querySelector('.tr2-tags');if(!el){el=document.createElement('span');el.className='tr2-tags';const hd=nm.querySelector('.pr-hd');if(!hd)return;hd.insertAdjacentElement('afterend',el)}
  const P=(typeof SOC!=='undefined'&&SOC.pf)?SOC.pf[w]:null;let last=0;if(P&&Array.isArray(P.trades))for(const x of P.trades){const t=Number(x&&(x.time||x.t||x.blockTime));if(t>last)last=t}
- const html=(last?'<span class="'+(Date.now()/1000-last<3600?'g':'')+'">Active '+ago(last)+'</span>':'')+'<span>Solana</span>';if(el.innerHTML!==html)el.innerHTML=html}catch(e){}}
+ const html=(last?'<span class="'+(Date.now()/1000-last<3600?'g':'')+'">Active '+ago(last)+'</span>':'')+'<span>'+(P&&P.ex?e(P.exLabel||'Exchange'):'Solana')+'</span>';if(el.innerHTML!==html)el.innerHTML=html}catch(e){}}
 if(typeof window.socPaintProfile==='function'){const SP=window.socPaintProfile;window.socPaintProfile=function(w){const r=SP.apply(this,arguments);tags(w);return r}}
 const LP=window.socLoadProfile;if(typeof LP==='function')window.socLoadProfile=function(w){const r=LP.apply(this,arguments);setTimeout(()=>tags(w),0);return r};
 /* ---------- r163 LIVE PROFILE: holdings value, P&L and call results move with the live price ----------
@@ -19999,7 +19999,7 @@ async function auto(w){if(auto.on&&auto.on===w)return;auto.on=w;try{for(let i=0;
 /* r277 honest history status: what the chain read actually achieved for this wallet (never shown as complete when transactions were skipped) */
 window.__satHistInfo=w=>{const h=H.get(w);return h?{miss:h.miss.length,err:h.err,read:h.read,done:h.done,lastErr:h.lastErr||null,r429:(window.SATURN_FTX&&SATURN_FTX.stats.r429)||0}:null};
 window.__satHistRetry=w=>{const h=H.get(w);if(!h)return;h.tries=0;h.err=0;retryMiss(w).then(()=>{if(h.read<CAP&&!h.done)return more(w,PG)}).catch(()=>{})};
-window.__satHistReady=w=>{const h=H.get(w);if(!h)return false;if(Date.now()-(h.t0||0)>40000)return true;return(h.done||h.read>=AUTO||h.err>3)&&!h.busy&&(!h.miss.length||!!h.tries)};
+window.__satHistReady=w=>{try{const x=SOC.pf[w];if(x&&x.ex)return true}catch(e){}const h=H.get(w);if(!h)return false;if(Date.now()-(h.t0||0)>40000)return true;return(h.done||h.read>=AUTO||h.err>3)&&!h.busy&&(!h.miss.length||!!h.tries)};
 setInterval(()=>{const w=curW();if(!w||!document.querySelector('.prf.tr3'))return;const r=window.__satHistReady(w);if(r!==auto.rd){auto.rd=r;repaint()}},1000);
 let rpT=0;function repaint(){if(rpT)return;rpT=setTimeout(()=>{rpT=0;const w=curW();if(!w)return;const P=SOC.pf[w];if(!P)return;try{socPaintProfile(w)}catch(x){}},250)}
 /* ---------- rows ---------- */
@@ -20062,12 +20062,12 @@ window.__satTr164={H,GT,L,tokOf,need,repaint,lSub,ver:()=>VER};
 if(window.__satR165||typeof window.ProfilePage!=='function'||!window.__satTr164)return;window.__satR165=1;
 const X=window.__satTr164,e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const B58=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-const curW=()=>{if(typeof S==='undefined'||S.view!=='profile-u')return'';let w='';try{w=decodeURIComponent((location.hash.match(/^#\/u\/([^/?#]+)/)||[])[1]||'')}catch(x){}return B58.test(w)?w:''};
+const curW=()=>{if(typeof S==='undefined'||S.view!=='profile-u')return'';let w='';try{w=decodeURIComponent((location.hash.match(/^#\/u\/([^/?#]+)/)||[])[1]||'')}catch(x){}return B58.test(w)||/^0x[0-9a-fA-F]{40}$/.test(w)?w:''};
 const PP=window.ProfilePage;
 window.ProfilePage=function(w){let h=PP.apply(this,arguments);if(typeof h!=='string'||h.indexOf('class="prf tr2')<0)return h;if(SNAP.w!==w||Date.now()-(SNAP.at||0)>120000){T.open=true;T.filt='all';SNAP.k=''}SNAP.w=w;SNAP.at=Date.now();
  h=h.replace('class="prf tr2','class="prf tr2 tr3').replace('<div class="pr-fl">','<div id="tr3-lead" class="tr3-lead"></div><div class="pr-fl">').replace('<div id="pr-bal">','<div id="tr3"></div><div id="pr-bal">');return h};
 const T={range:'30d',open:true,filt:'all',px:new Map(),last:null};
-const su=()=>typeof SOLUSD==='number'&&SOLUSD>0?SOLUSD:null;
+const su=()=>{try{const x=SOC.pf[curW()];if(x&&x.ex)return 1}catch(e){}return typeof SOLUSD==='number'&&SOLUSD>0?SOLUSD:null};   /* exchange profiles are already in USD */
 const tokOf=m=>{try{return X.tokOf(m)}catch(x){return null}};
 function nowSol(m){const lv=T.px.get(m);if(lv>0)return lv;const t=tokOf(m),u=su();return t&&t.price>0&&u?t.price/u:null}
 const fmtUsd=v=>{const a=Math.abs(v);return(v<0?'−':'+')+'$'+(a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e4?Math.round(a).toLocaleString('en-US'):a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))};
@@ -20089,7 +20089,21 @@ function agg(trades){const by=new Map(),out=[];for(const x of [...trades].sort((
  return out}
 /* a position the wallet's balance showed as closed stays closed while its trades are unchanged (a later failed or empty balance read cannot reopen it) */
 const SHUT=new Set();
-function model(w){const P=SOC.pf[w];if(!P||!Array.isArray(P.trades))return null;const now=Date.now()/1000,open=[],closed=[],cl=[];
+const fpxX=v=>!(v>0)?'—':'$'+(v>=1000?Math.round(v).toLocaleString('en-US'):v>=1?v.toFixed(2):v.toPrecision(4).replace(/0+$/,''));
+/* exchange profile (0x trader): same model shape as a Solana wallet; USD amounts are stored as SOL (usd / SOL price) because the page shows SOL * price */
+function exModel(w,P){const u=su(),sol=v=>v==null||!isFinite(v)||!u?null:v/u,now=Date.now()/1000,open=[],closed=[],cl=[];let real=null,trades=0,wins=0,closes=0,bal=0,balOk=false,upn=null;
+ for(const x of (P.ex||[])){const hl=x.venue==='hyperliquid';if(x.balance!=null&&(!(P.exHas&&P.exHas.length)||P.exHas.includes(x))){bal+=x.balance;balOk=true}
+  if(x.openPnl!=null)upn=(upn||0)+x.openPnl;
+  for(const p of x.positions||[]){open.push(hl?{k:'x'+p.coin+p.side,ex:1,cat:p.stock?'stock':'perp',nm:p.sym,ic:p.sym,sub:p.side+(p.lev?' '+p.lev+'x':'')+' · entry '+fpxX(p.entryPx),pnl:sol(p.pnl),pct:p.cost>0&&p.pnl!=null?p.pnl/p.cost*100:null,val:p.value,at:null}
+    :{k:'x'+p.title+p.outcome,ex:1,cat:'predict',nm:p.title,ic:'%',sub:p.outcome+' · avg '+Math.round((p.avg||0)*100)+'¢ → '+Math.round((p.cur||0)*100)+'¢',pnl:sol(p.pnl),pct:p.pct,val:p.value,at:null})}
+  const st=x.stats;if(st){if(st.realized!=null)real=(real||0)+st.realized;trades+=st.trades||0;wins+=st.wins||0;closes+=st.closes||0;
+   for(const c of st.recent||[]){const at=c.at>1e12?c.at/1000:c.at,v=hl?c.usd:c.pnl;if(v==null)continue;
+    closed.push({k:'xc'+(hl?c.sym:c.title)+at,ex:1,cat:hl?(c.stock?'stock':'perp'):'predict',nm:hl?c.sym:c.title,ic:hl?c.sym:'%',sub:(hl?'closed':c.outcome+' · avg '+Math.round((c.avg||0)*100)+'¢')+(at?' · '+ago(at)+(ago(at)==='now'?'':' ago'):''),pnl:sol(v),pct:null,at});
+    cl.push({t1:at,real:sol(v)||0,t0:null})}}}
+ open.sort((a,b)=>(b.val||0)-(a.val||0));closed.sort((a,b)=>(b.at||0)-(a.at||0));
+ const oldest=cl.reduce((m,r)=>r.t1&&r.t1<m?r.t1:m,now),A={closed:cl,wins:wins,med:null};
+ return{A,open,closed,c30:cl,tr30:trades,pos30:trades||cl.length,cover:false,oldest,unreal:upn!=null&&u?upn/u:0,known:upn!=null&&!!u,P,ex:1,exReal:real!=null&&u?real/u:null,exWr:closes>0?Math.round(wins/closes*100):null,exBal:balOk?bal:null}}
+function model(w){const P=SOC.pf[w];if(!P||!Array.isArray(P.trades))return null;if(P.ex)return exModel(w,P);const now=Date.now()/1000,open=[],closed=[],cl=[];
  const hm=new Map((P.hold||[]).map(h=>[h.mint,h.amt])),holdKnown=Array.isArray(P.hold)&&!P.he;
  for(const r of agg(P.trades)){if(!(r.eT>0))continue;const t=tokOf(r.mint),ns=nowSol(r.mint),mc=t&&t.mc!=null?t.mc:null,avg=r.eS/r.eT;
   const mcAt=px=>mc!=null&&ns>0&&px>0?mc*(px/ns):null;
@@ -20120,8 +20134,8 @@ function lead(M){const p=[];if(M.known&&M.open.length){const v=M.unreal;p.push(`
  let s=p.join(p.length>2?', ':' and ').replace(/, ([^,]*)$/,' and $1');return s.charAt(0).toUpperCase()+s.slice(1)+'.'}
 function score(M){const rd=(()=>{try{return window.__satHistReady?window.__satHistReady(curW()):true}catch(x){return true}})();
  if(!rd)return `<div class="tr3-sh"><h3>Trade stats</h3><small>loading full history…</small></div><div class="tr3-score tr3-ld"><div><b><i class="tr3-skl s"></i></b><span>Profit</span></div><div><b><i class="tr3-skl s"></i></b><span>Win rate</span></div><div><b><i class="tr3-skl s"></i></b><span>Trades</span></div></div>`;
- const u=su(),real=M.c30.reduce((s,r)=>s+r.real,0),wr=M.c30.length?Math.round(M.c30.filter(r=>r.real>0).length/M.c30.length*100)+'%':'—';
- return `<div class="tr3-sh"><h3>Trade stats</h3><small>${M.cover?'last 30 days':'last '+e(spanTxt(Date.now()/1000-M.oldest))+' of trades'}</small></div><div class="tr3-score"><div><b class="${M.c30.length?(real>=0?'g':'r'):''}">${M.c30.length?e(money(real)):'—'}</b><span>Profit</span></div><div><b>${wr}</b><span>Win rate</span></div><div><b>${M.pos30}</b><span>Trades</span></div></div>`}
+ const u=su(),real=M.exReal!=null?M.exReal:M.c30.reduce((s,r)=>s+r.real,0),wr=M.exWr!=null?M.exWr+'%':M.c30.length?Math.round(M.c30.filter(r=>r.real>0).length/M.c30.length*100)+'%':'—';
+ return `<div class="tr3-sh"><h3>Trade stats</h3><small>${M.cover?'last 30 days':'last '+e(spanTxt(Date.now()/1000-M.oldest))+' of trades'}</small></div><div class="tr3-score"><div><b class="${M.c30.length||M.exReal!=null?(real>=0?'g':'r'):''}">${M.c30.length||M.exReal!=null?e(money(real)):'—'}</b><span>Profit</span></div><div><b>${wr}</b><span>Win rate</span></div><div><b>${M.pos30}</b><span>Trades</span></div></div>`}
 function series(M){const now=Date.now()/1000,span={'7d':7*86400,'30d':30*86400}[T.range],t0=span?now-span:null,cl=M.A.closed.filter(r=>r.t1!=null).sort((a,b)=>a.t1-b.t1);
  const inR=t0?cl.filter(r=>r.t1>=t0):cl;/* r172: the line starts where this wallet's loaded history starts, not 30 days back (a flat line then a cliff) */const start=Math.max(t0||0,M.oldest&&M.oldest<now?M.oldest:now-3600);let c=0;const pts=[{t:start,v:0}];
  inR.forEach(r=>{c+=r.real;pts.push({t:r.t1,v:c})});pts.push({t:now,v:c+(M.known?M.unreal:0),live:1});return pts}
@@ -20133,7 +20147,9 @@ function chart(M){const pts=series(M),u=su()||1,W=353,H=150,vs=pts.map(p=>p.v*u)
  return `<div class="tr3-sh"><h3>Profit</h3><span class="tr3-tf">${['7d','30d','All'].map(k=>`<button type="button" data-tr3r="${k.toLowerCase()==='all'?'all':k}" class="${(T.range===k||(k==='All'&&T.range==='all'))?'on':''}">${k}</button>`).join('')}</span></div>
  <div class="tr3-lc">${empty?'<div class="tr3-em">No finished trades in this range yet</div>':`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Profit over time"><defs><linearGradient id="tr3f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".16"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><i class="tr3-dot" style="left:${(lx/W*100).toFixed(2)}%;top:${(ly/H*100).toFixed(2)}%;background:${col};color:${col}"></i><span class="tr3-end ${up?'g':'r'}" data-tr3="end" style="top:${Math.max(0,ly/H*100-16).toFixed(1)}%">${e(su()?fmtUsd(end):(end>=0?'+':'−')+Math.abs(end).toFixed(3)+' SOL')}</span><span class="tr3-z" style="top:${(z/H*100-10).toFixed(1)}%">$0</span>`}</div>
  ${empty?'':`<div class="tr3-ax">${lab.map(l=>`<span>${e(l)}</span>`).join('')}</div>`}`}
-function row(o,isOpen){const t=o.t,nm=t?e(t.tick&&t.tick!=='?'?t.tick:t.name):e(short(o.mint)),u=su();
+function row(o,isOpen){if(o.ex){const c=o.pnl==null?'':o.pnl>=0?'g':'r',sq=o.cat==='stock',pc=o.cat==='predict';
+  return `<div class="tr3-ro" data-k="${e(o.k)}"><span class="tr3-tk"><span class="q2-ic${sq?' q2sq':''}${pc?' q2p':''}" style="width:42px;height:42px;font-size:17px;${pc?'':'background:hsl('+hue(o.ic)+',70%,62%)'}">${e((o.ic||'?')[0])}</span></span><span class="tr3-m"><b>${e(o.nm)}</b><small>${e(o.sub)}</small></span><span class="tr3-x"><b class="${c}">${o.pnl==null?'—':e(money(o.pnl))}</b><small class="${c}">${o.pct==null?(o.val!=null&&isOpen?'$'+Math.round(o.val).toLocaleString('en-US'):''):pctT(o.pct)}</small></span></div>`}
+ const t=o.t,nm=t?e(t.tick&&t.tick!=='?'?t.tick:t.name):e(short(o.mint)),u=su();
  const cm=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(v<1e7?2:1)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v);const path=o.from!=null&&o.to!=null?cm(o.from)+' → '+cm(o.to):isOpen&&o.avg>0?'in at '+prPx(o.avg)+' SOL':'';
  const sub=(isOpen?[o.unv?'balance not verified':'Token',path,o.at?'bought '+(ago(o.at)==='now'?'just now':ago(o.at)+' ago'):'']:[path||'Token',o.n>2?o.n+' trades':o.held!=null?'held '+spanTxt(o.held):'',o.at?'closed '+(ago(o.at)==='now'?'just now':ago(o.at)+' ago'):'']).filter(Boolean).join(' · ');const cls=o.pnl==null?'':o.pnl>=0?'g':'r';
  if(o.hv!=null&&o.pnl==null){const u2=su(),val=u2?'$'+(o.hv*u2).toLocaleString('en-US',{maximumFractionDigits:o.hv*u2<100?2:0}):o.hv.toFixed(3)+' SOL';
@@ -20154,7 +20170,8 @@ function positions(M){SNAP.at=Date.now();
  if(!rdy)return `<div class="tr3-sh"><h3>Positions</h3><span class="tr3-oc"><button type="button" data-tr3o="1" class="${T.open?'on':''}">Open</button><button type="button" data-tr3o="0" class="${T.open?'':'on'}">Closed</button></span></div>
  <div class="tr3-chips">${[['all','All'],['tokens','Tokens'],['perps','Perps'],['stocks','Stocks'],['predictions','Predictions']].map(([k,l])=>`<button type="button" data-tr3f="${k}" class="${T.filt===k?'on':''}">${l}</button>`).join('')}</div><div class="tr3-rows"><div class="tr3-sk"></div><div class="tr3-sk"></div><div class="tr3-sk"></div><div class="tr3-sk s"></div></div>`;
 const list=T.open?M.open:M.closed;let body;const w=curW(),S1=snap(list,w+'|'+(T.open?'o':'c'));
- if(T.filt==='perps')body='<div class="tr3-em">No perp positions from this wallet on Saturn yet</div>';
+ if(M.ex){const cat={tokens:'token',perps:'perp',stocks:'stock',predictions:'predict'}[T.filt],xs=list.filter(o=>T.filt==='all'||o.cat===cat);body=xs.length?xs.map(o=>row(o,T.open)).join(''):`<div class="tr3-em">${T.open?'No open positions right now':'No closed positions found'}</div>`}
+ else if(T.filt==='perps')body='<div class="tr3-em">No perp positions from this wallet on Saturn yet</div>';
  else if(T.filt==='stocks')body='<div class="tr3-em">No stock positions from this wallet on Saturn yet</div>';
  else if(T.filt==='predictions')body='<div class="tr3-em">No predictions from this wallet on Saturn yet</div>';
  else body=`<button type="button" class="tr3-new" data-tr3n="1"${S1.pend?'':' hidden'}>↑ ${S1.pend} new ${T.open?'open':'closed'} position${S1.pend===1?'':'s'} · show</button>`+(S1.shown.length?S1.shown.map(o=>row(o,T.open)).join(''):`<div class="tr3-em">${T.open?'No open positions right now':'No closed positions yet'}</div>`);
@@ -20167,7 +20184,10 @@ function hnote(){return'';/* r281 the history notice is hidden at the owner's re
 document.addEventListener('click',ev=>{const rt=ev.target&&ev.target.closest&&ev.target.closest('[data-tr3rt]');if(rt){ev.preventDefault();try{window.__satHistRetry(curW())}catch(x){}return}});
 document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('[data-tr3n]');if(!b)return;ev.preventDefault();SNAP.k='';const w=curW();if(w)paint(w)});
 /* r167 header: balance (on-chain SOL + live value of held tokens) and live open P&L, left-aligned, no sentence */
-function balHtml(w,M){const P=SOC.pf[w];if(!P)return'';if(prHide(w,'b'))return'<div class="tr3-bal"><div><small>Balance</small><div class="tr3-bv p">Private</div></div></div>';
+function balHtml(w,M){const PX=SOC.pf[w];if(PX&&PX.ex){const u=su(),b=M&&M.exBal!=null?M.exBal:null,big=b!=null?(()=>{const s=b.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),k=s.lastIndexOf('.');return'$'+s.slice(0,k)+'<em>'+s.slice(k)+'</em>'})():null;
+  const op=M&&M.known?`<b class="${M.unreal>=0?'g':'r'}" data-tr3="op" data-v="${M.unreal}">${e(money(M.unreal))}</b><span class="lv">live</span>`:'<b class="n">—</b><span class="nl">no open trades</span>';
+  return `<div class="tr3-bal"><div class="tr3-bl"><small>Balance</small>${big?`<div class="tr3-bv">${big}</div><div class="tr3-bs">${e(PX.exLabel||'')}</div>`:'<div class="tr3-bv n">Unavailable</div><div class="tr3-bs">'+e(PX.exLabel||'')+' balance unavailable</div>'}</div><div class="tr3-op"><small>Open P&amp;L</small>${op}</div></div>`}
+const P=SOC.pf[w];if(!P)return'';if(prHide(w,'b'))return'<div class="tr3-bal"><div><small>Balance</small><div class="tr3-bv p">Private</div></div></div>';
  const u=su();if(P.sol==null&&!P.se)return'<div class="tr3-bal"><div><small>Balance</small><div class="tr3-bv"><i class="tr3-skl"></i></div></div></div>';
  /* r220: the headline is only a total when every part of it was actually read. A failed SOL read is "unavailable" (never $0); token balances
     that are still loading or could not be read are said so, and held tokens without a price are counted, not silently dropped. */
@@ -20314,6 +20334,14 @@ window.socHoldings=async function(w){const rs=await Promise.all([TOKEN_PROGRAM_I
  /* r220: every token account the wallet owns is kept (a wallet with many spam tokens used to lose real holdings past the 300th account) */
  return[...by].map(([mint,amt])=>({mint,amt}))};
 window.socLoadProfile=async function(w,force){if(!SATURN_WALLET_ADDR.test(w))return;const nav=S.nav,P=SOC.pf[w]={hold:null,sol:null,trades:null,he:false,te:false},fresh=!!force||w===socMe();
+ /* r288 0x traders (Hyperliquid perps / stocks, Polymarket predictions on Polygon) use the SAME profile page: their positions, closed trades and stats come from the exchange's public data through Saturn's server */
+ if(/^0x[0-9a-fA-F]{40}$/.test(w)){P.ex=[];P.exLabel='Loading…';P.sol=0;socPaintProfile(w);try{socLoadRegistry(w)}catch(x){}
+  const get=v=>fetch('https://saturn-perps-staging.onrender.com/v1/pulse/trader?addr='+encodeURIComponent(w)+'&venue='+v,{headers:{accept:'application/json'},cache:'no-store',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const [a,b]=await Promise.all([get('hl'),get('pm')]);if(nav!==S.nav||SOC.pf[w]!==P)return;
+  const ok=x=>x&&x.ok===true,has=x=>ok(x)&&((x.positions&&x.positions.length)||(x.stats&&x.stats.trades>0)||(x.balance>0));
+  P.ex=[a,b].filter(ok);P.exHas=[a,b].filter(has);const hl=ok(a)&&has(a),pm=ok(b)&&has(b);
+  P.exLabel=hl&&pm?'Hyperliquid · Polymarket':pm?'Polymarket · Polygon':hl?'Hyperliquid':'Perps · Predictions';
+  if(!P.ex.length)P.te=true;P.trades=[];P.hold=null;P.he=false;P.se=false;socPaintProfile(w);return}
  socPaintProfile(w);try{socLoadRegistry(w)}catch(x){}
  const paint=()=>{if(nav===S.nav&&SOC.pf[w]===P)socPaintProfile(w)},tokens=ms=>{try{socEnsureTokens(ms).then(paint,()=>{})}catch(x){}};
  const H=socHoldingsCached(w,fresh).then(v=>{if(SOC.pf[w]!==P)return;P.hold=v;paint();tokens(v.map(x=>x.mint))},()=>{P.he=true;paint()});
@@ -21139,8 +21167,6 @@ function repaint(){const el=document.getElementById('soc-feed');if(el)el._tag=nu
    Saturn's own profile page is for Solana wallets. For these traders the server reads the exchange's PUBLIC data for that address
    (/v1/pulse/trader): balance, open positions, and stats from the trader's own fills / closed positions. Unknown stays unknown. */
 let pf=null;
-/* r286 tapping the picture or name of a perps / stock / prediction trader opens their exchange profile (Hyperliquid or Polymarket on Polygon), not the Solana profile page */
-document.addEventListener('click',ev=>{const t=ev.target,a=t&&t.closest&&t.closest('a.q2-pl');if(!a)return;const rr=a.closest('.q2r[data-p2]'),tx=rr&&TR.get(rr.dataset.p2);if(tx&&tx.kind){ev.preventDefault();ev.stopPropagation();openPf(tx)}},true);
 function closePf(){if(!pf)return;const o=pf;pf=null;o.classList.remove('on');setTimeout(()=>o.remove(),220)}
 const pfShort=a=>a?a.slice(0,6)+'…'+a.slice(-4):'';
 const pfAgo=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<90?'now':s<5400?Math.round(s/60)+'m ago':s<172800?Math.round(s/3600)+'h ago':Math.round(s/86400)+'d ago'};
