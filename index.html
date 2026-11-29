@@ -20592,6 +20592,20 @@ const PF=window.socPaintFeed;window.socPaintFeed=function(){const T=SOC.tab==='g
  return r};
 
 /* ---- r224: perps / stocks / prediction activity from Saturn's server (big public trades only), refreshed every 15 s on Pulse ---- */
+/* r246 search finds the traders you see in Pulse by their name (same names the feed shows), also after a reload */
+(function(){const KEY='sat_seen_traders';let seen={};try{seen=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const okW=w=>/^0x[0-9a-fA-F]{40}$/.test(w)||(typeof SATURN_WALLET_ADDR!=='undefined'&&SATURN_WALLET_ADDR.test(w));
+function collect(){const add=x=>{const w=String(x&&(x.wallet||x.who)||'');if(!w||!okW(w))return;seen[w]={t:Date.now(),n:String(x.name||'').slice(0,40)}};
+ try{for(const x of TR.values())add(x);for(const x of ACT.values())add(x)}catch(e){}
+ const ks=Object.keys(seen);if(ks.length>600)ks.sort((a,b)=>seen[a].t-seen[b].t).slice(0,ks.length-600).forEach(k=>delete seen[k]);
+ try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}}
+function match(q){collect();const ql=String(q||'').trim().toLowerCase();if(ql.length<2)return[];const out=[];
+ for(const w in seen){let nm='';try{nm=seen[w].n||WP.name(w)}catch(e){}if(nm&&nm.toLowerCase().includes(ql)){out.push({wallet:w,username:'',displayName:nm,bio:'',avatar:''});if(out.length>=8)break}}return out}
+setInterval(collect,20000);
+try{const S0=SocialData.searchProfiles;SocialData.searchProfiles=async function(q){let r;try{r=await S0.call(this,q)}catch(e){r={st:'unavailable'}}
+ const loc=match(q);if(!loc.length)return r;const base=r&&r.st==='ok'&&Array.isArray(r.items)?r.items:[],have=new Set(base.map(p=>p.wallet));return{st:'ok',items:base.concat(loc.filter(p=>!have.has(p.wallet)))}}}catch(e){}
+document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('a.sr-lk');if(!a)return;const m=/#\/u\/(0x[0-9a-fA-F]{40})/.exec(a.getAttribute('href')||'');if(!m)return;
+ ev.preventDefault();ev.stopPropagation();try{if(typeof socCloseSearch==='function')socCloseSearch()}catch(e){}try{openPf({who:m[1]})}catch(e){}},true)})();
 const ACTS=['Open Long','Add Long','Reduce Long','Close Long','Open Short','Add Short','Reduce Short','Close Short','Long > Short','Short > Long'];
 const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 function roomOf(id){let h=2166136261;const t='pulse:'+id;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}let o='';for(let i=0;i<44;i++){h=(Math.imul(h,1103515245)+12345)>>>0;o+=B58[(h>>>8)%58]}return o}
