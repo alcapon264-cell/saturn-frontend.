@@ -20853,8 +20853,6 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)retur
  const r=t.closest('#soc-feed .q2r[data-p2]');if(r&&!t.closest('a,button,input,textarea')){ev.preventDefault();ev.stopPropagation();openTd(r.dataset.p2)}},true);
 document.addEventListener('change',ev=>{const c=ev.target&&ev.target.closest&&ev.target.closest('[data-q2t]');if(c&&FD)FD[c.dataset.q2t]=!!c.checked});
 /* You (bottom navigation) opens the signed-in account's own profile: the wallet is read at the moment of the tap, never remembered from an earlier session */
-document.addEventListener('click',ev=>{const a=ev.target&&ev.target.closest&&ev.target.closest('.rn a[data-n="portfolio"]');if(!a)return;let me='';try{me=typeof socMe==='function'?socMe():''}catch(z){}
- if(!me||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(me))return;ev.preventDefault();ev.stopPropagation();if(location.hash!=='#/u/'+me)location.hash='#/u/'+me},true);
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(pf){closePf();return}if(card){closeCard();return}if(fs){closeFs();return}if(td){closeTd();return}}
  const r=ev.target&&ev.target.closest&&ev.target.closest('#soc-feed .q2r[data-p2]');if(r&&ev.target===r&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();ev.stopPropagation();openTd(r.dataset.p2)}},true);
 window.__satQ2={pl,pnlHtml,pnlWhy,pass,get FL(){return FL},openTd,openCard,openFs,drawCard};
