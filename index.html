@@ -18071,6 +18071,9 @@ html body .sv2-list{border:0!important;background:none!important;border-radius:0
 /* r255 steady list: nothing slides, flashes or fades when rows update */
 html body #grid .dcx,html body #grid .dcx *,html body #grid .dcx:before,html body #grid .dcx:after,html body .dcx-list,html body .dcx-list>*{animation:none!important;transition:none!important}
 html body .tk2-lift,html body .tk2-new,html body .tk2-fu,html body .tk2-fd{transform:none!important;opacity:1!important;background-color:transparent!important}
+
+/* r256 ticket PnL card */
+html body .q2-shp canvas{border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
 </style>
 <style id="saturn-r174-stocks-css">
 /* r174 Stocks tab (no border lines) */
@@ -20783,51 +20786,37 @@ async function cardSeries(x,P){if(x.kind||!x.mint||!/^[1-9A-HJ-NP-Za-km-z]{32,44
  const from=t0-Math.max(age*.3,tf*3),cs=j.candles.filter(a=>Array.isArray(a)&&a[0]>=from&&a[0]<=nowS+60&&a[4]>0&&isFinite(a[4])).sort((a,b)=>a[0]-b[0]);if(cs.length<3)return null;
  const N=90,step=Math.max(1,Math.ceil(cs.length/N)),pts=[];for(let i=0;i<cs.length;i+=step){const g=cs.slice(i,i+step),l=g[g.length-1];pts.push({t:l[0],v:l[4]*su})}
  if(pts.length<3)return null;let ei=0,bd=1e18;pts.forEach((p,i)=>{const d=Math.abs(p.t-t0);if(d<bd){bd=d;ei=i}});return{pts,ei}}
-async function drawCard(x,P,cv,S){const W=1080,hasCh=!!(S&&S.pts&&S.pts.length>2),H=hasCh?1350:1090,c=cv.getContext('2d');cv.width=W;cv.height=H;
- const nm=x.kind?actName(x):x.wallet?WP.name(x.wallet):'Trader',up=P.usd>=0,GR=up?'#2fe4a2':'#ff7a52',GOLD='#e8b95a',CR='#f4efe6',MU='#8f887c',DIM='#6d675d',fp=v=>x.kind==='predict'?Math.round(v*100)+'¢':fpx(v);
+async function drawCard(x,P,cv,S){/*r256 trader-pass ticket card*/const W=1000,H=700,c=cv.getContext('2d');cv.width=W*2;cv.height=H*2;c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,W,H);
+ const nm=x.kind?actName(x):x.wallet?WP.name(x.wallet):'Trader',up=P.usd>=0,INK='#17110a',SUB='#5b4620',F='Inter,Roboto,system-ui,sans-serif',fp=v=>x.kind==='predict'?Math.round(v*100)+'¢':fpx(v);
  const rr=(x0,y0,w,h,r)=>{c.beginPath();c.moveTo(x0+r,y0);c.arcTo(x0+w,y0,x0+w,y0+h,r);c.arcTo(x0+w,y0+h,x0,y0+h,r);c.arcTo(x0,y0+h,x0,y0,r);c.arcTo(x0,y0,x0+w,y0,r);c.closePath()};
  const sp=(t,x0,y0,ls)=>{try{c.letterSpacing=ls+'px'}catch(z){}c.fillText(t,x0,y0);try{c.letterSpacing='0px'}catch(z){}};
- c.fillStyle='#0a0907';c.fillRect(0,0,W,H);
- {const g=c.createRadialGradient(120,60,0,120,60,700);g.addColorStop(0,'rgba(232,185,90,.07)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
- /* the planet: a green sphere with a gold ring (ring passes behind the top and in front of the bottom) */
- {const cx=770,cy=262,r=168,rx=300,ry=96,rot=-.2;
-  c.save();c.translate(cx,cy);c.rotate(rot);c.strokeStyle=GOLD;c.lineWidth=6;c.beginPath();c.ellipse(0,0,rx,ry,0,Math.PI,2*Math.PI);c.stroke();c.restore();
-  const g=c.createRadialGradient(cx-50,cy-60,10,cx,cy,r);if(up){g.addColorStop(0,'#3fd9a0');g.addColorStop(.55,'#12775a');g.addColorStop(1,'#04201a')}else{g.addColorStop(0,'#ff9a6b');g.addColorStop(.55,'#9a3518');g.addColorStop(1,'#2a0d06')}
-  c.fillStyle=g;c.beginPath();c.arc(cx,cy,r,0,7);c.fill();
-  c.save();c.translate(cx,cy);c.rotate(rot);c.strokeStyle=GOLD;c.lineWidth=6;c.beginPath();c.ellipse(0,0,rx,ry,0,0,Math.PI);c.stroke();c.restore()}
- const mk=await img('saturn-mark.png');if(mk){const s=52;c.drawImage(mk,72,70,s,s*mk.height/mk.width)}
- c.fillStyle=CR;c.font='800 48px Inter,system-ui,sans-serif';c.textBaseline='middle';c.textAlign='left';c.fillText('saturn',mk?138:72,98);
- {const t=P.kind==='realized'?'CLOSED':'OPEN';c.font='800 26px Inter,system-ui,sans-serif';try{c.letterSpacing='4px'}catch(z){}const w=c.measureText(t).width+56;try{c.letterSpacing='0px'}catch(z){}
-  c.fillStyle='rgba(232,185,90,.14)';rr(W-72-w,68,w,60,30);c.fill();c.fillStyle=GOLD;c.textAlign='center';sp(t,W-72-w/2+2,99,4);c.textAlign='left'}
- /* trader */
- {const hy=222,ini=(/\s/.test(nm)?nm.split(/\s+/).map(a=>a[0]).join('').slice(0,2):nm.slice(0,2)).toUpperCase();c.fillStyle=GOLD;c.beginPath();c.arc(120,hy,48,0,7);c.fill();c.fillStyle='#14110d';c.font='800 38px Inter,system-ui,sans-serif';c.textAlign='center';c.fillText(ini,120,hy+2);c.textAlign='left';
-  c.fillStyle=CR;c.font='800 46px Inter,system-ui,sans-serif';c.fillText(nm.slice(0,18),188,hy-18);c.fillStyle=MU;c.font='500 30px Inter,system-ui,sans-serif';c.fillText(new Date((x.time||Date.now()/1000)*1000).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),188,hy+26)}
- /* what was traded */
- {const T=x.kind?null:tkOf(x.mint),tk=x.kind?(x.kind==='predict'?String(x.title||x.sym).slice(0,22):String(x.sym||'').slice(0,12)):String(T.tick||'').replace(/^\$/,'').slice(0,12),dirTxt=x.kind==='perp'&&x.act?(' · '+x.act.replace(' > ',' → ').toUpperCase()+(x.lev?' · '+x.lev+'X':'')):x.kind==='predict'?' · '+(x.side==='buy'?'BUY ':'SELL ')+String(x.sym||'').toUpperCase():'';
-  c.fillStyle=GOLD;c.beginPath();c.arc(100,356,30,0,7);c.fill();c.fillStyle='#14110d';c.font='800 30px Inter,system-ui,sans-serif';c.textAlign='center';c.fillText((tk[0]||'?').toUpperCase(),100,358);c.textAlign='left';
-  c.fillStyle=CR;c.font='800 44px Inter,system-ui,sans-serif';c.fillText(tk,148,356);if(dirTxt){const w=c.measureText(tk).width;c.fillStyle=GOLD;c.font='700 28px Inter,system-ui,sans-serif';c.fillText(dirTxt,148+w+4,358)}}
- /* the result is the hero */
- const lab=P.kind==='realized'?'REALIZED':P.kind==='mark'?'SINCE THIS TRADE':'UNREALIZED',hero=P.pct!=null?(P.pct>=0?'+':'−')+Math.abs(P.pct).toFixed(Math.abs(P.pct)>=1000?0:1)+'%':sU(P.usd);
- c.textBaseline='alphabetic';{let fs=210;c.font='800 '+fs+'px Inter,system-ui,sans-serif';while(c.measureText(hero).width>W-130&&fs>90){fs-=10;c.font='800 '+fs+'px Inter,system-ui,sans-serif'}c.fillStyle=GR;c.fillText(hero,64,590);}
- {const ab=P.usd>=0?'+':'−',av=Math.abs(P.usd),amt=ab+'$'+(av>=1000?av.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):av.toFixed(2)),top=P.pct!=null?amt:'';
-  if(top){c.fillStyle=GR;c.font='800 80px Inter,system-ui,sans-serif';c.fillText(top,72,716);const w=c.measureText(top).width;c.fillStyle=MU;c.font='700 26px Inter,system-ui,sans-serif';sp(lab,72+w+22,716,4)}else{c.fillStyle=MU;c.font='700 26px Inter,system-ui,sans-serif';sp(lab,72,716,4)}}
- /* Saturn's own price history for the token, entry marked */
- let by=760;
- if(hasCh){const top=790,bot=1125,pts=S.pts,mn=Math.min(...pts.map(p=>p.v)),mx=Math.max(...pts.map(p=>p.v)),rg=mx-mn||mx*.02||1,X=i=>i/(pts.length-1)*W,Y=v=>bot-30-(v-mn)/rg*(bot-top-70);
-  const path=()=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(X(i),Y(p.v)):c.moveTo(X(i),Y(p.v)))};
-  const g=c.createLinearGradient(0,top,0,bot);g.addColorStop(0,up?'rgba(47,228,162,.34)':'rgba(255,122,82,.30)');g.addColorStop(1,'rgba(0,0,0,0)');path();c.lineTo(W,bot);c.lineTo(0,bot);c.closePath();c.fillStyle=g;c.fill();
-  c.save();c.shadowColor=GR;c.shadowBlur=22;c.strokeStyle=GR;c.lineWidth=6;c.lineJoin='round';path();c.stroke();c.restore();
-  const ex=X(S.ei),ey=Y(pts[S.ei].v);c.save();c.setLineDash([6,8]);c.strokeStyle='rgba(232,185,90,.45)';c.lineWidth=2;c.beginPath();c.moveTo(ex,ey);c.lineTo(ex,bot);c.stroke();c.restore();
-  c.fillStyle='rgba(232,185,90,.28)';c.beginPath();c.arc(ex,ey,20,0,7);c.fill();c.fillStyle=GOLD;c.beginPath();c.arc(ex,ey,11,0,7);c.fill();
-  const em=x.kind?null:(P.kind==='realized'?P.buy&&(P.buy.mcIn||P.buy.mcAt):(x.mcIn||x.mcAt)),lb=em?'Entry '+mcS(em):'Entry';c.fillStyle=GOLD;c.font='700 28px Inter,system-ui,sans-serif';c.textAlign=ex>W*.7?'right':'left';c.fillText(lb,ex+(ex>W*.7?-18:18),ey-44);c.textAlign='left';
-  const lx=X(pts.length-1),ly=Y(pts[pts.length-1].v);c.fillStyle=up?'rgba(47,228,162,.35)':'rgba(255,122,82,.35)';c.beginPath();c.arc(lx-6,ly,19,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(lx-6,ly,10,0,7);c.fill();by=bot}
- /* numbers */
- const hh=hasCh?H-by:230,y0=H-hh;c.fillStyle='#100e0b';c.fillRect(0,y0,W,hh);
- let L,R;if(x.kind)L=['Size',kU(x.usd),x.kind==='predict'?'Polymarket':'Hyperliquid'],R=['Now',P.now>0?fp(P.now):'—','Entry '+fp(P.entry>0?P.entry:x.px)];
- else L=[P.kind==='realized'?'Invested':P.kind==='mark'?'Trade':'Invested',kU(P.cost),'Traded on Saturn'],R=[P.kind==='realized'?'Sold for':'Current',kU(P.value),P.kind==='realized'?'Closed':'Live price · '+new Date(P.at||Date.now()).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})];
- {const ty=y0+(hasCh?56:50);c.fillStyle=MU;c.font='500 28px Inter,system-ui,sans-serif';c.fillText(L[0],72,ty);c.textAlign='right';c.fillText(R[0],W-72,ty);c.textAlign='left';
-  c.fillStyle=CR;c.font='800 58px Inter,system-ui,sans-serif';c.fillText(L[1],72,ty+66);c.textAlign='right';c.fillText(R[1],W-72,ty+66);c.textAlign='left';
-  c.fillStyle=DIM;c.font='500 24px Inter,system-ui,sans-serif';sp(L[2],72,ty+112,1);c.textAlign='right';sp(R[2],W-72,ty+112,1);c.textAlign='left'}}
+ c.save();rr(0,0,W,H,60);c.clip();
+ const g=c.createLinearGradient(0,0,W,H);if(up){g.addColorStop(0,'#efcf8a');g.addColorStop(.55,'#d9ac5c');g.addColorStop(1,'#c4923c')}else{g.addColorStop(0,'#e9c188');g.addColorStop(.55,'#cf9a5a');g.addColorStop(1,'#b3733a')}
+ c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.globalCompositeOperation='destination-out';c.beginPath();c.arc(710,0,30,0,7);c.fill();c.beginPath();c.arc(710,H,30,0,7);c.fill();c.globalCompositeOperation='source-over';
+ c.save();c.setLineDash([8,9]);c.strokeStyle='rgba(23,17,10,.45)';c.lineWidth=3;c.beginPath();c.moveTo(710,44);c.lineTo(710,H-44);c.stroke();c.restore();
+ c.textBaseline='alphabetic';c.textAlign='left';
+ const T=x.kind?null:tkOf(x.mint),tk=x.kind?(x.kind==='predict'?String(x.title||x.sym).slice(0,22):String(x.sym||'').slice(0,12)):String(T.tick||'').replace(/^\$/,'').slice(0,12),
+  dirTxt=x.kind==='perp'&&x.act?(' · '+x.act.replace(' > ',' → ').toUpperCase()+(x.lev?' · '+x.lev+'X':'')):x.kind==='predict'?' · '+(x.side==='buy'?'BUY ':'SELL ')+String(x.sym||'').toUpperCase():'';
+ c.fillStyle=SUB;c.font='500 23px '+F;sp('SATURN · TRADE PASS',60,92,.5);
+ c.fillStyle=INK;c.font='800 58px '+F;c.fillText(tk,60,160);if(dirTxt){const w=c.measureText(tk).width;c.fillStyle=SUB;c.font='700 26px '+F;c.fillText(dirTxt,60+w+10,158)}
+ c.fillStyle=SUB;c.font='500 25px '+F;c.fillText(nm.slice(0,22)+' · '+new Date((x.time||Date.now()/1000)*1000).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),60,202);
+ const lab=(P.kind==='realized'?'REALIZED':P.kind==='mark'?'SINCE THIS TRADE':'UNREALIZED')+(up?' PROFIT':' LOSS');c.fillStyle=SUB;c.font='500 24px '+F;sp(lab,60,268,.5);
+ {const av=Math.abs(P.usd),amt=(up?'+':'−')+'$'+(av>=1000?Math.round(av).toLocaleString('en-US'):av.toFixed(2));let fs=128;c.font='800 '+fs+'px '+F;while(c.measureText(amt).width>610&&fs>60){fs-=6;c.font='800 '+fs+'px '+F}c.fillStyle=INK;try{c.letterSpacing='-4px'}catch(z){}c.fillText(amt,56,276+fs*.86);try{c.letterSpacing='0px'}catch(z){}}
+ let L,R,M;
+ if(x.kind){L=['Size',kU(x.usd)];M=['Entry',fp(P.entry>0?P.entry:x.px)];R=['Now',P.now>0?fp(P.now):'—']}
+ else{const em=P.kind==='realized'?P.buy&&(P.buy.mcIn||P.buy.mcAt):(x.mcIn||x.mcAt);L=['Invested',kU(P.cost)];M=['Entry',em?mcS(em):'—'];R=[P.kind==='realized'?'Sold for':'Current',kU(P.value)]}
+ [[M,60],[L,262],[R,452]].forEach(([p,px])=>{c.fillStyle=SUB;c.font='500 23px '+F;sp(p[0].toUpperCase(),px,472,1);c.fillStyle=INK;c.font='500 34px '+F;c.fillText(p[1],px,516)});
+ c.fillStyle=SUB;c.font='500 22px '+F;c.fillText((x.kind?(x.kind==='predict'?'Polymarket':'Hyperliquid'):'Solana')+' · '+(P.kind==='realized'?'Closed':'Live '+new Date(P.at||Date.now()).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))+' · Traded on Saturn',60,H-52);
+ /* stub */
+ c.textAlign='center';c.fillStyle=SUB;c.font='500 24px '+F;sp('RETURN',855+1,104,.5);
+ {const cx=855,cy=232,r=80,f=P.pct!=null?Math.max(.05,Math.min(1,Math.abs(P.pct)/100)):0;c.lineWidth=20;c.lineCap='round';c.strokeStyle='rgba(23,17,10,.18)';c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();
+  if(f>0){c.strokeStyle=INK;c.beginPath();c.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+f*Math.PI*2);c.stroke()}
+  const t=P.pct!=null?(P.pct>=0?'+':'−')+Math.abs(P.pct).toFixed(Math.abs(P.pct)>=1000?0:1)+'%':'—';let fs=44;c.font='800 '+fs+'px '+F;while(c.measureText(t).width>128&&fs>20){fs-=3;c.font='800 '+fs+'px '+F}c.fillStyle=INK;c.textBaseline='middle';c.fillText(t,cx,cy+2);c.textBaseline='alphabetic'}
+ if(S&&S.pts&&S.pts.length>2){const pts=S.pts,x0=750,w=210,y0=372,h=84,mn=Math.min(...pts.map(p=>p.v)),mx=Math.max(...pts.map(p=>p.v)),rg=mx-mn||mx*.02||1,X=i=>x0+i/(pts.length-1)*w,Y=v=>y0+h-(v-mn)/rg*h;
+  c.strokeStyle=INK;c.lineWidth=5;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(X(i),Y(p.v)):c.moveTo(X(i),Y(p.v)));c.stroke();c.fillStyle=INK;c.beginPath();c.arc(X(pts.length-1),Y(pts[pts.length-1].v),7,0,7);c.fill()}
+ {const t=P.kind==='realized'?'CLOSED':'OPEN';c.font='800 20px '+F;try{c.letterSpacing='3px'}catch(z){}const w=c.measureText(t).width+44;try{c.letterSpacing='0px'}catch(z){}c.fillStyle=INK;rr(855-w/2,540,w,38,19);c.fill();c.fillStyle='#efcf8a';sp(t,855+1.5,566,3)}
+ c.restore()}
 function closeCard(){if(!card)return;const k=card;card=null;k.classList.remove('on');setTimeout(()=>k.remove(),240)}
 async function openCard(sig){const x=TR.get(sig);if(!x)return;const P=pl(x);if(!P||P.stale){toast('P&L isn’t available for this trade right now');return}
  closeCard();const o=document.createElement('div');o.className='q2-sh';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Share PnL');
