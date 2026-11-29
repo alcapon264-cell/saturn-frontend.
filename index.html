@@ -20625,6 +20625,12 @@ async function actPoll(){if(window.__pq||actBusy||S.view!=='social'||document.hi
  const cut=Date.now()/1000-6*3600;for(const [k,v] of ACT)if(v.time<cut)ACT.delete(k);while(ACT.size>400)ACT.delete(ACT.keys().next().value);
  actAt=got;if(fresh&&(window.__pCalm?window.__pCalm():(window.scrollY||0)<=8)&&!td){const el=document.getElementById('soc-feed');if(el)el._tag=null;try{socPaintFeed()}catch(z){}}
 }catch(z){}finally{actBusy=false}}
+/* r247 the P&L of perp / stock / prediction rows moves: every 4 s the server's freshly priced figures replace the old ones (they were only fetched once, so they froze) */
+let pnBusy=false;setInterval(async()=>{if(pnBusy||S.view!=='social'||document.hidden||!ACT.size)return;pnBusy=true;try{
+ const r=await fetch(PAPI+'/v1/pulse/activity',{headers:{accept:'application/json'},cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!Array.isArray(j.items))return;const got=Date.now();
+ for(const a of j.items){const it=actIt(a,got);if(!it)continue;const sig=it.signature,o=ACT.get(sig);if(!o)continue;
+  if(!it.pnl&&o.pnl){it.pnl=o.pnl;it.got=o.got}ACT.set(sig,it);if(TR.get(sig))TR.set(sig,it)}
+}catch(z){}finally{pnBusy=false}},4000);
 function pAct(a){const it=actIt(a,Date.now());if(!it)return;const o=ACT.get(it.signature);ACT.set(it.signature,it);if(o){if(TR.get(it.signature))TR.set(it.signature,it);return}
  actSince=Math.max(actSince,Number(a.at)||0);const cut=Date.now()/1000-6*3600;for(const [k,v] of ACT)if(v.time<cut)ACT.delete(k);while(ACT.size>400)ACT.delete(ACT.keys().next().value);
  ACTD=1;actFlush()}
