@@ -11346,7 +11346,7 @@ html body .ct .warnbox{border-radius:18px;font-size:13.5px;line-height:1.55;marg
    when those run out the real pool is re-fetched; when that is also exhausted the cycle restarts (never hides tokens forever, never invents any). */
 (function(){
 try{
-const BATCH=12,PAGE_MAX=36,OK=['hot','new','gainers','losers'],KNOWN_MAX=600;
+const BATCH=12,PAGE_MAX=400,OK=['hot','new','gainers','losers'],KNOWN_MAX=600;
 const DF={key:'',gen:0,page:[],seen:new Set(),known:new Set(),busy:false,err:null,lastRefresh:0,io:null,io2:null,el:null,next:null,nextGen:-1,rot:0};
 window.DF=DF;
 const reduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -11370,14 +11370,14 @@ DF.ensure=function(){const g=document.getElementById('grid');if(!g)return;let s=
  if(!s){s=document.createElement('div');s.id='dfs';s.className='df-s';s.setAttribute('aria-live','polite');g.insertAdjacentElement('afterend',s)}
  if(DF.el!==s){try{if(DF.io)DF.io.disconnect();if(DF.io2)DF.io2.disconnect()}catch(e){}DF.el=s;
   if('IntersectionObserver' in window){
-   DF.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))DF.more()},{rootMargin:'0px 0px 800px 0px'});
+   DF.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))DF.more()},{rootMargin:'0px 0px 2200px 0px'});
    DF.io2=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))DF.edge()},{rootMargin:'0px 0px 60px 0px'});
    DF.io.observe(s);DF.io2.observe(s)}}
  DF.paint()};
 DF.kick=function(){requestAnimationFrame(()=>{try{if(DF.el&&DF.io){DF.io.unobserve(DF.el);DF.io.observe(DF.el);DF.io2.unobserve(DF.el);DF.io2.observe(DF.el)}}catch(e){}})};
 DF.paint=function(){const s=DF.el||document.getElementById('dfs');if(!s)return;
- if(DF.busy)s.innerHTML='<span class="df-sp" aria-hidden="true"></span><span>Loading more tokens…</span>';
- else if(DF.err)s.innerHTML='<span>'+esc(DF.err)+'</span><button type="button" data-df="retry">Retry</button>';
+ if(DF.busy)s.innerHTML='<span class="df-sp" aria-hidden="true"></span>';
+ else if(DF.err){s.innerHTML='';clearTimeout(DF._rt);DF._rt=setTimeout(()=>{DF.err=null;DF.lastRefresh=0;DF.more()},2500)}
  else s.innerHTML=''};
 /* pick the next BATCH real tokens */
 async function pick(gen){
@@ -14182,7 +14182,7 @@ function evRender(){const g=$('#grid');if(!g)return;const n=BY[MCH.net]||{name:'
  if(l.length)dcPatch(g,'',(window.INF&&INF.view(l,ct,evList))||l.slice(0,30));
  else g.innerHTML=`<div class="discover-empty"><b>${esc(ct==='launches'?'Token launches are Solana-only.':ct==='followed'?'Nothing followed on '+n.name+' yet.':'No '+n.name+' tokens in this list right now.')}</b><span>${esc(ct==='launches'?'Switch the network to Solana to see launches.':ct==='followed'?'Tokens you watch on '+n.name+' show up here.':'The market-data provider lists a limited set per network. Use Search to find any token by name, ticker or contract address.')}</span></div>`;
  if(!fn){fn=document.createElement('p');fn.id='mn-fn';fn.className='mu';fn.style.cssText='margin:14px 4px 0;font-size:12.5px;line-height:1.5';g.insertAdjacentElement('afterend',fn)}
- fn.textContent=(l.length&&ct!=='launches'?'Trending and newly listed tokens on '+n.name+'. Use Search to find any token by name, ticker or contract address. Results depend on market-data provider coverage.':'')+(MCH.net==='all'&&MCH.allFail&&MCH.allFail.length?' Couldn’t load: '+MCH.allFail.join(', ')+'.':'')}
+ fn.textContent=/*r244 no footer note*/''+(MCH.net==='all'&&MCH.allFail&&MCH.allFail.length?' Couldn’t load: '+MCH.allFail.join(', ')+'.':'')}
 const RL0=window.renderList;
 window.renderList=function(){if(MCH.net!=='sol'&&S.view==='home'&&$('#grid')&&$('#rf-sig'))return evRender();const f=document.getElementById('mn-fn');if(f)f.remove();return RL0.apply(this,arguments)};
 const LH0=window.loadHome;
