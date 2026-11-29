@@ -20350,6 +20350,18 @@ window.socLoadProfile=async function(w,force){if(!SATURN_WALLET_ADDR.test(w))ret
  await Promise.allSettled([H,B,T])};
 setInterval(()=>{if(typeof S==='undefined'||S.view!=='profile-u'||document.hidden)return;let w='';try{w=decodeURIComponent((location.hash.match(/^#\/u\/([^/?#]+)/)||[])[1]||'')}catch(x){}
  const P=SOC.pf[w];if(!P||!Array.isArray(P.hold))return;socHoldingsCached(w,true).then(v=>{if(SOC.pf[w]===P){P.hold=v;socPaintProfile(w)}},()=>{})},20000);
+/* r292 live trader page: balance and open positions keep moving while you look at them (0x traders re-read the exchange every 10 s; Solana wallets re-read SOL and refresh token prices every 12 s) */
+let LIVEBUSY=0;setInterval(async()=>{if(LIVEBUSY||typeof S==='undefined'||S.view!=='profile-u'||document.hidden)return;let w='';try{w=decodeURIComponent((location.hash.match(/^#\/u\/([^/?#]+)/)||[])[1]||'')}catch(x){}
+ const P=w&&SOC.pf[w];if(!P)return;LIVEBUSY=1;try{
+  if(/^0x[0-9a-fA-F]{40}$/.test(w)){if(!Array.isArray(P.ex))return;
+   const get=v=>fetch('https://saturn-perps-staging.onrender.com/v1/pulse/trader?addr='+encodeURIComponent(w)+'&venue='+v,{headers:{accept:'application/json'},cache:'no-store',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).catch(()=>null);
+   const [a,b]=await Promise.all([get('hl'),get('pm')]);if(SOC.pf[w]!==P)return;const ok=x=>x&&x.ok===true,has=x=>ok(x)&&((x.positions&&x.positions.length)||(x.stats&&x.stats.trades>0)||(x.balance>0));
+   const ex=[a,b].filter(ok);if(!ex.length)return;P.ex=ex;P.exHas=[a,b].filter(has);socPaintProfile(w)}
+  else{const jobs=[];
+   if(P.sol!=null||P.se)jobs.push(socSolBalanceCached(w,true).then(v=>{if(v!=null&&SOC.pf[w]===P){P.sol=v;P.se=false}},()=>{}));
+   const ms=typeof window.__tr3Mints==='function'?window.__tr3Mints():[];if(ms.length)jobs.push(fetchTokens(ms.slice(0,40)).catch(()=>{}));
+   await Promise.all(jobs);if(SOC.pf[w]===P)socPaintProfile(w)}
+ }catch(x){}finally{LIVEBUSY=0}},10000);
 setInterval(()=>{try{if(document.hidden||!window.__satTr164)return;const ms=pool().filter(t=>t&&!t.img&&t.id).slice(0,40).map(t=>t.id);if(ms.length)window.__satTr164.need(ms)}catch(x){}},10000);
 })();
 
