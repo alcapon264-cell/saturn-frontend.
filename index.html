@@ -17922,6 +17922,10 @@ html body,html body .soc.p2,html body .soc.p2.q2{background:#0a0908!important}
 
 #soc-feed{padding-bottom:calc(170px + env(safe-area-inset-bottom))!important}   /* the last row stays reachable above the fixed navigation */
 .q2r .q2-l2 .q2-ti,.q2r .q2-l2>b{cursor:pointer}
+
+/* r242 one flat black from edge to edge: no tinted band down the sides */
+html,html body{background:#0a0908!important}
+html body::before,html body::after{display:none!important}
 </style>
 <style id="saturn-r174-stocks-css">
 /* r174 Stocks tab (no border lines) */
@@ -20546,7 +20550,11 @@ window.socItem=function(tr){TR.set(tr.signature,tr);if(tr.kind)return actRow(tr)
 const PF=window.socPaintFeed;window.socPaintFeed=function(){const T=SOC.tab==='global'?SOC.g:SOC.f,all=T&&T.items;SOC.filt='bigall';
  if(!T||!Array.isArray(all))return PF.apply(this,arguments);
  const merged=SOC.tab==='global'&&ACT.size?all.concat([...ACT.values()]).sort((a,b)=>(b.time||0)-(a.time||0)):all;
- const seen=new Set(),fl=merged.filter(pass).filter(x=>{const w=x.kind?x.who:x.wallet;if(!w)return true;if(seen.has(w))return false;seen.add(w);return true});let r;   /* r240: one row per trader at a time */T.items=fl;try{r=PF.apply(this,arguments)}finally{T.items=all}
+ const seen=new Set(),uniq=merged.filter(pass).filter(x=>{const w=x.kind?x.who:x.wallet;if(!w)return true;if(seen.has(w))return false;seen.add(w);return true});
+ /* r242 a mixed feed: tokens, perps, stocks and predictions take turns (each keeps its own newest-first order), so no one market fills the screen */
+ const bk={token:[],perp:[],stock:[],predict:[]};for(const x of uniq)(bk[x.kind||'token']||bk.token).push(x);
+ const fl=[];{const ks=['token','perp','stock','predict'].filter(k=>bk[k].length);let more=true;while(more){more=false;for(const k of ks){const v=bk[k].shift();if(v){fl.push(v);more=true}}}}
+ let r;   /* r240: one row per trader at a time */T.items=fl;try{r=PF.apply(this,arguments)}finally{T.items=all}
  try{const el=document.getElementById('soc-feed');if(el&&!fl.length&&(T.st==='ok')&&!(SOC.tab==='following'&&!SOC.fw.length)){
   const other=FL.a==='perps'?'Perps':FL.a==='predict'?'Prediction':FL.a==='stocks'?'Stock':'';
   const msg=other?['No '+other.toLowerCase()+' trades yet','Big '+other.toLowerCase()+' trades show here as they happen.']:merged.length?['Nothing matches these filters','Turn a filter back on to see more activity.']:null;
