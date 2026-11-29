@@ -3309,6 +3309,7 @@ html body .tp .m5>div b{font-size:15px!important;line-height:1.25!important;font
 .wdp-go{width:100%;height:clamp(58px,17vw,68px);border:0;border-radius:999px;background:#e5b95c;color:#1a1408;font:600 clamp(19px,5.4vw,23px) var(--font,Inter,system-ui,sans-serif);cursor:pointer}.wdp-go:disabled{opacity:.6;cursor:default}
 </style>
 <style id="saturn-r264-you">
+.q2r a.q2-pl,.q2r a.q2-pl:visited{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}.q2r .q2-av a.q2-pl{display:block;border-radius:50%}
 /* r264: You page colours — cream instead of gold, graphite circles, green only for gains, flat sections, Launch shaped like Deposit */
 html body .yo.yo{--ac:#f1ebdf;--g:#34d399}
 html body .yo.yo .yo-launch{background:#e9b95a;color:#1a1408;border-radius:12px;min-height:40px;padding:0 18px;font-size:15px;font-weight:700;gap:6px}
@@ -20915,10 +20916,11 @@ function actIcon(x){if(x.kind==='predict'&&x.icon)return`<img src="${e(x.icon)}"
  if(x.kind==='predict')return'<span class="q2-ic q2p">%</span>';const s=String(x.sym||'?');return`<span class="q2-ic${x.kind==='stock'?' q2sq':''}" style="background:hsl(${hue(s)},70%,62%)">${e(s[0]||'?')}</span>`}
 function actL2(x){const what=x.kind==='predict'?e(String(x.title||'').slice(0,80)):e(x.sym);const at=x.kind==='predict'?Math.round(x.px*100)+'¢':fpx(x.px);
  return`<span class="q2-ti">${actIcon(x)}</span><b class="${x.kind==='predict'?'q2-tt':''}">${what}</b><span class="q2-am">${kU(x.usd)} at ${at}</span>`}
+const PL=(w,h)=>w&&SATURN_WALLET_ADDR.test(String(w))?'<a class="q2-pl" data-prof="1" href="#/u/'+encodeURIComponent(w)+'" aria-label="Open profile">'+h+'</a>':h;
 function actRow(x){const k=e(x.signature),nm=e(actName(x)),P=pl(x);let cn=0;try{cn=x.room?R18.n(x.room)||0:0}catch(z){}
  return `<article class="sf-i p2r q2r q2x ${x.side}" data-p2="${k}" tabindex="0" role="button" aria-label="${nm} ${e(x.kind)} trade. Open trade">
- <span class="q2-av">${avH(x.who,36,actName(x))}</span>
- <span class="q2-l1"><b class="q2-nm">${nm}</b>${actBadge(x)}<span class="q2-tm p2-tm">${e(agoSec(x.time))}</span>${cnH(cn)}</span>
+ <span class="q2-av">${PL(x.who,avH(x.who,36,actName(x)))}</span>
+ <span class="q2-l1"><b class="q2-nm">${PL(x.who,nm)}</b>${actBadge(x)}<span class="q2-tm p2-tm">${e(agoSec(x.time))}</span>${cnH(cn)}</span>
  <span class="q2-l2">${actL2(x)}</span>
  <span class="q2-r">${pnlHtml(x,P,k)}</span></article>`}
 window.socItem=function(tr){TR.set(tr.signature,tr);if(tr.kind)return actRow(tr);try{P2.tokOf(tr.mint)}catch(x){}
@@ -20927,8 +20929,8 @@ window.socItem=function(tr){TR.set(tr.signature,tr);if(tr.kind)return actRow(tr)
  const av=avH(tr.wallet,36),ti=(()=>{try{return prAv(tr.mint,T.t,30)}catch(x){return''}})();
  const u=usdOf(tr),mc=tr.ms?"":mcS(tr.mcAt||tr.mcIn);
  return `<article class="sf-i p2r q2r ${tr.side}" data-p2="${k}" tabindex="0" role="button" aria-label="${nm} ${tr.side==='buy'?'bought':'sold'} ${tk}. Open trade">
- <span class="q2-av">${av}</span>
- <span class="q2-l1"><b class="q2-nm">${nm}</b>${badge(tr,P)}<span class="q2-tm p2-tm">${e(agoSec(tr.time))}</span>${cnH(cn)}</span>
+ <span class="q2-av">${PL(tr.wallet,av)}</span>
+ <span class="q2-l1"><b class="q2-nm">${PL(tr.wallet,nm)}</b>${badge(tr,P)}<span class="q2-tm p2-tm">${e(agoSec(tr.time))}</span>${cnH(cn)}</span>
  <span class="q2-l2"><span class="q2-ti">${ti}</span><b>${tk}</b><span class="q2-am">${tr.ms?msAm(tr):u!=null?kU(u):socSol(tr.solAmt)}${mc?` at ${mc} MC`:''}</span>${tr.grp>0?`<i class="q2-grp" title="${tr.grp} more trade${tr.grp>1?'s':''} on ${tk} in this moment">+${tr.grp}</i>`:''}</span>
  <span class="q2-r">${pnlHtml(tr,P,k)}</span></article>`};
 
@@ -21088,8 +21090,8 @@ function tdHtml(x){if(x.kind)return tdAct(x);const T=tkOf(x.mint),P=pl(x),nm=x.w
 function tdAct(x){const P=pl(x),k=e(x.signature),nm=e(actName(x));
  return `<div class="q2-tdh"><button type="button" class="q2-back" data-q2="tdx" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><h2>Trade</h2></div>
  <div class="q2-tds">
-  <div class="q2r q2-sum q2x ${x.side}" data-p2="${k}"><span class="q2-av">${avH(x.who,36,actName(x))}</span>
-  <span class="q2-l1"><b class="q2-nm">${nm}</b>${actBadge(x)}<span class="q2-tm" data-q2t>${e(agoSec(x.time))}</span></span>
+  <div class="q2r q2-sum q2x ${x.side}" data-p2="${k}"><span class="q2-av">${PL(x.who,avH(x.who,36,actName(x)))}</span>
+  <span class="q2-l1"><b class="q2-nm">${PL(x.who,nm)}</b>${actBadge(x)}<span class="q2-tm" data-q2t>${e(agoSec(x.time))}</span></span>
   <span class="q2-l2">${actL2(x)}</span><span class="q2-r" data-q2sr>${pnlHtml(x,P,k)}</span></div>
   <div data-q2pn>${pnHtml(x,P,k)}</div>
   <div class="q2-pan"><div class="q2-rh"><b data-q2n>Replies</b></div>${x.room?R18.cm(x.room):'<p class="q2-none">Replies aren’t available for this trade.</p>'}</div>
