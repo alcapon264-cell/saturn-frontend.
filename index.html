@@ -19438,42 +19438,6 @@ const _d=F.detach;F.detach=function(){if(st.raf){cancelAnimationFrame(st.raf);st
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&F.el)F.render()});
 })();
 
-/* ===== r262 BUY / SELL ACTIVITY ON THE LINE: each recent real trade now sits on the price line at the point where it happened (a pill with the arrow and the dollar amount, above the line, or below when there is no room) and travels along with the line as the chart moves, instead of rising in a fixed column on the left. Same real trades, same values and colours (SatFeedCol.list). Nothing about the chart drawing or its data changes; pills never overlap each other. ===== */
-(function(){'use strict';
-const F=window.SatFeedCol;if(!F||window.__satFc262)return;window.__satFc262=1;
-const usdTxt=v=>{if(!(v>0)||!isFinite(v))return'';if(v<0.01)return'<$0.01';if(v<1000)return'$'+v.toFixed(2);if(v<100000)return'$'+Math.round(v).toLocaleString('en-US');if(v<1e6)return'$'+Math.round(v/1e3)+'K';if(v<1e9)return'$'+(v/1e6).toFixed(1).replace(/\.0$/,'')+'M';return''};
-const st={L:[],Lat:0,raf:0,last:0,pos:new Map()},SHOW=60;
-function node(x){const n=document.createElement('div');n.className='sat-fi '+(x.side==='buy'?'b':'s');n.dataset.side=x.side;n.style.transition='none';n.style.opacity='0';n.style.background='rgba(8,8,8,.62)';n.style.maxWidth='none';
- n.innerHTML='<svg viewBox="0 0 8 8" aria-hidden="true">'+(x.side==='buy'?'<path d="M4 0.8 7.4 7H0.6z"/>':'<path d="M4 7.2 0.6 1h6.8z"/>')+'</svg><span></span>';n.lastChild.textContent=usdTxt(x.usd);return n}
-/* the y of the chart line at time t: the last plotted point at or before t (line), or the candle that holds t */
-function yAt(g,t){const P=SChart.pts;
- if(P&&P.length){let lo=0,hi=P.length-1;if(t<=P[0].t)return g.toY(P[0].v);while(lo<hi){const m=(lo+hi+1)>>1;if(P[m].t<=t)lo=m;else hi=m-1}return g.toY(P[lo].v)}
- const C=SChart._cdl;if(C&&C.length){const stp=SChart.tfDef()[1];let c=C[C.length-1];for(let i=C.length-1;i>=0;i--)if(C[i].t<=t){c=C[i];break}return g.toY(c.c)}
- return null}
-function frame(ts){st.raf=0;const el=F.el;if(!el||!el.isConnected||document.hidden)return;
- const g=SChart.geo;if(!g||!SChart.cv||!(SChart.w>0)){el.hidden=true;return}
- el.hidden=false;el.style.left='0px';el.style.top='0px';
- const dt=st.last?Math.min(.1,(ts-st.last)/1000):0;st.last=ts;
- if(ts-st.Lat>400){st.L=F.list();st.Lat=ts}
- const nowS=Date.now()/1000,mob=innerWidth<720,ph=mob?17:19,cap=mob?5:7,x0=g.x0,x1=g.x1,y0=g.y0,y1=g.y1,placed=[],keep=new Set();
- for(const x of st.L){if(placed.length>=cap)break;const age=nowS-x.time;if(age>SHOW)continue;const txt=usdTxt(x.usd);if(!txt)continue;
-  const w=txt.length*6.6+24,X0=g.toX(x.time),Y0=yAt(g,x.time);if(Y0==null||!isFinite(Y0)||!isFinite(X0))continue;if(X0<x0-w*.5||X0>x1+4)continue;
-  const px=Math.max(x0+2,Math.min(x1-w-2,X0-w/2));let py=null;
-  for(const dy of[-(ph+7),7,-(ph*2+10),ph+10]){const yy=Y0+dy;if(yy<y0+1||yy+ph>y1-1)continue;if(placed.some(b=>px<b.x+b.w+3&&px+w+3>b.x&&yy<b.y+ph+2&&yy+ph+2>b.y))continue;py=yy;break}
-  if(py==null)continue;placed.push({x:px,y:py,w});keep.add(x.id);
-  let n=F.items.get(x.id);if(!n){n=node(x);el.appendChild(n);F.items.set(x.id,n);st.pos.set(x.id,{x:px,y:py+6})}
-  const p=st.pos.get(x.id),k=Math.min(1,dt*9||1);p.x+=(px-p.x)*k;p.y+=(py-p.y)*k;
-  const born=Math.min(1,age/.4),fade=Math.max(0,Math.min(1,(SHOW-age)/14)),edge=Math.max(0,Math.min(1,(X0-x0)/36));
-  n.style.transform='translate('+p.x.toFixed(1)+'px,'+(p.y+ph).toFixed(1)+'px) scale('+(.86+.14*born).toFixed(3)+')';n.style.opacity=(born*fade*edge*.98).toFixed(3);
-  const t2=usdTxt(x.usd);if(n.lastChild.textContent!==t2)n.lastChild.textContent=t2}
- for(const[id,n]of F.items)if(!keep.has(id)){F.items.delete(id);st.pos.delete(id);n.remove()}
- if(F.items.size||st.L.length)st.raf=requestAnimationFrame(frame)}
-F.render=function(){if(!st.raf&&this.el&&!document.hidden){st.last=0;st.raf=requestAnimationFrame(frame)}};
-F.layout=function(){const el=this.el;if(!el||!el.isConnected)return;this.render()};
-const _d=F.detach;F.detach=function(){if(st.raf){cancelAnimationFrame(st.raf);st.raf=0}st.pos.clear();st.L=[];return _d.apply(this,arguments)};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&F.el)F.render()});
-})();
-
 /* ===== r198 TOKEN CHART, professional look: (1) the line is drawn straight from real point to real point, like exchange charts (the old
    curve bent between sparse trades and looked wobbly); (2) MARKET CAP is the default value on the chart and in its price tag — the chart
    used to fall back to price when it opened before the market cap had loaded and then stayed on price; it now switches back to market cap
