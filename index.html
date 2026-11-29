@@ -18122,21 +18122,14 @@ html body #wx .km-warn b{color:#f4efe6}
 html body #wx .km-c .in{height:54px;border:0!important;border-radius:16px!important;background:#15120f!important;color:#f4efe6!important;box-shadow:inset 0 0 0 1px rgba(241,235,223,.08);padding:0 16px;font-size:16px}
 html body #wx .km-c .fl{color:#8f887c;font-size:13px;font-weight:600;letter-spacing:.3px}
 
-/* r250 Discover: selected tab underline, selected chips and status text are cream-white, not gold/brown/green */
+/* r250 revert: chips, tabs, status text back to the original gold; tab underline stays white */
 html body .px-cat a.on::after{background:#f1ebdf!important}
-html body .stk-ch button.on,html body .px-mcats.stk-ch button.on,html body .px-chips button.on,html body .tk2-on .rf-home .rf-tabs .tab.on{background:#f1ebdf!important;color:#0a0908!important}
-html body .stk-st b,html body .stk-st b.o,html body .stk-st b.c{color:#f1ebdf!important}
-html body .stk-st b.o::before,html body .stk-st b.c::before{background:#f1ebdf!important}
-html body .px-sub a.on{color:#f1ebdf!important;background:rgba(241,235,223,.1)!important}
-html.tk2-on body .rf-home .rf-tabs .tab.on,html.tk2-on body .rf-home .sat-tabs .tab.on,html.tk2-on body .sat-tabs button.tab.on,html body .tabs .tab.on{background:#f1ebdf!important;border-color:#f1ebdf!important;color:#0a0908!important}
 html.tk2-on body .px-cat a.on::after,html.tk2-on body .rf-home .px-cat a.on::after{background:#f1ebdf!important}
+/* Hot / New / Followed chip: dark chip, white text, thin light outline */
+html body .sat-tabs .tab.on,html.tk2-on body .rf-home .sat-tabs .tab.on,html.tk2-on body .sat-tabs button.tab.on{background:#1d1d22!important;border-color:rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
 
-/* r251 Pulse filters and chips: cream-white accents */
-html body .q2-chips button.on,html body .q2-pf .q2-chips button.on,html body .soc.p2 .rf-flt button.on{background:#f1ebdf!important;color:#0a0908!important}
-html body .q2-tg input:checked+i{background:#f1ebdf!important}
-html body .q2-tg input:checked+i::after{background:#0a0908!important}
+/* r251 revert: Pulse chips and switches back to gold; Done stays cream */
 html body .q2-done{background:#f1ebdf!important;color:#0a0908!important}
-html body .q2-fb.on::after{background:#f1ebdf!important}
 
 /* r252 primary buttons share the Deposit shape: cream, 12px corners, bold dark text (Done, Buy, Sell) */
 html body .btn.pri,html body .btn.sell,html body .btn.buy,html body .q2-done,html body button.q2-done{background:#f1ebdf!important;background-image:none!important;color:#0a0908!important;border:0!important;border-radius:12px!important;font-weight:700!important;box-shadow:none!important}
@@ -18161,13 +18154,13 @@ html body .sv2-rst{background:#1a1714!important;border:0!important;color:#a39c8f
 html body .sv2-seg{background:#15120f!important;border:0!important;border-radius:14px!important}
 html body .sv2-seg button,html body .sv2-tf button,html body .sv2-chips button{background:#1a1714!important;border:0!important;border-radius:12px!important;color:#a39c8f!important;box-shadow:none!important;font-weight:700!important}
 html body .sv2-seg button{background:transparent!important}
-html body .sv2-seg button.on,html body .sv2-tf button.on,html body .sv2-chips button.on{background:#f1ebdf!important;color:#0a0908!important;border:0!important;box-shadow:none!important}
+html body .sv2-seg button.on,html body .sv2-tf button.on,html body .sv2-chips button.on{background:#e9b95a!important;color:#0a0908!important;border:0!important;box-shadow:none!important}
 html body .sv2-grid2 .sv2-row{background:#15120f!important;border:0!important;border-radius:14px!important}
-html body .sv2-row[aria-checked=true] .sv2-sw{background:#f1ebdf!important}
+html body .sv2-row[aria-checked=true] .sv2-sw{background:#e9b95a!important}
 html body .sv2-row[aria-checked=true] .sv2-sw:after{background:#0a0908!important}
 html body .sv2-sty span{background:#15120f!important;border:0!important;box-shadow:none!important}
-html body .sv2-sty button.on span{box-shadow:inset 0 0 0 2px #f1ebdf!important}
-html body .sv2-sty button.on b{color:#f1ebdf!important}
+html body .sv2-sty button.on span{box-shadow:inset 0 0 0 2px #e9b95a!important}
+html body .sv2-sty button.on b{color:#e9b95a!important}
 html body .sv2-al{background:#15120f!important;border:0!important}
 html body .sv2-al button{background:#1a1714!important;border:0!important;color:#f1ebdf!important;border-radius:12px!important}
 html body .sv2-done{display:block;width:100%;height:52px;margin:26px 0 8px;border:0;border-radius:12px;background:#f1ebdf;color:#0a0908;font:800 17px Inter,system-ui,sans-serif;cursor:pointer}
@@ -18189,7 +18182,7 @@ html body .sv2-rl small{display:block;margin-top:4px;font:500 13px/1.3 Inter,sys
 html body .sv2-two .sv2-seg button{font-size:15px!important}
 html body .sv2-sw{background:#221e18!important}
 html body .sv2-sw:after{background:#8f887c!important;box-shadow:none!important}
-html body .sv2-row[aria-checked=true] .sv2-sw{background:#f1ebdf!important}
+html body .sv2-row[aria-checked=true] .sv2-sw{background:#e9b95a!important}
 html body .sv2-row[aria-checked=true] .sv2-sw:after{background:#0a0908!important}
 html body .sv2-list{border:0!important;background:none!important;border-radius:0!important;box-shadow:none!important}
 
@@ -18212,7 +18205,7 @@ html body .fs-b{overflow:auto;padding:0 24px 12px;-webkit-overflow-scrolling:tou
 html body .fs-b h4{margin:22px 0 10px;font-size:12px;letter-spacing:2.2px;text-transform:uppercase;color:#8f887c;font-weight:700}
 html body .fs-cs{display:flex;flex-wrap:wrap;gap:8px}
 html body .fs-c{height:42px;padding:0 16px;border-radius:13px;border:0;background:#1a1714;color:#cfc8ba;font:700 15px Inter,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px}
-html body .fs-c.on{background:#f1ebdf;color:#0a0908}
+html body .fs-c.on{background:#e9b95a;color:#0a0908}
 html body .fs-d{width:16px;height:16px;border-radius:50%;background:var(--c,#3a342b);display:block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 html body .fs-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 html body .fs-in{height:52px;border-radius:14px;background:#1a1714;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#8f887c;font:600 15px Inter,system-ui,sans-serif}
@@ -18223,7 +18216,7 @@ html body .fs-row b{display:block;font-size:16px;font-weight:700}
 html body .fs-row small{display:block;margin-top:4px;font-size:13px;color:#8f887c;font-weight:500}
 html body .fs-sw{width:50px;height:30px;border-radius:15px;background:#26211a;position:relative;flex:none}
 html body .fs-sw:after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#8f887c}
-html body .fs-row[aria-checked=true] .fs-sw{background:#f1ebdf}
+html body .fs-row[aria-checked=true] .fs-sw{background:#e9b95a}
 html body .fs-row[aria-checked=true] .fs-sw:after{left:24px;background:#0a0908}
 html body .fs-bar{display:flex;gap:10px;padding:12px 24px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(rgba(10,9,8,0),#0a0908 30%)}
 html body .fs-a{height:56px;padding:0 22px;border-radius:16px;border:0;background:#1a1714;color:#cfc8ba;font:700 16px Inter,system-ui,sans-serif}
