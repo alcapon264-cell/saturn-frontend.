@@ -16785,9 +16785,9 @@ const Feed={el:null,items:new Map(),anchor:null,spot:null,sig:'',lastLay:0,raf:0
   let best=null;for(const q of gaps)if(!best||q[1]-q[0]>best[1]-best[0]+.5)best=q;
   const capOf=q=>q?Math.min(maxN,Math.floor((q[1]-q[0]+gap)/step)):0;
   /* hysteresis: keep the previous spot while it is still free and not clearly worse than the best gap, so the column does not jump around */
-  let spot=null;const pv=this.spot;if(pv&&gaps.some(q=>pv[0]>=q[0]-.5&&pv[0]+pv[1]<=q[1]+.5)&&Math.floor((pv[1]+gap)/step)>=capOf(best)-1)spot=pv;
+  const fixSig=[SChart.mint,SChart.w,H,mob,SChart.type,SChart.tf].join('|');let spot=null;const pv=this.spot;if(pv&&this._fixSig===fixSig)spot=pv; /* r263: the column keeps the spot it first picked (until the chart is resized or the token, type or interval changes) instead of hopping when the line moves */
   let cap,y;if(spot){cap=Math.floor((spot[1]+gap)/step);y=spot[0]}else if(best&&capOf(best)>=2){cap=capOf(best);y=best[0]}else{cap=2;y=lo} /* no free gap at all: two pills at the top, translucent */
-  const h=cap*step-gap;this.spot=[y,h];this.cap=cap;this.step=step;
+  const h=cap*step-gap;if(!spot)this._fixSig=fixSig;this.spot=[y,h];this.cap=cap;this.step=step;
   el.style.left=(x0+2)+'px';el.style.top=(y+h)+'px'; /* el is a zero-height anchor at the BOTTOM edge of the column box; pills grow upward from it */
   const P2=SChart._pal;if(P2){el.style.setProperty('--cu',rgbOf(P2.up));el.style.setProperty('--cd',rgbOf(P2.dn))}
   this.render()}};
