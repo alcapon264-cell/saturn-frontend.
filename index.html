@@ -8616,6 +8616,7 @@ function socPaintFeed(){const el=$('#soc-feed');if(!el||S.view!=='social'){feedS
  if((f.st==='loading'&&!f.prov)||f.st==='idle'){reset(socSkel());return}
  if(f.st==='error'){reset(Empty('search','Activity unavailable','Live trades couldn’t be loaded right now. Nothing is shown rather than guessing.','<button type="button" class="btn pri" data-soc="retry">Retry</button>'));return}
  const F=f.F,more=F&&F.more!=='end';
+ if(!f.items.length&&!more&&SOC.tab==='global'){const t0=SOC.feedT0||(SOC.feedT0=Date.now());if(Date.now()-t0<30000){reset(socSkel());clearTimeout(SOC.feedT);SOC.feedT=setTimeout(()=>{try{socPaintFeed()}catch(x){}},Math.max(500,30000-(Date.now()-t0)+50));return}}   /* r284 the live feed connects a few seconds after load: loading skeleton, not "No social activity yet" */
  if(!f.items.length&&!more){reset(Empty('people2','No social activity yet',SOC.tab==='global'?'No recent public trades were found in the top Saturn markets.':'No recent trades found for the wallets you follow.','<button type="button" class="btn" data-soc="retry">Refresh</button>'));return}
  const fl=SOC.filt==='all'?f.items:f.items.filter(x=>x.side===SOC.filt);
  if(!fl.length&&!more){reset(Empty('people2','No matching trades','No trades match this filter right now.','<button type="button" class="btn" data-soc="fset" data-v="all">Show all</button>'));return}
@@ -19976,11 +19977,11 @@ window.socWalletTrades=async function(w,force){const c=SOC.wt.get(w),h0=H.get(w)
     the chain history (slow, rate-limited RPC) is merged into the same list as it arrives. */
  const items=[],h={before:null,done:false,busy:true,read:0,keys:new Set(),err:0,miss:[],t0:Date.now()};H.set(w,h);SOC.wt.set(w,{ts:Date.now(),items});
  const pg=page(w,null,P1).then(p=>{h.before=p.last;h.done=p.n<P1;h.read=p.n;h.miss.push(...p.miss);h.busy=false;merge(w,p.out);if(curW()===w)repaint();setTimeout(()=>auto(w),300);return true},e=>{h.busy=false;h.err++;throw e});
- const st=streamTrades(w).then(v=>{merge(w,v);return v.length},()=>0);
+ const st=streamTrades(w).then(v=>{h.srv=true;merge(w,v);return v.length},()=>0);
  ledgerKick(w);
  const first=await Promise.race([st,sleep(1500).then(()=>0)]);
  if(first>0){pg.catch(()=>{});return items}
- try{await pg}catch(e){const n=await st;if(!n&&!items.length)throw e}
+ try{await pg}catch(e){const n=await st;if(!n&&!items.length&&!h.srv)throw e}   /* r284 Saturn's own server answered (even with no trades): show the profile, not the error screen */
  return items};
 async function more(w,lim){const h=H.get(w),c=SOC.wt.get(w);if(!h||!c||h.busy||h.done||h.read>=CAP)return false;h.busy=true;const L=lim||PG;
  try{const p=await page(w,h.before,L);h.err=0;h.before=p.last||h.before;h.read+=p.n;if(p.n<L||!p.last)h.done=true;h.miss.push(...p.miss);merge(w,p.out);return true}
