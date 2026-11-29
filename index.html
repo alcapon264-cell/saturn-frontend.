@@ -19960,6 +19960,10 @@ async function fetchTxs(w,list){const F=window.SATURN_FTX,rs=await F.many(list),
 async function page(w,before,limit){const sigs=await solRpc('getSignaturesForAddress',[w,before?{limit,before}:{limit}]);if(!Array.isArray(sigs))throw new Error('rpc');
  const r=await fetchTxs(w,sigs.filter(s=>!s.err).map(s=>s.signature));
  return{out:r.out,miss:r.miss,n:sigs.length,last:sigs.length?sigs[sigs.length-1].signature:null}}
+/* r275 server position ledger: asking for a wallet queues its full on-chain history on the server (Helius, server side). The answer is kept in
+   window.__satLedger[w] (positions rebuilt FIFO from real transactions, with sync status). Screens switch to it only after it has been checked against live wallets. */
+const LEDK={};function ledgerKick(w){try{const t=Date.now();if(!w||LEDK[w]&&t-LEDK[w]<60000)return;LEDK[w]=t;
+ fetch(API+'/v1/ledger/wallet?w='+encodeURIComponent(w),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok){(window.__satLedger=window.__satLedger||{})[w]=j}}).catch(()=>{})}catch(e){}}
 async function streamTrades(w){try{const r=await fetch(API+'/v1/tok/trader?w='+encodeURIComponent(w),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'});if(!r.ok)return[];const j=await r.json();
  return((j&&j.trades)||[]).filter(x=>x&&B58.test(x.mint||'')&&(x.side==='buy'||x.side==='sell')&&typeof x.sig==='string').map(x=>{if(x.name||x.symbol)NM.set(x.mint,{name:String(x.name||'').slice(0,40),symbol:String(x.symbol||'').slice(0,16)});
   return{time:Number(x.at)||0,side:x.side,mint:x.mint,solAmt:Number(x.sol)>0?Number(x.sol):0,tokenAmt:Number(x.tok)>0?Number(x.tok):0,signature:x.sig,src:'stream'}})}catch(x){return[]}}
@@ -19972,6 +19976,7 @@ window.socWalletTrades=async function(w,force){const c=SOC.wt.get(w),h0=H.get(w)
  const items=[],h={before:null,done:false,busy:true,read:0,keys:new Set(),err:0,miss:[],t0:Date.now()};H.set(w,h);SOC.wt.set(w,{ts:Date.now(),items});
  const pg=page(w,null,P1).then(p=>{h.before=p.last;h.done=p.n<P1;h.read=p.n;h.miss.push(...p.miss);h.busy=false;merge(w,p.out);if(curW()===w)repaint();setTimeout(()=>auto(w),300);return true},e=>{h.busy=false;h.err++;throw e});
  const st=streamTrades(w).then(v=>{merge(w,v);return v.length},()=>0);
+ ledgerKick(w);
  const first=await Promise.race([st,sleep(1500).then(()=>0)]);
  if(first>0){pg.catch(()=>{});return items}
  try{await pg}catch(e){const n=await st;if(!n&&!items.length)throw e}
