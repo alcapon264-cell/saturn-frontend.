@@ -17891,6 +17891,8 @@ html body nav.rn .rn-pill,html body nav.rn .rn-s{border-color:transparent!import
 .q2-sha button span{width:60px;height:60px;border-radius:50%;background:rgba(232,185,90,.12);color:#e8b95a;display:grid;place-items:center}
 .q2-sha button:active span{background:rgba(232,185,90,.24)}
 .q2-shn{margin:10px 0 0;font-size:14px;color:#6d675d}
+.q2-cn.z{opacity:.45}
+.q2-pl.n{font-size:11px;font-weight:600;color:#8f887c;letter-spacing:.01em}
 </style>
 <style id="saturn-r174-stocks-css">
 /* r174 Stocks tab (no border lines) */
@@ -19734,10 +19736,11 @@ function snap(list,key){if(SNAP.k!==key){SNAP.k=key;SNAP.order=list.map(o=>o.k);
  return{shown:SNAP.order.map(k=>by.get(k)).filter(Boolean),pend}}
 function positions(M){SNAP.at=Date.now();const list=T.open?M.open:M.closed;let body;const w=curW(),S1=snap(list,w+'|'+(T.open?'o':'c'));
  if(T.filt==='perps')body='<div class="tr3-em">No perp positions from this wallet on Saturn yet</div>';
+ else if(T.filt==='stocks')body='<div class="tr3-em">No stock positions from this wallet on Saturn yet</div>';
  else if(T.filt==='predictions')body='<div class="tr3-em">No predictions from this wallet on Saturn yet</div>';
  else body=`<button type="button" class="tr3-new" data-tr3n="1"${S1.pend?'':' hidden'}>↑ ${S1.pend} new ${T.open?'open':'closed'} position${S1.pend===1?'':'s'} · show</button>`+(S1.shown.length?S1.shown.map(o=>row(o,T.open)).join(''):`<div class="tr3-em">${T.open?'No open positions right now':'No closed positions yet'}</div>`);
  return `<div class="tr3-sh"><h3>Positions</h3><span class="tr3-oc"><button type="button" data-tr3o="1" class="${T.open?'on':''}">Open ${M.open.length}</button><button type="button" data-tr3o="0" class="${T.open?'':'on'}">Closed ${M.closed.length}</button></span></div>
- <div class="tr3-chips">${[['all','All'],['tokens','Tokens'],['perps','Perps'],['predictions','Predictions']].map(([k,l])=>`<button type="button" data-tr3f="${k}" class="${T.filt===k?'on':''}">${l}</button>`).join('')}</div><div class="tr3-rows">${body}</div>`}
+ <div class="tr3-chips">${[['all','All'],['tokens','Tokens'],['perps','Perps'],['stocks','Stocks'],['predictions','Predictions']].map(([k,l])=>`<button type="button" data-tr3f="${k}" class="${T.filt===k?'on':''}">${l}</button>`).join('')}</div><div class="tr3-rows">${body}</div>`}
 document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('[data-tr3n]');if(!b)return;ev.preventDefault();SNAP.k='';const w=curW();if(w)paint(w)});
 /* r167 header: balance (on-chain SOL + live value of held tokens) and live open P&L, left-aligned, no sentence */
 function balHtml(w,M){const P=SOC.pf[w];if(!P)return'';if(prHide(w,'b'))return'<div class="tr3-bal"><div><small>Balance</small><div class="tr3-bv p">Private</div></div></div>';
@@ -20447,7 +20450,7 @@ function pass(x){if(x.kind){if(FL.a!=='all'&&FL.a!==KA[x.kind])return false;cons
 /* ---- page shell: Everyone / Following + filter button ---- */
 const SVGF='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M7 12h10M10 17.5h4"/></svg>';
 const SVGC='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5c4.4 0 8 3 8 6.8s-3.6 6.8-8 6.8c-1 0-2-.15-2.9-.45L4.5 19l1.3-3.6C4.7 14.2 4 12.8 4 11.3 4 7.5 7.6 4.5 12 4.5Z"/></svg>';
-const cnH=n=>n?`<i class="q2-cn">${SVGC}<span>${n}</span></i>`:'';
+const cnH=n=>`<i class="q2-cn${n?'':' z'}" role="button" aria-label="${n?n+' comment'+(n===1?'':'s'):'Comments'}">${SVGC}${n?`<span>${n}</span>`:''}</i>`;
 const SP=window.SocialPage;window.SocialPage=function(){SOC.filt='bigall';let h=SP.apply(this,arguments);try{
  h=h.replace('<div class="soc rf-soc p2">','<div class="soc rf-soc p2 q2">');
  h=h.replace(/<div class="rf-flt">[\s\S]*?<\/div>(?=<div id="soc-feed")/,'');
@@ -20465,7 +20468,8 @@ function pnlWhy(x,P){if(P&&P.stale)return'Price is out of date';if(!x)return'Not
  if(x.side==='sell'){const b=x.wallet&&P2.BUY.get(x.wallet+'|'+x.mint);return!x.wallet?'Trader unknown':!b?'No earlier purchase by this wallet on record, so the cost basis is unknown':'Sale could not be matched to the purchase'}
  return!(P2.LP.get(x.mint)>0)?'Waiting for a live price':'Entry price unknown'}
 const sUp=v=>Math.abs(v)<0.005?(v>=0?'+':'−')+'<$0.01':sU(v);
-function pnlHtml(x,P,k){if(!P||P.stale){const w=pnlWhy(x,P);return`<span class="q2-pl n" data-na="1" title="P&L unavailable: ${e(w)}" aria-label="P&L unavailable. ${e(w)}">—</span>`}
+const naShort=(x,P)=>P&&P.stale?'Price old':x.kind?'No P&L':x.side==='sell'?'No basis':!(P2.LP.get(x.mint)>0)?'No price':'No entry';   /* r231: an unknown profit is said, not shown as a dash */
+function pnlHtml(x,P,k){if(!P||P.stale){const w=pnlWhy(x,P);return`<span class="q2-pl n" data-na="1" title="P&L unavailable: ${e(w)}" aria-label="P&L unavailable. ${e(w)}">${naShort(x,P)}</span>`}
  const c=P.usd>=0?'g':'r';return`<button type="button" class="q2-pl ${c}" data-q2pl="${k}" data-v="${P.usd}" aria-label="${P.kind==='realized'?'Realized':'Unrealized'} P&L ${e(sUp(P.usd))}. Open P&L card">${e(sUp(P.usd))}</button>`}
 /* r228 position panel (FOMO/pump.fun style): value + gain, invested / avg. entry, Share. Unknown P&L says so and why. */
 const heldS=s=>!(s>0)?'—':s>=86400?Math.floor(s/86400)+'d '+Math.floor(s%86400/3600)+'h':s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':Math.max(1,Math.floor(s/60))+'m';
@@ -20541,7 +20545,7 @@ setInterval(()=>{if(S.view!=='social'||document.hidden)return;document.querySele
  const bd=r.querySelector('.q2-l1');if(bd&&tr.side==='buy'&&!tr.ms){const m=mile(P),old=bd.querySelector('.q2-bd.m');if(m&&!old)bd.querySelector('.q2-bd.b').insertAdjacentHTML('afterend',`<i class="q2-bd m">${m}</i>`);else if(old&&!m)old.remove();else if(old&&old.textContent!==m)old.textContent=m}})},1000);
 
 setInterval(()=>{if(S.view!=='social'||document.hidden)return;document.querySelectorAll('#soc-feed .q2r[data-p2]').forEach(r=>{let n=0;try{const tr=TR.get(r.dataset.p2);n=(tr&&tr.kind?(tr.room?R18.n(tr.room):0):R18.n(r.dataset.p2))||0}catch(x){}const c=r.querySelector('.q2-cn'),s=c&&c.querySelector('span');
- if(n&&!c)r.querySelector('.q2-l1').insertAdjacentHTML('beforeend',cnH(n));else if(c&&!n)c.remove();else if(s&&s.textContent!==String(n))s.textContent=n})},3000);
+ if(!c)r.querySelector('.q2-l1').insertAdjacentHTML('beforeend',cnH(n));else{c.classList.toggle('z',!n);if(n&&!s)c.insertAdjacentHTML('beforeend','<span>'+n+'</span>');else if(!n&&s)s.remove();else if(s&&s.textContent!==String(n))s.textContent=n}})},3000);
 /* Pulse screen hides the app header (the tabs are the header, as designed) */
 setInterval(()=>{try{document.documentElement.classList.toggle('q2-soc',S.view==='social');const ib=document.querySelector('.ibx-sub');if(ib&&/caught up/i.test(ib.textContent))ib.textContent=''}catch(x){}},300);
 /* ================= P&L card ================= */
@@ -20693,11 +20697,15 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)retur
  if(a==='rp'){ev.preventDefault();const i=td&&td.querySelector('.r18-cin input.in');if(i){const w=q.dataset.who?'@'+q.dataset.who.replace(/\s+/g,'')+' ':'';if(!i.value.startsWith(w))i.value=w+i.value;try{i.focus()}catch(z){}}return}
  const ch=t.closest('[data-q2a]');if(ch&&fs){ev.preventDefault();FD.a=ch.dataset.q2a;fs.querySelectorAll('[data-q2a]').forEach(b=>{const on=b.dataset.q2a===FD.a;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});return}
  if(t.closest('.q2-td a[href^="#/"]')){return}
+ const cn=t.closest('#soc-feed .q2r[data-p2] .q2-cn');if(cn){const rr=cn.closest('.q2r[data-p2]');ev.preventDefault();ev.stopPropagation();openTd(rr.dataset.p2);setTimeout(()=>{try{const i=td&&td.querySelector('.r18-cin input.in');i&&i.focus()}catch(z){}},450);return}
  /* a name or picture opens that trader's profile first */
  const wh=t.closest('#soc-feed .q2r[data-p2] .q2-av,#soc-feed .q2r[data-p2] .q2-nm');if(wh){const rr=wh.closest('.q2r[data-p2]'),tx=rr&&TR.get(rr.dataset.p2);if(tx&&!tx.kind&&typeof tx.wallet==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(tx.wallet)){ev.preventDefault();ev.stopPropagation();location.hash='#/u/'+tx.wallet;return}}
  /* a row opens its Trade screen (the P&L amount and links keep their own actions) */
  const r=t.closest('#soc-feed .q2r[data-p2]');if(r&&!t.closest('a,button,input,textarea')){ev.preventDefault();ev.stopPropagation();openTd(r.dataset.p2)}},true);
 document.addEventListener('change',ev=>{const c=ev.target&&ev.target.closest&&ev.target.closest('[data-q2t]');if(c&&FD)FD[c.dataset.q2t]=!!c.checked});
+/* You (bottom navigation) opens the signed-in account's own profile: the wallet is read at the moment of the tap, never remembered from an earlier session */
+document.addEventListener('click',ev=>{const a=ev.target&&ev.target.closest&&ev.target.closest('.rn a[data-n="portfolio"]');if(!a)return;let me='';try{me=typeof socMe==='function'?socMe():''}catch(z){}
+ if(!me||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(me))return;ev.preventDefault();ev.stopPropagation();if(location.hash!=='#/u/'+me)location.hash='#/u/'+me},true);
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(card){closeCard();return}if(fs){closeFs();return}if(td){closeTd();return}}
  const r=ev.target&&ev.target.closest&&ev.target.closest('#soc-feed .q2r[data-p2]');if(r&&ev.target===r&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();ev.stopPropagation();openTd(r.dataset.p2)}},true);
 window.__satQ2={pl,pnlHtml,pnlWhy,pass,get FL(){return FL},openTd,openCard,openFs,drawCard};
