@@ -8411,10 +8411,10 @@ setInterval(()=>{try{if(LiveTrades.mint&&LiveTrades.items&&LiveTrades.items.leng
    - identical in-flight signature fetches share one request
    - at most FTX.max requests run at once (2 for 8 s after an HTTP 429)
    - each fetch has a 12 s timeout and up to 3 attempts with a short backoff; a failure is reported as undefined and is NEVER cached or treated as processed */
-const FTX={cache:new Map(),inf:new Map(),act:0,max:6,q:[],pause:0,CAP:120,stats:{net:0,hit:0,dedup:0,retry:0,r429:0},
+const FTX={cache:new Map(),inf:new Map(),act:0,max:6,q:[],pause:0,CAP:600,stats:{net:0,hit:0,dedup:0,retry:0,r429:0},
  _slot(){return new Promise(res=>{const go=()=>{if(this.act<(Date.now()<this.pause?2:this.max)){this.act++;res()}else this.q.push(go)};go()})},
  _free(){this.act--;const n=this.q.shift();if(n)n()},
- async _fetch(sig){for(let a=0;a<3;a++){await this._slot();let r,err=null,released=false,heldUntilSettle=false;this.stats.net++;
+ async _fetch(sig){for(let a=0;a<4;a++){await this._slot();let r,err=null,released=false,heldUntilSettle=false;this.stats.net++;
    try{
     /* Keep the concurrency slot until the underlying RPC actually settles. Promise.race alone
        only times out the waiter; it does not cancel fetch(), so freeing here would let retries
@@ -8427,7 +8427,7 @@ const FTX={cache:new Map(),inf:new Map(),act:0,max:6,q:[],pause:0,CAP:120,stats:
    }catch(e){err=e;if(!released&&!heldUntilSettle){this._free();released=true}}
    if(!err)return r||null; // null = the node has no finalized copy (yet): not cached, retried later by the caller
    const m=String(err&&err.message||'');if(/Too many requests|429/i.test(m)){this.stats.r429++;this.pause=Date.now()+8000}else if(/not available|refused|not configured/i.test(m))break;
-   this.stats.retry++;await sleep(350*(a+1)+Math.floor(Math.random()*150))}
+   this.stats.retry++;await sleep(400*Math.pow(2,a)+Math.floor(Math.random()*250))}   /* r278 exponential backoff with jitter (0.4 s, 0.8 s, 1.6 s, 3.2 s) */
   return undefined},
  get(sig){const c=this.cache.get(sig);if(c){this.stats.hit++;this.cache.delete(sig);this.cache.set(sig,c);return Promise.resolve(c)}
   const f=this.inf.get(sig);if(f){this.stats.dedup++;return f}
@@ -20155,7 +20155,8 @@ const list=T.open?M.open:M.closed;let body;const w=curW(),S1=snap(list,w+'|'+(T.
  else body=`<button type="button" class="tr3-new" data-tr3n="1"${S1.pend?'':' hidden'}>↑ ${S1.pend} new ${T.open?'open':'closed'} position${S1.pend===1?'':'s'} · show</button>`+(S1.shown.length?S1.shown.map(o=>row(o,T.open)).join(''):`<div class="tr3-em">${T.open?'No open positions right now':'No closed positions yet'}</div>`);
  return `<div class="tr3-sh"><h3>Positions</h3><span class="tr3-oc"><button type="button" data-tr3o="1" class="${T.open?'on':''}">Open ${M.open.length}</button><button type="button" data-tr3o="0" class="${T.open?'':'on'}">Closed ${M.closed.length}</button></span></div>
  <div class="tr3-chips">${[['all','All'],['tokens','Tokens'],['perps','Perps'],['stocks','Stocks'],['predictions','Predictions']].map(([k,l])=>`<button type="button" data-tr3f="${k}" class="${T.filt===k?'on':''}">${l}</button>`).join('')}</div>${hnote()}<div class="tr3-rows">${body}</div>`}
-function hnote(){try{const i=window.__satHistInfo&&window.__satHistInfo(curW());if(!i||!(i.miss>0||i.err>0))return'';
+function hnote(){try{const i=window.__satHistInfo&&window.__satHistInfo(curW());if(!i)return'';
+ if(!(i.miss>0||i.err>0)){if(i.done||!(i.read>0))return'';return `<div class="tr3-em" style="text-align:left;margin:0 0 10px">Based on this wallet\u2019s latest ${i.read} transactions. Older history has not been loaded, so earlier trades and profit may be missing.</div>`}
  const why=i.r429>0?'the Solana RPC was rate limiting requests':i.lastErr?e(i.lastErr):'the Solana RPC did not answer for some transactions';
  return `<div class="tr3-em" style="text-align:left;margin:0 0 10px">History incomplete: ${i.miss>0?i.miss+' transaction'+(i.miss===1?'':'s')+' could not be read':'part of this wallet\u2019s history could not be read'} (${why}). Some trades and profit figures may be missing. <button type="button" class="tr3-rt" data-tr3rt="1">Retry</button></div>`}catch(x){return''}}
 document.addEventListener('click',ev=>{const rt=ev.target&&ev.target.closest&&ev.target.closest('[data-tr3rt]');if(rt){ev.preventDefault();try{window.__satHistRetry(curW())}catch(x){}return}});
