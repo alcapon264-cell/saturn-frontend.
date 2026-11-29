@@ -19981,14 +19981,14 @@ window.socWalletTrades=async function(w,force){const c=SOC.wt.get(w),h0=H.get(w)
  if(first>0){pg.catch(()=>{});return items}
  try{await pg}catch(e){const n=await st;if(!n&&!items.length)throw e}
  return items};
-async function more(w){const h=H.get(w),c=SOC.wt.get(w);if(!h||!c||h.busy||h.done||h.read>=CAP)return false;h.busy=true;
- try{const p=await page(w,h.before,PG);h.err=0;h.before=p.last||h.before;h.read+=p.n;if(p.n<PG||!p.last)h.done=true;h.miss.push(...p.miss);merge(w,p.out);return true}
+async function more(w,lim){const h=H.get(w),c=SOC.wt.get(w);if(!h||!c||h.busy||h.done||h.read>=CAP)return false;h.busy=true;const L=lim||PG;
+ try{const p=await page(w,h.before,L);h.err=0;h.before=p.last||h.before;h.read+=p.n;if(p.n<L||!p.last)h.done=true;h.miss.push(...p.miss);merge(w,p.out);return true}
  catch(x){h.err++;return false}
  finally{h.busy=false;if(curW()===w)repaint()}}
 async function retryMiss(w){const h=H.get(w);if(!h||!h.miss.length||h.busy)return;h.busy=true;try{const list=h.miss.splice(0,30),r=await fetchTxs(w,list);h.miss.push(...r.miss.filter(()=>(h.tries=(h.tries||0)+1)<400));merge(w,r.out)}catch(x){}finally{h.busy=false;if(curW()===w)repaint()}}
 async function auto(w){if(auto.on&&auto.on===w)return;auto.on=w;try{for(let i=0;i<40;i++){const h=H.get(w);if(!h||curW()!==w)return;
   if(h.miss.length&&(h.done||h.read>=AUTO||i%3===2)){await retryMiss(w);await sleep(12000);continue}
-  if(h.done||h.read>=AUTO||h.err>3)return;const ok=await more(w);await sleep(ok?(i<1?800:3500):5000)}}finally{if(auto.on===w)auto.on=null}}
+  if(h.done||h.read>=AUTO||h.err>3)return;const ok=await more(w,h.read<AUTO?AUTO-h.read:0);await sleep(ok?(h.read<AUTO?0:3500):5000)}}finally{if(auto.on===w)auto.on=null}}
 /* r218: the wallet's history counts as loaded once the automatic pages are in (or there is no more), the transactions the RPC skipped have been
    retried once, or 40 s have passed. Until then the profile shows the stats as loading instead of a number that keeps climbing. */
 window.__satHistReady=w=>{const h=H.get(w);if(!h)return false;if(Date.now()-(h.t0||0)>40000)return true;return(h.done||h.read>=AUTO||h.err>3)&&!h.busy&&(!h.miss.length||!!h.tries)};
@@ -20140,7 +20140,12 @@ function snap(list,key){if(SNAP.k!==key){SNAP.k=key;SNAP.order=list.map(o=>o.k);
  const by=new Map(list.map(o=>[o.k,o])),have=new Set(SNAP.order);let pend=0;
  for(const o of list){if(have.has(o.k))continue;if((o.at||0)<=SNAP.newest){SNAP.order.push(o.k);have.add(o.k)}else pend++}
  return{shown:SNAP.order.map(k=>by.get(k)).filter(Boolean),pend}}
-function positions(M){SNAP.at=Date.now();const list=T.open?M.open:M.closed;let body;const w=curW(),S1=snap(list,w+'|'+(T.open?'o':'c'));
+function positions(M){SNAP.at=Date.now();
+ /* r276 one list-level loading state: Positions is drawn once, complete, when the wallet's history batch is in (never row by row as pages arrive) */
+ const rdy=(()=>{try{return window.__satHistReady?window.__satHistReady(curW()):true}catch(x){return true}})();
+ if(!rdy)return `<div class="tr3-sh"><h3>Positions</h3><span class="tr3-oc"><button type="button" data-tr3o="1" class="${T.open?'on':''}">Open</button><button type="button" data-tr3o="0" class="${T.open?'':'on'}">Closed</button></span></div>
+ <div class="tr3-chips">${[['all','All'],['tokens','Tokens'],['perps','Perps'],['stocks','Stocks'],['predictions','Predictions']].map(([k,l])=>`<button type="button" data-tr3f="${k}" class="${T.filt===k?'on':''}">${l}</button>`).join('')}</div><div class="tr3-rows"><div class="tr3-sk"></div><div class="tr3-sk"></div><div class="tr3-sk"></div><div class="tr3-sk s"></div></div>`;
+const list=T.open?M.open:M.closed;let body;const w=curW(),S1=snap(list,w+'|'+(T.open?'o':'c'));
  if(T.filt==='perps')body='<div class="tr3-em">No perp positions from this wallet on Saturn yet</div>';
  else if(T.filt==='stocks')body='<div class="tr3-em">No stock positions from this wallet on Saturn yet</div>';
  else if(T.filt==='predictions')body='<div class="tr3-em">No predictions from this wallet on Saturn yet</div>';
