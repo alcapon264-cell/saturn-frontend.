@@ -17287,6 +17287,8 @@ if(/[?&#]chartdebug=1/.test(location.search+location.hash)){
 .tk2-on .rf-home #grid .dcx.tk2.tk2-fd:after{background:linear-gradient(270deg,rgba(255,107,107,.22),rgba(255,107,107,.04) 70%);animation:tk2Fl 1.1s ease-out}
 .tk2-on .rf-home #grid .dcx.tk2.tk2-new:after{background:linear-gradient(100deg,rgba(230,184,92,.28),rgba(230,184,92,0) 75%);animation:tk2Fl 2.6s ease-out}
 @keyframes tk2Fl{0%{opacity:0}14%{opacity:1}100%{opacity:0}}
+/* no full-row flash: the number itself animates (count, tint, change chip) so the list never blinks */
+.tk2-on .rf-home #grid .dcx.tk2.tk2-fu:after,.tk2-on .rf-home #grid .dcx.tk2.tk2-fd:after,.tk2-on .rf-home #grid .dcx.tk2.tk2-new:after{animation:none!important;background:none!important}
 .tk2-fu .tk2-mc b{animation:tk2Cu 1.1s ease-out}.tk2-fd .tk2-mc b{animation:tk2Cd 1.1s ease-out}
 @keyframes tk2Cu{0%,70%{color:#4fd08a}100%{color:#f3efe6}}@keyframes tk2Cd{0%,70%{color:#ff6b6b}100%{color:#f3efe6}}
 .tk2-fu .tk2-ch,.tk2-fd .tk2-ch{animation:tk2Pu .45s ease-in-out}
@@ -19392,8 +19394,6 @@ let CTX=null;
 const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>-40&&r.top<innerHeight+40};
 function countMc(b,from,to){const t0=performance.now(),D=900;const step=n=>{if(!b.isConnected)return;const k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3);b.textContent=money(from+(to-from)*e);if(k<1)requestAnimationFrame(step);else b.textContent=money(to)};requestAnimationFrame(step)}
 function animRows(g,before,same){const rows=[...g.querySelectorAll('.dcx.tk2')];
- /* live refreshes stay still: no row flash, count-up, slide or fade (they made the list blink and shake) */
- rows.forEach(r=>{delete r.dataset.tk2Mc0;delete r.dataset.tk2Tag});return;
  if(!same){rows.forEach(r=>{delete r.dataset.tk2Mc0;delete r.dataset.tk2Tag});return}
  const rm=RM();let idx=0;
  for(const r of rows){const i=idx++,go=r.dataset.go,on=vis(r);
@@ -19408,7 +19408,7 @@ function animRows(g,before,same){const rows=[...g.querySelectorAll('.dcx.tk2')];
   if(before.has(go)){const dy=before.get(go)-top;if(Math.abs(dy)>2&&Math.abs(dy)<innerHeight*1.5&&r.animate){const upw=dy>0;if(upw)r.classList.add('tk2-lift');
     const a=r.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:650,easing:'cubic-bezier(.65,0,.35,1)'});a.onfinish=a.oncancel=()=>r.classList.remove('tk2-lift')}}
   else if(before.size&&i<before.size){r.classList.add('tk2-new');setTimeout(()=>r.classList.remove('tk2-new'),2700);
-   if(r.animate)r.animate([{transform:'translateY(-14px)',opacity:0},{transform:'none',opacity:1}],{duration:500,easing:'cubic-bezier(.2,.8,.2,1)'})}}}
+   if(r.animate)r.animate([{transform:'translateY(-10px)'},{transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.8,.2,1)'})}}}
 const DP=window.dcPatch;if(typeof DP==='function')window.dcPatch=function(g){
  let before=new Map(),k=ctxNow(),same=false;
  try{if(g&&g.id==='grid'&&g.closest('.rf-home')){g.querySelectorAll('.dcx.tk2').forEach(r=>{if(vis(r))before.set(r.dataset.go,r.getBoundingClientRect().top)});same=CTX===k&&before.size>0}}catch(x){}
@@ -19417,7 +19417,7 @@ const DP=window.dcPatch;if(typeof DP==='function')window.dcPatch=function(g){
  try{if(g&&g.id==='grid'&&g.closest('.rf-home')){CTX=k;animRows(g,before,same)}}catch(x){}
  return res};
 /* movers chips glide to their new order */
-const MV0=movers;movers=function(){MV0();return;const m=document.getElementById('tk2-mv'),pos=new Map();if(m)m.querySelectorAll('.tk2-mvc').forEach(c=>pos.set(c.getAttribute('href'),c.getBoundingClientRect().left));
+const MV0=movers;movers=function(){const m=document.getElementById('tk2-mv'),pos=new Map();if(m)m.querySelectorAll('.tk2-mvc').forEach(c=>pos.set(c.getAttribute('href'),c.getBoundingClientRect().left));
  MV0();const m2=document.getElementById('tk2-mv');if(!m2||RM()||!pos.size)return;
  m2.querySelectorAll('.tk2-mvc').forEach(c=>{const h=c.getAttribute('href'),x=c.getBoundingClientRect().left;if(!c.animate)return;
   if(pos.has(h)){const dx=pos.get(h)-x;if(Math.abs(dx)>2)c.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:600,easing:'cubic-bezier(.65,0,.35,1)'})}
