@@ -17876,6 +17876,8 @@ html body .soc.p2.q2 .q2-bar{box-shadow:none!important;border:0!important}
 html body nav.rn .rn-pill,html body nav.rn .rn-s{border-color:transparent!important}
 
 .q2-cat{font-style:normal;font-size:9px;font-weight:700;letter-spacing:.08em;color:#8f887c;margin-left:6px;background:none;border:0;padding:0}
+
+#soc-feed .q2r .q2-av,#soc-feed .q2r .q2-nm{cursor:pointer}
 </style>
 <style id="saturn-r174-stocks-css">
 /* r174 Stocks tab (no border lines) */
@@ -20259,7 +20261,7 @@ function lightbox(src,alt){if(!/^(https:|data:image\/|blob:)/.test(String(src||'
    Each trade (signature, wallet, side, SOL and token amounts, time) is added to the top of the list at once when you are near the top;
    when you have scrolled down it is counted in the "new trades ↑" pill instead, so nothing jumps under your thumb.
    Times on the rows ("4s", "2m") keep counting. Saturn's own 20 s RPC refresh keeps running as the fallback and fills anything missed. */
-const PWS={url:'wss://saturn-perps-staging.onrender.com/tokens/live',ws:null,retry:1000,timer:0,ping:0,sent:'',last:0,away:0};
+const PWS={url:'wss://saturn-perps-staging.onrender.com/tokens/live',ws:null,retry:1000,timer:0,ping:0,sent:'',last:0,away:0};try{window.__p2T.PWS=PWS}catch(z){}
 function pMints(){const T=SOC.tab==='global'?SOC.g:SOC.f,s=new Set();   /* the tokens of the rows on screen: their live price drives the P&L */
  document.querySelectorAll('#soc-feed .p2r[data-p2]').forEach(r=>{const tr=TR.get(r.dataset.p2);if(tr&&s.size<40&&r.offsetParent!==null)s.add(tr.mint)});
  ((T&&T.items)||[]).filter(BIG).slice(0,40).forEach(x=>{if(s.size<40)s.add(x.mint)});
@@ -20284,6 +20286,7 @@ function pCheck(){try{const on=S.view==='social'&&!document.hidden&&!!document.g
 setInterval(pCheck,2000);document.addEventListener('visibilitychange',pCheck);addEventListener('hashchange',()=>setTimeout(pCheck,300));
 const B58=/^[1-9A-HJ-NP-Za-km-z]+$/;let pend=[],pT=0;
 function pTrade(j){if(!j||typeof j.sig!=='string'||!B58.test(j.sig)||typeof j.mint!=='string'||!B58.test(j.mint)||(j.side!=='buy'&&j.side!=='sell'))return;
+ if(typeof PWS!=='undefined'&&PWS.pq&&j.pol!==1)return;   /* r230: the server publishes Pulse in cycles; raw trades of watched tokens only feed prices (already used above), never rows */
  const sol=Number(j.sol),tok=Number(j.tok),su=typeof SOLUSD==='number'&&SOLUSD>0?SOLUSD:null;
  if(j.name||j.symbol)NM.set(j.mint,{name:j.name||'',symbol:j.symbol||''});
  const it={srv:j.pol===1,pE:Number(j.p)>0?Number(j.p):0,signature:j.sig,mint:j.mint,side:j.side,solAmt:sol>0?sol:0,tokenAmt:tok>0?tok:0,usdAmt:sol>0&&su?sol*su:0,time:Number(j.at)>0?Math.floor(Number(j.at)):Math.floor(Date.now()/1000),wallet:typeof j.w==='string'&&B58.test(j.w)?j.w:null,live:true};
@@ -20647,6 +20650,8 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)retur
  if(a==='rp'){ev.preventDefault();const i=td&&td.querySelector('.r18-cin input.in');if(i){const w=q.dataset.who?'@'+q.dataset.who.replace(/\s+/g,'')+' ':'';if(!i.value.startsWith(w))i.value=w+i.value;try{i.focus()}catch(z){}}return}
  const ch=t.closest('[data-q2a]');if(ch&&fs){ev.preventDefault();FD.a=ch.dataset.q2a;fs.querySelectorAll('[data-q2a]').forEach(b=>{const on=b.dataset.q2a===FD.a;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});return}
  if(t.closest('.q2-td a[href^="#/"]')){return}
+ /* a name or picture opens that trader's profile first */
+ const wh=t.closest('#soc-feed .q2r[data-p2] .q2-av,#soc-feed .q2r[data-p2] .q2-nm');if(wh){const rr=wh.closest('.q2r[data-p2]'),tx=rr&&TR.get(rr.dataset.p2);if(tx&&!tx.kind&&typeof tx.wallet==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(tx.wallet)){ev.preventDefault();ev.stopPropagation();location.hash='#/u/'+tx.wallet;return}}
  /* a row opens its Trade screen (the P&L amount and links keep their own actions) */
  const r=t.closest('#soc-feed .q2r[data-p2]');if(r&&!t.closest('a,button,input,textarea')){ev.preventDefault();ev.stopPropagation();openTd(r.dataset.p2)}},true);
 document.addEventListener('change',ev=>{const c=ev.target&&ev.target.closest&&ev.target.closest('[data-q2t]');if(c&&FD)FD[c.dataset.q2t]=!!c.checked});
