@@ -6507,12 +6507,30 @@ async function loadHome(force){const r=++S.req;S.st='loading';S.err=null;renderL
  try{const it=ct==='launches'?await loadLaunches(force):ct==='following'?(follows.length?await fetchTokens(follows,force):[]):await loadPool(force);if(r!==S.req)return;S.items=it;S.st='ok';S.upd=Date.now()}
  catch(e){if(r!==S.req)return;S.st='error';S.err=e}
  renderList()}
+const HOTC={src:null,at:0,v:null,log:new Set()};
+function hotTokens(l){const now=Date.now();
+ if(!S.q.trim()&&HOTC.src===S.items&&now-HOTC.at<30000&&HOTC.v)return HOTC.v;
+ const out=[];
+ for(const t of l){const o=(t.txns&&t.txns.h24)||{},tx=(Number(o.buys)||0)+(Number(o.sells)||0);let bad=null;
+  if(t.honeypot===true||t.rug===true)bad='honeypot/rug flag';
+  else if(!(t.mc>=1e5))bad='market cap >= $100K';
+  else if(!(t.liq>=2e4))bad='liquidity >= $20K';
+  else if(!(t.vol>=5e3))bad='24h volume >= $5K';
+  else if(!(t.chg>0))bad='24h change > 0%';
+  else if(!(tx>=50))bad='24h transactions >= 50';
+  else if(t.holders!=null&&isFinite(t.holders)&&t.holders<100)bad='holders >= 100';
+  else if(t.born&&now-t.born<36e5)bad='pool older than 1 hour';
+  if(bad){const k=(t.tick||t.id)+'|'+bad;if(!HOTC.log.has(k)){HOTC.log.add(k);if(HOTC.log.size>2000)HOTC.log.clear();try{console.debug('Excluded '+(t.tick||t.id)+' - Failed '+bad)}catch(e){}}continue}
+  out.push({t,s:t.chg*0.4+(t.vol/1e4)*0.3+tx*0.2+(t.liq/1e4)*0.1})}
+ const v=out.sort((a,b)=>b.s-a.s).slice(0,50).map(x=>x.t);
+ if(!S.q.trim()){HOTC.src=S.items;HOTC.at=now;HOTC.v=v}
+ return v}
 function listTokens(){const q=S.q.trim().toLowerCase();let l=[...S.items];
  if(q.length>=2&&S.remote&&S.rq===S.q.trim())l=[...S.remote];
  else if(q)l=l.filter(t=>(t.name+' '+t.tick+' '+t.id).toLowerCase().includes(q));
  const ct=curTab();
  if(ct==='new')l=l.filter(t=>t.born).sort((a,b)=>b.born-a.born);
- else if(ct==='hot'){const n=t=>{const o=(t.txns&&t.txns.h1)||{};return(Number(o.buys)||0)+(Number(o.sells)||0)};l.sort((a,b)=>n(b)-n(a)||(b.vol||0)-(a.vol||0))}
+ else if(ct==='hot')l=hotTokens(l);
  else if(ct==='followed')l=window.dfwTokens?dfwTokens(l,!!q):l.filter(t=>follows.includes(t.id));
  else if(ct==='gainers')l=l.filter(t=>t.chg>0).sort((a,b)=>b.chg-a.chg);
  else if(ct==='losers')l=l.filter(t=>t.chg<0).sort((a,b)=>a.chg-b.chg);
@@ -6544,7 +6562,7 @@ function DiscoverSpark(t){
 const DC_PREV=new Map();let DC_UID=0;
 /* live-feed row tags (real data only): '▲n' = this token genuinely climbed n places in the list after a market-data refresh (shown ~9 s); 'NEW' = its pair was created < 30 min ago */
 const DC_RANK=new Map();
-function rfTag(t){const r=DC_RANK.get(t.id),n=Date.now();if(r&&r.until>n&&r.d>0)return'<span class="rf-tg up" aria-label="Moved up '+r.d+'">▲'+r.d+'</span>';if(t.born&&n-t.born<18e5)return'<span class="rf-tg nw">NEW</span>';return''}
+function rfTag(t){const r=DC_RANK.get(t.id),n=Date.now();if(r&&r.until>n&&r.d>0)return'<span class="rf-tg up" aria-label="Moved up '+r.d+'">▲'+r.d+'</span>';if(t.born&&n-t.born<18e5)return'<span class="rf-tg nw">NEW</span>';if(curTab()==='hot'&&t.liq>0&&t.liq<5e4)return'<span class="rf-tg ll">Low Liq</span>';return''}
 /* real points: price now + the prices implied by the real 5m/1h/6h/24h % changes. Nothing is invented; fewer than 3 real points means no graph. */
 function dcSeries(t){if(t&&t.__pts)return t.__pts;const now=Number(t&&t.price),nowTs=Date.now(),pcg=(t&&t.pcg)||{};if(!Number.isFinite(now)||!(now>0))return null;
  const raw=[{time:nowTs,price:now,l:'now'}];for(const[k,ms,l]of[['h24',864e5,'24h'],['h6',216e5,'6h'],['h1',36e5,'1h'],['m5',3e5,'5m']]){const c=pcg[k]==null?NaN:Number(pcg[k]);if(!Number.isFinite(c)||!(c>-100))continue;raw.push({time:nowTs-ms,price:now/(1+c/100),l})}
@@ -8164,7 +8182,7 @@ async function loadLaunches(force){const ids=Object.keys(LAUNCHED).filter(id=>MI
 async function shareToken(id){const t=(CACHE.get(id)&&CACHE.get(id).t)||(LAUNCHED[id]&&launchedToToken(id,LAUNCHED[id]))||{name:'token',tick:''},url=pageUrl(id),text=(t.name||'Token')+(t.tick?' ($'+t.tick+')':'')+' on Saturn';
  if(navigator.share){try{await navigator.share({title:text,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(url);toast('Link copied')}catch(e){toast('Copy failed — '+url)}}
-const emptyMsg=()=>S.q.trim()?'No tokens match.':curTab()==='following'?'Star a token to follow it.':curTab()==='followed'?'Nothing followed yet.':curTab()==='launches'?'No launches saved on this device yet. Tokens you create appear here after they confirm on-chain.':'No tokens match.';
+const emptyMsg=()=>S.q.trim()?'No tokens match.':curTab()==='hot'?'No hot tokens right now - check Gainers':curTab()==='following'?'Star a token to follow it.':curTab()==='followed'?'Nothing followed yet.':curTab()==='launches'?'No launches saved on this device yet. Tokens you create appear here after they confirm on-chain.':'No tokens match.';
 /*PLUS-END*/
 
 /*SOCIAL-START*/
@@ -17126,6 +17144,8 @@ if(/[?&#]chartdebug=1/.test(location.search+location.hash)){
 #ax .ax-r.ax-in{animation:ax176in .5s cubic-bezier(.2,.8,.2,1) both;overflow:hidden}
 @keyframes ax176in{from{max-height:0;min-height:0;padding-top:0;padding-bottom:0;opacity:0;transform:translateY(-6px)}to{max-height:64px;opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#ax .ax-r.ax-in{animation:none}}
+
+.rf-tg.ll{background:#33290c;color:#e8b95a}
 </style>
 <style id="saturn-r159-trader-css">
 /* r159 Trader profile (Pulse) redesign — presentation only, no border lines anywhere */
