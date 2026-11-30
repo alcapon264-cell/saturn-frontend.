@@ -19672,27 +19672,33 @@ const F=window.SatFeedCol;if(!F||window.__satFc177)return;window.__satFc177=1;
 const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const RISE_S=18;   /* seconds a pill takes to travel the whole column with no new trades */
 const usdTxt=v=>{if(!(v>0)||!isFinite(v))return'';if(v<0.01)return'<$0.01';if(v<1000)return'$'+v.toFixed(2);if(v<100000)return'$'+Math.round(v).toLocaleString('en-US');if(v<1e6)return'$'+Math.round(v/1e3)+'K';if(v<1e9)return'$'+(v/1e6).toFixed(1).replace(/\.0$/,'')+'M';return''};
-const st={L:[],Lat:0,raf:0,last:0,disp:new Map()};
+const st={L:[],Lat:0,raf:0,last:0,rows:[],q:[],seen:new Set(),v:0,init:false};const reset=()=>{st.rows=[];st.q=[];st.seen=new Set();st.v=0;st.init=false;st.last=0};
 function node(x){const n=document.createElement('div');n.className='sat-fi '+(x.side==='buy'?'b':'s');n.dataset.side=x.side;n.style.transition='none';n.style.opacity='0';
  n.innerHTML='<svg viewBox="0 0 8 8" aria-hidden="true">'+(x.side==='buy'?'<path d="M4 0.8 7.4 7H0.6z"/>':'<path d="M4 7.2 0.6 1h6.8z"/>')+'</svg><span></span>';n.lastChild.textContent=usdTxt(x.usd);return n}
+/* r309 CONVEYOR: the column is a belt that never stops and never jumps. Every pill moves up at the same speed, so the spacing between pills is always even; new trades wait in a short queue and step onto the bottom of the belt one at a time, and the belt speeds up a little while trades are waiting (like pump.fun), then settles back to a slow drift. Same real trades, colours and values. */
 function frame(ts){st.raf=0;const el=F.el;if(!el||!el.isConnected||document.hidden)return;
  const dt=st.last?Math.min(.1,(ts-st.last)/1000):0;st.last=ts;
- if(ts-st.Lat>400){st.L=F.list();st.Lat=ts}
- const nowS=Date.now()/1000,step=F.step||20,colH=(F.spot&&F.spot[1])||(F.cap||4)*step,top=colH-(step-3),speed=Math.max(top,step)/RISE_S,keep=new Set();
- let prev=-Infinity;
- for(const x of st.L){const age=Math.max(0,nowS-x.time);let y=Math.max(age*speed,prev+step);if(prev===-Infinity)y=age*speed;
-  if(y>top+step*.9)break;prev=y;keep.add(x.id);
-  let n=F.items.get(x.id);if(!n){if(!usdTxt(x.usd))continue;n=node(x);el.appendChild(n);F.items.set(x.id,n);st.disp.set(x.id,Math.max(0,y-(age<3?12:0)))}
-  let d=st.disp.has(x.id)?st.disp.get(x.id):y;d+=(y-d)*Math.min(1,dt*7||1);st.disp.set(x.id,d);
-  const born=Math.min(1,age/0.45),fadeTop=Math.max(0,Math.min(1,(top+step*.9-d)/(step*1.6)));
-  n.style.transform='translateY('+(-d).toFixed(2)+'px)';n.style.opacity=String((born*fadeTop*.98+.02*(born>0)).toFixed(3));
-  const txt=usdTxt(x.usd);if(n.lastChild.textContent!==txt)n.lastChild.textContent=txt}
- for(const[id,n]of F.items)if(!keep.has(id)){F.items.delete(id);st.disp.delete(id);n.remove()}
- el.hidden=!F.items.size;
- if(F.items.size)st.raf=requestAnimationFrame(frame)}
+ if(ts-st.Lat>250){st.L=F.list();st.Lat=ts}
+ const nowS=Date.now()/1000,step=F.step||20,colH=(F.spot&&F.spot[1])||(F.cap||4)*step,top=colH-(step-3),base=Math.max(top,step)/RISE_S;
+ const mk=(x,y)=>{const n=node(x);el.appendChild(n);F.items.set(x.id,n);st.rows.push({id:x.id,y,t0:ts,x,n})};
+ if(!st.init){st.init=true;let prev=-Infinity;for(const x of st.L){st.seen.add(x.id);if(!usdTxt(x.usd))continue;const age=Math.max(0,nowS-x.time);let y=prev===-Infinity?age*base:Math.max(age*base,prev+step);if(y>top+step*.9)continue;prev=y;mk(x,y);st.rows[st.rows.length-1].t0=ts-1e4}st.rows.sort((p,q)=>p.y-q.y)}
+ else{const fresh=[];for(const x of st.L){if(!st.seen.has(x.id)){st.seen.add(x.id);if(usdTxt(x.usd))fresh.push(x)}}
+  if(fresh.length){fresh.sort((p,q)=>p.time-q.time);st.q.push(...fresh);if(st.q.length>14)st.q.splice(0,st.q.length-14)}}
+ const R=st.rows,newest=()=>R.length?R[0].y:1e9;
+ const vt=st.q.length?Math.min(step*7,Math.max(base,(step-Math.min(step,newest()))/.25)):base;
+ st.v+=(vt-st.v)*Math.min(1,dt*6||1);
+ for(const r of R)r.y+=st.v*dt;
+ while(st.q.length&&newest()>=step){const nb=newest(),y=nb>=step*2?0:nb-step,x=st.q.shift();mk(x,Math.max(0,y));R.sort((p,q)=>p.y-q.y)}
+ if(st.q.length&&!R.length){mk(st.q.shift(),0)}
+ for(let i=R.length-1;i>=0;i--){const r=R[i];if(r.y>top+step*.9){R.splice(i,1);F.items.delete(r.id);r.n.remove();continue}
+  const born=Math.min(1,(ts-r.t0)/320),fadeTop=Math.max(0,Math.min(1,(top+step*.9-r.y)/(step*1.6)));
+  r.n.style.transform='translateY('+(-r.y).toFixed(2)+'px)';r.n.style.opacity=String((born*fadeTop*.98+.02*(born>0)).toFixed(3));
+  const txt=usdTxt(r.x.usd);if(r.n.lastChild.textContent!==txt)r.n.lastChild.textContent=txt}
+ el.hidden=!R.length;
+ if(R.length||st.q.length)st.raf=requestAnimationFrame(frame)}
 const _r=F.render;
 F.render=function(){if(RM())return _r.apply(this,arguments);if(!st.raf&&this.el&&!document.hidden){st.last=0;st.raf=requestAnimationFrame(frame)}};
-const _d=F.detach;F.detach=function(){if(st.raf){cancelAnimationFrame(st.raf);st.raf=0}st.disp.clear();return _d.apply(this,arguments)};
+const _d=F.detach;F.detach=function(){if(st.raf){cancelAnimationFrame(st.raf);st.raf=0}reset();return _d.apply(this,arguments)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&F.el)F.render()});
 })();
 
