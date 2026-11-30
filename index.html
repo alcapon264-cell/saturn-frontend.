@@ -7276,7 +7276,10 @@ function wdForm(m,w){if(!w.net)w.net='sol';m.classList.add('wdp-on');const n=wdN
  const ph=n.evm?'0x… '+n.n+' address':'Solana address',sel=R.find(x=>x.id===w.rcp),isTok=!!n.evm&&w.asset==='token',asym=isTok&&w.tok?w.tok.sym:isTok?'TOKEN':n.s;
  const tinfo=!isTok?'':w.tokBusy?'Loading token…':w.tokErr?'<span class="bad">'+esc(w.tokErr)+'</span>':w.tok?esc(w.tok.sym)+(w.tok.name?' · '+esc(w.tok.name):'')+' · '+w.tok.dec+' decimals · <code>'+esc(short(w.tok.addr))+'</code>':'Paste the ERC-20 contract address on '+esc(n.n)+' and press Load.';
  const astHtml=n.evm?'<div class="wdp-as" role="group" aria-label="Asset"><button type="button" class="wdp-ab'+(isTok?'':' on')+'" data-act="wdasset" data-v="native">'+esc(n.s)+' (native)</button><button type="button" class="wdp-ab'+(isTok?' on':'')+'" data-act="wdasset" data-v="token">Token (ERC-20)</button></div>'+(isTok?'<div class="wdp-ta"><input class="wdp-in" id="wdp-ta" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Token contract (0x…)" aria-label="Token contract address" value="'+esc(w.ta||'')+'"><button type="button" class="wdp-ld" data-act="wdtok">Load</button></div><div class="wdp-ti" id="wdp-ti">'+tinfo+'</div>':''):'';
-const cn=x=>x.k==='sol'?'◎':(x.n[0]||'?'),coin=(x,z,g)=>'<span class="wv-coin" style="background:'+(g&&x.k==='sol'?'linear-gradient(135deg,#9945ff,#14f195)':x.k==='sol'?'#14f195':x.c)+(z?';width:'+z+'px;height:'+z+'px':'')+'">'+esc(cn(x))+'</span>',SPD={sol:'~1 second',eth:'~15 seconds',base:'~2 seconds',arb:'~2 seconds',bsc:'~3 seconds',poly:'~2 seconds'},nsub=(x,card)=>card&&x.k==='sol'?'Fast · fee under $0.01':esc(x.s)+' · '+(SPD[x.k]||(x.evm?'EVM network':'Solana network'));
+const cn=x=>x.k==='sol'?'◎':(x.n[0]||'?'),
+ /* each network's own logo (Trust Wallet's public chain-logo set); if a logo can't load, or the network has none (Robinhood Chain), the coloured letter badge is shown instead */
+ TWL='https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/',NLOGO={sol:'solana',eth:'ethereum',base:'base',arb:'arbitrum',poly:'polygon',bsc:'smartchain'},
+ coin=(x,z,g)=>{const lg=NLOGO[x.k],L=esc(cn(x));return '<span class="wv-coin'+(lg?' wv-lg':'')+'" data-l="'+L+'" style="background:'+(lg?'#15110c':g&&x.k==='sol'?'linear-gradient(135deg,#9945ff,#14f195)':x.k==='sol'?'#14f195':x.c)+(z?';width:'+z+'px;height:'+z+'px':'')+'">'+(lg?'<img src="'+TWL+lg+'/info/logo.png" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="var p=this.parentNode;p.classList.remove(\'wv-lg\');p.style.background=\''+(x.k==='sol'?'#14f195':x.c)+'\';p.textContent=p.dataset.l">':L)+'</span>'},SPD={sol:'~1 second',eth:'~15 seconds',base:'~2 seconds',arb:'~2 seconds',bsc:'~3 seconds',poly:'~2 seconds'},nsub=(x,card)=>card&&x.k==='sol'?'Fast · fee under $0.01':esc(x.s)+' · '+(SPD[x.k]||(x.evm?'EVM network':'Solana network'));
  let fromA=WX.addr;if(n.evm){try{fromA=window.SaturnEVM&&SaturnEVM.Wallet&&SaturnEVM.Wallet.addr||''}catch(e){fromA=''}}
  m.innerHTML='<div class="wdp wv"><div class="wv-h"><button type="button" class="wv-bk" data-act="wxclose" aria-label="Close withdrawal">‹</button><img class="wv-mk" src="saturn-mark.png" alt="" width="34" height="34"></div>'
  +'<h1 class="wv-t">Withdraw</h1><p class="wv-s">Send crypto from your Saturn wallet</p>'
@@ -9907,7 +9910,7 @@ function youPos(){const w=WalletService.address,T=pfTotals();
  if(yoLoading()&&!PF.rows.length)return '<div class="yo-r"><span class="yo-sk"></span></div><div class="yo-r"><span class="yo-sk"></span></div>';
  const row=(av,nm,sub,val,sec,href)=>{const i='<span class="yo-av2">'+av+'</span><span class="yo-n"><b>'+nm+'</b><em>'+sub+'</em></span><span class="yo-v"><b>'+val+'</b><em>'+sec+'</em></span>';return href?'<a class="yo-r" href="'+href+'">'+i+'</a>':'<div class="yo-r">'+i+'</div>'};
  const rows=[],st=yoSol();
- if(SolBal.st==='ok'){const c=st&&st.chg!=null&&isFinite(st.chg)?st.chg:null;rows.push(row(fbAv({id:'SOL',tick:'S'},36),'Solana',fSolN(T.solN)+' SOL',T.solUsd!=null?usdC(T.solUsd):'—',c==null?'—':'<span class="'+plCls(c)+'">'+fSigned(c,1)+'%</span>'))}
+ if(SolBal.st==='ok'){const c=st&&st.chg!=null&&isFinite(st.chg)?st.chg:null;rows.push(row(Avatar({id:'SOL',tick:'S',img:'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/solana/info/logo.png'},36),'Solana',fSolN(T.solN)+' SOL',T.solUsd!=null?usdC(T.solUsd):'—',c==null?'—':'<span class="'+plCls(c)+'">'+fSigned(c,1)+'%</span>'))}
  PF.rows.slice(0,50).forEach(r=>{const t=r.t,n=Number(rawToStr(r.raw,r.dec)),b=posBasis(w,r.mint,r.raw),c=b?Number(b.cost)/1e9:null,sl=t&&t.price!=null&&SOLUSD?n*t.price/SOLUSD:null,pl=c!=null&&sl!=null?sl-c:null,pc=pl!=null&&c>0?pl/c*100:null;
   let sec='—';if(pc!=null)sec='<span class="'+plCls(pc)+'">P/L '+fSigned(pc,1)+'%</span>';else if(t&&t.chg!=null&&isFinite(t.chg))sec='<span class="'+plCls(t.chg)+'">'+fSigned(t.chg,1)+'%</span>';
   rows.push(row(t?Avatar(t,36):fbAv({id:r.mint,tick:'?'},36),t?esc(t.name):'Token '+short(r.mint),esc(fmtAmt(r.raw,r.dec))+(t?' '+esc(t.tick):''),r.val!=null?ccyHold(r.val):'—',sec,'#/token/'+esc(r.mint)))});
@@ -16622,6 +16625,7 @@ html body .wdp.wv .wv-ck{position:absolute;right:20px;bottom:18px;width:38px;hei
 html body .wdp.wv .wv-ok .wv-t{margin:20px 0 8px}html body .wdp.wv .wv-okp{margin:0;padding:0 18px;color:#8d857a;font-size:15px;line-height:1.45}
 html body .wdp.wv .wv-okc{color:#2fd58a!important}
 html body .wdp.wv a.wv-ghost{display:grid;place-items:center;text-decoration:none;height:56px}
+html body .wdp.wv .wv-coin.wv-lg{overflow:hidden;padding:0}html body .wdp.wv .wv-coin.wv-lg img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 </style>
 
 <script id="saturn-r107-market">
