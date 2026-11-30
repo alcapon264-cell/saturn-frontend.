@@ -9700,7 +9700,9 @@ const streak=()=>{const d=D.ci;if(!d.length)return 0;const l=d[d.length-1];if(l!
 const longest=()=>{let b=0,n=0;D.ci.forEach((s,i)=>{n=i&&D.ci[i-1]===shift(s,-1)?n+1:1;b=Math.max(b,n)});return b};
 const done=()=>D.ci.includes(today());
 const code=()=>{if(!D.ref){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';const r=crypto.getRandomValues(new Uint8Array(8));r.forEach(v=>c+=a[v%a.length]);D.ref=c;save()}return D.ref};
-const link=()=>location.origin+location.pathname+'?ref='+code();
+/* r314 the invite code is the trader's own Saturn name (profile display name, else @username); the old random code is only the fallback when no name is set */
+const refId=()=>{try{const P=D.prof||{},n=String(P.name||'').trim().slice(0,24),u=String(P.user||'').trim().replace(/^@/,'').slice(0,24);return n||(u?'@'+u:'')||code()}catch(e){return code()}};
+const link=()=>location.origin+location.pathname+'?ref='+encodeURIComponent(refId().replace(/^@/,''));
 const nm=()=>D.prof.name||(WalletService.address?WP.def(WalletService.address):'Your profile');
 const av=(s)=>D.prof.avatar?`<img class="r18-av" style="width:${s}px;height:${s}px" src="${D.prof.avatar}" alt="">`:`<span class="r18-av" style="width:${s}px;height:${s}px;font-size:${s*.4}px">${(D.prof.name||WalletService.address)?esc((nm()[0]||'').toUpperCase()):'<svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'}</span>`;
 const refresh=()=>{if(/^#\/(rewards|portfolio)/.test(location.hash))route(true)};
@@ -9837,7 +9839,7 @@ function rewards(){
   +(crHist.length?'<div class="clhist rx-hist"><b>Recent claims</b>'+crHist.map(x=>'<div><span>'+esc(new Date(x.at).toLocaleDateString())+'</span><span>'+fmtSol(BigInt(x.net))+' SOL net · <a class="lk2" href="https://solscan.io/tx/'+esc(x.sig)+'" target="_blank" rel="noopener noreferrer">'+esc(short(x.sig))+'</a></span></div>').join('')+'</div>':'')
   +(crQuiet?'':'<section class="rx-pump clc sr-cf" id="claimcard">'+ClaimInner()+'</section>')+'</div>';
  // ---------- Referrals ----------
- const ref='<div class="rx rx-det" id="sr-ref"><section class="rx-hero rx-c"><div class="rx-k">Your invite code</div><div class="rx-code">'+esc(code())+'</div>'
+ const ref='<div class="rx rx-det" id="sr-ref"><section class="rx-hero rx-c"><div class="rx-k">Your invite code</div><div class="rx-code" style="font-size:min(52px,calc((100vw - 48px) / '+(Math.max(8,[...refId()].length)*0.62).toFixed(2)+'))">'+esc(refId())+'</div>'
   +'<div class="rx-two"><button type="button" class="rx-cta" data-r18="refcode">Copy code</button><button type="button" class="rx-cta dk" data-r18="refshare">Share</button></div></section>'
   +'<ol class="rx-ns">'+['Share your code','They open Saturn','Rewards arrive here'].map((t,i)=>'<li><i>'+(i+1)+'</i><span>'+t+'</span></li>').join('')+'</ol>'
   +'<p class="rx-foot rx-foot2">Referral earnings aren’t tracked yet</p></div>';
@@ -10144,7 +10146,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-r18]');if(
  else if(a==='acmore'){const y=window.pageYOffset||0;RXA.open=!RXA.open;route(true);requestAnimationFrame(()=>window.scrollTo(0,y))}
  else if(a==='rwretry'){RW.st='idle';RW.try=0;rwLoad(true)}
  else if(a==='rwinv'){const el=document.getElementById('sr-ref');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});else location.hash='#/rewards/referrals'}
- else if(a==='refcode'){const c=code();navigator.clipboard&&navigator.clipboard.writeText(c).then(()=>toast('Code copied'),()=>toast(c))}
+ else if(a==='refcode'){const c=refId();navigator.clipboard&&navigator.clipboard.writeText(c).then(()=>toast('Code copied'),()=>toast(c))}
  else if(a==='refcopy'){navigator.clipboard&&navigator.clipboard.writeText(link()).then(()=>toast('Link copied'),()=>toast(link()))}
  else if(a==='refshare'){if(navigator.share)navigator.share({title:'Saturn',text:'Trade on Saturn',url:link()}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(link()).then(()=>toast('Link copied'),()=>toast(link()));else toast(link())}
  else if(a==='edit')edit();
