@@ -3568,6 +3568,8 @@ function legacyPhantom(p){return _legacy=_legacy||{name:'Phantom',icon:'',chains
  'standard:connect':{connect:async o=>{const r=await p.connect(o&&o.silent?{onlyIfTrusted:true}:undefined);return{accounts:[{address:r.publicKey.toString()}]}}},
  'standard:disconnect':{disconnect:()=>p.disconnect()},
  'standard:events':{on:(ev,cb)=>{const h=()=>cb({accounts:p.publicKey?[{address:p.publicKey.toString()}]:[]});p.on('accountChanged',h);p.on('disconnect',()=>cb({accounts:[]}));return()=>{}}}}}}
+/* r316: the Hyperliquid trade-only key lives in this tab's sessionStorage (saturn.hl.*). It is deleted on sign-out and on every wallet disconnect, so it never outlives the session that approved it. */
+function hlWipeAgentKeys(){try{const s=window.sessionStorage;for(let i=s.length-1;i>=0;i--){const k=s.key(i);if(k&&k.indexOf('saturn.hl.')===0)s.removeItem(k)}}catch(e){}}
 const WalletService={address:null,wallet:null,account:null,_ws:new Map(),_cb:[],_off:null,_pending:null,
  on(f){this._cb.push(f)},_emit(){this._cb.forEach(f=>{try{f()}catch(e){}})},
  _add(w){const f=w.features||{};if(!f['standard:connect']||!f['standard:events'])return;
@@ -3585,7 +3587,7 @@ const WalletService={address:null,wallet:null,account:null,_ws:new Map(),_cb:[],
   this._off&&this._off();this.wallet=w;this.address=a.address;this.account=a;
   this._off=w.features['standard:events'].on('change',d=>{if(d&&d.accounts){if(d.accounts.length){this.address=d.accounts[0].address;this.account=d.accounts[0]}else{this.address=null;this.wallet=null;this.account=null}this._emit()}});
   try{localStorage.setItem('ig-w',name)}catch(e){}this._emit();return this.address},
- async disconnect(){const w=this.wallet;try{await w?.features['standard:disconnect']?.disconnect()}catch(e){}
+ async disconnect(){const w=this.wallet;hlWipeAgentKeys();try{await w?.features['standard:disconnect']?.disconnect()}catch(e){}
   this._off&&this._off();this._off=null;this.address=null;this.wallet=null;this.account=null;try{localStorage.removeItem('ig-w')}catch(e){}this._emit()},
  // Requests a signature (and, when the wallet supports it, submission) for a raw serialized Solana transaction.
  // Uses only Wallet Standard's own 'solana:signAndSendTransaction' / 'solana:signTransaction' features —
@@ -9592,7 +9594,7 @@ function onbEvaluate(){try{wxGuard()}catch(e){}
   soProgress();onbRender();return}
  if(!has&&!ONB.active)onbEnter();else if(ONB.active){soProgress();onbRender()}}
 // Full sign-out / account switch: nothing of the previous user's wallet survives.
-async function saturnLogout(){try{wxClose()}catch(e){}
+async function saturnLogout(){hlWipeAgentKeys();try{wxClose()}catch(e){}
  try{await SessionSvc.end()}catch(e){}
  try{await WalletService.disconnect()}catch(e){}
  onbWipe();onbDisposeImported();try{await PrivyWalletService.logout()}catch(e){}
@@ -24032,7 +24034,7 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
   /* ---------- trade-only key (agent): approved by the Saturn Wallet, kept in this tab only, expires <= 30 days, can never withdraw ---------- */
   const SS = (() => { try { return window.sessionStorage } catch (e) { return null } })();
   const agentK = a => 'saturn.hl.mainnet.agent.' + a;
-  function loadAgent(a) { if (!SS || !a) return null; try { const o = JSON.parse(SS.getItem(agentK(a)) || 'null'); if (o && /^0x[0-9a-f]{64}$/.test(o.k) && o.user === a && o.until > Date.now() + 60000) return { key: o.k, address: S.addressOf(o.k), until: o.until } } catch (e) { } return null }
+  function loadAgent(a) { if (!SS || !a) return null; try { const o = JSON.parse(SS.getItem(agentK(a)) || 'null'); if (o && /^0x[0-9a-f]{64}$/.test(o.k) && o.user === a && o.until > Date.now() + 60000) return { key: o.k, address: S.addressOf(o.k), until: o.until }; if (o) SS.removeItem(agentK(a)) /* expired, malformed or for another address: delete it instead of leaving key material behind */ } catch (e) { try { SS.removeItem(agentK(a)) } catch (x) { } } return null }
   let lastNonce = 0; const nonce = () => (lastNonce = Math.max(Date.now(), lastNonce + 1));
   async function agentReady(a) {
     const ag = loadAgent(a); if (!ag) return null;
@@ -24176,7 +24178,7 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
         details: [['Venue', m.venue.label], ['Network', 'Hyperliquid mainnet'], ['Contract', m.coin + ' · asset ' + m.asset], ['Margin mode', m.onlyIsolated ? 'Isolated' : 'Cross'], ['Fee rate', (rate * 100).toFixed(4) + '% of size'],
           ['Max slippage', (slip * 100).toFixed(1) + '% (worst price ' + '$' + slipPx(mid, isBuy, m.szDecimals, slip) + ')'], ...pl.steps.map(s => s.kind === 'deposit'
             ? ['Funding', usd2(s.amount) + ' USDC from your Saturn Wallet (Arbitrum One) to Hyperliquid. Arbitrum network fee in ETH; credited in about a minute.']
-            : ['Funding', usd2(s.amount) + ' USDC from your Hyperliquid balance to Trade.xyz. No fee.']), ...(!ag ? [['Trading key', 'One-time approval of a Saturn trading key (trade-only, cannot withdraw, expires in ' + AGENT_DAYS + ' days).']] : []),
+            : ['Funding', usd2(s.amount) + ' USDC from your Hyperliquid balance to Trade.xyz. No fee.']), ...(!ag ? [['Trading key', 'One-time approval of a Saturn trading key (trade-only: it can place and cancel trades but cannot withdraw; expires in ' + AGENT_DAYS + ' days; removed from this browser when you sign out or disconnect).']] : []),
           ...(needFee ? [['Saturn fee approval', 'One-time approval of Saturn\'s ' + FEE().percent + ' fee on Hyperliquid, signed by your Saturn Wallet. It allows exactly ' + FEE().percent + ', nothing more.']] : []),
           ['Signed by', 'Your Saturn Wallet (' + a.slice(0, 6) + '…' + a.slice(-4) + ')']] };
     },
