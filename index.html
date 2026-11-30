@@ -15057,7 +15057,7 @@ const UNS={top:'No trader-ranking data',dev:'No creator-wallet data',callouts:'N
 const V={c:rd('chart',DC),o:rd('ovl',DO),screen:'chart'};
 Object.keys(UNS).forEach(k=>{V.o[k]=false});V.o.following=true;try{if(!localStorage.getItem('sat-v2-r261')){localStorage.setItem('sat-v2-r261','1');V.o.whales=false;V.o.avg=false;wr('ovl',V.o)}}catch(e){} /* r261: the chart looks like before (no whale rings or entry line) until switched on */
 try{if(!localStorage.getItem('sat-v2-r303')){localStorage.setItem('sat-v2-r303','1');V.o.whales=true;V.o.avg=true;wr('ovl',V.o)}}catch(e){} /* r303: whale buys + your entry are part of the chart now (no switches) */
-V.o.whales=true;V.o.avg=true;
+V.o.whales=false;V.o.avg=false;   /* r306: no whale bubbles and no 'Your buy' marks on the chart: a calm, readable chart */
 window.SatChartV2=V;
 const saveC=()=>wr('chart',V.c),saveO=()=>wr('ovl',V.o);
 /* intervals: 5s / 15s are built ONLY from real live ticks (like the existing 1s view). No history exists for them. */
@@ -15091,6 +15091,7 @@ SChart.draw=function(){
  this.pts=pts;if(this.hover){const ht=this.hover.pt&&this.hover.pt.t,hp2=pts.find(p=>p.t===ht);this.hover=hp2?{pt:hp2}:null}g.clearRect(0,0,W,H);
  if(pts.length<2){this.geo=null;this.groups=[];if(live)live.hidden=true;this.showEmpty(t,pts.length);this.renderTradeFilter(0);this.status(t);this.header(t);return}
  this.hideEmpty();
+ let ezBusy=false,ezA=1;
  const stp=this.tfDef()[1],isC=this.type==='candle'&&cands.length>0,mo=cands.length>0?this._mo:null,moP=mo?Math.min(1,(performance.now()-mo.t0)/420):1,moE=moP*moP*(3-2*moP),blendC=!cands.length?0:(mo&&moP<1?(mo.to==='candle'?moE:1-moE):(isC?1:0)),vw=this.vw,m=this.mult(),dpr=this.dpr,SB=v=>v*dpr,
   set=this.tradeSet().filter(x=>x.time>=pts[0].t),
   rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)};
@@ -15103,7 +15104,12 @@ SChart.draw=function(){
  let tmin,tmax;if(vw&&vw.follow){tmax=latest;tmin=latest-vw.span}else if(vw){tmin=vw.t0;tmax=vw.t1}else if(cands.length>0){/* r304: line and candles share ONE time window (and so one set of time labels); r111: fixed slot width (8px phone / 10px desktop target) instead of 'last N candles stretched over the plot'; few candles never balloon, many candles never shrink below the slot minimum; the window only advances when a new bucket opens */
   const pw0=x1-x0,tgt=mob?8:10,maxN=Math.max(12,Math.floor(pw0/tgt)),minN=Math.max(10,Math.ceil(pw0/(mob?13:15))),nS=Math.max(minN,Math.min(maxN,cands.length+3)),lastB=Math.max(cands[cands.length-1].t,Math.floor(latest/stp)*stp);tmax=lastB+stp*2.5;tmin=tmax-nS*stp}
  else{tmin=pts[0].t;tmax=latest}
- if(!(tmax>tmin))tmax=tmin+stp;this.eff={t0:tmin,t1:tmax,latest,step:stp,full0:pts[0].t};
+ if(!(tmax>tmin))tmax=tmin+stp;
+ /* r306: smooth motion. The time window, the price scale and the live value glide to their new targets (about 0.1s) instead of snapping when a point or candle arrives */
+ {const kz=(this.mint||'')+'|'+this.tf+'|'+this.mode+'|'+this.type,nw=performance.now(),pv=pts[pts.length-1].v;let E=this._ez;
+  if(!E||E.k!==kz||vw){E=this._ez={k:kz,t:nw,tmin,tmax,lo:null,hi:null,v:pv};ezA=1}
+  else{ezA=1-Math.exp(-Math.min(nw-E.t,34)/110);E.t=nw;const w0=tmax-tmin;E.tmin+=(tmin-E.tmin)*ezA;E.tmax+=(tmax-E.tmax)*ezA;E.v+=(pv-E.v)*ezA;if(Math.abs(tmax-E.tmax)>w0*.0015||Math.abs(pv-E.v)>Math.abs(pv)*.0004)ezBusy=true;tmin=E.tmin;tmax=E.tmax}}
+ this.eff={t0:tmin,t1:tmax,latest,step:stp,full0:pts[0].t};
  const dc=(isC||blendC>0)?(C.style==='heikin'?heik(cands):cands):null;
  let lo=Infinity,hi=-Infinity;const inW=tt=>tt>=tmin-stp&&tt<=tmax+stp;
  for(const p of pts)if(inW(p.t)){if(p.v<lo)lo=p.v;if(p.v>hi)hi=p.v}
@@ -15112,12 +15118,13 @@ SChart.draw=function(){
  const rawLo=lo,rawHi=hi;let rg=hi-lo;if(!(rg>0))rg=hi*.1||1;
  const logS=C.scale==='log'&&rawLo>0;
  if(logS){lo=rawLo*.9;hi=rawHi*1.1}else{lo=rawLo-rg*.12;hi=rawHi+rg*.14;if(C.scale==='linear')lo=0;if(lo<0)lo=0}
+ {const E=this._ez;if(E&&!logS&&!vw){const lo0=lo,hi0=hi;if(E.lo==null){E.lo=lo;E.hi=hi}else{E.lo+=(lo-E.lo)*ezA;E.hi+=(hi-E.hi)*ezA;if(Math.abs(E.lo-lo0)+Math.abs(E.hi-hi0)>(hi0-lo0)*.003)ezBusy=true}lo=E.lo;hi=E.hi}else if(E){E.lo=null}}
  const llo=logS?Math.log(lo):0,lhi=logS?Math.log(hi):0,
   toX=tt=>x0+(tt-tmin)/(tmax-tmin||1)*(x1-x0),
   toY=logS?(v=>yp-(Math.log(Math.max(v,lo))-llo)/((lhi-llo)||1)*(yp-y0)):(v=>yp-(v-lo)/(hi-lo||1)*(yp-y0)),
   inv=y=>logS?Math.exp(llo+(yp-y)/(yp-y0)*(lhi-llo)):lo+(yp-y)/(yp-y0)*(hi-lo);
  this.geo={x0,x1,y0,y1:yp,tmin,tmax,lo,hi,toX,toY,m};this._pal=P;this._cdl=isC?dc:null; /* r111: read-only handles for the left activity column */
- const lastV=pts[pts.length-1].v,firstV=pts[0].v,Lx=toX(pts[pts.length-1].t),Ly=Math.min(yp,Math.max(y0,toY(lastV))),inV=Lx<=x1+6&&Lx>=x0;
+ const lastV=(this._ez&&this._ez.v!=null&&!vw)?this._ez.v:pts[pts.length-1].v,firstV=pts[0].v,Lx=toX(pts[pts.length-1].t),Ly=Math.min(yp,Math.max(y0,toY(lastV))),inV=Lx<=x1+6&&Lx>=x0;
  /* ---- grid + price axis ---- */
  g.font='500 '+FS+'px '+MONO;g.textBaseline='middle';g.textAlign='right';
  const ticks=[];if(logS){for(let i=0;i<=4;i++)ticks.push(Math.exp(llo+(lhi-llo)*i/4))}else{const ys=chNiceStep(hi-lo,mob?4:5);for(let k=Math.ceil(lo/ys-1e-9);k*ys<=hi;k++)ticks.push(k*ys)}
@@ -15139,16 +15146,17 @@ SChart.draw=function(){
  /* ---- price pane ---- */
  g.save();g.beginPath();g.rect(x0,y0-2,x1-x0+1,yp-y0+4);g.clip();
  let pi0=0,pi1=pts.length-1;{let a=0,b=pts.length-1;while(a<b){const m2=(a+b+1)>>1;if(pts[m2].t<=tmin-stp)a=m2;else b=m2-1}pi0=Math.max(0,a-1);a=0;b=pts.length-1;while(a<b){const m2=(a+b)>>1;if(pts[m2].t>=tmax+stp)b=m2;else a=m2+1}pi1=Math.min(pts.length-1,a+1)} /* r110: only the visible window (+1 point each side) is turned into a path; the full series still drives scale, colour and the latest price */
- const Pp=pts.slice(pi0,pi1+1).map(p=>({x:toX(p.t),y:toY(p.v)})),LW=Math.max(2.5,Math.round(2.75*dpr)/dpr),dirUp=lastV>=firstV,dirC=dirUp?P.up:P.dn,lineRgb=rgbOf(dirC);
+ const Pp=pts.slice(pi0,pi1+1).map(p=>({x:toX(p.t),y:toY(p.v)})),LW=Math.max(1.8,Math.round(2*dpr)/dpr),dirUp=lastV>=firstV,dirC=dirUp?P.up:P.dn,lineRgb=rgbOf(dirC);
  /* r86: price line = market direction (green up / red down), per segment; gold is no longer used for the price line */
  const segStroke=()=>{const xa=Pp[0].x,xb=Pp[Pp.length-1].x;if(!(xb>xa)||Pp.length<2)return dirC;const gr=g.createLinearGradient(xa,0,xb,0);let cur=pts[1].v<pts[0].v?P.dn:P.up,last=-1;gr.addColorStop(0,cur);
   for(let i=1;i<Pp.length;i++){const d=pts[i].v-pts[i-1].v,c=d>0?P.up:d<0?P.dn:cur;if(c!==cur){const o=Math.max(last,Math.min(1,Math.max(0,(Pp[i-1].x-xa)/(xb-xa))));gr.addColorStop(o,cur);gr.addColorStop(o,c);cur=c;last=o}}
   gr.addColorStop(1,cur);return gr};
  const lnA=isC?(blendC<1?1-blendC:0):1-blendC;
+ if(Pp.length&&pi1===pts.length-1)Pp[Pp.length-1].y=toY(lastV);
  if(!isC||C.style==='depth'||lnA>0){g.save();g.globalAlpha=lnA>0?lnA:1; /* gradient area under the close line */
   const ymin=Math.min(...Pp.map(q=>q.y)),af=g.createLinearGradient(0,ymin,0,yp);af.addColorStop(0,'rgba('+lineRgb+(isC?',.20)':',.28)'));af.addColorStop(.6,'rgba('+lineRgb+',.07)');af.addColorStop(1,'rgba('+lineRgb+',0)');
   g.beginPath();chCurve(g,Pp);g.lineTo(Pp[Pp.length-1].x,yp);g.lineTo(Pp[0].x,yp);g.closePath();g.fillStyle=af;g.fill();g.restore()}
- if((!isC||lnA>0)&&Pp.length>1){g.lineJoin='round';g.lineCap='round';g.save();g.globalAlpha=lnA>0?lnA:1;g.beginPath();chCurve(g,Pp);g.lineWidth=LW;g.strokeStyle=dirC;g.shadowColor='rgba('+lineRgb+',.55)';g.shadowBlur=SB(7);g.stroke();g.restore()}   /* r305: soft glow on the line, as in the approved mock */
+ if((!isC||lnA>0)&&Pp.length>1){g.lineJoin='round';g.lineCap='round';g.save();g.globalAlpha=lnA>0?lnA:1;g.beginPath();chCurve(g,Pp);g.lineWidth=LW;g.strokeStyle=dirC;g.stroke();g.restore();{const tl=Pp.slice(Math.floor(Pp.length*.8));if(tl.length>2){g.save();g.globalAlpha=lnA>0?lnA:1;const tg=g.createLinearGradient(tl[0].x,0,tl[tl.length-1].x,0);tg.addColorStop(0,'rgba('+lineRgb+',0)');tg.addColorStop(1,'rgba('+lineRgb+',.5)');g.beginPath();chCurve(g,tl);g.lineWidth=LW*2.6;g.lineCap='round';g.strokeStyle=tg;g.stroke();g.restore()}}}   /* r306: soft trail at the live end */
  if(dc){g.save();g.globalAlpha=blendC<1?blendC:1;
   const hollow=C.style==='hollow',bwC=cBwD/dpr,minH=Math.max(2,Math.ceil(2*dpr)/dpr),sy=v=>Math.round(v*dpr)/dpr;
   for(const c of dc){const x=Math.min(toX(c.t+stp/2),x1-bwC/2-1);if(x<x0-bwC||x>x1+bwC)continue;const up=c.c>=c.o,col=up?P.up:P.dn,xd=Math.round(x*dpr),bl=(xd-(cBwD-1)/2)/dpr,wl=(xd-(cWkD-1)/2)/dpr,yc=toY(c.c),yo=yc+(toY(c.o)-yc)*blendC,yh=sy(yc+(toY(c.h)-yc)*blendC),yl=sy(yc+(toY(c.l)-yc)*blendC),top=sy(Math.min(yo,yc)),hg=Math.max(minH,sy(Math.abs(yo-yc)));
@@ -15177,6 +15185,7 @@ SChart.draw=function(){
  const tagC=lastV>=firstV?P.up:P.dn;
  if(C.priceLine){g.save();g.setLineDash([4,4]);g.lineWidth=1.25;g.strokeStyle='rgba('+rgbOf(tagC)+',.9)';g.beginPath();g.moveTo(x0,Math.round(Ly)+.5);g.lineTo(tx,Math.round(Ly)+.5);g.stroke();g.restore()}
  g.save();g.shadowColor='rgba('+rgbOf(tagC)+',.45)';g.shadowBlur=SB(10);g.fillStyle=tagC;rr(tx,ty,tw,th,7);g.fill();g.restore();g.fillStyle='#06140c';g.textAlign='center';g.textBaseline='middle';g.fillText(bt,tx+tw/2,Ly+.5);
+ if(inV){const nowS2=Date.now()/1000,pn2=performance.now(),hy2=toY(lastV);for(const x of CanvasSChart.trades.values()){if(!x||!x.sig)continue;if(x._sa===undefined)x._sa=(nowS2-x.time<8)?pn2:-1;if(x._sa<0)continue;const d=(pn2-x._sa)/1100;if(d>=1){x._sa=-1;continue}ezBusy=true;const q=1-Math.pow(1-d,3),up=x.side==='buy';g.save();g.fillStyle=up?P.up:P.dn;g.globalAlpha=(1-q)*.85;g.beginPath();g.arc(Lx-4-((d*24)%6),hy2+(up?-1:1)*(8+q*22),Math.max(.8,2.6-q*1.2),0,6.2832);g.fill();g.restore()}}   /* r306: each buy/sell sends a small dot up/down from the live point */
  if(inV){g.fillStyle=P.bg;g.strokeStyle=lastV>=firstV?P.up:P.dn;g.lineWidth=2;g.beginPath();g.arc(Lx,toY(lastV),4,0,6.2832);g.fill();g.stroke()}
  this._rx={x:Lx,y:toY(lastV),inV,up:lastV>=firstV,x0,x1,y0,y1:yp,rgb:rgbOf(tagC),tag:{x:tx,y:ty,w:tw,h:th}};
  if(live){live.hidden=!inV;live.style.transform='translate('+Lx.toFixed(1)+'px,'+toY(lastV).toFixed(1)+'px)';live.style.setProperty('--lc',lastV>=firstV?P.up:P.dn)}
@@ -15211,7 +15220,7 @@ SChart.draw=function(){
   if(ro)ro.textContent=isC&&cands.length?this.candleTxt(cands,toX(hp.t),toX):(this.mode==='mcap'?(S.cur&&S.cur.fdv?'FDV ':'Market cap '):'Price ')+this.fmtV(hp.v)+' · '+this.fmtT(hp.t,tmax-tmin>86400)}
  this.renderTradeFilter(groups.length);{const fb=$('#sc-fit');if(fb)fb.hidden=!this.vw}
  const pp=$('#sc-trade-pop');if(pp&&!pp.hidden&&this.popKey){const gg=this.groups.find(q=>q.time+'|'+q.side===this.popKey);if(gg)this.renderTradePop(gg);else this.renderTradePop(null)}
- if(mo&&moP>=1)this._mo=null;else if(mo)this.sched();   /* r304: Line <-> Candles morph */
+ if(mo&&moP>=1)this._mo=null;else if(mo)ezBusy=true;if(ezBusy)this.sched();   /* r304: Line <-> Candles morph */
  this.header(t);this.status(t)};
 
 /* ---------- toolbar / DOM (idempotent; moves the EXISTING buttons so their handlers keep working) ---------- */
@@ -15626,7 +15635,7 @@ const M=window.SatMomentum={cv:null,g:null,host:null,io:null,raf:0,visible:true,
   const use=[...mk(fresh.filter(x=>!x.sell)),...mk(fresh.filter(x=>x.sell))];
   use.forEach(x=>{const big=!E&&!x.sell&&cut!=null&&x.amt>=cut;if(window.SATURN_R111_SOL_CHIPS===true)this.chips.push({t:tn,txt:txt(x.amt,x.sell)+(x.n>1?' \u00d7'+x.n:''),big,sell:!!x.sell}); /* r111: SOL-denominated floating chips retired; set window.SATURN_R111_SOL_CHIPS=true to bring them back */
    /* orbit ring pulse for each real event; size follows the amount relative to the chart's own large-trade cut (never an invented size) */
-   if(big)this.rings.push({t:tn,big:true,sell:false,mag:1,amt:x.amt,txt:'Whale +'+fsol(x.amt)+' SOL'})});
+   if(false&&big)this.rings.push({t:tn,big:true,sell:false,mag:1,amt:x.amt,txt:'Whale +'+fsol(x.amt)+' SOL'})});
   if(fresh.some(x=>!x.sell))this.sweepT=tn;
   if(this.chips.length>4)this.chips.splice(0,this.chips.length-4);if(this.rings.length>6)this.rings.splice(0,this.rings.length-6)},
  update(){if(!this.cv||!this.cv.isConnected){if(this.cv)this.detach();return}
