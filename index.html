@@ -5039,19 +5039,36 @@ class CreateErr extends Error{constructor(k,m){super(m);this.kind=k}}
 const IRYS_UPLOAD_ENDPOINT='https://saturn-irys-backend.vercel.app/api/irys-upload';
 // Expected contract for that endpoint: POST { dataUrl: "data:<mime>;base64,....", kind: "image"|"json" }
 // -> 200 { uri: "https://gateway.irys.xyz/<id>" } on success, or a non-2xx with { error: "..." } on failure.
-// No wallet signature, no private key, and no secret of any kind is sent from this page to that endpoint —
-// only the file/JSON being uploaded.
+// r315: the request now carries the caller's own Saturn login (or a short-lived wallet upload ticket) so the service can authorize and meter it. Still no private key or secret of any kind is sent.
 const IrysService={
  async uploadImage(dataUrl){
   if(!/^data:image\//.test(dataUrl||''))throw new CreateErr('irys','No valid image to upload.');
   return this._upload(dataUrl,'image')},
  async uploadJson(obj){
   return this._upload('data:application/json;base64,'+bytesToB64(new TextEncoder().encode(JSON.stringify(obj))),'json')},
- async _upload(dataUrl,kind){
+ /* Upload authorization (r315). The upload service spends Saturn's Irys wallet, so it only accepts a signed-in Saturn account (your existing login: no extra prompt)
+    or a wallet that signed ONE free message (never a transaction) for a short-lived ticket. No key or secret is sent from this page. */
+ _tk:null,
+ async _authHdr(force){
+  const tok=await SyncService._tok().catch(()=>null);
+  if(tok){const sid=await SessionSvc.ensure(tok).catch(()=>'');return{authorization:'Bearer '+tok,...SessionSvc.hdr(sid)}}
+  const w=WalletService.address;if(!w||!BACKEND_URL)throw new CreateErr('irys','Sign in to Saturn or connect your wallet to upload. Nothing was uploaded, and no token was created.');
+  const k=this._tk;if(!force&&k&&k.w===w&&k.exp-Date.now()>60000)return{'x-saturn-upload-ticket':k.t};
+  const post=async b=>{const r=await fetch(BACKEND_URL+'/api/upload-auth',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>null);return{r,j}};
+  const c=await post({action:'wallet-challenge',wallet:w}).catch(()=>null);
+  const m=c&&c.j&&c.j.message,nonce=c&&c.j&&c.j.nonce,exp=c&&c.j&&c.j.exp;
+  if(!c||!c.r.ok||typeof m!=='string'||typeof nonce!=='string')throw new CreateErr('irys','Could not start upload authorization. Nothing was uploaded, and no token was created.');
+  // sign ONLY the exact plain-text message for this wallet and nonce (control characters other than line breaks are refused)
+  if(m!=='Saturn upload authorization\nwallet:'+w+'\nnonce:'+nonce+'\nexpires:'+exp||/[\u0000-\u0009\u000b-\u001f]/.test(m))throw new CreateErr('irys','Upload authorization was refused because the message did not match. Nothing was uploaded.');
+  let sig;try{sig=await WalletService.signMessage(new TextEncoder().encode(m))}catch(e){throw new CreateErr('irys','Upload was not authorized: the wallet did not sign the message. Nothing was uploaded, and no token was created.')}
+  const t=await post({action:'wallet-ticket',wallet:w,nonce,signature:bytesToB64(sig)}).catch(()=>null);
+  if(!t||!t.r.ok||!t.j||typeof t.j.ticket!=='string')throw new CreateErr('irys',(t&&t.j&&t.j.error)||'Upload authorization failed. Nothing was uploaded, and no token was created.');
+  this._tk={t:t.j.ticket,exp:Number(t.j.exp)||Date.now()+9*60000,w};return{'x-saturn-upload-ticket':t.j.ticket}},
+ async _upload(dataUrl,kind,_retry){
   if(!IRYS_UPLOAD_ENDPOINT)throw new CreateErr('irys_lib','Irys upload isn\u2019t configured yet \u2014 the upload backend hasn\u2019t been set up (IRYS_UPLOAD_ENDPOINT is empty). Nothing was uploaded, and no token was created.');
   let res;const ac=typeof AbortController!=='undefined'?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),60000):null;
-  try{res=await fetch(IRYS_UPLOAD_ENDPOINT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dataUrl,kind}),signal:ac?ac.signal:undefined})}
-  catch(e){if(tm)clearTimeout(tm);console.warn('[Saturn] upload backend request failed ('+kind+'):',e&&e.name,e&&e.message,'| page origin:',typeof location!=='undefined'?location.origin:'?');
+  try{const ah=await this._authHdr(!!_retry);res=await fetch(IRYS_UPLOAD_ENDPOINT,{method:'POST',headers:{'content-type':'application/json',...ah},body:JSON.stringify({dataUrl,kind}),signal:ac?ac.signal:undefined})}
+  catch(e){if(tm)clearTimeout(tm);if(e instanceof CreateErr)throw e;console.warn('[Saturn] upload backend request failed ('+kind+'):',e&&e.name,e&&e.message,'| page origin:',typeof location!=='undefined'?location.origin:'?');
    if(e&&e.name==='AbortError')throw new CreateErr('irys','The Irys upload backend did not answer within 60 seconds. Nothing was created.');
    // Diagnostic only: an opaque no-cors request resolves if the server is reachable at all (even when CORS would block the real reply) and rejects only on DNS/offline/connection failure.
    let reach='unknown';try{const ac2=new AbortController(),t2=setTimeout(()=>ac2.abort(),8000);try{await fetch(IRYS_UPLOAD_ENDPOINT,{method:'GET',mode:'no-cors',signal:ac2.signal});reach='yes'}finally{clearTimeout(t2)}}catch(x){reach='no'}
@@ -5061,6 +5078,7 @@ const IrysService={
     :'Could not reach the Irys upload backend \u2014 the browser got no response (network error, CORS block, or backend down). Nothing was created.')}
   if(tm)clearTimeout(tm);
   const txt=await res.text().catch(()=>'');let j=null;try{j=JSON.parse(txt)}catch(e){}
+  if(res.status===401&&!_retry){if(j&&j.code&&SessionSvc.denied(j.code)==='retry')return this._upload(dataUrl,kind,true);if(this._tk){this._tk=null;return this._upload(dataUrl,kind,true)}}
   if(!res.ok||!j||!j.uri){console.warn('[Saturn] upload backend answered HTTP',res.status,'('+kind+')',scrubDiag(txt).slice(0,160));
    throw new CreateErr('irys',(j&&j.error)||'The Irys upload backend answered with HTTP '+res.status+' and no file address. Nothing was created.')}
   return j.uri}};
