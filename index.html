@@ -17427,7 +17427,7 @@ if(/[?&#]chartdebug=1/.test(location.search+location.hash)){
 @keyframes tk2Cu{0%,70%{color:#4fd08a}100%{color:#f3efe6}}@keyframes tk2Cd{0%,70%{color:#ff6b6b}100%{color:#f3efe6}}
 .tk2-fu .tk2-ch,.tk2-fd .tk2-ch{animation:tk2Pu .45s ease-in-out}
 @keyframes tk2Pu{50%{transform:scale(1.08)}}
-.tk2-mc{position:relative}.tk2-mc b,.tk2-ch,.tk2-tk{font-variant-numeric:tabular-nums}.tk2-dl{display:none!important}
+.tk2-mc{position:relative}.tk2-mc b,.tk2-ch,.tk2-tk{font-variant-numeric:tabular-nums}
 .tk2-dl{position:absolute;right:calc(100% + 8px);top:0;font:800 11px/1 Inter,system-ui,sans-serif;padding:4px 7px;border-radius:8px;white-space:nowrap;pointer-events:none;animation:tk2Dl 1.4s ease-out forwards}
 .tk2-dl.u{background:#123a24;color:#4fd08a}.tk2-dl.d{background:#3a1416;color:#ff6b6b}
 @keyframes tk2Dl{0%{opacity:0;transform:translateX(10px)}12%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0}}
@@ -19551,7 +19551,8 @@ function animRows(g,before,same){const rows=[...g.querySelectorAll('.dcx.tk2')];
   const m0=r.dataset.tk2Mc0;delete r.dataset.tk2Mc0;
   if(m0!=null&&on){const t=TOK.get(go),to=t&&fin(t.mc)?Number(t.mc):null,from=Number(m0);
    if(to!=null&&from>0){const up=to>from;r.classList.remove('tk2-fu','tk2-fd');void r.offsetWidth;r.classList.add(up?'tk2-fu':'tk2-fd');setTimeout(()=>r.classList.remove('tk2-fu','tk2-fd'),1200);
-    const b=r.querySelector('.tk2-mc b');if(b&&!rm)countMc(b,from,to)}}
+    const b=r.querySelector('.tk2-mc b');if(b&&!rm)countMc(b,from,to);
+    const mc=r.querySelector('.tk2-mc');if(mc&&!rm&&!mc.querySelector('.tk2-dl')){const p=document.createElement('span');p.className='tk2-dl '+(up?'u':'d');p.setAttribute('aria-hidden','true');p.textContent=(up?'▲ ':'▼ ')+money(Math.abs(to-from));mc.append(p);setTimeout(()=>p.remove(),1500)}}}
   if(r.dataset.tk2Tag){delete r.dataset.tk2Tag;if(on&&!rm){const tg=r.querySelector('.tk2-tag');if(tg)tg.classList.add('tk2-tpop')}}
   if(rm||!on)continue;
   const top=r.getBoundingClientRect().top;
@@ -24447,7 +24448,7 @@ window.satPerpLogo=function(sym,urlOnly){sym=String(sym==null?'':sym);
    3. After the app returns to the foreground the numbers catch up silently (no mass tint / glide). */
 (function(){'use strict';
 if(window.__r312)return;window.__r312=1;
-const HYST=2,MINGAP=15000,STABT=['hot','gainers','losers'];
+const HYST=1,MINGAP=5000,STABT=['hot','gainers','losers'];
 const STAB=new Map();let lastKey='';
 const idOf=t=>{try{return window.MCH&&MCH.isEvm&&MCH.isEvm(t)?MCH.path(t):t.id}catch(e){return t.id}};
 const ctxKey=ct=>ct+'|'+((window.MCH&&MCH.net)||'')+'|'+((typeof S!=='undefined'&&S.q)||'');
