@@ -15091,7 +15091,7 @@ SChart.draw=function(){
  this.pts=pts;if(this.hover){const ht=this.hover.pt&&this.hover.pt.t,hp2=pts.find(p=>p.t===ht);this.hover=hp2?{pt:hp2}:null}g.clearRect(0,0,W,H);
  if(pts.length<2){this.geo=null;this.groups=[];if(live)live.hidden=true;this.showEmpty(t,pts.length);this.renderTradeFilter(0);this.status(t);this.header(t);return}
  this.hideEmpty();
- const stp=this.tfDef()[1],isC=this.type==='candle'&&cands.length>0,vw=this.vw,m=this.mult(),dpr=this.dpr,SB=v=>v*dpr,
+ const stp=this.tfDef()[1],isC=this.type==='candle'&&cands.length>0,mo=cands.length>0?this._mo:null,moP=mo?Math.min(1,(performance.now()-mo.t0)/420):1,moE=moP*moP*(3-2*moP),blendC=!cands.length?0:(mo&&moP<1?(mo.to==='candle'?moE:1-moE):(isC?1:0)),vw=this.vw,m=this.mult(),dpr=this.dpr,SB=v=>v*dpr,
   set=this.tradeSet().filter(x=>x.time>=pts[0].t),
   rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)};
  /* geometry: price pane, volume pane, optional RSI/MACD panes, time axis */
@@ -15100,14 +15100,14 @@ SChart.draw=function(){
  if(nSub&&H-tAx-10-nSub*(subH+8)<110)subH=Math.max(30,Math.floor((H-tAx-10-110)/nSub-8));
  const ovm=$('#sc-m'),hostr=$('#sc-cv'),y0=Math.max(14,Math.min(mob?96:110,ovm&&hostr&&ovm.offsetParent?Math.ceil(ovm.getBoundingClientRect().bottom-hostr.getBoundingClientRect().top)+8:14)),y1=H-tAx-nSub*(subH+8),hasVol=!!C.volume&&(isC?cands.some(c=>c.v>0):vols.length>0),vh=hasVol?Math.round((y1-y0)*.17):0,yp=y1-vh-(vh?6:0);
  let latest=pts[pts.length-1].t;for(const x of set)if(x.time>latest)latest=x.time;
- let tmin,tmax;if(vw&&vw.follow){tmax=latest;tmin=latest-vw.span}else if(vw){tmin=vw.t0;tmax=vw.t1}else if(isC){/* r111: fixed slot width (8px phone / 10px desktop target) instead of 'last N candles stretched over the plot'; few candles never balloon, many candles never shrink below the slot minimum; the window only advances when a new bucket opens */
+ let tmin,tmax;if(vw&&vw.follow){tmax=latest;tmin=latest-vw.span}else if(vw){tmin=vw.t0;tmax=vw.t1}else if(cands.length>0){/* r304: line and candles share ONE time window (and so one set of time labels); r111: fixed slot width (8px phone / 10px desktop target) instead of 'last N candles stretched over the plot'; few candles never balloon, many candles never shrink below the slot minimum; the window only advances when a new bucket opens */
   const pw0=x1-x0,tgt=mob?8:10,maxN=Math.max(12,Math.floor(pw0/tgt)),minN=Math.max(10,Math.ceil(pw0/(mob?13:15))),nS=Math.max(minN,Math.min(maxN,cands.length+3)),lastB=Math.max(cands[cands.length-1].t,Math.floor(latest/stp)*stp);tmax=lastB+stp*2.5;tmin=tmax-nS*stp}
  else{tmin=pts[0].t;tmax=latest}
  if(!(tmax>tmin))tmax=tmin+stp;this.eff={t0:tmin,t1:tmax,latest,step:stp,full0:pts[0].t};
- const dc=isC?(C.style==='heikin'?heik(cands):cands):null;
+ const dc=(isC||blendC>0)?(C.style==='heikin'?heik(cands):cands):null;
  let lo=Infinity,hi=-Infinity;const inW=tt=>tt>=tmin-stp&&tt<=tmax+stp;
  for(const p of pts)if(inW(p.t)){if(p.v<lo)lo=p.v;if(p.v>hi)hi=p.v}
- if(isC)for(const c of dc)if(inW(c.t)){if(c.l<lo)lo=c.l;if(c.h>hi)hi=c.h}
+ if(cands.length)for(const c of (dc||cands))if(inW(c.t)){if(c.l<lo)lo=c.l;if(c.h>hi)hi=c.h}   /* r304: both views use the same price scale */
  if(!(lo<hi)){lo=Infinity;hi=-Infinity;for(const p of pts){if(p.v<lo)lo=p.v;if(p.v>hi)hi=p.v}}
  const rawLo=lo,rawHi=hi;let rg=hi-lo;if(!(rg>0))rg=hi*.1||1;
  const logS=C.scale==='log'&&rawLo>0;
@@ -15144,15 +15144,16 @@ SChart.draw=function(){
  const segStroke=()=>{const xa=Pp[0].x,xb=Pp[Pp.length-1].x;if(!(xb>xa)||Pp.length<2)return dirC;const gr=g.createLinearGradient(xa,0,xb,0);let cur=pts[1].v<pts[0].v?P.dn:P.up,last=-1;gr.addColorStop(0,cur);
   for(let i=1;i<Pp.length;i++){const d=pts[i].v-pts[i-1].v,c=d>0?P.up:d<0?P.dn:cur;if(c!==cur){const o=Math.max(last,Math.min(1,Math.max(0,(Pp[i-1].x-xa)/(xb-xa))));gr.addColorStop(o,cur);gr.addColorStop(o,c);cur=c;last=o}}
   gr.addColorStop(1,cur);return gr};
- if(!isC||C.style==='depth'){ /* gradient area under the close line */
+ const lnA=isC?(blendC<1?1-blendC:0):1-blendC;
+ if(!isC||C.style==='depth'||lnA>0){g.save();g.globalAlpha=lnA>0?lnA:1; /* gradient area under the close line */
   const ymin=Math.min(...Pp.map(q=>q.y)),af=g.createLinearGradient(0,ymin,0,yp);af.addColorStop(0,'rgba('+lineRgb+(isC?',.20)':',.34)'));af.addColorStop(.6,'rgba('+lineRgb+',.07)');af.addColorStop(1,'rgba('+lineRgb+',0)');
-  g.beginPath();chCurve(g,Pp);g.lineTo(Pp[Pp.length-1].x,yp);g.lineTo(Pp[0].x,yp);g.closePath();g.fillStyle=af;g.fill()}
- if(!isC&&Pp.length>1){g.lineJoin='round';g.lineCap='round';g.save();g.beginPath();chCurve(g,Pp);g.lineWidth=LW;g.strokeStyle=dirC;g.stroke();g.restore()}
- else{
+  g.beginPath();chCurve(g,Pp);g.lineTo(Pp[Pp.length-1].x,yp);g.lineTo(Pp[0].x,yp);g.closePath();g.fillStyle=af;g.fill();g.restore()}
+ if((!isC||lnA>0)&&Pp.length>1){g.lineJoin='round';g.lineCap='round';g.save();g.globalAlpha=lnA>0?lnA:1;g.beginPath();chCurve(g,Pp);g.lineWidth=LW;g.strokeStyle=dirC;g.stroke();g.restore()}
+ if(dc){g.save();g.globalAlpha=blendC<1?blendC:1;
   const hollow=C.style==='hollow',bwC=cBwD/dpr,minH=Math.max(2,Math.ceil(2*dpr)/dpr),sy=v=>Math.round(v*dpr)/dpr;
-  for(const c of dc){const x=Math.min(toX(c.t+stp/2),x1-bwC/2-1);if(x<x0-bwC||x>x1+bwC)continue;const up=c.c>=c.o,col=up?P.up:P.dn,xd=Math.round(x*dpr),bl=(xd-(cBwD-1)/2)/dpr,wl=(xd-(cWkD-1)/2)/dpr,yo=toY(c.o),yc=toY(c.c),yh=sy(toY(c.h)),yl=sy(toY(c.l)),top=sy(Math.min(yo,yc)),hg=Math.max(minH,sy(Math.abs(yo-yc)));
+  for(const c of dc){const x=Math.min(toX(c.t+stp/2),x1-bwC/2-1);if(x<x0-bwC||x>x1+bwC)continue;const up=c.c>=c.o,col=up?P.up:P.dn,xd=Math.round(x*dpr),bl=(xd-(cBwD-1)/2)/dpr,wl=(xd-(cWkD-1)/2)/dpr,yc=toY(c.c),yo=yc+(toY(c.o)-yc)*blendC,yh=sy(yc+(toY(c.h)-yc)*blendC),yl=sy(yc+(toY(c.l)-yc)*blendC),top=sy(Math.min(yo,yc)),hg=Math.max(minH,sy(Math.abs(yo-yc)));
    g.fillStyle=col;g.fillRect(wl,Math.min(yh,top),cWkD/dpr,Math.max(1/dpr,Math.max(yl,top+hg)-Math.min(yh,top)));
-   if(hollow&&up&&bwC>=3){g.strokeStyle=col;g.lineWidth=1;g.strokeRect(bl+.5,top+.5,bwC-1,Math.max(1,hg-1))}else if(bwC>5&&g.roundRect){rr(bl,top,bwC,hg,1.5);g.fill()}else g.fillRect(bl,top,bwC,hg)}}
+   if(hollow&&up&&bwC>=3){g.strokeStyle=col;g.lineWidth=1;g.strokeRect(bl+.5,top+.5,bwC-1,Math.max(1,hg-1))}else if(bwC>5&&g.roundRect){rr(bl,top,bwC,hg,1.5);g.fill()}else g.fillRect(bl,top,bwC,hg)}g.restore()}
  /* indicators (EMA 20, SMA 50, Bollinger 20/2) from the real closes */
  const src=cands.length>=2?cands.map(c=>({x:toX(c.t+stp/2),v:c.c})):pts.map(p=>({x:toX(p.t),v:p.v})),cl=src.map(s=>s.v),leg=[];
  const lineOf=(arr,col,w,dash)=>{g.beginPath();let go=false;for(let i=0;i<arr.length;i++){if(arr[i]==null){go=false;continue}const x=src[i].x,y=toY(arr[i]);if(go)g.lineTo(x,y);else{g.moveTo(x,y);go=true}}g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.stroke();g.setLineDash([])};
@@ -15176,7 +15177,7 @@ SChart.draw=function(){
  const tagC=lastV>=firstV?P.up:P.dn;
  if(C.priceLine){g.save();g.setLineDash([4,4]);g.lineWidth=1.25;g.strokeStyle='rgba('+rgbOf(tagC)+',.9)';g.beginPath();g.moveTo(x0,Math.round(Ly)+.5);g.lineTo(tx,Math.round(Ly)+.5);g.stroke();g.restore()}
  g.save();g.shadowColor='rgba('+rgbOf(tagC)+',.45)';g.shadowBlur=SB(10);g.fillStyle=tagC;rr(tx,ty,tw,th,7);g.fill();g.restore();g.fillStyle='#06140c';g.textAlign='center';g.textBaseline='middle';g.fillText(bt,tx+tw/2,Ly+.5);
- if(!isC&&inV){g.fillStyle=P.bg;g.strokeStyle=lastV>=firstV?P.up:P.dn;g.lineWidth=2;g.beginPath();g.arc(Lx,toY(lastV),4,0,6.2832);g.fill();g.stroke()}
+ if(inV){g.fillStyle=P.bg;g.strokeStyle=lastV>=firstV?P.up:P.dn;g.lineWidth=2;g.beginPath();g.arc(Lx,toY(lastV),4,0,6.2832);g.fill();g.stroke()}
  this._rx={x:Lx,y:toY(lastV),inV,up:lastV>=firstV,x0,x1,y0,y1:yp,rgb:rgbOf(tagC),tag:{x:tx,y:ty,w:tw,h:th}};
  if(live){live.hidden=!inV;live.style.transform='translate('+Lx.toFixed(1)+'px,'+toY(lastV).toFixed(1)+'px)';live.style.setProperty('--lc',lastV>=firstV?P.up:P.dn)}
  /* ---- average entry (your real buys among the loaded trades) ---- */
@@ -15210,6 +15211,7 @@ SChart.draw=function(){
   if(ro)ro.textContent=isC&&cands.length?this.candleTxt(cands,toX(hp.t),toX):(this.mode==='mcap'?(S.cur&&S.cur.fdv?'FDV ':'Market cap '):'Price ')+this.fmtV(hp.v)+' · '+this.fmtT(hp.t,tmax-tmin>86400)}
  this.renderTradeFilter(groups.length);{const fb=$('#sc-fit');if(fb)fb.hidden=!this.vw}
  const pp=$('#sc-trade-pop');if(pp&&!pp.hidden&&this.popKey){const gg=this.groups.find(q=>q.time+'|'+q.side===this.popKey);if(gg)this.renderTradePop(gg);else this.renderTradePop(null)}
+ if(mo&&moP>=1)this._mo=null;else if(mo)this.sched();   /* r304: Line <-> Candles morph */
  this.header(t);this.status(t)};
 
 /* ---------- toolbar / DOM (idempotent; moves the EXISTING buttons so their handlers keep working) ---------- */
@@ -15262,7 +15264,7 @@ SChart.sheetHtml=function(){const C=V.c,O=V.o;C.grid=C.crosshair=C.priceLine=tru
   +'<button type="button" class="sv2-done" data-v2="close">Done</button></div>'};
 SChart.sheetPaint=function(){const s=this._sheet;if(!s)return;const b=s.sh.querySelector('.sv2-body'),top=b?b.scrollTop:0;s.sh.innerHTML=this.sheetHtml();const nb=s.sh.querySelector('.sv2-body');if(nb)nb.scrollTop=top};
 const setTf=(S,v)=>{if(S.tf!==v){S.tf=v;S.vw=null;S.hover=null;CanvasSChart.tf=v;S.renderTradePop(null);S.syncChips();S.loadHist();S.sched()}};
-const setType=(S,v)=>{if(S.type===v)return;S.type=v;try{localStorage.setItem('sat-ctype',v)}catch(e){}S.hover=null;S.renderTradePop(null);S.syncChips();S.sched()};
+const setType=(S,v)=>{if(S.type===v)return;S._mo={to:v,t0:performance.now()};S.type=v;try{localStorage.setItem('sat-ctype',v)}catch(e){}S.hover=null;S.renderTradePop(null);S.syncChips();S.sched()};
 SChart.openSheet=function(){if(!this.cur())return;this.closeSheet(true);const bd=document.createElement('div'),sh=document.createElement('div');bd.className='sv2-bd';sh.className='sv2-sheet';sh.id='sc-sheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Chart settings');
  document.body.appendChild(bd);document.body.appendChild(sh);const esc2=e=>{if(e.key==='Escape')this.closeSheet()};document.addEventListener('keydown',esc2);this._sheet={bd,sh,esc:esc2};this.sheetPaint();document.documentElement.style.overflow='hidden';const gb=$('.sc-gear');if(gb)gb.setAttribute('aria-expanded','true');
  requestAnimationFrame(()=>{bd.classList.add('on');sh.classList.add('on')});bd.addEventListener('click',()=>this.closeSheet());
@@ -15629,7 +15631,7 @@ const M=window.SatMomentum={cv:null,g:null,host:null,io:null,raf:0,visible:true,
   if(this.chips.length>4)this.chips.splice(0,this.chips.length-4);if(this.rings.length>6)this.rings.splice(0,this.rings.length-6)},
  update(){if(!this.cv||!this.cv.isConnected){if(this.cv)this.detach();return}
   this.collect();this.model=this.build();
-  const m=this.model;if(!m){this.rk=null;this.chips=[];this.rings=[]}else{const rk=this.key+'|'+SChart.tf+'|'+SChart.type+'|'+SChart.mode;if(rk!==this.rk){this.rk=rk;this.revealT=performance.now()}}
+  const m=this.model;if(!m){this.rk=null;this.chips=[];this.rings=[]}else{const rk=this.key+'|'+SChart.tf+'|'+SChart.mode;if(rk!==this.rk){this.rk=rk;this.revealT=performance.now()}}
   if(!this.size())return;this.paint(performance.now());this.kick()},
  size(){const c=this.cv,w=SChart.w,h=SChart.h,d=Math.min(SChart.dpr||1,2);if(!c||!(w>0&&h>0))return false;
   if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.width=w+'px';c.style.height=h+'px'}
@@ -24251,7 +24253,7 @@ const N=window.SatNx={cv:null,g:null,host:null,key:null,t0:0,raf:0,last:null,las
   if(RM()){this.clear();return}
   if(!this.attach())return;if(!this.size())return;
   const m=this.model();if(!m){this.clear();this.key=null;return}
-  const key=(SChart.mint||'')+'|'+SChart.tf+'|'+SChart.type+'|'+SChart.mode;
+  const key=(SChart.mint||'')+'|'+SChart.tf+'|'+SChart.mode;   /* r304: Line <-> Candles is a morph, not a redraw-from-the-left */
   if(key!==this.key){this.key=key;this.t0=performance.now();this.rings=[];this.lastV=m.last}
   else if(this.lastV!=null&&m.last!==this.lastV&&performance.now()-this.t0>REV){this.rings.push({t:performance.now(),up:m.last>this.lastV});if(this.rings.length>5)this.rings.shift();this.lastV=m.last}
   this.start()},
