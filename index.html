@@ -13664,6 +13664,8 @@ setInterval(()=>{try{if(document.hidden||!Inbox.uid())return;Inbox.load();if(S.v
 /* Rewards redesign (rx) — approved mockups. Scoped to .rh-wrap.rx; touches no other page. */
 html body .rh-wrap.rx{--rg:#e6b85c;--rw:#f6f1e7;--rm:#8f8878;--rln:rgba(255,255,255,.13);overflow-x:clip;position:relative;padding-bottom:150px}
 html body .rh-wrap.rx .rh-hd{min-height:52px;padding:4px 0 6px;position:relative;z-index:2}
+/* r313 Rewards (phone): no top bar (avatar / bell / balance / Deposit) on this page, like the token page */
+@media(max-width:959px){html body:has(.rh-wrap.rx) header{display:none}html body .rh-wrap.rx{padding-top:10px}}
 html body .rh-wrap.rx .rh-hd h1{font:400 clamp(30px,8.6vw,36px)/1.05 var(--rf);color:var(--rw)}
 html body .rh-wrap.rx .rh-inv{height:42px;padding:0 18px;border-radius:21px;background:rgba(230,184,92,.12);color:var(--rg);font:700 16px/1 inherit;gap:8px}
 html body .rh-wrap.rx .rh-inv span{font-size:19px;font-weight:500;line-height:1}
