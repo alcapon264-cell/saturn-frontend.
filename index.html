@@ -7099,7 +7099,7 @@ function wxShortMsg(r,hadSig){const t=String(r&&r.t||'');if(r&&r.k==='unknown')r
 const wxWhy=m=>{const x=scrubDiag(m).replace(/\s+/g,' ').trim();return x&&x.length<=140?' ('+x.replace(/[.\s]+$/,'')+')':''}; // the real (URL/token-scrubbed) reason, so a failure is never just a generic line
 const WX={mode:null,addr:null,poll:null,base:null,bal:null,minRent:null,dep:{st:'',sig:null,delta:0n},
  wd:{step:'form',to:'',amt:'',err:'',busy:false,sig:null,rv:null,res:null}};
-const wxLabel=()=>({privy:'Saturn Wallet (Google)',imported:'Imported wallet (this session only)',external:(WalletService.wallet&&WalletService.wallet.name)||'External wallet'})[walletKind()||'external'];
+const wxLabel=()=>({privy:'Saturn Wallet',imported:'Imported wallet (this session only)',external:(WalletService.wallet&&WalletService.wallet.name)||'External wallet'})[walletKind()||'external'];
 function wxClose(){clearInterval(WX.poll);WX.poll=null;WX.mode=null;WX.addr=null;WX.base=null;WX.dep={st:'',sig:null,delta:0n};WX.wd={step:'form',to:'',amt:'',err:'',busy:false,sig:null,rv:null,res:null};const m=document.getElementById('wx');if(m)m.remove()}
 function wxGuard(){if(WX.mode&&WalletService.address!==WX.addr){wxClose();toast('The connected wallet changed, so the window was closed.')}}
 function wxEl(){return document.getElementById('wx')}
