@@ -20223,7 +20223,7 @@ function exModel(w,P){const u=su(),sol=v=>v==null||!isFinite(v)||!u?null:v/u,now
     :{k:'x'+p.title+p.outcome,ex:1,cat:'predict',nm:p.title,ic:'%',img:p.icon,sub:p.outcome+' · avg '+Math.round((p.avg||0)*100)+'¢ → '+Math.round((p.cur||0)*100)+'¢',pnl:sol(p.pnl),pct:p.pct,val:p.value,at:null})}
   const st=x.stats;if(st){if(st.realized!=null)real=(real||0)+st.realized;trades+=st.trades||0;wins+=st.wins||0;closes+=st.closes||0;
    for(const c of st.recent||[]){const at=c.at>1e12?c.at/1000:c.at,v=hl?c.usd:c.pnl;if(v==null)continue;
-    closed.push({k:'xc'+(hl?c.sym:c.title)+at,ex:1,cat:hl?(c.stock?'stock':'perp'):'predict',nm:hl?c.sym:c.title,ic:hl?c.sym:'%',img:hl?null:c.icon,sub:(hl?'closed':c.outcome+' · avg '+Math.round((c.avg||0)*100)+'¢')+(at?' · '+ago(at)+(ago(at)==='now'?'':' ago'):''),pnl:sol(v),pct:null,at});
+    closed.push({k:'xc'+(hl?c.sym:c.title)+at,ex:1,cat:hl?(c.stock?'stock':'perp'):'predict',nm:hl?c.sym:c.title,ic:hl?c.sym:'%',img:hl?(c.stock?null:(window.satPerpLogo?window.satPerpLogo(c.sym,1):null)):c.icon,sub:(hl?'closed':c.outcome+' · avg '+Math.round((c.avg||0)*100)+'¢')+(at?' · '+ago(at)+(ago(at)==='now'?'':' ago'):''),pnl:sol(v),pct:null,at});
     cl.push({t1:at,real:sol(v)||0,t0:null})}}}
  open.sort((a,b)=>(b.val||0)-(a.val||0));closed.sort((a,b)=>(b.at||0)-(a.at||0));
  const oldest=cl.reduce((m,r)=>r.t1&&r.t1<m?r.t1:m,now),A={closed:cl,wins:wins,med:null};
@@ -21265,7 +21265,7 @@ function actBadge(x){
   return`<i class="q2-bd ${x.side==='buy'?'b':'s'}">${x.lev?x.lev+'x ':''}${x.side==='buy'?'Buy':'Sell'}</i>`}
  return`<i class="q2-bd ${x.side==='buy'?'b':'s'}">${x.side==='buy'?'Buy':'Sell'}</i>`}
 function actIcon(x){if(x.kind==='predict'&&x.icon)return`<img src="${e(x.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'q2-ic q2p',textContent:'%'}))">`;
- if(x.kind==='predict')return'<span class="q2-ic q2p">%</span>';const s=String(x.sym||'?');return`<span class="q2-ic${x.kind==='stock'?' q2sq':''}" style="background:hsl(${hue(s)},70%,62%)">${e(s[0]||'?')}</span>`}
+ if(x.kind==='predict')return'<span class="q2-ic q2p">%</span>';const s=String(x.sym||'?');return`<span class="q2-ic${x.kind==='stock'?' q2sq':''}" style="background:hsl(${hue(s)},70%,62%)">${x.kind!=='stock'&&window.satPerpLogo?window.satPerpLogo(s):e(s[0]||'?')}</span>`}
 function actL2(x){const what=x.kind==='predict'?e(String(x.title||'').slice(0,80)):e(x.sym);const at=x.kind==='predict'?Math.round(x.px*100)+'¢':fpx(x.px);
  return`<span class="q2-ti">${actIcon(x)}</span><b class="${x.kind==='predict'?'q2-tt':''}">${what}</b><span class="q2-am">${kU(x.usd)} at ${at}</span>`}
 const PL=(w,h)=>w&&SATURN_WALLET_ADDR.test(String(w))?'<a class="q2-pl" data-prof="1" href="#/u/'+encodeURIComponent(w)+'" aria-label="Open profile">'+h+'</a>':h;
@@ -21527,9 +21527,9 @@ function pfChart(cv){if(!cv||cv.length<3)return'';const W=340,H=120,mn=Math.min(
 function pfBody(x,r,tab,flt){
  const hl=r.venue==='hyperliquid',st=r.stats,M=v=>v==null?'—':sUp(v),open=(r.positions||[]).filter(p=>flt==='all'||(flt==='stocks'?p.stock:!p.stock)),cls=st&&st.recent?st.recent.filter(c=>hl?(flt==='all'||(flt==='stocks'?c.stock:!c.stock)):true):[];
  const bal=r.balance==null?'<span class="q2-pfn">unavailable</span>':kU(r.balance);
- const rowO=p=>hl?`<div class="q2-pfr"><span class="q2-ic${p.stock?' q2sq':''}" style="background:hsl(${hue(p.sym)},70%,62%)">${e((p.sym[0]||'?'))}</span><div><b>${e(p.sym)}</b><small>${p.side}${p.lev?' '+p.lev+'x':''} · entry ${fpx(p.entryPx)}</small></div><div class="q2-pfv"><b class="${p.pnl==null?'':p.pnl>=0?'g':'r'}">${p.pnl==null?'—':sUp(p.pnl)}</b><small>${p.value!=null?kU(p.value):kU(p.cost)}</small></div></div>`
+ const rowO=p=>hl?`<div class="q2-pfr"><span class="q2-ic${p.stock?' q2sq':''}" style="background:hsl(${hue(p.sym)},70%,62%)">${p.stock?e((p.sym[0]||'?')):(window.satPerpLogo?window.satPerpLogo(p.sym):e((p.sym[0]||'?')))}</span><div><b>${e(p.sym)}</b><small>${p.side}${p.lev?' '+p.lev+'x':''} · entry ${fpx(p.entryPx)}</small></div><div class="q2-pfv"><b class="${p.pnl==null?'':p.pnl>=0?'g':'r'}">${p.pnl==null?'—':sUp(p.pnl)}</b><small>${p.value!=null?kU(p.value):kU(p.cost)}</small></div></div>`
   :`<div class="q2-pfr"><span class="q2-ic q2p">%</span><div><b class="q2-pft">${e(p.title)}</b><small>${e(p.outcome)} · avg ${Math.round((p.avg||0)*100)}¢ → ${Math.round((p.cur||0)*100)}¢</small></div><div class="q2-pfv"><b class="${p.pnl==null?'':p.pnl>=0?'g':'r'}">${p.pnl==null?'—':sUp(p.pnl)}</b><small>${p.value!=null?kU(p.value):''}</small></div></div>`;
- const rowC=c=>hl?`<div class="q2-pfr"><span class="q2-ic${c.stock?' q2sq':''}" style="background:hsl(${hue(c.sym)},70%,62%)">${e((c.sym[0]||'?'))}</span><div><b>${e(c.sym)}</b><small>closed · ${pfAgo(c.at)}</small></div><div class="q2-pfv"><b class="${c.usd>=0?'g':'r'}">${sUp(c.usd)}</b></div></div>`
+ const rowC=c=>hl?`<div class="q2-pfr"><span class="q2-ic${c.stock?' q2sq':''}" style="background:hsl(${hue(c.sym)},70%,62%)">${c.stock?e((c.sym[0]||'?')):(window.satPerpLogo?window.satPerpLogo(c.sym):e((c.sym[0]||'?')))}</span><div><b>${e(c.sym)}</b><small>closed · ${pfAgo(c.at)}</small></div><div class="q2-pfv"><b class="${c.usd>=0?'g':'r'}">${sUp(c.usd)}</b></div></div>`
   :`<div class="q2-pfr"><span class="q2-ic q2p">%</span><div><b class="q2-pft">${e(c.title)}</b><small>${e(c.outcome)} · avg ${Math.round((c.avg||0)*100)}¢</small></div><div class="q2-pfv"><b class="${c.pnl>=0?'g':'r'}">${sUp(c.pnl)}</b></div></div>`;
  const list=tab==='open'?open.map(rowO).join(''):cls.map(hl?rowC:rowC).join('');
  return`<div class="q2-pfbal"><div><small>${hl?'Hyperliquid account value':'Polymarket portfolio · Polygon'}</small><div class="q2-pfbv">${bal}</div></div><div class="q2-pfop"><small>Open P&amp;L</small><b class="${r.openPnl==null?'':r.openPnl>=0?'g':'r'}">${r.openPnl==null?'—':sUp(r.openPnl)}</b></div></div>
@@ -24360,4 +24360,38 @@ html body .wl-home .wl-sub{margin:10px 0 16px;color:#8d857a;font-size:14.5px;lin
 html body #toast{border:0!important;border-left:0!important;outline:0!important;background:#f3ecdf!important;color:#15110d!important;backdrop-filter:none!important;border-radius:999px!important;padding:13px 22px!important;font:600 15px/1.2 Inter,-apple-system,system-ui,sans-serif!important;letter-spacing:0!important;box-shadow:0 10px 30px rgba(0,0,0,.45)!important;width:max-content;max-width:min(88vw,420px)!important;transform:translate(-50%,14px) scale(.96)!important;transition:opacity .22s ease,transform .22s ease!important}
 html body #toast.show{transform:translate(-50%,0) scale(1)!important}
 </style>
+<style id="saturn-r302-css">
+/* r302 Filters sheet: compact, white bold text, rich gold Show button */
+html body .fs-p{max-height:72dvh;border-top:0;box-shadow:0 -10px 40px rgba(0,0,0,.5);background:#141210;border-radius:26px 26px 0 0}
+html body .fs-h{padding:16px 18px 2px}
+html body .fs-h h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+html body .fs-rs{color:#fff;font:600 14px Inter,system-ui,sans-serif;padding:6px 0}
+html body .fs-b{padding:0 18px 8px}
+html body .fs-b h4{margin:14px 0 8px;font-size:10.5px;letter-spacing:.14em;color:#7d766b}
+html body .fs-cs{gap:7px}
+html body .fs-c{height:34px;padding:0 13px;border-radius:999px;background:#171512;color:#fff;font:700 13.5px Inter,system-ui,sans-serif;gap:7px}
+html body .fs-c.on{background:#1f1c27;color:#fff}
+html body .fs-c .mn-all,html body .fs-c .mn-li,html body .fs-c img,html body .fs-c svg{width:18px!important;height:18px!important}
+html body .fs-d{width:14px;height:14px}
+html body .fs-in{height:40px;border-radius:12px;padding:0 13px;font:600 13.5px Inter,system-ui,sans-serif}
+html body .fs-in input{font:700 14px Inter,system-ui,sans-serif;color:#fff}
+html body .fs-row{margin-top:12px;padding:10px 0}
+html body .fs-row b{font-size:14.5px}
+html body .fs-row small{font-size:12px;margin-top:2px}
+html body .fs-bar{gap:8px;padding:10px 18px calc(env(safe-area-inset-bottom) + 14px)}
+html body .fs-a{height:46px;padding:0 20px;border-radius:14px;background:#1f1c27;color:#fff;font:700 14.5px Inter,system-ui,sans-serif}
+html body .q2-ic{overflow:hidden}html body .q2-ic:has(>img){background:#1a1714!important}
+html body .fs-go{height:46px;border-radius:14px;background:#e8b85a;color:#1a1308;font:700 15px Inter,system-ui,sans-serif}
+</style>
+<script id="saturn-r302-js">
+/* r302 Perp coin logos (Hyperliquid's own coin icons), letter badge if a logo is missing */
+(function(){'use strict';
+window.satPerpLogo=function(sym,urlOnly){sym=String(sym==null?'':sym);
+ if(!/^[A-Za-z0-9]{1,12}$/.test(sym)||/^@/.test(sym))return urlOnly?null:sym[0]||'?';
+ const u='https://app.hyperliquid.xyz/coins/'+encodeURIComponent(sym)+'.svg';
+ if(urlOnly)return u;
+ const l=(sym[0]||'?').replace(/[<>&"']/g,'');
+ return '<img src="'+u+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="this.replaceWith(document.createTextNode(\''+l+'\'))">'};
+})();
+</script>
 </body></html>
