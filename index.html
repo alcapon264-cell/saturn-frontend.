@@ -19545,7 +19545,7 @@ window.tk2Morph=function(el,ne){try{
  return true}catch(x){return false}};
 let LASTSCR=0;addEventListener('scroll',()=>{LASTSCR=performance.now()},{passive:true,capture:true});
 function animRows(g,before,same){const rows=[...g.querySelectorAll('.dcx.tk2')];
- if(!same){rows.forEach(r=>{delete r.dataset.tk2Mc0;delete r.dataset.tk2Tag});return}
+ if(!same||Date.now()-(window.__tk2Fg||0)<2500){rows.forEach(r=>{delete r.dataset.tk2Mc0;delete r.dataset.tk2Tag});return}
  const rm=RM();let idx=0;
  for(const r of rows){const i=idx++,go=r.dataset.go,on=vis(r);
   const m0=r.dataset.tk2Mc0;delete r.dataset.tk2Mc0;
@@ -24437,6 +24437,47 @@ window.satPerpLogo=function(sym,urlOnly){sym=String(sym==null?'':sym);
  if(urlOnly)return u;
  const l=(sym[0]||'?').replace(/[<>&"']/g,'');
  return '<img src="'+u+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="this.replaceWith(document.createTextNode(\''+l+'\'))">'};
+})();
+</script>
+<script id="saturn-r312-js">
+/* r312 STABLE FEED. Root cause of the remaining flicker: the Discover order is recomputed from live numbers (server Hot list / listTokens) on EVERY renderList, and renderList runs on every 3 s feed poll, every 8 s refresh (twice), and on every foreground return, so adjacent tokens swapped whenever their metrics crossed.
+   Fix (display layer only; sockets, polling, providers untouched):
+   1. The INF.view result (what evRender/renderList paint) goes through stable(): the order the user already sees is kept; a token moves only when its new rank beats its neighbour by HYST places, and pure re-ordering is applied at most every MINGAP ms. New tokens are inserted at their ranked place at once; removed ones drop out. Fresh data still reaches every visible row.
+   2. renderList calls are coalesced (at most one render per 250 ms, trailing call keeps the latest data), so 20 quick updates paint once.
+   3. After the app returns to the foreground the numbers catch up silently (no mass tint / glide). */
+(function(){'use strict';
+if(window.__r312)return;window.__r312=1;
+const HYST=2,MINGAP=15000,STABT=['hot','gainers','losers'];
+const STAB=new Map();let lastKey='';
+const idOf=t=>{try{return window.MCH&&MCH.isEvm&&MCH.isEvm(t)?MCH.path(t):t.id}catch(e){return t.id}};
+const ctxKey=ct=>ct+'|'+((window.MCH&&MCH.net)||'')+'|'+((typeof S!=='undefined'&&S.q)||'');
+function stable(out,ct){try{
+ if(!Array.isArray(out)||out.length<2||!STABT.includes(ct))return out;
+ const key=ctxKey(ct);if(key!==lastKey){STAB.clear();lastKey=key}
+ const now=Date.now(),m=new Map(),rank=new Map();out.forEach((t,i)=>{const id=idOf(t);if(!m.has(id)){m.set(id,t);rank.set(id,i)}});
+ const prev=STAB.get(key);if(!prev){STAB.set(key,{ids:[...m.keys()],ts:now});return out}
+ const cur=prev.ids.filter(id=>m.has(id)),have=new Set(cur);let added=0;
+ [...m.keys()].forEach(id=>{if(!have.has(id)){cur.splice(Math.min(rank.get(id),cur.length),0,id);have.add(id);added++}});
+ const comp=added>0||cur.length!==prev.ids.length;let ts=prev.ts,moved=false;
+ if(comp||now-prev.ts>=MINGAP){
+  for(let pass=0;pass<8;pass++){let ch=false;
+   for(let i=0;i<cur.length-1;i++){const a=cur[i],b=cur[i+1];if(rank.get(b)+HYST<rank.get(a)){cur[i]=b;cur[i+1]=a;ch=true;moved=true}}
+   if(!ch)break}
+  if(moved||comp)ts=now}
+ STAB.set(key,{ids:cur,ts});
+ return cur.map(id=>m.get(id))}catch(e){return out}}
+window.__satStable=stable;
+const IV=window.INF&&INF.view;if(typeof IV==='function')INF.view=function(l,ct){const r=IV.apply(this,arguments);return r?stable(r,ct):r};
+/* coalesce renders */
+const RLo=window.renderList;
+if(typeof RLo==='function'){let last=0,tmr=0;
+ window.renderList=function(){const now=performance.now();
+  if(!tmr&&now-last>=250){last=now;return RLo.apply(this,arguments)}
+  if(!tmr)tmr=setTimeout(()=>{tmr=0;last=performance.now();try{RLo()}catch(e){}},Math.max(20,250-(now-last)))};
+ window.__satRL=RLo}
+/* foreground marker */
+const fg=()=>{if(!document.hidden)window.__tk2Fg=Date.now()};
+document.addEventListener('visibilitychange',fg);addEventListener('pageshow',fg);
 })();
 </script>
 </body></html>
