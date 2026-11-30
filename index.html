@@ -5066,9 +5066,11 @@ const IrysService={
   this._tk={t:t.j.ticket,exp:Number(t.j.exp)||Date.now()+9*60000,w};return{'x-saturn-upload-ticket':t.j.ticket}},
  async _upload(dataUrl,kind,_retry){
   if(!IRYS_UPLOAD_ENDPOINT)throw new CreateErr('irys_lib','Irys upload isn\u2019t configured yet \u2014 the upload backend hasn\u2019t been set up (IRYS_UPLOAD_ENDPOINT is empty). Nothing was uploaded, and no token was created.');
-  let res;const ac=typeof AbortController!=='undefined'?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),60000):null;
-  try{const ah=await this._authHdr(!!_retry);res=await fetch(IRYS_UPLOAD_ENDPOINT,{method:'POST',headers:{'content-type':'application/json',...ah},body:JSON.stringify({dataUrl,kind}),signal:ac?ac.signal:undefined})}
-  catch(e){if(tm)clearTimeout(tm);if(e instanceof CreateErr)throw e;console.warn('[Saturn] upload backend request failed ('+kind+'):',e&&e.name,e&&e.message,'| page origin:',typeof location!=='undefined'?location.origin:'?');
+  let res,usedAuth=false;const ac=typeof AbortController!=='undefined'?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),60000):null;
+  try{const ah=_retry==='compat'?{}:await this._authHdr(!!_retry);usedAuth=!!(ah.authorization||ah['x-saturn-upload-ticket']);res=await fetch(IRYS_UPLOAD_ENDPOINT,{method:'POST',headers:{'content-type':'application/json',...ah},body:JSON.stringify({dataUrl,kind}),signal:ac?ac.signal:undefined})}
+  catch(e){if(tm)clearTimeout(tm);if(e instanceof CreateErr)throw e;
+   /* staged rollout only (remove when the upload service is set to enforce): an older upload service that predates login headers fails the browser's CORS preflight, so retry once exactly as before */
+   if(usedAuth&&_retry!=='compat'&&e&&e.name!=='AbortError')return this._upload(dataUrl,kind,'compat');console.warn('[Saturn] upload backend request failed ('+kind+'):',e&&e.name,e&&e.message,'| page origin:',typeof location!=='undefined'?location.origin:'?');
    if(e&&e.name==='AbortError')throw new CreateErr('irys','The Irys upload backend did not answer within 60 seconds. Nothing was created.');
    // Diagnostic only: an opaque no-cors request resolves if the server is reachable at all (even when CORS would block the real reply) and rejects only on DNS/offline/connection failure.
    let reach='unknown';try{const ac2=new AbortController(),t2=setTimeout(()=>ac2.abort(),8000);try{await fetch(IRYS_UPLOAD_ENDPOINT,{method:'GET',mode:'no-cors',signal:ac2.signal});reach='yes'}finally{clearTimeout(t2)}}catch(x){reach='no'}
