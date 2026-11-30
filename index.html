@@ -9803,7 +9803,7 @@ function rewards(){
   ok:ico('<path d="M5 12.5l4.2 4.2L19 7"/>'),lock:ico('<rect x="5.5" y="10.5" width="13" height="9" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>')};
  // ===== Rewards detail screens — screenshot-matched layout (r43). Presentation only: every value is the same ledger / on-chain / device value computed above. =====
  const amtH=v=>{const n=String(v).length;return '<div class="rx-amt '+(n<=2?'a1':n<=4?'a2':n<=6?'a3':'a4')+'"><b>'+v+'</b><small>SOL</small></div>'};
- const payTxt=(amt,pump)=>pend?'Payout confirming on Solana…':!payOn?(pump?'Pump.fun fees are claimed on-chain from your wallet':'Payouts are off for now'):amt<min&&amt>0n?'Minimum claim '+fSol(min)+' SOL':'Payouts are on';
+ const payTxt=(amt,pump)=>pend?'Payout confirming on Solana…':!payOn?(pump?'Saturn fees are claimed on-chain from your wallet':'Payouts are off for now'):amt<min&&amt>0n?'Minimum claim '+fSol(min)+' SOL':'Payouts are on';
  const stlD=d?'':'<p class="rx-pst" role="status">'+esc(stMsg[RW.st]||'')+' '+act+'</p>';
  // ---------- Trading cashback ----------
  const cbBtn=(()=>{const off=t=>'<button type="button" class="rx-cta" disabled>'+t+'</button>';
@@ -9832,7 +9832,7 @@ function rewards(){
   :'<span class="rx-rv">'+(({preparing:'In progress',signing:'In progress',pending:'In progress',review:'Available',success:'Claimed',unverified:'Confirmed',mismatch:'Confirmed',disabled:'Unavailable',error:'Couldn’t check'})[CL.st]||'')+'</span>';
  const crHist=w&&crQuiet?clHistGet(w).slice(0,4):[];
  const creator='<div class="rx rx-det"><section class="rx-hero rx-c"><div class="rx-k">Ready to claim</div>'+amtH(heroV)+crBtn+msgH+(d?'<p class="rx-pst" role="status">'+esc(crPay)+'</p>':stlD)+'</section>'
-  +'<div class="rx-lrs"><a class="rx-lr" href="#/create"><span class="rx-lt">Launch a token</span><span class="rx-ls">Start<i aria-hidden="true">›</i></span></a><div class="rx-lr rx-mu"><span class="rx-lt">Pump.fun fees</span>'+pumpV+'</div></div>'
+  +'<div class="rx-lrs"><a class="rx-lr" href="#/create"><span class="rx-lt">Launch a token</span><span class="rx-ls">Start<i aria-hidden="true">›</i></span></a><div class="rx-lr rx-mu"><span class="rx-lt">Saturn fees</span>'+pumpV+'</div></div>'
   +(tkRows?lbl('Your tokens')+'<div class="rx-tks">'+tkRows+'</div>':'')
   +(crHist.length?'<div class="clhist rx-hist"><b>Recent claims</b>'+crHist.map(x=>'<div><span>'+esc(new Date(x.at).toLocaleDateString())+'</span><span>'+fmtSol(BigInt(x.net))+' SOL net · <a class="lk2" href="https://solscan.io/tx/'+esc(x.sig)+'" target="_blank" rel="noopener noreferrer">'+esc(short(x.sig))+'</a></span></div>').join('')+'</div>':'')
   +(crQuiet?'':'<section class="rx-pump clc sr-cf" id="claimcard">'+ClaimInner()+'</section>')+'</div>';
@@ -13797,7 +13797,7 @@ a.rx-mr:active,.rx-mr:has(.rx-ml:active){background:rgba(255,255,255,.03)}
 .rx-lvl i{font-style:normal;margin:0 6px}
 @media(max-width:340px){.rx-hub .rx-cta{height:52px}.rx-mr{min-height:60px}.rx-mv,.rx-mg{font-size:15px}.rx-mt{font-size:18px}}
 /* ===== Rewards detail screens (r43) — Referrals / Achievements / Creator rewards / Trading cashback. Matches the supplied reference screenshots. Scoped to .rx-det / detail .rh-wrap.rx; the hub (.rx-hubw) and every other page are untouched. ===== */
-html body .rh-wrap.rx:not(.rx-hubw){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+html body .rh-wrap.rx:not(.rx-hubw){padding-bottom:24px}
 html body .rh-wrap.rx:not(.rx-hubw) .rh-hd{position:relative;justify-content:center;min-height:56px;padding:clamp(10px,3.5vw,18px) 0 0}
 html body .rh-wrap.rx:not(.rx-hubw) .rh-hd h1{flex:none;text-align:center;font-size:clamp(30px,8.8vw,36px);max-width:calc(100% - 88px)}
 html body .rh-wrap.rx:not(.rx-hubw) .rh-back{position:absolute;left:0;top:clamp(8px,3vw,16px);width:44px;height:44px;margin:0}
