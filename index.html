@@ -7479,6 +7479,11 @@ function TokenPage(t){S.cur=t;
  </div>`}
 const TokSkel='<div class="tp"><div class="box sk top" style="height:280px"></div><div class="box sk trade" style="height:440px"></div><div class="box sk posp" style="height:200px"></div><div class="box sk chart" style="height:400px"></div></div>';
 function TokenDebugScan(){if(!/[?&]debug=1(?:&|$)/.test(location.search)||!location.hash.startsWith('#/token/'))return;const old=$('#saturn-debug-panel');if(old)old.remove();document.querySelectorAll('.saturn-debug-outline').forEach(e=>e.classList.remove('saturn-debug-outline'));const root=$('#app');if(!root)return;const teal=/37,\s*212,\s*196|45,\s*227,\s*162|20,\s*184,\s*214|34,\s*224,\s*192|#25d4c4|#2de3a2|#14b8d6|#22e0c0/i;const chain=e=>{const a=[];let n=e;for(let i=0;n&&i<3;i++,n=n.parentElement)a.push(n.tagName.toLowerCase()+(n.id?'#'+n.id:'')+(n.className&&typeof n.className==='string'?'.'+n.className.trim().split(/\s+/).slice(0,2).join('.'):''));return a.join(' < ')||'—'};const rows=[];const all=[...root.querySelectorAll('*')];for(const e of all){const r=e.getBoundingClientRect(),cs=getComputedStyle(e),bg=cs.backgroundColor||'',bi=cs.backgroundImage||'',bc=cs.borderColor||'',fill=cs.fill||'',br=cs.borderRadius||'';const radius=parseFloat(br)||0;const suspect=teal.test(bg)||teal.test(bi)||teal.test(bc)||teal.test(fill)||/gradient/i.test(bi)||radius>=50;if(!suspect||r.width<=0||r.height<=0)continue;rows.push({e,area:r.width*r.height,w:r.width,h:r.height,x:r.left,y:r.top,bg,bi,bc,fill,br})}rows.sort((a,b)=>b.area-a.area);const top=rows.slice(0,15);top.forEach(x=>x.e.classList.add('saturn-debug-outline'));const svgs=[...root.querySelectorAll('svg')].map(e=>{const r=e.getBoundingClientRect();return `${e.tagName.toLowerCase()}${e.id?'#'+e.id:''}.${typeof e.className==='string'?e.className:''} ${Math.round(r.width)}x${Math.round(r.height)} @ ${Math.round(r.left)},${Math.round(r.top)}`});const report=['Saturn debug ?debug=1','Largest teal/green/radius suspects:',...top.map((x,i)=>`${i+1}. ${x.e.tagName.toLowerCase()} id=${x.e.id||'—'} class=${typeof x.e.className==='string'?x.e.className:'—'} parent=${chain(x.e)} size=${Math.round(x.w)}x${Math.round(x.h)} pos=${Math.round(x.x)},${Math.round(x.y)} bg=${x.bg} image=${x.bi} border=${x.bc} fill=${x.fill} radius=${x.br}`),'','All SVGs:',...svgs];const panel=document.createElement('div');panel.id='saturn-debug-panel';panel.innerHTML=`<h3>Saturn token debug · largest visual suspects</h3><button type="button" id="saturn-debug-copy">Copy report</button><pre style="white-space:pre-wrap;margin:7px 0 0">${esc(report.join('\n'))}</pre>`;document.body.appendChild(panel);$('#saturn-debug-copy')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(report.join('\n'));toast('Debug report copied')}catch(e){toast('Copy failed — select the report manually')}});return report.join('\n')}
+async function profileOnly(id){try{const c=new AbortController(),to=setTimeout(()=>c.abort(),9000);
+ try{const res=await fetch('https://saturn-perps-staging.onrender.com/v1/tok/meta?m='+encodeURIComponent(id),{headers:{accept:'application/json'},referrerPolicy:'no-referrer',signal:c.signal});
+  const j=res.ok?await res.json():null,m=j&&j.meta&&j.meta[id];if(!m||!(m.name||m.symbol||m.image))return null;
+  return{id,ca:id,name:m.name||short(id),tick:m.symbol||'?',img:/^https:\/\//.test(m.image||'')?m.image:null,price:null,mc:null,fdv:false,chg:null,pcg:{},liq:null,vol:null,vols:{},txns:{},born:null,dex:'',pair:'',desc:m.description||'',web:[],soc:[],profileOnly:true}}
+ finally{clearTimeout(to)}}catch(e){return null}}
 async function loadToken(id,force){const r=S.nav,a=$('#app');
  const paint=t=>{if(r!==S.nav||!t)return false;
   S.side='buy';S.sub='act';S.tradeSt='idle';S.tradeSig=null;S.tradeErr=null;S.bal=null;a.innerHTML=TokenPage(t);warmTradeLibs();scheduleTradesWatchdog(t);setTimeout(()=>TokenDebugScan(),80);
@@ -7496,7 +7501,13 @@ async function loadToken(id,force){const r=S.nav,a=$('#app');
    void loadSol(force);
    const l=await fetchTokens([id],force);
    if(r!==S.nav)return;
-   if(!l.length){PumpStream.stop();a.innerHTML=Empty('search','No trading pair found','This address has no Solana trading pair yet. If you just launched it, it appears here once a pool exists.','<a class="btn pri" href="#/trade">Browse tokens</a>');return}
+   if(!l.length){
+    /* No DEX pair yet (fresh Pump.fun coin, delayed market data, or a token no pair lists): the token still has a profile. Saturn's own metadata lookup (/v1/tok/meta:
+       Pump.fun, Metaplex / Token-2022 on-chain data, Jupiter, DexScreener, all matched on this exact mint) gives the verified name, symbol, picture and description.
+       Only fields a provider returned are shown; market numbers stay empty until a pair exists, and refreshTokenMarket fills them in then. */
+    const pm=await profileOnly(id);if(r!==S.nav)return;
+    if(pm){paint(pm);void refreshTokenMarket(id,r);return}
+    PumpStream.stop();a.innerHTML=Empty('search','No trading pair found','This address has no Solana trading pair yet. If you just launched it, it appears here once a pool exists.','<a class="btn pri" href="#/trade">Browse tokens</a>');return}
    paint(l[0]);
    void refreshTokenMarket(id,r);
   }
