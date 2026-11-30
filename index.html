@@ -6583,7 +6583,7 @@ function uiAction(a,el,e){
   case 'parange':PA.range=el.dataset.v;pfPaint();return true;
   case 'posretry':if(S.cur)loadBalance(S.cur,true);return true;
   case 'keyopen':case 'keyimport':case 'keyimportgo':case 'keyclose':case 'keygo':case 'keytoggle':case 'keycopy':return keyAction(a);
-  case 'wdnet':case 'wdpick':case 'wdrcp':case 'wdnew':case 'wdasset':case 'wdtok':case 'wxcheck':case 'wdeposit':case 'wwithdraw':case 'wxclose':case 'wxrefresh':case 'wxmax':case 'wdpct':case 'wxreview':case 'wxback':case 'wxsend':case 'exportkey':case 'wxexportgo':return wxAction(a,el);
+  case 'wdnet':case 'wdpick':case 'wdrcp':case 'wdnew':case 'wdasset':case 'wdtok':case 'wxcheck':case 'wdeposit':case 'wwithdraw':case 'wxclose':case 'wxrefresh':case 'wxmax':case 'wdpct':case 'wdpaste':case 'wxreview':case 'wxback':case 'wxsend':case 'exportkey':case 'wxexportgo':return wxAction(a,el);
   case 'clcheck':case 'clreview':case 'clconfirm':case 'clcancel':return claimAction(a);
   case 'pfswitch':W.sw=true;W.open=true;W.err='';renderWM();return true;
   case 'qclear':{const q=$('#q');if(q){q.value='';q.dispatchEvent(new Event('input'));q.focus()}return true}
@@ -7127,21 +7127,13 @@ function wxRender(){const m=wxEl();if(!m)return;m.classList.remove('wxs');m.clas
    +'<div class="est"><span>Available</span><b id="wx-bal">'+esc(balTxt)+'</b></div><div class="est"><span>Network fee (estimate)</span><b>≈ 0.000005 SOL</b></div>'
    +'<div class="note" id="wx-err" role="alert" style="text-align:left;color:var(--r)">'+esc(w.err)+'</div>'
    +'<div class="btns"><button type="button" class="btn" data-act="wxclose">Cancel</button><button type="button" class="btn pri" data-act="wxreview">Review</button></div></div>';return}
-  if(w.step==='review'){const r=w.rv;wvReview(m,{amt:fmtL(r.lamports),sym:'SOL',rows:[['From',lab+' \u00b7 '+esc(short(a))],['To','<span class="wv-brk">'+esc(r.to)+'</span>'],['Network','Solana mainnet'],['Network fee',fmtL(r.fee)+' SOL'],['Total from your wallet',fmtL(r.lamports+r.fee)+' SOL','wv-tot']],
-   warn:'Transfers on Solana are final. Check the recipient address character by character \u2014 Saturn can\u2019t reverse or recover a wrong transfer. Your wallet will ask you to approve it.',err:w.err});return}
+  if(w.step==='review'){const r=w.rv,ax=Number(r.lamports)/1e9;wvReview(m,{amt:fmtL(r.lamports),sym:'SOL',usd:SOLUSD?'\u2248 $'+(ax*SOLUSD).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'',ic:'\u25ce',toS:r.to.slice(0,2)+'\u2026'+r.to.slice(-2),rows:[['From',lab+' \u00b7 '+esc(short(a))],['To','<span class="wv-brk wv-mono">'+esc(r.to)+'</span>'],['Network','Solana'],['Network fee','\u2248 '+fmtL(r.fee)+' SOL'],['You send',fmtL(r.lamports)+' SOL']],
+   warn:'Transfers are final. Saturn can\u2019t reverse or recover them \u2014 check the address. Your wallet will ask you to approve it.',err:w.err});return}
   if(w.step==='sending'){m.innerHTML='<div class="km-c"><h3>Withdrawing…</h3><p class="mu"><span class="spin" aria-hidden="true"></span> '+(w.sig?'Submitted. Waiting for the network to confirm it…':'Waiting for your wallet to approve the transaction…')+'</p>'+(w.sig?'<div class="note" style="text-align:left">'+wxSolscanLink(w.sig)+'</div>':'')+'</div>';return}
   if(w.step==='done'){const r=w.res,ok=r.k==='ok',pend=r.k==='unknown',cls=ok?'wxr-ok':pend?'wxr-pend':'wxr-bad';
    if(ok){ // confirmed on-chain (wxConfirm resolved) — the only path to the success screen
-    if(!w.okAt)w.okAt=Date.now();const d=new Date(w.okAt),when=d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' \u00b7 '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
-    const usd=SOLUSD?'\u2248 $'+(Number(w.rv.lamports)/1e9*SOLUSD).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
-    const row=(k,v,x)=>'<div class="wxs-r"><span>'+k+'</span><b'+(x?' class="'+x+'"':'')+'>'+v+'</b></div>';
-    m.classList.add('wxs');
-    m.innerHTML='<div class="wxs-c"><div class="wxs-glow" aria-hidden="true"></div><div class="wxs-ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="#0b0a09" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>'
-     +'<h3 class="wxs-h">Withdraw successful</h3><p class="wxs-p">Your SOL was sent to the destination wallet</p>'
-     +'<div class="wxs-amt">'+esc(fmtL(w.rv.lamports))+' <span>SOL</span></div>'+(usd?'<div class="wxs-usd">'+usd+'</div>':'')
-     +'<div class="wxs-card">'+row('Status','<i class="wxs-dot"></i>Confirmed','ok')+row('To',esc(short(w.rv.to)),'mono')+row('Network','Solana')+row('Network fee',esc(fmtL(w.rv.fee))+' SOL')+row('Time',esc(when))+'</div>'
-     +'<div class="wxs-act">'+(w.sig?'<a class="wxs-b ghost" href="'+SOLSCAN_TX(w.sig)+'" target="_blank" rel="noopener noreferrer">View on Solscan <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2h4"/></svg></a>':'')
-     +'<button type="button" class="wxs-b gold" data-act="wxclose">Done</button></div></div>';return}
+    if(!w.okAt)w.okAt=Date.now();
+    wvDone(m,{text:esc(fmtL(w.rv.lamports))+' SOL is on its way to '+esc(short(w.rv.to))+'. It is confirmed on Solana.',rows:[['Amount',esc(fmtL(w.rv.lamports))+' SOL'],['Network','Solana'],['Status','Confirmed','wv-okc']],link:w.sig?SOLSCAN_TX(w.sig):'',linkT:'View on Solscan'});return}
    const ic=ok?'<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':pend?'<span class="spin" aria-hidden="true" style="width:26px;height:26px;border-width:3px"></span>':'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
    m.innerHTML='<div class="km-c wxr"><div class="wxr-ic '+cls+'">'+ic+'</div><h3 class="wxr-h">'+(ok?'Withdrawal successful':pend?'Transaction pending…':r.k==='cancel'?'Withdrawal cancelled':'Withdrawal failed')+'</h3>'
    +'<p class="wxr-p">'+(ok?'Sent '+fmtL(w.rv.lamports)+' SOL to <code>'+esc(short(w.rv.to))+'</code>':esc(wxShortMsg(r,!!w.sig)))+'</p>'
@@ -7244,6 +7236,7 @@ function wxAction(a,el){
  if(a==='wxclose'){if(WX.mode==='withdraw'&&WX.wd.busy)return true;wxClose();return true}
  if(a==='wxrefresh'){wxLoadBal();return true}
  if(a==='wdpct'){wdPct(+(el&&el.dataset&&el.dataset.v));return true}
+ if(a==='wdpaste'){wdPaste();return true}
  if(a==='wxmax'){if(wdNet(WX.wd).evm){wdMaxEvm();return true}(async()=>{try{const b=await wxBal('confirmed');WX.bal=b;const m=b>5000n?b-5000n:0n,i=$('#wx-amt');if(i)i.value=m>0n?fmtL(m):'';const e=document.getElementById('wx-bal');if(e)e.textContent=fmtL(b)+' SOL'}catch(e){const er=document.getElementById('wx-err');if(er)er.textContent='Couldn\u2019t read your balance.'}})();return true}
  if(a==='wxreview'){wdContinue();return true}
  if(a==='wxcheck'){wxCheck();return true}
@@ -7274,29 +7267,31 @@ async function wdLoad(){const w=WX.wd,n=wdNet(w),seq=w.seq=(w.seq||0)+1,a0=WX.ad
  if(!cur())return;const g=wdEvmOk(n.k);if(!g.ok){put({e:g.t});return}
  try{const b=await X.nativeBal(n.k,X.Wallet.addr);put({t:fmtU(b,18)})}catch(e){put({e:'Couldn’t read your balance on '+n.n+'.'})}}
 function wdPaintAv(){const w=WX.wd,n=wdNet(w),a=w.av,el=document.getElementById('wdp-av');if(el&&n.evm&&w.asset==='token'){const t=w.tok;el.className=t&&!t.balKnown?'bad':'';el.textContent=t?(t.balKnown?fmtU(t.bal,t.dec)+' '+t.sym+' available':'Token balance unavailable'):'Load a token to see its balance';return}
- if(!el||!a||a.k!==n.k)return;el.textContent=a.e?a.e:a.t!=null?a.t+' available':'Loading balance…';el.className=a.e?'bad':''}
+ if(!el||!a||a.k!==n.k)return;
+ if(el.classList.contains('wv-av')&&a.t!=null&&!a.e){const x=parseFloat(String(a.t).replace(/,/g,'')),usd=!n.evm&&SOLUSD&&isFinite(x)?'<small>≈ $'+(x*SOLUSD).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</small>':'';el.innerHTML='<b>'+esc(String(a.t))+' '+esc(n.s)+'</b>'+usd;el.className='wv-av';return}
+ el.textContent=a.e?a.e:a.t!=null?a.t+' available':'Loading balance…';el.className=(el.classList.contains('wv-av')?'wv-av ':'')+(a.e?'bad':'')}
 function wdSync(){const w=WX.wd,g=id=>document.getElementById(id);if(g('wx-amt'))w.amt=g('wx-amt').value.trim();if(g('wx-to')&&!w.rcp)w.to=g('wx-to').value.trim();if(g('wdp-nm'))w.nm=g('wdp-nm').value;if(g('wdp-ta'))w.ta=g('wdp-ta').value.trim();if(g('wdp-sv'))w.sv=g('wdp-sv').checked}
 function wdForm(m,w){if(!w.net)w.net='sol';m.classList.add('wdp-on');const n=wdNet(w),L=wdNets(),fam=n.evm?'evm':'sol',R=wdRcps().filter(x=>x.fam===fam),showIn=!!w.newMode||!R.length;
  let pic='';try{const p=R18.prof();pic=p&&typeof p.avatar==='string'&&/^data:image\//.test(p.avatar)?p.avatar:''}catch(e){}
  const ph=n.evm?'0x… '+n.n+' address':'Solana address',sel=R.find(x=>x.id===w.rcp),isTok=!!n.evm&&w.asset==='token',asym=isTok&&w.tok?w.tok.sym:isTok?'TOKEN':n.s;
  const tinfo=!isTok?'':w.tokBusy?'Loading token…':w.tokErr?'<span class="bad">'+esc(w.tokErr)+'</span>':w.tok?esc(w.tok.sym)+(w.tok.name?' · '+esc(w.tok.name):'')+' · '+w.tok.dec+' decimals · <code>'+esc(short(w.tok.addr))+'</code>':'Paste the ERC-20 contract address on '+esc(n.n)+' and press Load.';
  const astHtml=n.evm?'<div class="wdp-as" role="group" aria-label="Asset"><button type="button" class="wdp-ab'+(isTok?'':' on')+'" data-act="wdasset" data-v="native">'+esc(n.s)+' (native)</button><button type="button" class="wdp-ab'+(isTok?' on':'')+'" data-act="wdasset" data-v="token">Token (ERC-20)</button></div>'+(isTok?'<div class="wdp-ta"><input class="wdp-in" id="wdp-ta" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Token contract (0x…)" aria-label="Token contract address" value="'+esc(w.ta||'')+'"><button type="button" class="wdp-ld" data-act="wdtok">Load</button></div><div class="wdp-ti" id="wdp-ti">'+tinfo+'</div>':''):'';
-const cn=x=>x.k==='sol'?'◎':(x.n[0]||'?'),coin=(x,z)=>'<span class="wv-coin" style="background:'+x.c+(z?';width:'+z+'px;height:'+z+'px':'')+'">'+esc(cn(x))+'</span>',nsub=x=>esc(x.s)+' · '+(x.evm?'EVM network':'Solana network');
+const cn=x=>x.k==='sol'?'◎':(x.n[0]||'?'),coin=(x,z,g)=>'<span class="wv-coin" style="background:'+(g&&x.k==='sol'?'linear-gradient(135deg,#9945ff,#14f195)':x.k==='sol'?'#14f195':x.c)+(z?';width:'+z+'px;height:'+z+'px':'')+'">'+esc(cn(x))+'</span>',SPD={sol:'~1 second',eth:'~15 seconds',base:'~2 seconds',arb:'~2 seconds',bsc:'~3 seconds',poly:'~2 seconds'},nsub=(x,card)=>card&&x.k==='sol'?'Fast · fee under $0.01':esc(x.s)+' · '+(SPD[x.k]||(x.evm?'EVM network':'Solana network'));
  let fromA=WX.addr;if(n.evm){try{fromA=window.SaturnEVM&&SaturnEVM.Wallet&&SaturnEVM.Wallet.addr||''}catch(e){fromA=''}}
  m.innerHTML='<div class="wdp wv"><div class="wv-h"><button type="button" class="wv-bk" data-act="wxclose" aria-label="Close withdrawal">‹</button><img class="wv-mk" src="saturn-mark.png" alt="" width="34" height="34"></div>'
  +'<h1 class="wv-t">Withdraw</h1><p class="wv-s">Send crypto from your Saturn wallet</p>'
- +'<div class="wdp-nw wv-nw"><div class="wv-lb">Network</div><button type="button" class="wdp-net wv-net" data-act="wdnet" aria-haspopup="listbox" aria-expanded="'+(!!w.menu)+'">'+coin(n)+'<span class="wv-nm"><b>'+esc(n.n)+'</b><em>'+nsub(n)+'</em></span><u>⌄</u></button>'
- +(w.menu?'<div class="wdp-scrim wv-scrim" data-act="wdpick" data-v="" aria-hidden="true"></div><div class="wdp-menu wv-menu" role="listbox" aria-label="Network"><i class="wv-grab" aria-hidden="true"></i><h3 class="wv-mt">Choose network</h3><p class="wv-ms">Funds are sent on the network you pick</p>'+L.map(x=>'<button type="button" role="option" aria-selected="'+(x.k===n.k)+'" class="'+(x.k===n.k?'on':'')+'" data-act="wdpick" data-v="'+esc(x.k)+'">'+coin(x)+'<span class="wv-nm"><b>'+esc(x.n)+'</b><em>'+nsub(x)+'</em></span><i class="wv-rg" aria-hidden="true"></i></button>').join('')+'<p class="wv-mn">Check the network matches the receiving address</p></div>':'')+'</div>'
- +'<div class="wv-card"><div class="wv-lb">From</div><div class="wv-fr">'+coin(n,36)+'<span class="wv-nm"><b>'+esc(wxLabel())+'</b><em>'+(fromA?esc(short(fromA)):'')+'</em></span><span class="wv-av" id="wdp-av">Loading balance…</span></div></div>'
+ +'<div class="wdp-nw wv-nw"><div class="wv-lb">Network</div><button type="button" class="wdp-net wv-net" data-act="wdnet" aria-haspopup="listbox" aria-expanded="'+(!!w.menu)+'">'+coin(n)+'<span class="wv-nm"><b>'+esc(n.n)+'</b><em>'+nsub(n,1)+'</em></span><u>⌄</u></button>'
+ +(w.menu?'<div class="wdp-scrim wv-scrim" data-act="wdpick" data-v="" aria-hidden="true"></div><div class="wdp-menu wv-menu" role="listbox" aria-label="Network"><i class="wv-grab" aria-hidden="true"></i><h3 class="wv-mt">Choose network</h3><p class="wv-ms">Funds are sent on the network you pick</p>'+L.map(x=>'<button type="button" role="option" aria-selected="'+(x.k===n.k)+'" class="'+(x.k===n.k?'on':'')+'" data-act="wdpick" data-v="'+esc(x.k)+'">'+coin(x)+'<span class="wv-nm"><b>'+esc(x.n)+'</b><em>'+nsub(x)+'</em></span><i class="wv-rg" aria-hidden="true"></i></button>').join('')+'<p class="wv-mn">Always check the network matches the receiving address</p></div>':'')+'</div>'
+ +'<div class="wv-card"><div class="wv-lb">From</div><div class="wv-fr">'+coin(n,36,1)+'<span class="wv-nm"><b>'+esc(wxLabel())+'</b><em>'+(fromA?esc(short(fromA)):'')+'</em></span><span class="wv-av" id="wdp-av">Loading balance…</span></div></div>'
  +astHtml
- +'<div class="wv-card"><div class="wv-lb">To</div><div class="wdp-rcs">'+R.map((r,i)=>'<button type="button" class="wdp-rc'+(w.rcp===r.id?' on':'')+'" data-act="wdrcp" data-v="'+esc(r.id)+'"><i style="background:'+WDP_PAL[i%5]+'">'+esc((r.name[0]||'?').toUpperCase())+'</i><span>'+esc(r.name)+'</span></button>').join('')
- +'<button type="button" class="wdp-rc wdp-newb'+(w.newMode?' on':'')+'" data-act="wdnew"><i>+</i><span>New</span></button></div>'
- +(showIn?'<div class="wdp-new"><input class="wdp-in" id="wx-to" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(ph)+'" aria-label="Recipient address" value="'+esc(w.to)+'"><input class="wdp-in" id="wdp-nm" maxlength="16" autocomplete="off" placeholder="Name (optional)" aria-label="Recipient name" value="'+esc(w.nm||'')+'"><label class="wdp-ck"><input type="checkbox" id="wdp-sv"'+(w.sv?' checked':'')+'> Save this recipient</label></div>'
-  :'<input type="hidden" id="wx-to" value="'+esc(w.to)+'"><div class="wdp-sel">'+(sel?esc(sel.name)+' · ':'')+'<code>'+esc(short(w.to))+'</code> · '+esc(n.n)+'</div>')+'</div>'
- +'<div class="wdp-amtw"><input class="wdp-amt" id="wx-amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount to withdraw" value="'+esc(w.amt)+'"><div class="wdp-sym">'+esc(asym)+'</div></div>'
+ +'<div class="wv-card wv-to'+((w.to||'').trim()?' has':'')+'"><div class="wv-lb">To</div>'+(R.length?'<div class="wdp-rcs">'+R.map((r,i)=>'<button type="button" class="wdp-rc'+(w.rcp===r.id?' on':'')+'" data-act="wdrcp" data-v="'+esc(r.id)+'"><i style="background:'+WDP_PAL[i%5]+'">'+esc((r.name[0]||'?').toUpperCase())+'</i><span>'+esc(r.name)+'</span></button>').join('')+'<button type="button" class="wdp-rc wdp-newb'+(w.newMode?' on':'')+'" data-act="wdnew"><i>+</i><span>New</span></button></div>':'')
+ +(showIn?'<div class="wv-adr"><input class="wv-ai" id="wx-to" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste wallet address" aria-label="Recipient address" value="'+esc(w.to)+'"><button type="button" class="wv-pill" data-act="wdpaste">Paste</button></div><div class="wv-x"><input class="wdp-in" id="wdp-nm" maxlength="16" autocomplete="off" placeholder="Name (optional)" aria-label="Recipient name" value="'+esc(w.nm||'')+'"><label class="wdp-ck"><input type="checkbox" id="wdp-sv"'+(w.sv?' checked':'')+'> Save this recipient</label></div>'
+  :'<input type="hidden" id="wx-to" value="'+esc(w.to)+'"><div class="wdp-sel">'+(sel?esc(sel.name)+' \u00b7 ':'')+'<code>'+esc(short(w.to))+'</code> \u00b7 '+esc(n.n)+'</div>')+'</div>'
+ +'<div class="wdp-amtw"><input class="wdp-amt" id="wx-amt" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Amount to withdraw" value="'+esc(w.amt)+'"><div class="wdp-sym" id="wv-usd" data-sym="'+esc(asym)+'">'+esc(asym)+'</div></div>'
  +'<div class="wv-ch"><button type="button" data-act="wdpct" data-v="25">25%</button><button type="button" data-act="wdpct" data-v="50">50%</button><button type="button" data-act="wdpct" data-v="75">75%</button><button type="button" class="wdp-max" data-act="wxmax">Max</button></div>'
  +'<div class="wv-fee"><span>Network fee</span><b>'+(n.evm?'Shown on the next step':'≈ 0.000005 SOL')+'</b></div><div class="wdp-err" id="wx-err" role="alert">'+esc(w.err)+'</div>'
- +'<div class="wdp-f"><button type="button" class="wdp-go" data-act="wxreview">Continue</button></div></div>';
+ +'<div class="wdp-f"><button type="button" class="wdp-go" data-act="wxreview">Enter an amount</button></div></div>';
+ try{wvLive()}catch(e){}
  if(!w.av||w.av.k!==n.k){w.av={k:n.k};setTimeout(wdLoad,0)}else wdPaintAv()}
 function wdAct(a,el){const w=WX.wd;if(w.busy||w.chk||w.step!=='form')return;wdSync();const t=el&&el.closest?el.closest('[data-v]'):null,v=t?t.dataset.v:'';
  if(a==='wdnet')w.menu=!w.menu;
@@ -7310,7 +7305,7 @@ async function wdContinue(){const w=WX.wd;if(w.busy||w.chk)return;wdSync();const
  w.chk=true;if(btn){btn.disabled=true;btn.textContent='Preparing…'}
  try{if(!n.evm)await wxReview();else await wdReviewEvm(n,setErr);
   if(w.step==='review'&&w.rv&&w.sv&&!w.rcp){const nm=(w.nm||'').trim().slice(0,16);if(nm)wdRcpSave({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:nm,addr:w.rv.to,fam:n.evm?'evm':'sol'})}}
- finally{w.chk=false;const b=document.querySelector('.wdp-go');if(b&&w.step==='form'){b.disabled=false;b.textContent='Continue'}}}
+ finally{w.chk=false;const b=document.querySelector('.wdp-go');if(b&&w.step==='form'){b.disabled=false;wvLive()}}}
 /* ERC-20 withdrawal (r108): the token is identified ONLY by the contract address the user pastes; decimals, symbol and balance are read from that contract
    (strict decimals, never defaulted). There is no token list for EVM wallets in Saturn, so nothing is guessed or pre-filled. */
 const wdPad=a=>String(a).toLowerCase().replace(/^0x/,'').padStart(64,'0');
@@ -7358,10 +7353,11 @@ async function wdReviewEvm(n,setErr){const w=WX.wd,X=window.SaturnEVM,g=wdEvmOk(
  if(X.Wallet.addr!==from||WX.mode!=='withdraw')return;
  w.rv={evm:true,net:n.k,nn:n.n,sym:n.s,id:n.id,to,wei:a.v,gas:f.gas,gp:f.gp,fee:f.fee,from,contract};w.step='review';w.err='';wxRender()}
 function wdEvmRender(m,w){const r=w.rv,X=window.SaturnEVM,TK=r.token,AD=TK?TK.dec:18,AS=TK?TK.sym:r.sym,row=(k,v)=>'<div class="est"><span>'+k+'</span><b>'+v+'</b></div>',txl=h=>'<a href="'+esc(X.txUrl(r.net,h))+'" target="_blank" rel="noopener noreferrer">View on explorer ↗</a>';
- if(w.step==='review'){wvReview(m,{amt:fmtU(r.wei,AD),sym:AS,rows:[['From',esc(wxLabel())+' \u00b7 '+esc(short(r.from))],['To','<span class="wv-brk">'+esc(r.to)+'</span>'],['Network',esc(r.nn)+' (chain '+r.id+')']].concat(TK?[['Token',esc(TK.sym)+(TK.name?' \u00b7 '+esc(TK.name):'')+'<br><code class="wv-brk">'+esc(TK.addr)+'</code>']]:[]).concat([['Network fee (estimate)','\u2248 '+esc(fmtU(r.fee,18))+' '+esc(r.sym)]]).concat(TK?[]:[['Total (estimate)','\u2248 '+esc(fmtU(r.wei+r.fee,18))+' '+esc(r.sym),'wv-tot']]),
-  warn:'This sends <b>'+esc(AS)+'</b>'+(TK?' (an ERC-20 token; the network fee is paid in <b>'+esc(r.sym)+'</b>)':'')+' on <b>'+esc(r.nn)+'</b> only. Transfers are final, and Saturn can\u2019t reverse or recover them. Check the address character by character, and make sure the destination supports '+esc(r.nn)+' \u2014 funds sent to an address that can\u2019t use this network can be lost permanently.'+(r.contract?' <b>This address is a smart contract.</b>':'')+' The final fee is set by your wallet when it sends.',err:w.err});return}
+ if(w.step==='review'){wvReview(m,{amt:fmtU(r.wei,AD),sym:AS,ic:(r.nn||'?')[0],toS:r.to.slice(0,2)+'\u2026'+r.to.slice(-2),rows:[['From',esc(wxLabel())+' \u00b7 '+esc(short(r.from))],['To','<span class="wv-brk wv-mono">'+esc(r.to)+'</span>'],['Network',esc(r.nn)]].concat(TK?[['Token',esc(TK.sym)+(TK.name?' \u00b7 '+esc(TK.name):'')+'<br><code class="wv-brk">'+esc(TK.addr)+'</code>']]:[]).concat([['Network fee','\u2248 '+esc(fmtU(r.fee,18))+' '+esc(r.sym)],['You send',esc(fmtU(r.wei,AD))+' '+esc(AS)]]),
+  warn:'Transfers are final. Saturn can\u2019t reverse or recover them \u2014 check the address. This sends <b>'+esc(AS)+'</b>'+(TK?' (an ERC-20 token; the fee is paid in <b>'+esc(r.sym)+'</b>)':'')+' on <b>'+esc(r.nn)+'</b> only, so the destination must support '+esc(r.nn)+'.'+(r.contract?' <b>This address is a smart contract.</b>':''),err:w.err});return}
  if(w.step==='sending'){m.innerHTML='<div class="km-c"><h3>Withdrawing…</h3><p class="mu"><span class="spin" aria-hidden="true"></span> '+(w.sig?'Submitted. Waiting for '+esc(r.nn)+' to confirm it…':'Waiting for your wallet to approve the transaction…')+'</p>'+(w.sig?'<div class="note" style="text-align:left">Transaction hash <code style="word-break:break-all">'+esc(w.sig)+'</code><br>'+txl(w.sig)+'</div>':'')+'</div>';return}
  const x=w.res||{k:'failed',t:''},ok=x.k==='ok',pend=x.k==='unknown';
+ if(ok){wvDone(m,{text:esc(fmtU(r.wei,AD))+' '+esc(AS)+' is on its way to '+esc(short(r.to))+' on '+esc(r.nn)+'. It is confirmed on-chain.',rows:[['Amount',esc(fmtU(r.wei,AD))+' '+esc(AS)],['Network',esc(r.nn)],['Status','Confirmed','wv-okc']],link:w.sig?esc(X.txUrl(r.net,w.sig)):'',linkT:'View on explorer'});return}
  m.innerHTML='<div class="km-c wxr"><div class="wxr-ic '+(ok?'wxr-ok':pend?'wxr-pend':'wxr-bad')+'">'+(ok?'✓':pend?'…':'✕')+'</div><h3 class="wxr-h">'+(ok?'Withdrawal successful':pend?'Transaction pending…':x.k==='cancel'?'Withdrawal cancelled':'Withdrawal failed')+'</h3>'
   +'<p class="wxr-p">'+(ok?'Sent '+esc(fmtU(r.wei,AD))+' '+esc(AS)+' to <code>'+esc(short(r.to))+'</code> on '+esc(r.nn):esc(x.t))+'</p>'
   +(w.sig?'<div class="note wxr-sig" style="word-break:break-all">Transaction hash <code>'+esc(w.sig)+'</code><br>'+txl(w.sig)+'</div>':'')
@@ -7385,12 +7381,28 @@ async function wxCheckEvm(){const w=WX.wd,r=w.rv,X=window.SaturnEVM;if(w.busy||!
 function wvReview(m,o){m.classList.add('wdp-on');
  m.innerHTML='<div class="wdp wv"><div class="wv-h"><button type="button" class="wv-bk" data-act="wxback" aria-label="Back">\u2039</button><img class="wv-mk" src="saturn-mark.png" alt="" width="34" height="34"></div>'
  +'<h1 class="wv-t">Review</h1><p class="wv-s">Check everything before you send</p>'
- +'<div class="wv-hero"><b>'+esc(o.amt)+'</b><small>'+esc(o.sym)+'</small></div>'
+ +'<div class="wv-hero"><b>'+esc(o.amt)+' '+esc(o.sym)+'</b>'+(o.usd?'<small>'+esc(o.usd)+'</small>':'')+'</div>'
+ +'<div class="wv-flow"><span class="wv-pt">'+esc(o.ic||'\u25ce')+'</span><i class="wv-ln"></i><span class="wv-pt">\u2192</span><i class="wv-ln wv-r"></i><span class="wv-pt wv-pq">'+esc(o.toS||'')+'</span></div>'
  +'<div class="wv-card wv-rows">'+o.rows.map(r=>'<div class="wv-dr"><span>'+r[0]+'</span><b'+(r[2]?' class="'+r[2]+'"':'')+'>'+r[1]+'</b></div>').join('')+'</div>'
  +'<div class="wv-warn"><span aria-hidden="true">\u26a0</span><span>'+o.warn+'</span></div>'
  +'<div class="wdp-err" role="alert">'+esc(o.err||'')+'</div>'
- +'<div class="wdp-f wv-btns"><button type="button" class="wdp-go" data-act="wxsend">Confirm &amp; send</button><button type="button" class="wv-ghost" data-act="wxback">Back</button></div></div>'}
+ +'<div class="wdp-f wv-btns"><button type="button" class="wdp-go" data-act="wxsend">Confirm withdrawal</button></div></div>'}
+/* New success layout (presentation only): planet + tick, summary card, explorer link and Done. Shown only after the transfer is confirmed. */
+function wvDone(m,o){m.classList.add('wdp-on');
+ m.innerHTML='<div class="wdp wv wv-ok"><div class="wv-okh"><div class="wv-ring"><img src="saturn-mark.png" alt="" width="110" height="110"><span class="wv-ck" aria-hidden="true">\u2713</span></div>'
+ +'<h1 class="wv-t">Withdrawal sent</h1><p class="wv-okp">'+o.text+'</p></div>'
+ +'<div class="wv-card wv-rows">'+o.rows.map(r=>'<div class="wv-dr"><span>'+r[0]+'</span><b'+(r[2]?' class="'+r[2]+'"':'')+'>'+r[1]+'</b></div>').join('')+'</div>'
+ +'<div class="wdp-f wv-btns">'+(o.link?'<a class="wv-ghost" href="'+o.link+'" target="_blank" rel="noopener noreferrer">'+esc(o.linkT)+'</a>':'')+'<button type="button" class="wdp-go" data-act="wxclose">Done</button></div></div>'}
 /* 25% / 50% / 75% of what is available (fills the amount box only; the review step still re-checks balance and fee) */
+async function wdPaste(){const i=document.getElementById('wx-to'),er=document.getElementById('wx-err');if(!i||i.type==='hidden')return;
+ try{const t=String(await navigator.clipboard.readText()||'').trim();if(t){i.value=t;WX.wd.to=t;WX.wd.err='';if(er)er.textContent='';i.dispatchEvent(new Event('input',{bubbles:true}))}else if(er)er.textContent='Your clipboard is empty.'}
+ catch(e){if(er)er.textContent='Couldn’t read the clipboard. Long-press the box and paste instead.'}}
+/* form helpers: live ≈ USD under the amount, the button label, and the recipient name / save options once an address is typed */
+function wvLive(){const w=WX.wd,n=wdNet(w),a=document.getElementById('wx-amt'),u=document.getElementById('wv-usd'),b=document.querySelector('.wdp-go'),t=document.getElementById('wx-to'),card=document.querySelector('.wv-to');
+ if(u){const x=a?parseFloat(a.value):NaN,sym=u.dataset.sym||'';u.textContent=sym+(!n.evm&&w.asset!=='token'&&SOLUSD?' · ≈ $'+((isFinite(x)&&x>0?x:0)*SOLUSD).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'')}
+ if(b&&!w.chk&&!w.busy){const has=!!(a&&a.value.trim());b.textContent=has?'Review withdrawal':'Enter an amount';b.classList.toggle('wv-dim',!has)}
+ if(card&&t)card.classList.toggle('has',!!(t.value||'').trim())}
+document.addEventListener('input',e=>{const t=e.target;if(t&&(t.id==='wx-amt'||t.id==='wx-to'))try{wvLive()}catch(x){}},true);
 async function wdPct(p){const w=WX.wd,n=wdNet(w),i=document.getElementById('wx-amt'),er=document.getElementById('wx-err');if(!i||!(p>0&&p<100))return;wdSync();let bal=null,dec=n.evm?18:9;
  if(n.evm&&w.asset==='token'){if(w.tok&&w.tok.balKnown){bal=w.tok.bal;dec=w.tok.dec}}
  else if(n.evm){const t=w.av&&w.av.k===n.k&&w.av.t;if(t!=null){const q=wdParse(String(t).replace(/,/g,''),18);if(q.v!=null)bal=q.v}}
@@ -16582,6 +16594,23 @@ html body .wdp.wv .wv-rows{padding:4px 16px}html body .wdp.wv .wv-dr{display:fle
 html body .wdp.wv .wv-brk{word-break:break-all}
 html body .wdp.wv .wv-warn{display:flex;gap:10px;background:#1a130a;border:1px solid #3a2a12;border-radius:16px;padding:12px 14px;font-size:13px;color:#d9b774;line-height:1.45;margin:0 0 6px}
 html body .wdp.wv .wv-btns{display:flex;flex-direction:column;gap:10px}html body .wdp.wv .wv-ghost{height:50px;border-radius:999px;border:1px solid #2a2112;background:none;color:#e8b95a;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
+
+html body .wdp.wv .wv-adr{display:flex;align-items:center;gap:10px;margin-top:2px}html body .wdp.wv .wv-ai{flex:1;min-width:0;background:none;border:0;outline:0;padding:6px 0;color:#cfc6b6;font:500 14px 'SF Mono',Menlo,'DejaVu Sans Mono',monospace;text-overflow:ellipsis}html body .wdp.wv .wv-ai::placeholder{color:#cfc6b6;opacity:.9}
+html body .wdp.wv .wv-pill{flex:none;padding:7px 13px;border-radius:999px;border:0;background:#1d170e;color:#e8b95a;font:700 12px Inter,system-ui,sans-serif;cursor:pointer}
+html body .wdp.wv .wv-x{display:none;margin-top:10px;gap:8px}html body .wdp.wv .wv-to.has .wv-x{display:grid}
+html body .wdp.wv .wv-to .wdp-rcs{margin-bottom:10px}
+html body .wdp.wv .wdp-go.wv-dim{opacity:.55}
+html body .wdp.wv .wv-flow{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 16px}html body .wdp.wv .wv-pt{flex:none;min-width:54px;height:54px;padding:0 6px;border-radius:50%;background:#15110c;border:1px solid #2a2112;display:grid;place-items:center;font:800 15px Inter,system-ui,sans-serif;color:#e8b95a;white-space:nowrap}html body .wdp.wv .wv-pq{font-size:13px}
+html body .wdp.wv .wv-ln{display:block;flex:1;max-width:70px;height:2px;background:linear-gradient(90deg,#e8b95a,rgba(232,185,90,.15))}html body .wdp.wv .wv-ln.wv-r{transform:scaleX(-1)}
+html body .wdp.wv .wv-mono{font:500 13px 'SF Mono',Menlo,'DejaVu Sans Mono',monospace;color:#cfc6b6}
+html body .wdp.wv .wv-hero{margin:6px 0 16px}
+html body .wdp.wv .wv-hero b{font-size:clamp(40px,12.5vw,54px);word-break:normal}html body .wdp.wv .wv-hero small{color:#8d857a;font:500 14px Inter,system-ui,sans-serif}
+html body .wdp.wv .wv-ok{padding-top:calc(env(safe-area-inset-top,0px) + 56px)}html body .wdp.wv .wv-okh{text-align:center;margin-bottom:26px}
+html body .wdp.wv .wv-ring{width:150px;height:150px;margin:0 auto 6px;border-radius:50%;background:radial-gradient(circle,rgba(232,185,90,.22),rgba(232,185,90,0) 70%);display:grid;place-items:center;position:relative}html body .wdp.wv .wv-ring img{width:110px;height:110px;object-fit:contain}
+html body .wdp.wv .wv-ck{position:absolute;right:20px;bottom:18px;width:38px;height:38px;border-radius:50%;background:#2fd58a;color:#04150c;display:grid;place-items:center;font:900 20px Inter,system-ui,sans-serif;border:3px solid #0a0807}
+html body .wdp.wv .wv-ok .wv-t{margin:20px 0 8px}html body .wdp.wv .wv-okp{margin:0;padding:0 18px;color:#8d857a;font-size:15px;line-height:1.45}
+html body .wdp.wv .wv-okc{color:#2fd58a!important}
+html body .wdp.wv a.wv-ghost{display:grid;place-items:center;text-decoration:none;height:56px}
 </style>
 
 <script id="saturn-r107-market">
