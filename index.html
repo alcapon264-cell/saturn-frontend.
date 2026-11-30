@@ -19706,7 +19706,10 @@ async function load(k){const f=F[k];if(f.busy||Date.now()-f.at<2500)return;f.bus
  catch(e){}finally{f.busy=false}}
 const LT=window.listTokens;
 window.listTokens=function(){const ct=tab(),q=(S.q||'').trim();
- if((ct==='new'||ct==='hot')&&!q&&solNet()){const f=F[ct];if(f.list&&f.list.length)return f.list.slice()}
+ if((ct==='new'||ct==='hot')&&!q&&solNet()){const f=F[ct];if(f.list&&f.list.length){const L=f.list.slice();
+  /* r301 Hot: the live stream only lists a token that has 8+ buyers in 5 min, so on a quiet minute (or just after the server restarts) it can hold 2-3. Top it up with the regular Hot ranking, live tokens stay first. */
+  if(ct==='hot'&&L.length<15){try{const have=new Set(L.map(t=>t.id));for(const t of LT.apply(this,arguments)){if(L.length>=40)break;if(t&&!have.has(t.id)){have.add(t.id);L.push(t)}}}catch(e){}}
+  return L}}
  return LT.apply(this,arguments)};
 /* keep the list moving: refresh the feed and redraw the list only while New or Hot is on screen */
 setInterval(async()=>{if(document.hidden)return;const ct=tab();if((ct!=='new'&&ct!=='hot')||!solNet())return;try{if(S.view!=='home')return}catch(e){return}
