@@ -15106,9 +15106,9 @@ SChart.draw=function(){
  else{tmin=pts[0].t;tmax=latest}
  if(!(tmax>tmin))tmax=tmin+stp;
  /* r306: smooth motion. The time window, the price scale and the live value glide to their new targets (about 0.1s) instead of snapping when a point or candle arrives */
- {const kz=(this.mint||'')+'|'+this.tf+'|'+this.mode+'|'+this.type,nw=performance.now(),pv=pts[pts.length-1].v;let E=this._ez;
-  if(!E||E.k!==kz||vw){E=this._ez={k:kz,t:nw,tmin,tmax,lo:null,hi:null,v:pv};ezA=1}
-  else{ezA=1-Math.exp(-Math.min(nw-E.t,34)/110);E.t=nw;const w0=tmax-tmin;E.tmin+=(tmin-E.tmin)*ezA;E.tmax+=(tmax-E.tmax)*ezA;E.v+=(pv-E.v)*ezA;if(Math.abs(tmax-E.tmax)>w0*.0015||Math.abs(pv-E.v)>Math.abs(pv)*.0004)ezBusy=true;tmin=E.tmin;tmax=E.tmax}}
+ {const kz=(this.mint||'')+'|'+this.tf+'|'+this.mode+'|'+this.type,nw=performance.now(),lt=pts[pts.length-1].t;let E=this._ez;
+  if(!E||E.k!==kz||vw){E=this._ez={k:kz,t:nw,tmin,tmax,lo:null,hi:null,tl:lt};ezA=1}
+  else{ezA=1-Math.exp(-Math.min(nw-E.t,34)/110);E.t=nw;const w0=tmax-tmin;E.tmin+=(tmin-E.tmin)*ezA;E.tmax+=(tmax-E.tmax)*ezA;E.tl+=(lt-E.tl)*ezA;if(Math.abs(tmax-E.tmax)>w0*.0015||Math.abs(lt-E.tl)>w0*.0015)ezBusy=true;tmin=E.tmin;tmax=E.tmax}}
  this.eff={t0:tmin,t1:tmax,latest,step:stp,full0:pts[0].t};
  const dc=(isC||blendC>0)?(C.style==='heikin'?heik(cands):cands):null;
  let lo=Infinity,hi=-Infinity;const inW=tt=>tt>=tmin-stp&&tt<=tmax+stp;
@@ -15124,7 +15124,7 @@ SChart.draw=function(){
   toY=logS?(v=>yp-(Math.log(Math.max(v,lo))-llo)/((lhi-llo)||1)*(yp-y0)):(v=>yp-(v-lo)/(hi-lo||1)*(yp-y0)),
   inv=y=>logS?Math.exp(llo+(yp-y)/(yp-y0)*(lhi-llo)):lo+(yp-y)/(yp-y0)*(hi-lo);
  this.geo={x0,x1,y0,y1:yp,tmin,tmax,lo,hi,toX,toY,m};this._pal=P;this._cdl=isC?dc:null; /* r111: read-only handles for the left activity column */
- const lastV=(this._ez&&this._ez.v!=null&&!vw)?this._ez.v:pts[pts.length-1].v,firstV=pts[0].v,Lx=toX(pts[pts.length-1].t),Ly=Math.min(yp,Math.max(y0,toY(lastV))),inV=Lx<=x1+6&&Lx>=x0;
+ const eT=(this._ez&&!vw)?Math.min(this._ez.tl,pts[pts.length-1].t):pts[pts.length-1].t,lastV=(()=>{let a=0,b=pts.length-1;while(a<b){const m2=(a+b+1)>>1;if(pts[m2].t<=eT)a=m2;else b=m2-1}const p0=pts[a],p1=pts[a+1];return p1&&p1.t>p0.t&&eT>p0.t?p0.v+(p1.v-p0.v)*(eT-p0.t)/(p1.t-p0.t):p0.v})(),firstV=pts[0].v,Lx=toX(eT),Ly=Math.min(yp,Math.max(y0,toY(lastV))),inV=Lx<=x1+6&&Lx>=x0;
  /* ---- grid + price axis ---- */
  g.font='500 '+FS+'px '+MONO;g.textBaseline='middle';g.textAlign='right';
  const ticks=[];if(logS){for(let i=0;i<=4;i++)ticks.push(Math.exp(llo+(lhi-llo)*i/4))}else{const ys=chNiceStep(hi-lo,mob?4:5);for(let k=Math.ceil(lo/ys-1e-9);k*ys<=hi;k++)ticks.push(k*ys)}
@@ -15146,13 +15146,12 @@ SChart.draw=function(){
  /* ---- price pane ---- */
  g.save();g.beginPath();g.rect(x0,y0-2,x1-x0+1,yp-y0+4);g.clip();
  let pi0=0,pi1=pts.length-1;{let a=0,b=pts.length-1;while(a<b){const m2=(a+b+1)>>1;if(pts[m2].t<=tmin-stp)a=m2;else b=m2-1}pi0=Math.max(0,a-1);a=0;b=pts.length-1;while(a<b){const m2=(a+b)>>1;if(pts[m2].t>=tmax+stp)b=m2;else a=m2+1}pi1=Math.min(pts.length-1,a+1)} /* r110: only the visible window (+1 point each side) is turned into a path; the full series still drives scale, colour and the latest price */
- const Pp=pts.slice(pi0,pi1+1).map(p=>({x:toX(p.t),y:toY(p.v)})),LW=Math.max(1.8,Math.round(2*dpr)/dpr),dirUp=lastV>=firstV,dirC=dirUp?P.up:P.dn,lineRgb=rgbOf(dirC);
+ const Pp=pts.slice(pi0,pi1+1).filter(p=>p.t<eT).map(p=>({x:toX(p.t),y:toY(p.v)})).concat(pi1===pts.length-1?[{x:toX(eT),y:toY(lastV)}]:[]),LW=Math.max(1.8,Math.round(2*dpr)/dpr),dirUp=lastV>=firstV,dirC=dirUp?P.up:P.dn,lineRgb=rgbOf(dirC);
  /* r86: price line = market direction (green up / red down), per segment; gold is no longer used for the price line */
  const segStroke=()=>{const xa=Pp[0].x,xb=Pp[Pp.length-1].x;if(!(xb>xa)||Pp.length<2)return dirC;const gr=g.createLinearGradient(xa,0,xb,0);let cur=pts[1].v<pts[0].v?P.dn:P.up,last=-1;gr.addColorStop(0,cur);
   for(let i=1;i<Pp.length;i++){const d=pts[i].v-pts[i-1].v,c=d>0?P.up:d<0?P.dn:cur;if(c!==cur){const o=Math.max(last,Math.min(1,Math.max(0,(Pp[i-1].x-xa)/(xb-xa))));gr.addColorStop(o,cur);gr.addColorStop(o,c);cur=c;last=o}}
   gr.addColorStop(1,cur);return gr};
  const lnA=isC?(blendC<1?1-blendC:0):1-blendC;
- if(Pp.length&&pi1===pts.length-1)Pp[Pp.length-1].y=toY(lastV);
  if(!isC||C.style==='depth'||lnA>0){g.save();g.globalAlpha=lnA>0?lnA:1; /* gradient area under the close line */
   const ymin=Math.min(...Pp.map(q=>q.y)),af=g.createLinearGradient(0,ymin,0,yp);af.addColorStop(0,'rgba('+lineRgb+(isC?',.20)':',.28)'));af.addColorStop(.6,'rgba('+lineRgb+',.07)');af.addColorStop(1,'rgba('+lineRgb+',0)');
   g.beginPath();chCurve(g,Pp);g.lineTo(Pp[Pp.length-1].x,yp);g.lineTo(Pp[0].x,yp);g.closePath();g.fillStyle=af;g.fill();g.restore()}
