@@ -5643,7 +5643,7 @@ const S={tab:'hot',q:'',side:'buy',sub:'act',cur:null,img:null,st:'loading',err:
 
 /* ============ components ============ */
 const hue=k=>{let h=0;for(const c of String(k))h=(h*31+c.charCodeAt(0))%360;return h};
-const fbAv=(t,s)=>`<div class="av" style="--h:${hue(t.id||t.tick)};width:${s}px;height:${s}px;font-size:${s*.45}px">${esc((t.tick||'?').slice(0,1).toUpperCase())}</div>`;
+const fbAv=(t,s)=>`<div class="av"${/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t.id||'')?` data-pm="${t.id}"`:''} style="--h:${hue(t.id||t.tick)};width:${s}px;height:${s}px;font-size:${s*.45}px">${esc((t.tick||'?').slice(0,1).toUpperCase())}</div>`;
 const Avatar=(t,s=44)=>/^https:\/\//.test(t.img||'')?`<img class="av" src="${esc(t.img)}" width="${s}" height="${s}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" data-fb="${esc(fbAv(t,s))}" onerror="this.outerHTML=this.dataset.fb">`:/^data:image\//.test(t.img||'')?`<img class="av" src="${t.img}" width="${s}" height="${s}" alt="">`:fbAv(t,s);
 const age=t=>t.born?ago(Math.max(0,Math.floor((Date.now()-t.born)/60000))):'—';
 const Chg=c=>c==null?'<span class="chg mu">—</span>':`<span class="chg ${c>=0?'up':'dn'}">${c>=0?'▲':'▼'} ${pc(c)}</span>`;
@@ -8706,7 +8706,7 @@ const prPx=n=>n>=0.01?n.toPrecision(3):n.toExponential(1);
 const prDur=s=>s==null||!isFinite(s)||s<0?'—':s<60?'<1m':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d';
 const prSol=n=>(n>=0?'+':'−')+Math.abs(n).toFixed(Math.abs(n)>=10?2:3);
 const prMult=m=>{if(m==null||!isFinite(m)||m<0)return null;if(m>=2)return m.toFixed(1)+'×';const p=(m-1)*100;return(p>=0?'+':'−')+Math.abs(p).toFixed(Math.abs(p)<10?1:0)+'%'};
-const prAv=(m,t,s)=>t?Avatar(t,s):`<span class="sv" style="--h:${socHue(m)};width:${s}px;height:${s}px;font-size:12px" aria-hidden="true">${esc(m.slice(0,2))}</span>`;
+const prAv=(m,t,s)=>t?Avatar(t,s):`<span class="sv"${/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m||'')?` data-pm="${m}"`:''} style="--h:${socHue(m)};width:${s}px;height:${s}px;font-size:12px" aria-hidden="true">${esc(m.slice(0,2))}</span>`;
 /* per-token roll-up of this wallet's recent trades (average cost; tokens bought before the window are excluded) */
 function prCalc(trs,hold){const by=new Map(),hm=new Map((hold||[]).map(h=>[h.mint,h.amt]));
  [...trs].sort((a,b)=>(a.time||0)-(b.time||0)).forEach(x=>{if(!x.mint)return;let r=by.get(x.mint);
@@ -19722,6 +19722,15 @@ function pass(){const seen=[];try{(S.items||[]).forEach(t=>seen.push(t))}catch(e
  if(landed){landed=false;try{if(S.view==='home'&&!document.hidden)window.renderList()}catch(e){}}}
 setInterval(pass,600);pass();
 window.__satImg201=IMG;
+/* r297 PICTURES EVERYWHERE: letter badges that carry a token address (Pulse, user pages, discovery, holders...) are given the token's real picture
+   as soon as the picture finder above has one. Same finder, same fallbacks; nothing is invented; a badge with no picture found stays a letter. */
+window.__satPicUrl=function(id){try{noteMissing({id,chain:'sol'});const u=PIC.get(id);if(!u)return null;const e=want(u);return e.st==='ok'?e.url:null}catch(x){return null}};
+function fillBadges(){if(document.hidden)return;let n=0;
+ document.querySelectorAll('[data-pm]').forEach(el=>{if(n>=40||!el.isConnected)return;const id=el.getAttribute('data-pm');n++;
+  const u=window.__satPicUrl(id);if(!u)return;const w=parseInt(el.style.width)||40,im=new Image();
+  im.className='av';im.width=w;im.height=w;im.alt='';im.decoding='async';im.referrerPolicy='no-referrer';im.src=u;
+  im.onload=()=>{if(el.isConnected&&im.naturalWidth>0)el.replaceWith(im)}})}
+setInterval(fillBadges,1500);
 })();
 
 /* ===== r204 SATURN LOGO: the ringed-planet picture is Saturn's one logo everywhere. The header's small gold ring drawing, the old browser-tab
@@ -20097,10 +20106,10 @@ function exModel(w,P){const u=su(),sol=v=>v==null||!isFinite(v)||!u?null:v/u,now
  for(const x of (P.ex||[])){const hl=x.venue==='hyperliquid';if(x.balance!=null&&(!(P.exHas&&P.exHas.length)||P.exHas.includes(x))){bal+=x.balance;balOk=true;if(x.balanceFrom==='positions')balPos=true}
   if(x.openPnl!=null)upn=(upn||0)+x.openPnl;
   for(const p of x.positions||[]){open.push(hl?{k:'x'+p.coin+p.side,ex:1,cat:p.stock?'stock':'perp',nm:p.sym,ic:p.sym,sub:p.side+(p.lev?' '+p.lev+'x':'')+' · entry '+fpxX(p.entryPx),pnl:sol(p.pnl),pct:p.cost>0&&p.pnl!=null?p.pnl/p.cost*100:null,val:p.value,at:null}
-    :{k:'x'+p.title+p.outcome,ex:1,cat:'predict',nm:p.title,ic:'%',sub:p.outcome+' · avg '+Math.round((p.avg||0)*100)+'¢ → '+Math.round((p.cur||0)*100)+'¢',pnl:sol(p.pnl),pct:p.pct,val:p.value,at:null})}
+    :{k:'x'+p.title+p.outcome,ex:1,cat:'predict',nm:p.title,ic:'%',img:p.icon,sub:p.outcome+' · avg '+Math.round((p.avg||0)*100)+'¢ → '+Math.round((p.cur||0)*100)+'¢',pnl:sol(p.pnl),pct:p.pct,val:p.value,at:null})}
   const st=x.stats;if(st){if(st.realized!=null)real=(real||0)+st.realized;trades+=st.trades||0;wins+=st.wins||0;closes+=st.closes||0;
    for(const c of st.recent||[]){const at=c.at>1e12?c.at/1000:c.at,v=hl?c.usd:c.pnl;if(v==null)continue;
-    closed.push({k:'xc'+(hl?c.sym:c.title)+at,ex:1,cat:hl?(c.stock?'stock':'perp'):'predict',nm:hl?c.sym:c.title,ic:hl?c.sym:'%',sub:(hl?'closed':c.outcome+' · avg '+Math.round((c.avg||0)*100)+'¢')+(at?' · '+ago(at)+(ago(at)==='now'?'':' ago'):''),pnl:sol(v),pct:null,at});
+    closed.push({k:'xc'+(hl?c.sym:c.title)+at,ex:1,cat:hl?(c.stock?'stock':'perp'):'predict',nm:hl?c.sym:c.title,ic:hl?c.sym:'%',img:hl?null:c.icon,sub:(hl?'closed':c.outcome+' · avg '+Math.round((c.avg||0)*100)+'¢')+(at?' · '+ago(at)+(ago(at)==='now'?'':' ago'):''),pnl:sol(v),pct:null,at});
     cl.push({t1:at,real:sol(v)||0,t0:null})}}}
  open.sort((a,b)=>(b.val||0)-(a.val||0));closed.sort((a,b)=>(b.at||0)-(a.at||0));
  const oldest=cl.reduce((m,r)=>r.t1&&r.t1<m?r.t1:m,now),A={closed:cl,wins:wins,med:null};
@@ -20150,7 +20159,7 @@ function chart(M){const pts=series(M),u=su()||1,W=353,H=150,vs=pts.map(p=>p.v*u)
  <div class="tr3-lc">${empty?'<div class="tr3-em">No finished trades in this range yet</div>':`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Profit over time"><defs><linearGradient id="tr3f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".16"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><i class="tr3-dot" style="left:${(lx/W*100).toFixed(2)}%;top:${(ly/H*100).toFixed(2)}%;background:${col};color:${col}"></i><span class="tr3-end ${up?'g':'r'}" data-tr3="end" style="top:${Math.max(0,ly/H*100-16).toFixed(1)}%">${e(su()?fmtUsd(end):(end>=0?'+':'−')+Math.abs(end).toFixed(3)+' SOL')}</span><span class="tr3-z" style="top:${(z/H*100-10).toFixed(1)}%">$0</span>`}</div>
  ${empty?'':`<div class="tr3-ax">${lab.map(l=>`<span>${e(l)}</span>`).join('')}</div>`}`}
 function row(o,isOpen){if(o.ex){const c=o.pnl==null?'':o.pnl>=0?'g':'r',sq=o.cat==='stock',pc=o.cat==='predict';
-  return `<div class="tr3-ro" data-k="${e(o.k)}"><span class="tr3-tk"><span class="q2-ic${sq?' q2sq':''}${pc?' q2p':''}" style="width:42px;height:42px;font-size:17px;${pc?'':'background:hsl('+hue(o.ic)+',70%,62%)'}">${e((o.ic||'?')[0])}</span></span><span class="tr3-m"><b>${e(o.nm)}</b><small>${e(o.sub)}</small></span><span class="tr3-x"><b class="${c}" data-v="${o.pnl==null?'':o.pnl}">${o.pnl==null?'—':e(money(o.pnl))}</b><small class="${c}">${o.pct==null?(o.val!=null&&isOpen?'$'+Math.round(o.val).toLocaleString('en-US'):''):pctT(o.pct)}</small></span></div>`}
+  return `<div class="tr3-ro" data-k="${e(o.k)}"><span class="tr3-tk"><span class="q2-ic${sq?' q2sq':''}${pc?' q2p':''}" style="width:42px;height:42px;font-size:17px;overflow:hidden;${pc?'':'background:hsl('+hue(o.ic)+',70%,62%)'}">${o.img&&/^https:\/\//.test(o.img)?`<img src="${e(o.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.replaceWith(document.createTextNode('${pc?'%':e((o.ic||'?')[0])}'))">`:e((o.ic||'?')[0])}</span></span><span class="tr3-m"><b>${e(o.nm)}</b><small>${e(o.sub)}</small></span><span class="tr3-x"><b class="${c}" data-v="${o.pnl==null?'':o.pnl}">${o.pnl==null?'—':e(money(o.pnl))}</b><small class="${c}">${o.pct==null?(o.val!=null&&isOpen?'$'+Math.round(o.val).toLocaleString('en-US'):''):pctT(o.pct)}</small></span></div>`}
  const t=o.t,nm=t?e(t.tick&&t.tick!=='?'?t.tick:t.name):e(short(o.mint)),u=su();
  const cm=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(v<1e7?2:1)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v);const path=o.from!=null&&o.to!=null?cm(o.from)+' → '+cm(o.to):isOpen&&o.avg>0?'in at '+prPx(o.avg)+' SOL':'';
  const sub=(isOpen?[o.unv?'balance not verified':'Token',path,o.at?'bought '+(ago(o.at)==='now'?'just now':ago(o.at)+' ago'):'']:[path||'Token',o.n>2?o.n+' trades':o.held!=null?'held '+spanTxt(o.held):'',o.at?'closed '+(ago(o.at)==='now'?'just now':ago(o.at)+' ago'):'']).filter(Boolean).join(' · ');const cls=o.pnl==null?'':o.pnl>=0?'g':'r';
