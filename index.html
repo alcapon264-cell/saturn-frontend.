@@ -9974,7 +9974,7 @@ const CM=(function(){
  async function cmPost(path,body){SyncService._fail=null;try{const t=await SyncService._tok();if(!t){SyncService._fail='no_token';return null}
   const sid=await SessionSvc.ensure(t);const r=await fetch(CM_BACKEND_URL+path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t,...SessionSvc.hdr(sid)},body:JSON.stringify(body)});const j=await r.json().catch(()=>null);if(!j){SyncService._fail='bad_response';return null}return{...j,http:r.status}}catch(e){SyncService._fail='network';return null}}
  const failText=res=>{if(!res)return SyncService._fail==='no_token'?'Your sign-in session isn’t ready. Sign in again, then retry.':SyncService._fail==='network'?'Couldn’t reach the Saturn server. Check your connection and retry.':'The Saturn server sent an unexpected response. Nothing was posted.';
-  const h=res.http;return h===400?(typeof res.error==='string'&&res.error.length<=120?res.error:'That message was rejected.'):h===401?'Your session expired. Sign in again, then retry.':h===403?'You’re not allowed to do that.':h===404?'That message no longer exists.':h===429?'You’re sending too fast. Wait a moment and retry.':(h===501||h===503)?'Community posting isn’t enabled on the server yet.':'The server couldn’t accept your message. Nothing was posted.'};
+  const h=res.http;return h===400?(typeof res.error==='string'&&res.error.length<=120?res.error:'That message was rejected.'):h===401?'Your session expired. Sign in again, then retry.':h===403?'You’re not allowed to do that.':h===404?'That message no longer exists.':h===429?'You’re sending too fast. Wait a moment and retry.':(h===501||h===503)?'Community posting isn’t enabled on the server yet.':'The server couldn’t accept your message ('+(h||'no status')+(typeof res.error==='string'&&res.error&&res.error.length<=80?': '+res.error:'')+'). Nothing was posted.'};
  async function push(r,row){row.state='sending';row.err='';paint(r.k,true);
   const res=await cmPost('/api/community-post',{room:r.k,cid:row.cid,text:row.text,img:row.img||undefined,wallet:row.wallet||undefined});
   if(r.pend.get(row.cid)!==row)return; // dropped, or the account changed while sending
@@ -24083,6 +24083,8 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
 
 <style id="saturn-r296-css">
 /* r296 chart FX: left buy/sell pills drift gently (translate is independent of the pills' own transform) */
+/* Pulse tab: posts start at the screen's left margin (the page already pads 20px; the community block was adding another 20px) */
+html body .tp #act .token-tab-body.tb-pulse #soc-tok{padding-left:0!important;padding-right:0!important}
 @keyframes nxFloat{0%,100%{translate:0 0}50%{translate:3px -3px}}
 .sat-fi,.pm-fi{animation:nxFloat 3.4s ease-in-out infinite}
 .sat-fi:nth-child(2n),.pm-fi:nth-child(2n){animation-duration:4.1s;animation-delay:-1.2s}
