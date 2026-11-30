@@ -17060,7 +17060,7 @@ const Feed={el:null,items:new Map(),anchor:null,spot:null,sig:'',lastLay:0,raf:0
   const capOf=q=>q?Math.min(maxN,Math.floor((q[1]-q[0]+gap)/step)):0;
   /* hysteresis: keep the previous spot while it is still free and not clearly worse than the best gap, so the column does not jump around */
   const fixSig=[SChart.mint,SChart.w,H,mob,SChart.type,SChart.tf].join('|');let spot=null;const pv=this.spot;if(pv&&this._fixSig===fixSig)spot=pv; /* r263: the column keeps the spot it first picked (until the chart is resized or the token, type or interval changes) instead of hopping when the line moves */
-  let cap,y;if(spot){cap=Math.floor((spot[1]+gap)/step);y=spot[0]}else if(best&&capOf(best)>=2){cap=capOf(best);y=best[0]}else{cap=2;y=lo} /* no free gap at all: two pills at the top, translucent */
+  let cap,y;if(spot){cap=Math.floor((spot[1]+gap)/step);y=spot[0]}else{cap=Math.max(2,Math.min(mob?9:12,Math.floor((hi-lo+gap)/step)));y=lo} /* r310: the column floats over the line / candles along the whole height of the chart, like pump.fun, instead of dodging the price action */
   const h=cap*step-gap;if(!spot)this._fixSig=fixSig;this.spot=[y,h];this.cap=cap;this.step=step;
   el.style.left=(x0+2)+'px';el.style.top=(y+h)+'px'; /* el is a zero-height anchor at the BOTTOM edge of the column box; pills grow upward from it */
   const P2=SChart._pal;if(P2){el.style.setProperty('--cu',rgbOf(P2.up));el.style.setProperty('--cd',rgbOf(P2.dn))}
@@ -19672,6 +19672,7 @@ const F=window.SatFeedCol;if(!F||window.__satFc177)return;window.__satFc177=1;
 const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const RISE_S=18;   /* seconds a pill takes to travel the whole column with no new trades */
 const usdTxt=v=>{if(!(v>0)||!isFinite(v))return'';if(v<0.01)return'<$0.01';if(v<1000)return'$'+v.toFixed(2);if(v<100000)return'$'+Math.round(v).toLocaleString('en-US');if(v<1e6)return'$'+Math.round(v/1e3)+'K';if(v<1e9)return'$'+(v/1e6).toFixed(1).replace(/\.0$/,'')+'M';return''};
+try{const stl=document.createElement('style');stl.textContent='#sc-cv .sat-fi{text-shadow:0 0 5px #0a0908,0 0 2px #0a0908,0 0 8px #0a0908}';document.head.appendChild(stl)}catch(e){}
 const st={L:[],Lat:0,raf:0,last:0,rows:[],q:[],seen:new Set(),v:0,init:false};const reset=()=>{st.rows=[];st.q=[];st.seen=new Set();st.v=0;st.init=false;st.last=0};
 function node(x){const n=document.createElement('div');n.className='sat-fi '+(x.side==='buy'?'b':'s');n.dataset.side=x.side;n.style.transition='none';n.style.opacity='0';
  n.innerHTML='<svg viewBox="0 0 8 8" aria-hidden="true">'+(x.side==='buy'?'<path d="M4 0.8 7.4 7H0.6z"/>':'<path d="M4 7.2 0.6 1h6.8z"/>')+'</svg><span></span>';n.lastChild.textContent=usdTxt(x.usd);return n}
