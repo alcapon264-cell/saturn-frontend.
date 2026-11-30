@@ -6628,6 +6628,7 @@ const PLANET=`<svg class="planet2" viewBox="0 0 240 150" aria-hidden="true"><def
 /* ---------- Home / Trade / Watchlist ---------- */
 
 function Markets(kind){const w=kind==='watch';
+ if(w)return '<div class="rf-home wl-home"><div class="wl-hd"><h1>Watchlist</h1><button type="button" class="wl-rf" data-act="retry">Refresh</button></div><p class="wl-sub">Tokens you follow. Star a token anywhere in Saturn to add it; the list is saved on this device.</p><span id="dl" class="mu" hidden></span><div id="grid"></div></div>';
  return pageHead(w?'Watchlist':'Trade',w?'Tokens you follow. Star a token anywhere in Saturn to add it; the list is saved on this device.':'','<span id="dl" class="mu" style="font-size:12px"></span><button type="button" class="btn sm" data-act="retry">Refresh</button>')+(w?'':TabsHtml())+'<div id="grid"></div>'}
 async function loadHome(force){const r=++S.req;S.st='loading';S.err=null;renderList();renderSolBal();refreshSolBalance();const ct=curTab();
  if((ct==='launches'||ct==='following')&&$('#feat'))loadPool(force).then(()=>{if(r===S.req)renderRail()}).catch(()=>{});
@@ -6750,7 +6751,7 @@ function renderList(){const g=$('#grid');if(!g)return;const ok=S.st==='ok',L=poo
  const l=listTokens(),ca=S.q.trim(),addr=MINT.test(ca)&&!l.some(t=>t.id===ca);
  const open=addr?`<div class="addrcard"><div><b>${short(ca)}</b><span class="mu" style="font-size:12.5px">Looks like a Solana address — open it as a token or look it up as a wallet.</span></div><div class="acts"><a class="btn pri sm" href="#/token/${esc(ca)}">Open as token</a><a class="btn sm" href="${explorerAcct(ca)}" target="_blank" rel="noopener">View wallet on Solscan ↗</a></div></div>`:'';
  const lim=S.view==='home'&&!ca?12:l.length;
- if(S.view==='home'&&!ca&&ct!=='leaderboard'){if(l.length)dcPatch(g,open,window.DF?DF.view(l,ct):l.slice(0,lim));else{if(window.DF)DF.off();g.innerHTML=open+`<div class="discover-empty"><b>${esc(emptyMsg())}</b><span>${ct==='followed'?'Tokens you watch, and tokens bought by traders you follow on Pulse, show up here.':'Market data isn’t available right now.'}</span></div>`}}else{if(window.DF)DF.off();g.innerHTML=open+(l.length?TokenTable(l.slice(0,lim)):`<div class="empty"><div class="ei" aria-hidden="true">${ico('search')}</div>${esc(emptyMsg())}</div>`)}}
+ if((S.view==='home'||S.view==='watch')&&!ca&&ct!=='leaderboard'){if(l.length)dcPatch(g,open,window.DF&&S.view==='home'?DF.view(l,ct):l.slice(0,lim));else if(S.view==='watch'){if(window.DF)DF.off();g.innerHTML=open+`<div class="discover-empty"><b>Nothing on your watchlist yet</b><span>Tap the star on any token to follow it. It will show up here.</span></div>`}else{if(window.DF)DF.off();g.innerHTML=open+`<div class="discover-empty"><b>${esc(emptyMsg())}</b><span>${ct==='followed'?'Tokens you watch, and tokens bought by traders you follow on Pulse, show up here.':'Market data isn’t available right now.'}</span></div>`}}else{if(window.DF)DF.off();g.innerHTML=open+(l.length?TokenTable(l.slice(0,lim)):`<div class="empty"><div class="ei" aria-hidden="true">${ico('search')}</div>${esc(emptyMsg())}</div>`)}}
 function railMsg(t,m){return `<h3>${t}</h3><div class="note" style="text-align:left;margin:0">${m}</div>`}
 function renderRail(){const f=$('#feat');if(!f)return;const L=pool(),mv=$('#mov'),ac=$('#act5');
  const orbit=`<div class="rail-head"><div><span class="eyebrow">DAILY ORBIT</span><h3>Daily Orbit</h3></div></div><a class="btn w" href="#/rewards">Open Rewards</a>`;
@@ -24343,4 +24344,12 @@ window.__satOpenProfileMenu=open;
 })();
 </script>
 
+<style id="saturn-r299-css">
+/* r299 Watchlist uses the current Saturn look: serif title like You, and the same token rows as Discover */
+html body .wl-home .wl-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+html body .wl-home .wl-hd h1{font:400 clamp(40px,12vw,46px)/1.05 var(--serif,Georgia,serif);letter-spacing:-.012em;margin:0;color:var(--tx)}
+html body .wl-home .wl-rf{flex:none;height:40px;padding:0 16px;border:0;border-radius:12px;background:#1a1612;color:#f3ecdf;font:600 14.5px Inter,system-ui,sans-serif;cursor:pointer}
+html body .wl-home .wl-rf:active{transform:scale(.97)}
+html body .wl-home .wl-sub{margin:10px 0 16px;color:#8d857a;font-size:14.5px;line-height:1.45;max-width:46ch}
+</style>
 </body></html>
