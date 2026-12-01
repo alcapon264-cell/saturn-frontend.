@@ -159,6 +159,8 @@ body{padding-bottom:30px}
 .tp{grid-template-columns:1fr 350px;grid-template-areas:"top top" "chart trade" "trust trade" "act trade" "live live" "board board" "bubble bubble"}
 .trade{position:sticky;top:90px;align-self:start}}
 .sk{background:linear-gradient(90deg,var(--p2),#1a232d,var(--p2));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:10px}
+/* r316: Discover shows placeholder rows while the first list is loading, and dims a remembered list until fresh data arrives */
+#dsk{margin-top:2px}.dsk-r{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--ln)}.dsk-r i,.dsk-r b,.dsk-r em,.dsk-r u{display:block}.dsk-r i{width:44px;height:44px;border-radius:50%;flex:none}.dsk-r span{flex:1;display:grid;gap:8px;min-width:0}.dsk-r b{height:14px;width:52%}.dsk-r em{height:11px;width:34%}.dsk-r u{width:64px;height:30px;border-radius:10px;flex:none}#grid:has(.dcx:nth-child(6))~#dsk{display:none}#grid[data-stale]{opacity:.55;transition:opacity .25s}
 @keyframes sh{to{background-position:-200% 0}}
 @media(max-width:719px){.hd{gap:8px}
 .hd .btn{padding:8px 10px;font-size:13px}}
@@ -6654,11 +6656,21 @@ const PLANET=`<svg class="planet2" viewBox="0 0 240 150" aria-hidden="true"><def
 function Markets(kind){const w=kind==='watch';
  if(w)return '<div class="rf-home wl-home"><div class="wl-hd"><h1>Watchlist</h1><button type="button" class="wl-rf" data-act="retry">Refresh</button></div><p class="wl-sub">Tokens you follow. Star a token anywhere in Saturn to add it; the list is saved on this device.</p><span id="dl" class="mu" hidden></span><div id="grid"></div></div>';
  return pageHead(w?'Watchlist':'Trade',w?'Tokens you follow. Star a token anywhere in Saturn to add it; the list is saved on this device.':'','<span id="dl" class="mu" style="font-size:12px"></span><button type="button" class="btn sm" data-act="retry">Refresh</button>')+(w?'':TabsHtml())+'<div id="grid"></div>'}
-async function loadHome(force){const r=++S.req;S.st='loading';S.err=null;renderList();renderSolBal();refreshSolBalance();const ct=curTab();
+/* r316: Discover first paint. (1) placeholder rows under the list while the first data loads; (2) the last good list (up to 20 minutes old, stored on this device) is drawn dimmed until fresh data replaces it. Display only: no fetch, socket, trading or wallet code changes. */
+const DSK_KEY='saturn.disc.v1',DSK_TTL=20*60*1000,DSK_TABS=['hot','new','gainers','losers'];
+function dskOn(on){try{const g=document.getElementById('grid');if(!g||S.view!=='home')return;let d=document.getElementById('dsk');
+ if(on){if(!d){d=document.createElement('div');d.id='dsk';d.setAttribute('aria-hidden','true');d.innerHTML=Array.from({length:7},()=>'<div class="dsk-r"><i class="sk"></i><span><b class="sk"></b><em class="sk"></em></span><u class="sk"></u></div>').join('');g.after(d)}}else if(d)d.remove()}catch(e){}}
+function dskDim(on){try{const g=document.getElementById('grid');if(!g)return;if(on)g.setAttribute('data-stale','1');else g.removeAttribute('data-stale')}catch(e){}}
+function dskSave(list){try{if(!Array.isArray(list)||!list.length)return;const l=list.slice(0,40),j=JSON.stringify({t:Date.now(),l});if(j.length<180000)localStorage.setItem(DSK_KEY,j)}catch(e){}}
+function dskLoad(){try{const c=JSON.parse(localStorage.getItem(DSK_KEY)||'null');if(!c||!Array.isArray(c.l)||!(Date.now()-c.t<DSK_TTL))return null;
+ const l=c.l.filter(t=>t&&typeof t==='object'&&typeof t.id==='string'&&MINT.test(t.id)&&typeof t.tick==='string');return l.length>=6?l:null}catch(e){return null}}
+async function loadHome(force){const r=++S.req;S.st='loading';S.err=null;const ct0=curTab();
+ if(S.view==='home'&&!S.items.length&&DSK_TABS.includes(ct0)){const c=dskLoad();if(c){S.items=c;S.stale=1}}
+ dskOn(S.view==='home');dskDim(!!S.stale);renderList();renderSolBal();refreshSolBalance();const ct=curTab();
  if((ct==='launches'||ct==='following')&&$('#feat'))loadPool(force).then(()=>{if(r===S.req)renderRail()}).catch(()=>{});
- try{const it=ct==='launches'?await loadLaunches(force):ct==='following'?(follows.length?await fetchTokens(follows,force):[]):await loadPool(force);if(r!==S.req)return;S.items=it;S.st='ok';S.upd=Date.now()}
- catch(e){if(r!==S.req)return;S.st='error';S.err=e}
- renderList()}
+ try{const it=ct==='launches'?await loadLaunches(force):ct==='following'?(follows.length?await fetchTokens(follows,force):[]):await loadPool(force);if(r!==S.req)return;S.items=it;S.st='ok';S.upd=Date.now();S.stale=0;if(DSK_TABS.includes(ct))dskSave(it)}
+ catch(e){if(r!==S.req)return;S.st='error';S.err=e;S.stale=0}
+ dskOn(false);dskDim(false);renderList()}
 const HOTC={src:null,at:0,v:null,log:new Set()};
 function hotTokens(l){const now=Date.now();
  if(!S.q.trim()&&HOTC.src===S.items&&now-HOTC.at<30000&&HOTC.v)return HOTC.v;
