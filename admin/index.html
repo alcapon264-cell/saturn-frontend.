@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a0a09">
+<title>Saturn Admin</title>
+<style>
+:root{--bg:#0a0a09;--panel:#100f0d;--line:#221f19;--line2:#2e2a20;--gold:#d9ae5f;--gold2:#9a7b3f;--text:#efe9dc;--mute:#8d8574;--dim:#5e584b;--red:#c9705f;--serif:Georgia,'Times New Roman',serif;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}html,body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding-top:env(safe-area-inset-top)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
+a{color:var(--gold)}.serif{font-family:var(--serif)}.mute{color:var(--mute)}.dim{color:var(--dim)}.gold{color:var(--gold)}.red{color:var(--red)}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+#login{display:none;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:18px;text-align:center;padding:24px}
+#login h1{font-family:var(--serif);font-weight:400;font-size:34px}
+.btn{border:1px solid var(--line2);border-radius:999px;padding:11px 20px;color:var(--text);min-height:44px}.btn:hover{border-color:var(--gold2)}
+.btn.gold{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:600}.btn.sm{padding:7px 14px;min-height:36px;font-size:13px}.btn[disabled]{opacity:.5;cursor:default}
+#app{display:none}.shell{display:flex;min-height:100vh}
+aside{width:250px;flex:none;border-right:1px solid var(--line);padding:26px 16px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:24px;margin:0 8px 22px}.logo small{font-family:var(--sans);font-size:11px;letter-spacing:.16em;color:var(--mute)}
+.navg{margin:18px 8px 6px}.nav{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:8px;color:var(--mute);text-align:left;position:relative}
+.nav:hover{color:var(--text)}.nav.on{background:#14120e;color:var(--text)}.nav.on:before{content:"";position:absolute;left:-16px;top:6px;bottom:6px;width:2px;background:var(--gold)}
+.badge{margin-left:auto;background:var(--gold);color:#1a1405;border-radius:999px;font-size:12px;font-weight:700;min-width:22px;text-align:center;padding:1px 7px}
+.me{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;font-size:13px}
+.av{width:38px;height:38px;border-radius:50%;background:#43284a;border:1px solid var(--gold2);display:flex;align-items:center;justify-content:center;flex:none}
+main{flex:1;min-width:0;padding:30px 34px 60px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+h1.t{font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.1}.sub{color:var(--mute);margin-top:6px;font-size:14px}
+.pill{border:1px solid var(--line2);color:var(--gold);border-radius:999px;padding:7px 14px;font-size:13px;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:22px}.kpi{padding:4px 22px;border-left:1px solid var(--line)}.kpi:first-child{border-left:0;padding-left:0}
+.kpi .v{font-family:var(--serif);font-size:34px;margin-top:8px}.kpi .v small{font-size:14px;color:var(--mute);font-family:var(--sans)}.kpi .n{font-size:12.5px;color:var(--mute);margin-top:6px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}.card h3{font-weight:400;font-size:17px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rows>*{padding:12px 0;border-top:1px solid var(--line)}.rows>*:first-child{border-top:0}
+.row{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.row .s{color:var(--mute);font-size:13px;margin-top:3px;word-break:break-all}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gold);margin-right:10px}.dot.r{background:var(--red)}.dot.g{background:var(--gold2)}.dot.d{background:var(--dim)}
+table{width:100%;border-collapse:collapse}th{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:400;text-align:left;padding:0 10px 10px}td{padding:12px 10px;border-top:1px solid var(--line);vertical-align:top;font-size:14px}
+tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:#14120e}tr.sel td:first-child{box-shadow:inset 2px 0 var(--gold)}
+.tw{overflow-x:auto}.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto;white-space:nowrap}
+.tab{padding:10px 0;color:var(--mute);border-bottom:2px solid transparent}.tab.on{color:var(--text);border-color:var(--gold)}.tab b{font-weight:400;color:var(--dim);margin-left:6px}.tab.on b{color:var(--gold)}
+.st{border:1px solid var(--line2);border-radius:999px;padding:3px 12px;font-size:12.5px;color:var(--mute);white-space:nowrap}.st.new{color:var(--gold);border-color:var(--gold2)}.st.review,.st.escalated{color:var(--text)}.st.failed,.st.down{color:var(--red);border-color:var(--red)}
+input,select,textarea{background:#0d0c0a;border:1px solid var(--line2);border-radius:10px;padding:11px 14px;width:100%;outline:0}input:focus,textarea:focus,select:focus{border-color:var(--gold2)}textarea{min-height:90px;resize:vertical}
+.search{display:flex;gap:10px;margin-bottom:18px}.field{margin:12px 0}.dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:14px}.dl dt{color:var(--mute)}.dl dd{text-align:right;word-break:break-all}
+.split{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:20px}.detail h2{font-family:var(--serif);font-weight:400;font-size:28px;margin:6px 0 4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.acts .btn{flex:1;white-space:nowrap}
+.note{border:1px dashed var(--line2);border-radius:12px;padding:12px 14px;color:var(--mute);font-size:13px;margin:12px 0}.na{color:var(--dim);font-style:italic}
+.ev{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.ev img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line2);cursor:zoom-in}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}#modal .box{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:22px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#1b1810;border:1px solid var(--gold2);border-radius:999px;padding:10px 18px;display:none;z-index:60;max-width:90vw}
+.svg{width:100%;height:220px}.mobnav,.mobhead{display:none}.empty{color:var(--dim);padding:18px 0;text-align:center}
+@media(max-width:900px){
+ aside{display:none}main{padding:16px 20px 120px}.mobhead{display:flex;justify-content:space-between;align-items:center;margin:4px 0 20px}.mobhead .logo{margin:0}
+ h1.t{font-size:36px}.kpis{grid-template-columns:1fr 1fr}.kpi{padding:14px 14px 14px 0;border-left:0;border-top:1px solid var(--line)}.kpi:nth-child(even){border-left:1px solid var(--line);padding-left:18px}
+ .grid,.split{grid-template-columns:1fr}.card{padding:18px}.nodetail{display:none}
+ .mobnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:#0b0a09;border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:20}
+ .mobnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mute);position:relative;min-height:48px}.mobnav button.on{color:var(--gold)}.mobnav .badge{position:absolute;top:-2px;left:56%;margin:0;font-size:11px;min-width:18px}
+ th.hm,td.hm{display:none}.dl{grid-template-columns:1fr}.dl dd{text-align:left}
+}
+@media(prefers-reduced-motion:no-preference){.card,.btn{transition:border-color .15s}}
+
+.chk{display:flex;gap:10px;align-items:center}.chk input{width:auto}.bars{display:flex;align-items:flex-end;gap:2px;height:120px}.bars i{flex:1;background:var(--gold);min-height:2px;border-radius:2px 2px 0 0;opacity:.9}.bars i.z{background:var(--line2)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.chip{border:1px solid var(--line2);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mute)}.chip:hover{color:var(--text);border-color:var(--gold2)}
+.mine{color:var(--gold);font-size:12px}.warnbar{border:1px solid var(--red);color:var(--red);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+.support-layout{display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.5fr);gap:16px;align-items:start}
+.support-list{padding:16px;min-width:0}.support-list-head,.support-thread-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.support-ticket{display:block;width:100%;text-align:left;padding:13px 8px;border-bottom:1px solid var(--line);border-radius:8px}
+.support-ticket:hover,.support-ticket.active{background:#19160f}.support-ticket .s{font-size:12px;color:var(--mute);margin-top:5px;overflow-wrap:anywhere}
+.support-thread{min-width:0}.support-thread-head{align-items:flex-start}.support-thread-head h3{font-size:20px;margin:5px 0}.support-messages{height:min(56vh,620px);overflow:auto;display:flex;flex-direction:column;gap:10px;padding:16px 0}
+.support-msg{max-width:85%;align-self:flex-start;background:#171512;border:1px solid var(--line2);border-radius:14px 14px 14px 4px;padding:11px 13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.support-msg.agent{align-self:flex-end;background:#241d10;border-color:#594626;border-radius:14px 14px 4px 14px}
+.support-msg-meta{font-size:11px;color:var(--mute);margin-bottom:5px}.support-reply{display:flex;gap:10px;align-items:flex-end;border-top:1px solid var(--line);padding-top:14px}.support-reply textarea{min-height:72px}
+@media(max-width:900px){
+.support-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+.support-thread{min-height:0;display:flex;flex-direction:column}
+.support-messages{height:clamp(220px,38dvh,440px);min-height:220px;overscroll-behavior:contain}
+.support-reply{flex-direction:column;align-items:stretch;gap:9px}
+.support-reply textarea{display:block;width:100%;min-height:84px;max-height:28dvh;box-sizing:border-box;resize:vertical;font-size:16px}
+.support-reply .btn{width:100%;min-height:44px}
+}
+@media(max-width:900px) and (max-height:520px){
+.support-messages{height:32dvh;min-height:140px}
+}
+</style>
+</head>
+<body>
+<div id="boot" style="padding:40px;text-align:center" class="mute">Loading…</div>
+<div id="login"><div class="logo serif" style="font-size:30px">◌ Saturn <small>ADMIN</small></div><h1>Private operations</h1><p class="mute" id="loginMsg">Authorised Saturn administrators only.</p><button class="btn gold" id="signin">Sign in with Google</button></div>
+<div id="app"><div class="shell"><aside id="side"></aside><main id="main"></main></div><nav class="mobnav" id="mobnav"></nav></div>
+<div id="modal"><div class="box" id="mbox"></div></div><div id="toast"></div>
+<script type="module">
+const CFG={backend:'https://saturn-backend-gilt.vercel.app',sdk:'12.19.0',firebase:{apiKey:'AIzaSyA2eVGsElF1daa-cv-XTaQ6IUHHfOFCu1w',authDomain:'saturn-pump.firebaseapp.com',projectId:'saturn-pump',appId:'1:851198483424:web:242a0517d05bd845ab6985'}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sol=l=>{try{const n=Number(BigInt(l))/1e9;return n.toLocaleString(undefined,{maximumFractionDigits:n<1?4:2})}catch{return '—'}};
+const ago=t=>{if(!t)return '—';const s=Math.max(0,(Date.now()-t)/1000);return s<60?Math.floor(s)+'s':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d'};
+const when=t=>t?new Date(t).toISOString().replace('T',' ').slice(0,16)+' UTC':'—';
+const sh=a=>!a?'—':a.length>14?a.slice(0,5)+'…'+a.slice(-4):a;
+const NA=t=>`<span class="na">${esc(t||'Not connected')}</span>`;
+let auth,fb,user,me=null,view='overview',cache={},sel=null;
+const ICON={overview:'▦',users:'☺',tokens:'◎',trades:'⇄',rewards:'◈',reports:'⚑',community:'☰',support:'✉',growth:'▲',finance:'$',deletions:'⌫',broadcast:'📣',security:'⛨',system:'∿',activity:'≡',settings:'⚙'};
+const NAV=[['PLATFORM',[['overview','Overview','overview.read'],['growth','Growth','overview.read'],['users','Users','users.read'],['tokens','Tokens','tokens.read'],['trades','Trades','trades.read']]],['MONEY',[['finance','Fees & revenue','rewards.read'],['rewards','Rewards','rewards.read']]],['SAFETY',[['reports','Reports','reports.read'],['community','Community','community.read'],['support','Live Support','support.read'],['deletions','Failed deletions','security.read'],['security','Security','security.read'],['system','System','system.read']]],['ADMIN',[['broadcast','Announcements','config.write'],['activity','Activity log','security.read'],['settings','Settings','settings.read']]]];
+const MOB=[['overview','Home'],['users','Users'],['reports','Reports'],['system','System'],['more','More']];
+
+async function api(action,p={}){
+  const tok=await user.getIdToken();
+  const r=await fetch(CFG.backend+'/api/admin',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({...p,action})});
+  let j={};try{j=await r.json()}catch{}
+  if(!r.ok||j.ok===false){const e=new Error(j.error||'http_'+r.status);e.status=r.status;e.body=j;throw e}
+  return j;
+}
+const can=p=>me&&me.permissions.includes(p);
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3200)}
+function csvDownload(name,head,rowsArr){const q=v=>{let x=String(v??'');if(/^[=+\-@]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};const t=[head.map(q).join(','),...rowsArr.map(r=>r.map(q).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=name+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.05;o.connect(g);g.connect(c.destination);o.start();setTimeout(()=>{o.stop();c.close()},180)}catch{}}
+function modal(html,wire){const m=$('#modal');$('#mbox').innerHTML=html;m.style.display='flex';m.onclick=e=>{if(e.target===m)closeModal()};wire&&wire($('#mbox'))}
+function closeModal(){$('#modal').style.display='none'}
+function ask({title,label,confirm='Confirm',note=false}){return new Promise(res=>{modal(`<h3 class="serif" style="font-size:22px;font-weight:400;margin-bottom:10px">${esc(title)}</h3>${label?`<div class="mute" style="font-size:13px;margin-bottom:6px">${esc(label)}</div>`:''}<textarea id="mi" maxlength="${note?1000:500}"></textarea><div class="acts"><button class="btn" id="mc">Cancel</button><button class="btn gold" id="mo">${esc(confirm)}</button></div>`,b=>{b.querySelector('#mi').focus();b.querySelector('#mc').onclick=()=>{closeModal();res(null)};b.querySelector('#mo').onclick=()=>{const v=b.querySelector('#mi').value.trim();closeModal();res(v)}})})}
+function lightbox(src){modal(`<img src="${esc(src)}" alt="Evidence" style="width:100%;border-radius:10px"><div class="acts"><button class="btn" id="mc">Close</button></div>`,b=>b.querySelector('#mc').onclick=closeModal)}
+
+function shell(){
+  const open=cache.overview?.openReports;
+  $('#side').innerHTML=`<div class="logo">◌ Saturn <small>ADMIN</small></div>`+NAV.map(([g,items])=>{const vis=items.filter(i=>can(i[2]));return vis.length?`<div class="eyebrow navg">${g}</div>`+vis.map(([k,l])=>`<button class="nav ${view===k?'on':''}" data-v="${k}"><span>${ICON[k]}</span>${l}${k==='reports'&&open?`<span class="badge">${open}</span>`:''}</button>`).join(''):''}).join('')+`<div class="me"><div class="av">${esc((me.email||'A')[0].toUpperCase())}</div><div><div>${esc(me.name||me.email||'Admin')}</div><div class="mute" style="font-size:12px;text-transform:capitalize">${esc(me.role)}</div></div><button class="btn sm" id="out" style="margin-left:auto">Sign out</button></div>`;
+  $('#mobnav').innerHTML=MOB.map(([k,l])=>`<button data-v="${k}" class="${(view===k||(k==='more'&&!['overview','users','reports','system'].includes(view)))?'on':''}"><span style="font-size:20px">${k==='more'?'≡':ICON[k]}</span>${l}${k==='reports'&&open?`<span class="badge">${open}</span>`:''}</button>`).join('');
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+  const o=$('#out');if(o)o.onclick=()=>fb.signOut(auth);
+}
+function go(v){if(v==='more'){modal(`<h3 class="serif" style="font-size:22px;font-weight:400;margin-bottom:8px">More</h3><div class="rows">${NAV.flatMap(g=>g[1]).filter(i=>can(i[2])&&!['overview','users','reports','system'].includes(i[0])).map(i=>`<button class="nav" data-m="${i[0]}">${ICON[i[0]]} ${i[1]}</button>`).join('')}</div><div class="acts"><button class="btn" id="out2">Sign out</button></div>`,b=>{b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{closeModal();go(x.dataset.m)});b.querySelector('#out2').onclick=()=>{closeModal();fb.signOut(auth)}});return}
+  view=v;sel=null;shell();render();window.scrollTo(0,0)}
+const head=(t,s)=>`<div class="mobhead"><div class="logo">◌ Saturn <small>ADMIN</small></div><div class="av">${esc((me.email||'A')[0].toUpperCase())}</div></div><div class="top"><div><h1 class="t">${t}</h1><div class="sub">${s||''}</div></div><span class="pill">Live data</span></div>`;
+const loading=()=>`<div class="empty">Loading…</div>`;
+async function guarded(fn){try{await fn()}catch(e){const m=$('#main');if(e.status===401){m.innerHTML=head('Session expired','')+`<div class="card"><p>Your admin session has expired. Sign in again.</p><div class="acts"><button class="btn gold" id="re">Sign in again</button></div></div>`;$('#re').onclick=()=>fb.signOut(auth)}else if(e.status===403){m.innerHTML=head('Not permitted','')+`<div class="card"><p>Your role does not allow this view.</p></div>`}else m.innerHTML=head('Error','')+`<div class="card"><p class="red">Request failed (${esc(e.message)}).</p><div class="acts"><button class="btn" id="rt">Retry</button></div></div>`,$('#rt')&&($('#rt').onclick=render)}}
+function render(){const m=$('#main');m.innerHTML=head(view[0].toUpperCase()+view.slice(1),'')+loading();guarded(()=>V[view]())}
+const set=(t,s,h)=>{$('#main').innerHTML=head(t,s)+h};
+
+function chart(series,days){
+  const d=series.slice(-days);if(d.length<2)return `<div class="empty">${d.length?'Only one day of recorded volume so far.':'No recorded trades yet.'}</div>`;
+  const v=d.map(x=>Number(BigInt(x.lamports))/1e9),mx=Math.max(...v)||1,W=700,H=220,p=8,pts=v.map((y,i)=>[p+i*(W-2*p)/(v.length-1),H-p-(y/mx)*(H-2*p-10)]);
+  const ln=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
+  return `<svg class="svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9ae5f" stop-opacity=".28"/><stop offset="1" stop-color="#d9ae5f" stop-opacity="0"/></linearGradient></defs><path d="${ln} L${W-p} ${H-p} L${p} ${H-p} Z" fill="url(#g)"/><path d="${ln}" fill="none" stroke="#d9ae5f" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="row mute" style="font-size:12px"><span>${esc(d[0].day)}</span><span>${esc(d[d.length-1].day)} · peak ${mx.toLocaleString(undefined,{maximumFractionDigits:2})} SOL</span></div>`;
+}
+const kind={trade:'Trade',launch:'Token launched',report:'Report received',tx_failed:'Trade failed'};
+const V={
+async overview(){
+  const o=cache.overview=await api('overview');shell();let days=7;
+  const draw=()=>{$('#cv').innerHTML=chart(o.volumeSeries,days);document.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('gold',+b.dataset.d===days))};
+  set('Overview','Computed from recorded Saturn data'+(o.capped.events||o.capped.users?' · capped at the most recent 2,000 records':''),`
+  <div class="kpis"><div class="kpi"><div class="eyebrow">Volume</div><div class="v">${sol(o.volumeLamports)} <small>SOL</small></div><div class="n">${sol(o.volume24hLamports)} SOL last 24h</div></div>
+  <div class="kpi"><div class="eyebrow">Active users</div><div class="v">${o.activeUsers24h}</div><div class="n">of ${o.totalUsers} users · last 24h</div></div>
+  <div class="kpi"><div class="eyebrow">Tokens launched</div><div class="v">${o.tokensLaunched}</div><div class="n">${o.launches24h} in last 24h</div></div>
+  <div class="kpi"><div class="eyebrow">Open reports</div><div class="v gold">${o.openReports}</div><div class="n">${o.totalReports} total</div></div></div>
+  <div class="kpis"><div class="kpi"><div class="eyebrow">Transactions</div><div class="v">${o.trades}</div><div class="n">${o.trades24h} last 24h · ${o.failedTransactions} failed</div></div>
+  <div class="kpi"><div class="eyebrow">Platform revenue</div><div class="v">${sol(o.platformRevenueLamports)} <small>SOL</small></div><div class="n">treasury received in verified trades</div></div>
+  <div class="kpi"><div class="eyebrow">Pending rewards</div><div class="v">${NA('Not connected')}</div><div class="n">${esc(o.pendingRewards.reason)}</div></div>
+  <div class="kpi"><div class="eyebrow">Launches awaiting reward source</div><div class="v">${o.registeredLaunchesAwaitingRewardSource}</div></div></div>
+  <div class="grid"><div class="card"><h3>Platform volume<span><button class="btn sm" data-d="7">7D</button> <button class="btn sm" data-d="30">30D</button> <button class="btn sm" data-d="90">90D</button></span></h3><div id="cv"></div></div>
+  <div class="card"><h3>Recent activity</h3><div class="rows">${o.recent.length?o.recent.map(e=>`<div class="row"><div><span class="dot ${e.kind==='tx_failed'?'r':''}"></span>${kind[e.kind]||esc(e.kind)}${e.side?' · '+esc(e.side):''}<div class="s">${esc(e.kind==='report'?e.subject+' · '+(e.status||'new'):sh(e.subject))}</div></div><span class="mute">${ago(e.ts)}</span></div>`).join(''):'<div class="empty">No activity recorded yet.</div>'}</div></div></div>
+  <div class="note">${esc(o.note)}</div>`);
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{days=+b.dataset.d;draw()});draw();
+},
+async users(){
+  set('Users','Search by UID, email, wallet or username',`<form class="search" id="uf"><input id="uq" placeholder="UID, email, wallet or username" autocomplete="off"><button class="btn gold">Search</button></form><div id="ur"><div class="empty">Enter a search.</div></div>`);
+  $('#uf').onsubmit=async e=>{e.preventDefault();const q=$('#uq').value.trim();await guarded(async()=>{try{const r=await api('users-search',{q});$('#ur').innerHTML=r.users.length?`<div class="acts" style="margin:0 0 10px"><button class="btn sm" id="ux">Export CSV</button></div><div class="card tw"><table><tr><th>User</th><th>Wallets</th><th class="hm">Last seen</th></tr>${r.users.map(u=>`<tr class="click" data-u="${esc(u.uid)}"><td>${esc(u.email||u.name||u.uid)}<div class="mute mono">${esc(u.uid)}</div></td><td>${u.wallets.length?u.wallets.map(w=>`<div class="mono">${sh(w)}</div>`).join(''):'—'}</td><td class="hm">${ago(u.lastSeen)}</td></tr>`).join('')}</table></div>`:'<div class="empty">No matching account.</div>';document.querySelectorAll('[data-u]').forEach(r=>r.onclick=()=>userDetail(r.dataset.u));const ux=$('#ux');if(ux)ux.onclick=()=>csvDownload('saturn-users',['uid','email','name','wallets','lastSeen'],r.users.map(u=>[u.uid,u.email||'',u.name||'',(u.wallets||[]).join(' '),u.lastSeen?new Date(u.lastSeen).toISOString():'']))}catch(x){if(x.message==='query_too_short')$('#ur').innerHTML='<div class="empty">Enter at least 2 characters.</div>';else throw x}})};
+},
+async tokens(){
+  set('Tokens','Launches recorded by Saturn · name, symbol and market data are not stored (Not connected)',`<form class="search" id="tf"><input id="tq" placeholder="Filter by mint or creator wallet"><button class="btn gold">Filter</button></form><div id="tr">${loading()}</div>`);
+  const load=async()=>{const r=await api('tokens-list',{q:$('#tq').value});$('#tr').innerHTML=r.tokens.length?`<div class="card tw"><table><tr><th>Mint</th><th>Creator</th><th class="hm">Launched</th><th>Trades</th><th class="hm">Volume</th></tr>${r.tokens.map(t=>`<tr class="click" data-m="${esc(t.mint)}"><td class="mono">${sh(t.mint)}</td><td class="mono">${t.launch?sh(t.launch.creatorWallet):NA('No launch record')}</td><td class="hm">${t.launch?ago(t.launch.ts)+' ago':'—'}</td><td>${t.trades} <span class="mute">(${t.buys}/${t.sells})</span></td><td class="hm">${sol(t.volumeLamports)} SOL</td></tr>`).join('')}</table></div>`:'<div class="empty">No tokens recorded yet.</div>';document.querySelectorAll('[data-m]').forEach(r=>r.onclick=()=>tokenDetail(r.dataset.m))};
+  $('#tf').onsubmit=e=>{e.preventDefault();guarded(load)};await load();
+},
+async trades(){
+  let side='';const load=async()=>{const r=await api('trades-list',{side});$('#tl').innerHTML=r.trades.length?`<div class="card tw"><table><tr><th>Signature</th><th>Wallet</th><th class="hm">Mint</th><th>Side</th><th>SOL</th><th>Status</th><th class="hm">Fee to Saturn</th><th class="hm">Age</th></tr>${r.trades.map(t=>`<tr><td class="mono">${sh(t.sig)}</td><td class="mono">${sh(t.wallet)}</td><td class="mono hm">${sh(t.mint)}</td><td>${esc(t.side||'—')}</td><td>${t.solLamports?sol(t.solLamports):'—'}</td><td><span class="st ${t.status==='failed'?'failed':''}">${t.status}</span>${t.error?`<div class="s mono red">${esc(t.error)}</div>`:''}</td><td class="hm">${t.feeVerified?sol(t.treasuryLamports)+' SOL':'—'}</td><td class="hm">${ago(t.ts)}</td></tr>`).join('')}</table></div><div class="note">${esc(r.note)}</div>`:'<div class="empty">No transactions recorded yet.</div>'};
+  set('Trades & transactions','On-chain-verified trades reported to Saturn',`<div class="tabs">${[['','All'],['buy','Buys'],['sell','Sells']].map(([k,l])=>`<button class="tab ${k===''?'on':''}" data-s="${k}">${l}</button>`).join('')}</div><div id="tl">${loading()}</div>`);
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{side=b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));guarded(load)});await load();
+},
+async rewards(){
+  const r=await api('rewards-summary');const c=r.creatorRewards;
+  set('Rewards & finance','Only verified records are shown',`<div class="note">Payouts are disabled. No reward ledger, cashback provider or recovery integration exists yet; those sections are labelled Not connected.</div>
+  <div class="grid"><div class="card"><h3>Creator rewards</h3><p class="mute" style="font-size:13px;margin-bottom:10px">${esc(c.note)}</p><div class="rows">${c.registered.length?c.registered.map(x=>`<div class="row"><div><span class="mono">${sh(x.mint)}</span><div class="s">${esc(x.status)} · creator ${x.creatorShareBps/100}% / Saturn ${x.saturnShareBps/100}% · authorised: ${x.feeShareAuthorized?'yes':'no'}</div></div><span class="mute">${ago(x.createdAt)}</span></div>`).join(''):'<div class="empty">No registered launches.</div>'}</div></div>
+  <div class="card"><h3>Status</h3><div class="rows"><div class="row"><span>Trader cashback</span>${NA(r.traderCashback.reason)}</div><div class="row"><span>SOL recovery</span>${NA(r.solRecovery.reason)}</div><div class="row"><span>Claim history / failed / pending</span>${NA('No ledger')}</div><div class="row"><span>External rewards provider</span>${NA(r.externalProvider.reason)}</div><div class="row"><span>Saturn fee records</span><span class="mute">see Overview</span></div></div></div></div>`);
+},
+async reports(){
+  const tabs=[['all','All'],['new','New'],['review','Under review'],['escalated','Escalated'],['resolved','Resolved'],['rejected','Rejected']];let tab='all';
+  const load=async()=>{const r=await api('reports-list',{status:tab==='all'?undefined:tab});cache.reports=r;cache.overview&&(cache.overview.openReports=(r.counts.new||0)+(r.counts.review||0)+(r.counts.escalated||0));
+    const lab={new:'New',review:'Review',escalated:'Escalated',resolved:'Resolved',rejected:'Rejected'};
+    set('Reports',`${r.counts.new} new · ${r.counts.all} total`,`<div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${k===tab?'on':''}" data-t="${k}">${l}<b>${r.counts[k]??0}</b></button>`).join('')}<button class="tab" id="rx">Export CSV</button></div><div class="split"><div class="card tw ${sel?'nodetail':''}" style="${sel?'':''}"><table><tr><th>Report</th><th class="hm">Type</th><th>Reported by</th><th>Age</th><th>Status</th></tr>${r.reports.map(x=>`<tr class="click ${sel===x.id?'sel':''}" data-r="${esc(x.id)}"><td>${esc(x.category)}<div class="s mute mono">${esc(x.id.slice(0,10))}</div></td><td class="hm">${esc(x.targetType||'problem')}</td><td class="mono">${sh(x.uid)}</td><td>${ago(x.createdAt)}</td><td><span class="st ${x.status}">${lab[x.status]||x.status}</span></td></tr>`).join('')||'<tr><td colspan="5" class="empty">No reports.</td></tr>'}</table></div><div class="card detail ${sel?'':'nodetail'}" id="rd">${sel?loading():'<div class="empty">Select a report.</div>'}</div></div>`);
+    shell();const rx=$('#rx');if(rx)rx.onclick=()=>csvDownload('saturn-reports-'+tab,['id','category','type','reportedBy','status','createdAt','summary'],r.reports.map(x=>[x.id,x.category,x.targetType||'problem',x.uid||'',x.status,x.createdAt?new Date(x.createdAt).toISOString():'',x.message]));document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;sel=null;guarded(load)});document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{sel=b.dataset.r;guarded(load)});
+    if(sel)await reportDetail(sel,load)};
+  await load();
+},
+async community(){
+  set('Community moderation','Read-only view of public room messages',`<form class="search" id="cf"><input id="cr" placeholder="Room id (token mint or community id)" autocomplete="off"><button class="btn gold">Load</button></form><div id="cm"><div class="empty">Enter a room id.</div></div>`);
+  $('#cf').onsubmit=e=>{e.preventDefault();guarded(async()=>{try{const r=await api('community-messages',{room:$('#cr').value.trim()});$('#cm').innerHTML=`<div class="note">${esc(r.note)}</div><div class="card rows">${r.messages.length?r.messages.map(m=>`<div><div class="row"><div><b>${esc(m.by||'—')}</b> <span class="mono mute">${sh(m.uid)}</span> ${m.reported?'<span class="st new">Reported</span>':''} ${m.spamHint?'<span class="st">Spam hint: multiple links</span>':''}</div><span class="mute">${ago(m.ts)}</span></div><div style="margin-top:6px;white-space:pre-wrap;word-break:break-word">${esc(m.text)}</div>${m.img?`<div class="ev"><img data-i="1" src="${esc(m.img)}" alt="Uploaded image"></div>`:''}${can('community.write')?`<div class="acts" style="margin:8px 0 0"><button class="btn sm" data-del="${esc(m.id)}">Delete message</button>${m.uid&&can('moderation.write')?`<button class="btn sm" data-mute="${esc(m.uid)}">Restrict author</button>`:''}</div>`:''}</div>`).join(''):'<div class="empty">No messages in this room.</div>'}</div>`;document.querySelectorAll('[data-i]').forEach(i=>i.onclick=()=>lightbox(i.src));const room=$('#cr').value.trim();document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const reason=await ask({title:'Delete this message',label:'Reason (recorded in the audit log)',confirm:'Delete'});if(!reason)return;await guarded(async()=>{try{await api('community-delete',{room,id:b.dataset.del,reason});toast('Message deleted');$('#cf').requestSubmit()}catch(er){toast(er.message==='reason_required'?'Give a reason':'Failed: '+er.message)}})});document.querySelectorAll('[data-mute]').forEach(b=>b.onclick=async()=>{const reason=await ask({title:'Restrict author (no posting, chat or follows)',label:'Reason (recorded in the audit log)',confirm:'Restrict'});if(!reason)return;await guarded(async()=>{try{await api('moderate-user',{uid:b.dataset.mute,type:'restrict',reason});toast('Author restricted')}catch(er){toast('Not allowed: '+er.message)}})})}catch(x){if(x.status===400)$('#cm').innerHTML='<div class="empty">Invalid room id.</div>';else throw x}})};
+},
+async system(){
+  const r=await api('system-health');const n={vercelBackend:'Vercel backend',firestore:'Firebase / Firestore',solanaRpc:'Solana RPC',perpsServer:'Perps server + database',renderWebSocket:'Render WebSocket'};const dep=r.services.vercelBackend.deployment||{};
+  set('System health','Checked '+when(r.checkedAt),`<div class="grid"><div class="card"><h3>Services</h3><div class="rows">${Object.keys(n).map(k=>{const s=r.services[k]||{status:'not_connected'};return `<div class="row"><div><span class="dot ${s.status==='ok'?'':s.status==='down'?'r':'d'}"></span>${n[k]}${s.error?`<div class="s red">${esc(s.error)}</div>`:''}${s.note?`<div class="s">${esc(s.note)}</div>`:''}</div>${s.status==='ok'&&s.ms!=null?`<span class="mute">${s.ms} ms</span>`:`<span class="${s.status==='down'?'red':'dim'}">${s.status==='down'?'Down':'Not connected'}</span>`}</div>`}).join('')}</div></div>
+  <div class="card"><h3>Signals</h3><div class="rows"><div class="row"><span>Failed transactions (24h)</span><b>${r.failedTransactions24h}</b></div><div class="row"><span>Auth / access failures (24h)</span><b>${r.authFailures24h}</b></div><div class="row"><span>Deployment</span><span class="mute">${dep.commit?esc(dep.commit)+' · '+esc(dep.branch||''):'Not available'}</span></div></div><div class="note">Not tracked yet: ${r.notTracked.map(esc).join(', ')}.</div></div></div>`);
+},
+async growth(){
+  let days=30;const draw=async()=>{const r=await api('growth-series',{days});const bars=(a,lab)=>{const mx=Math.max(1,...a);return `<div class="card"><h3>${lab}<span class="mute">${a.reduce((x,y)=>x+y,0)} total</span></h3><div class="bars">${a.map((v,i)=>`<i class="${v?'':'z'}" style="height:${Math.max(2,v/mx*100)}%" title="${esc(r.days[i])}: ${v}"></i>`).join('')}</div><div class="row mute" style="font-size:12px;margin-top:6px"><span>${esc(r.days[0])}</span><span>${esc(r.days[r.days.length-1])} · peak ${mx}</span></div></div>`};
+    set('Growth','Computed from recorded users and events'+(r.capped?' · capped at the most recent 2,000 records':''),`<div class="tabs">${[7,30,90].map(d=>`<button class="tab ${d===days?'on':''}" data-d="${d}">${d} days</button>`).join('')}</div><div class="grid">${bars(r.signups,'New users')}${bars(r.active,'Active users')}</div><div class="grid">${bars(r.trades,'Trades')}${bars(r.launches,'Tokens launched')}</div><div class="card"><h3>Top tokens by volume</h3><div class="rows">${r.topTokens.length?r.topTokens.map(t=>`<div class="row"><span class="mono">${sh(t.mint)}</span><span>${sol(t.volumeLamports)} SOL</span></div>`).join(''):'<div class="empty">No trades yet.</div>'}</div></div>`);
+    document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{days=+b.dataset.d;guarded(draw)})};
+  await draw();
+},
+async finance(){
+  let days=30;const draw=async()=>{const r=await api('finance-summary',{days});const v=r.feeLamports.map(x=>Number(BigInt(x))/1e9),mx=Math.max(1e-9,...v);
+    set('Fees & revenue','Treasury fees from verified trades',`<div class="tabs">${[7,30,90].map(d=>`<button class="tab ${d===days?'on':''}" data-d="${d}">${d} days</button>`).join('')}</div><div class="kpis"><div class="kpi"><div class="eyebrow">Fees earned</div><div class="v">${sol(r.totalLamports)} <small>SOL</small></div><div class="n">all recorded verified trades</div></div><div class="kpi"><div class="eyebrow">Fee-paying trades</div><div class="v">${r.feeTrades}</div></div><div class="kpi"><div class="eyebrow">Last ${days} days</div><div class="v">${v.reduce((a,b)=>a+b,0).toLocaleString(undefined,{maximumFractionDigits:3})} <small>SOL</small></div></div><div class="kpi"><div class="eyebrow">Payouts</div><div class="v">${NA('Disabled')}</div></div></div><div class="card"><h3>Fees per day</h3><div class="bars">${v.map((x,i)=>`<i class="${x?'':'z'}" style="height:${Math.max(2,x/mx*100)}%" title="${esc(r.days[i])}: ${x.toFixed(4)} SOL"></i>`).join('')}</div></div><div class="card" style="margin-top:20px"><h3>Top tokens by fees</h3><div class="rows">${r.topMints.length?r.topMints.map(t=>`<div class="row"><span class="mono">${sh(t.mint)}</span><span>${sol(t.lamports)} SOL</span></div>`).join(''):'<div class="empty">No fees recorded yet.</div>'}</div></div><div class="note">${esc(r.note)}</div>`);
+    document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{days=+b.dataset.d;guarded(draw)})};
+  await draw();
+},
+async deletions(){
+  const r=await api('deletions-list');
+  set('Failed deletions','Accounts whose deletion stopped part-way',`<div class="card tw"><table><tr><th>Account</th><th>Steps that failed</th><th>Attempts</th><th>Last try</th></tr>${r.failures.map(f=>`<tr><td class="mono">${esc(f.uid||'—')}</td><td>${f.pending.map(x=>`<span class="st failed">${esc(x)}</span>`).join(' ')||'—'}</td><td>${f.attempts}</td><td>${ago(f.ts)} ago</td></tr>`).join('')||'<tr><td colspan="4" class="empty">No failed deletions.</td></tr>'}</table></div><div class="note">${esc(r.note)}</div>`);
+},
+async broadcast(){
+  const c=await api('config-get');
+  set('Announcements','Shown in the Saturn app · maintenance pauses user actions',`<div class="grid"><div class="card"><h3>Announcement banner</h3><div class="field"><textarea id="an-t" maxlength="280" placeholder="Short message shown to every user">${esc(c.announcement.text)}</textarea></div><div class="field"><select id="an-l"><option value="info" ${c.announcement.level==='info'?'selected':''}>Info</option><option value="warn" ${c.announcement.level==='warn'?'selected':''}>Warning</option></select></div><div class="acts"><button class="btn gold" id="an-on">Publish</button><button class="btn" id="an-off">Hide</button></div><p class="mute" style="font-size:13px">Currently: ${c.announcement.active?'<b class="gold">visible</b>':'hidden'}</p></div>
+  <div class="card"><h3>Maintenance mode</h3><p class="mute" style="font-size:13px;margin-bottom:10px">When on, Saturn users see a maintenance notice and cannot trade, chat or post. Admins and support chat keep working.</p><div class="field"><input id="mt-m" maxlength="200" placeholder="Message (optional)" value="${esc(c.maintenance.message)}"></div><div class="acts"><button class="btn ${c.maintenance.on?'':'gold'}" id="mt-on">Turn on</button><button class="btn ${c.maintenance.on?'gold':''}" id="mt-off">Turn off</button></div><p style="font-size:13px">Currently: ${c.maintenance.on?'<b class="red">ON</b>':'off'}</p></div></div><div class="note">Changes take effect within about 15 seconds. Every change is recorded in the activity log.</div>`);
+  const go=(id,act,body,msg)=>$(id).onclick=()=>guarded(async()=>{try{await api(act,body());toast(msg);render()}catch(x){toast('Failed: '+x.message)}});
+  go('#an-on','announcement-set',()=>({active:true,text:$('#an-t').value,level:$('#an-l').value}),'Announcement published');
+  go('#an-off','announcement-set',()=>({active:false,text:$('#an-t').value,level:$('#an-l').value}),'Announcement hidden');
+  $('#mt-on').onclick=async()=>{if(!confirm('Turn maintenance mode ON? Users will be blocked until you turn it off.'))return;guarded(async()=>{try{await api('maintenance-set',{on:true,message:$('#mt-m').value});toast('Maintenance is ON');render()}catch(x){toast('Failed: '+x.message)}})};
+  go('#mt-off','maintenance-set',()=>({on:false,message:$('#mt-m').value}),'Maintenance is off');
+},
+async support(){
+  let ticketId=null, refreshHandle=null, tix=[], filt='', seen=null;
+  const QR=['Thanks for contacting Saturn Support. We are looking into this now.','Could you send a screenshot and the time it happened?','This is fixed now. Please refresh the app and try again.','We could not reproduce this. Please sign out, sign in and tell us if it continues.','Closing this for now. Message us again any time.'];
+  const tk=t=>`<button class="support-ticket ${ticketId===t.id?'active':''}" data-ticket="${esc(t.id)}"><div class="row"><b>${esc(t.subject||'Support request')}</b><span class="st ${t.status==='closed'?'':'new'}">${esc(t.status||'open')}</span></div><div class="s">${esc(t.category||'general')} · ${ago(t.updatedAt)}${t.assignedEmail?` · <span class="mine">${esc(t.assignedEmail)}</span>`:''}</div><div class="s">${esc(t.lastMessagePreview||'No messages yet')}</div>${t.unreadForAgent?'<span class="badge">New</span>':''}</button>`;
+  const vis=()=>{const q=filt.toLowerCase();return tix.filter(t=>!q||[t.subject,t.category,t.email,t.uid,t.lastMessagePreview].some(x=>String(x||'').toLowerCase().includes(q)))};
+  const paintList=()=>{const l=$('#stickets');if(!l)return;const v=vis();l.innerHTML=v.length?v.map(tk).join(''):'<div class="empty">No matching conversations.</div>';bindTicketButtons()};
+  const alertNew=()=>{const un=tix.filter(t=>t.unreadForAgent&&t.status!=='closed');document.title=(un.length?'('+un.length+') ':'')+'Saturn Admin';const ids=new Set(un.map(t=>t.id));if(seen){for(const i of ids)if(!seen.has(i)){beep();toast('New support message');break}}seen=ids};
+  const load=async()=>{
+    const r=await api('support-list',{status:'all'});
+    const tickets=r.tickets||[];tix=tickets;alertNew();
+    set('Live Support',`${tickets.filter(t=>t.status!=='closed').length} open conversations · ${tickets.length} total`,
+      `<div class="support-layout"><section class="card support-list"><div class="support-list-head"><b>Conversations</b><button class="btn sm" id="srefresh">Refresh</button></div><input id="ssearch" placeholder="Search conversations" style="margin:10px 0" value="${esc(filt)}"><div id="stickets" class="rows">${tickets.length?vis().map(tk).join(''):'<div class="empty">No support conversations yet.</div>'}</div></section><section class="card support-thread" id="sthread"><div class="empty">Select a conversation to read and reply.</div></section></div>`);
+    $('#srefresh').onclick=()=>guarded(refreshTickets);
+    $('#ssearch').oninput=e=>{filt=e.target.value;paintList()};
+    bindTicketButtons();
+    if(ticketId&&tickets.some(t=>t.id===ticketId)) await openTicket(ticketId);
+  };
+  const openTicket=async id=>{
+    const r=await api('support-get',{ticketId:id});const t=r.ticket,messages=r.messages||[];
+    const box=$('#sthread');if(!box)return;
+    box.innerHTML=`<div class="support-thread-head"><div><div class="eyebrow">${esc(t.category||'general')} · ${esc(t.status||'open')}</div><h3>${esc(t.subject||'Support request')}</h3><div class="s">${esc(t.email||t.uid||'Customer')} · opened ${when(t.createdAt)}</div></div><div class="acts" style="margin:0"><button class="btn sm" id="sassign">${t.assignedTo===me.uid?'Unassign me':t.assignedTo?'Take over':'Assign to me'}</button><button class="btn sm" id="sstatus">${t.status==='closed'?'Reopen':'Close'}</button></div></div><div class="support-messages" id="smessages">${messages.map(m=>`<div class="support-msg ${m.senderRole==='agent'?'agent':''}"><div class="support-msg-meta">${m.senderRole==='agent'?'Saturn Support':'Customer'} · ${when(m.createdAt)}</div><div>${esc(m.text)}</div></div>`).join('')||'<div class="empty">No messages.</div>'}</div>${t.status==='closed'?'<div class="note">This conversation is closed. Reopen it to reply.</div>':`<div class="chips">${QR.map((q,i)=>`<button class="chip" type="button" data-qr="${i}">${esc(q.slice(0,34))}…</button>`).join('')}</div><form id="sreply" class="support-reply"><textarea id="sreplytext" maxlength="4000" placeholder="Write a reply to the customer…" required></textarea><button class="btn gold">Send reply</button></form>`}`;
+    const ms=$('#smessages');if(ms)ms.scrollTop=ms.scrollHeight;
+    box.querySelectorAll('[data-qr]').forEach(c=>c.onclick=()=>{const ta=$('#sreplytext');if(ta){ta.value=QR[+c.dataset.qr];ta.focus()}});
+    $('#sassign').onclick=()=>guarded(async()=>{try{await api('support-assign',{ticketId:id,assign:t.assignedTo!==me.uid});toast('Updated');await refreshTickets();await openTicket(id)}catch(e){toast('Failed: '+e.message)}});
+    $('#sstatus').onclick=async()=>{const status=t.status==='closed'?'open':'closed';await guarded(async()=>{await api('support-status',{ticketId:id,status});toast(status==='closed'?'Conversation closed':'Conversation reopened');await load()})};
+    const form=$('#sreply');if(form)form.onsubmit=async e=>{e.preventDefault();const text=$('#sreplytext').value.trim();if(!text)return;const b=form.querySelector('button');b.disabled=true;await guarded(async()=>{await api('support-reply',{ticketId:id,text});await openTicket(id);toast('Reply sent')});b.disabled=false};
+  };
+  const bindTicketButtons=()=>{
+    document.querySelectorAll('[data-ticket]').forEach(b=>b.onclick=()=>{ticketId=b.dataset.ticket;document.querySelectorAll('[data-ticket]').forEach(x=>x.classList.toggle('active',x.dataset.ticket===ticketId));guarded(()=>openTicket(ticketId))});
+  };
+  const refreshTickets=async()=>{
+    const r=await api('support-list',{status:'all'});
+    tix=r.tickets||[];alertNew();paintList();
+  };
+  await load();
+  refreshHandle=setInterval(()=>{if(view==='support')guarded(refreshTickets);else clearInterval(refreshHandle)},15000);
+},
+async activity(){
+  const r=await api('audit-list');set('Activity log','Every administrative action and denial',`<div class="card tw"><table><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th class="hm">Detail</th></tr>${r.entries.map(e=>`<tr><td class="mono">${when(e.ts)}</td><td>${esc(e.email||sh(e.actor))}<div class="mute" style="font-size:12px">${esc(e.role||'')}</div></td><td>${esc(e.action)} ${e.ok?'':'<span class="st failed">denied</span>'}</td><td class="mono">${esc(e.target||'—')}</td><td class="hm s mono">${esc(JSON.stringify(e.detail||{}))}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No administrative actions yet.</td></tr>'}</table></div>`);
+},
+async security(){
+  const [lg,al,rl]=await Promise.all([api('logins-list'),api('security-alerts'),can('roles.manage')?api('roles-list'):api('roles-list').catch(()=>null)]);
+  set('Security','Admin authentication, roles and alerts',`<div class="grid"><div class="card"><h3>Security alerts</h3><div class="rows">${al.alerts.length?al.alerts.map(a=>`<div class="row"><div><span class="dot r"></span>${esc(a.kind.replace(/_/g,' '))}<div class="s">${esc(a.email||sh(a.uid))} · ${esc(a.action)}</div></div><span class="mute">${ago(a.ts)}</span></div>`).join(''):'<div class="empty">No alerts.</div>'}</div></div>
+  <div class="card"><h3>Admin logins</h3><div class="rows">${lg.logins.length?lg.logins.map(a=>`<div class="row"><div>${esc(a.email||sh(a.uid))}<div class="s">${esc(a.role)}</div></div><span class="mute">${ago(a.ts)}</span></div>`).join(''):'<div class="empty">No logins recorded.</div>'}</div></div></div>
+  <div class="card"><h3>Admin accounts</h3><p class="mute" style="font-size:13px;margin-bottom:12px">Owners are set by the OWNER_UIDS server variable and cannot be changed here.</p><div class="rows">${rl&&rl.roles.length?rl.roles.map(x=>`<div class="row"><div>${esc(x.email||x.uid)}<div class="s mono">${esc(x.uid)} · ${esc(x.role)}</div></div>${can('roles.manage')?`<button class="btn sm" data-rm="${esc(x.uid)}">Remove</button>`:''}</div>`).join(''):'<div class="empty">No moderators assigned.</div>'}</div>
+  ${can('roles.manage')?`<form id="rf" class="search" style="margin-top:16px;flex-wrap:wrap"><input id="ru" placeholder="Saturn user UID" style="flex:2;min-width:200px"><select id="rr" style="flex:1;min-width:140px">${(rl?rl.assignable:[]).map(x=>`<option>${x}</option>`).join('')}</select><button class="btn gold">Assign role</button></form>`:''}</div>`);
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove this admin role?'))return;await guarded(async()=>{await api('role-remove',{uid:b.dataset.rm});toast('Role removed');render()})});
+  const f=$('#rf');if(f)f.onsubmit=e=>{e.preventDefault();guarded(async()=>{try{await api('role-set',{uid:$('#ru').value.trim(),role:$('#rr').value});toast('Role assigned');render()}catch(x){toast(({user_not_found:'No Saturn account with that UID',invalid_uid:'Invalid UID',cannot_edit_self:'You cannot edit your own role',owner_is_not_editable:'Owners are not editable'})[x.message]||'Could not assign role')}})};
+},
+async settings(){
+  const r=await api('settings-get');const lab={configured:'Configured',not_configured:'Not configured',disabled:'Disabled',not_connected:'Not connected'};
+  set('Settings','Read-only configuration status · values are never shown',`<div class="grid"><div class="card"><h3>Feature status</h3><div class="rows">${r.features.map(f=>`<div class="row"><span>${esc(f.name)}</span><span class="${f.status==='configured'?'gold':'dim'}">${lab[f.status]||f.status}</span></div>`).join('')}</div></div>
+  <div class="card"><h3>Roles & permissions</h3><div class="rows">${Object.entries(r.roles).map(([k,v])=>`<div><b style="text-transform:capitalize">${k}</b><div class="s">${v.map(esc).join(' · ')}</div></div>`).join('')}</div></div></div><div class="note">Platform configuration and maintenance controls are not connected: they are changed through Vercel environment variables, not from this dashboard.</div>`);
+}};
+
+async function userDetail(uid){await guarded(async()=>{const r=await api('user-get',{uid});const u=r.user,m=r.moderation;
+ modal(`<div class="eyebrow">Account</div><h2 class="serif" style="font-weight:400;font-size:26px;margin:4px 0">${esc(u.email||u.name||u.uid)}</h2><div class="mono mute" style="margin-bottom:12px">${esc(u.uid)}</div>
+ <dl class="dl"><dt>Provider</dt><dd>${esc(u.provider||'—')}</dd><dt>Created</dt><dd>${when(u.createdAt)}</dd><dt>Last seen</dt><dd>${when(u.lastSeen)}</dd><dt>Profile visibility</dt><dd>${esc(r.profileVisibility)}</dd><dt>Wallets</dt><dd>${u.wallets.length?u.wallets.map(w=>`<div class="mono">${esc(w)}</div>`).join(''):'—'}</dd><dt>Usernames</dt><dd>${r.profiles.map(p=>esc(p.username||p.displayName||'—')).join(', ')||'—'}</dd><dt>Tokens created</dt><dd>${r.tokensCreated.length}</dd><dt>Reports filed / against</dt><dd>${r.reportsFiled.length} / ${r.reportsAgainst.length}</dd><dt>Follows</dt><dd>${r.follows.following} following · ${r.follows.followers} followers</dd><dt>Moderation</dt><dd>${esc(m.status)}</dd></dl>
+ <h4 class="eyebrow" style="margin:16px 0 6px">Recent activity</h4><div class="rows" style="max-height:140px;overflow:auto">${r.activity.length?r.activity.map(a=>`<div class="row"><span>${esc(a.type)} ${esc(a.side||'')}</span><span class="mono mute">${sh(a.mint)} · ${ago(a.ts)}</span></div>`).join(''):'<div class="empty">No activity recorded.</div>'}</div>
+ <h4 class="eyebrow" style="margin:16px 0 6px">Moderation history</h4><div class="rows">${m.history.length?m.history.map(h=>`<div class="row"><div>${esc(h.type)} <div class="s">${esc(h.reason)}</div></div><span class="mute">${ago(h.ts)}</span></div>`).join(''):'<div class="empty">None.</div>'}</div>
+ <div class="note">${esc(r.moderationNote)} Actions affect Saturn records only, never wallets or Solana assets.</div>
+ <h4 class="eyebrow" style="margin:16px 0 6px">Internal notes</h4><div class="rows" style="max-height:140px;overflow:auto">${(r.notes||[]).length?r.notes.map(n=>`<div><div>${esc(n.text)}</div><div class="s">${esc(n.email||sh(n.by))} · ${when(n.ts)}</div></div>`).join(''):'<div class="empty">No notes.</div>'}</div>
+ <div class="acts">${can('users.notify')?'<button class="btn" id="nt">Message user</button>':''}${can('moderation.write')?`<button class="btn" id="nn">Add note</button><button class="btn" id="ra">Reset photo</button><button class="btn" id="w">Warn</button><button class="btn" id="rs">Restrict</button><button class="btn" id="bn">Ban</button>${m.status!=='none'?'<button class="btn" id="lf">Lift</button>':''}`:''}<button class="btn" id="mc">Close</button></div>`,b=>{
+  const act=(sel,type,title)=>{const e=b.querySelector(sel);if(e)e.onclick=async()=>{const reason=await ask({title,label:'Reason (recorded in the audit log)',confirm:'Record'});if(!reason)return;await guarded(async()=>{try{const x=type==='lift'?await api('moderation-lift',{uid,reason}):await api('moderate-user',{uid,type,reason});toast('Recorded');userDetail(uid)}catch(er){toast(er.message==='reason_required'?'Give a reason (5+ characters)':'Not allowed: '+er.message)}})}};
+  act('#w','warn','Warn account (the user is notified)');act('#rs','restrict','Restrict account (no posting, chat or follows)');act('#bn','ban','Ban account (blocked on every Saturn route)');act('#lf','lift','Lift restriction');
+  const nt=b.querySelector('#nt');if(nt)nt.onclick=async()=>{const text=await ask({title:'Message to '+(u.email||u.uid),label:'The user sees this in their Saturn notifications',confirm:'Send',note:true});if(!text)return;await guarded(async()=>{try{await api('user-notify',{uid,text,title:'Saturn Support'});toast('Message sent')}catch(er){toast(er.message==='invalid_message'?'Write at least 3 characters':'Failed: '+er.message)}})};
+  const nn=b.querySelector('#nn');if(nn)nn.onclick=async()=>{const text=await ask({title:'Internal note',label:'Visible to admins only',confirm:'Save',note:true});if(!text)return;await guarded(async()=>{try{await api('user-note',{uid,text});toast('Note saved');userDetail(uid)}catch(er){toast('Failed: '+er.message)}})};
+  const ra=b.querySelector('#ra');if(ra)ra.onclick=async()=>{const reason=await ask({title:'Reset profile photo',label:'Reason (recorded in the audit log)',confirm:'Reset'});if(!reason)return;await guarded(async()=>{try{const x=await api('user-reset-avatar',{uid,reason});toast(x.reset?'Photo reset':'No custom photo to reset')}catch(er){toast(er.message==='reason_required'?'Give a reason (5+ characters)':'Failed: '+er.message)}})};b.querySelector('#mc').onclick=closeModal})})}
+async function tokenDetail(mint){await guarded(async()=>{const r=await api('token-get',{mint});
+ modal(`<div class="eyebrow">Token</div><h2 class="serif" style="font-weight:400;font-size:24px;margin:4px 0;word-break:break-all">${esc(mint)}</h2><dl class="dl"><dt>Creator wallet</dt><dd class="mono">${r.launch?esc(r.launch.wallet):'—'}</dd><dt>Launch signature</dt><dd class="mono">${r.launch?esc(sh(r.launch.sig)):'—'}</dd><dt>Launched</dt><dd>${r.launch?when(r.launch.blockTime||r.launch.recordedAt):'—'}</dd><dt>Name / symbol</dt><dd>${NA()}</dd><dt>Market data</dt><dd>${NA(r.market.reason)}</dd><dt>Risk flags</dt><dd>${r.riskFlags.length?'<span class="red">'+r.riskFlags.join(', ')+'</span>':'None recorded'}</dd><dt>Reports</dt><dd>${r.reports.length}</dd><dt>Rewards</dt><dd>${r.rewards?esc(r.rewards.status):'—'}</dd></dl>
+ <h4 class="eyebrow" style="margin:16px 0 6px">Recent trades</h4><div class="rows" style="max-height:180px;overflow:auto">${r.trades.map(t=>`<div class="row"><span>${esc(t.side)} ${sol(String(Math.abs(Number(t.solDelta||0))))} SOL</span><span class="mono mute">${sh(t.wallet)} · ${ago(t.blockTime||t.recordedAt)}</span></div>`).join('')||'<div class="empty">No trades recorded.</div>'}</div><div class="acts"><button class="btn" id="mc">Close</button></div>`,b=>b.querySelector('#mc').onclick=closeModal)})}
+async function reportDetail(id,reload){const r=(await api('report-get',{id})).report,d=$('#rd');if(!d)return;
+ const tgt=r.targetType?`${esc(r.targetType)}`:'problem report';const lab={new:'New',review:'Under review',escalated:'Escalated',resolved:'Resolved',rejected:'Rejected'};
+ const subj=r.mint||r.targetWallet||r.messageId||r.targetUid||'';const closed=r.status==='resolved'||r.status==='rejected';
+ d.innerHTML=`<button class="btn sm" id="bk" style="margin-bottom:10px;display:${innerWidth<=900?'inline-flex':'none'}">← Back</button><div class="eyebrow">Selected report</div><h2>${esc(r.category)}</h2><div class="sub">${esc(r.id)} · ${ago(r.createdAt)} ago · <span class="st ${r.status}">${lab[r.status]||r.status}</span></div>
+ <dl class="dl" style="margin:16px 0"><dt>Type</dt><dd>${tgt}</dd><dt>Reported by</dt><dd class="mono">${esc(r.uid||'—')}</dd><dt>Subject</dt><dd class="mono">${esc(sh(subj)||'—')}</dd>${r.targetUid?`<dt>Reported account</dt><dd class="mono">${esc(r.targetUid)}</dd>`:''}${r.mint?`<dt>Token mint</dt><dd class="mono">${esc(r.mint)}</dd>`:''}${r.signature?`<dt>Signature</dt><dd class="mono">${esc(sh(r.signature))}</dd>`:''}${r.room?`<dt>Community message</dt><dd class="mono">${esc(r.room)} / ${esc(r.messageId)}</dd>`:''}${r.wallet?`<dt>Reporter wallet</dt><dd class="mono">${esc(r.wallet)}</dd>`:''}${r.contact?`<dt>Contact</dt><dd>${esc(r.contact)}</dd>`:''}<dt>Submitted</dt><dd>${when(r.createdAt)}</dd></dl>
+ <div class="eyebrow">Description</div><p style="margin:8px 0 14px;white-space:pre-wrap;word-break:break-word">${esc(r.message)}</p>
+ ${r.evidence.length?`<div class="eyebrow">Evidence</div><div class="ev">${r.evidence.map(e=>`<img data-i="1" src="${esc(e)}" alt="Evidence">`).join('')}</div>`:''}
+ ${can('reports.write')&&!closed?`<div class="acts">${r.status==='new'?'<button class="btn gold" id="a-rev">Start review</button>':'<button class="btn gold" id="a-res">Resolve</button>'}<button class="btn" id="a-note">Add note</button><button class="btn" id="a-esc">Escalate</button><button class="btn" id="a-rej">Reject</button></div>`:''}
+ ${can('moderation.write')&&(r.targetUid||r.uid)?`<div class="acts">${r.targetUid?'<button class="btn" id="a-warn">Warn reported account</button><button class="btn" id="a-rst">Restrict reported account</button>':''}</div>`:''}
+ <div class="note">Saturn-only moderation. Nothing on Solana is changed or deleted. Restrictions block posting, chat and follows; bans block the account.</div>
+ <div class="eyebrow" style="margin-top:14px">Investigation notes</div><div class="rows">${r.notes.map(n=>`<div><div>${esc(n.text)}</div><div class="s">${esc(sh(n.by))} · ${when(n.ts)}</div></div>`).join('')||'<div class="empty">No notes.</div>'}</div>
+ <div class="eyebrow" style="margin-top:14px">Action history</div><div class="rows">${r.history.map(h=>`<div><div>${esc(h.from)} → ${esc(h.to)}${h.reason?' · '+esc(h.reason):''}</div><div class="s">${esc(sh(h.by))} · ${when(h.ts)}</div></div>`).join('')||'<div class="empty">No admin action yet.</div>'}</div>`;
+ d.querySelectorAll('[data-i]').forEach(i=>i.onclick=()=>lightbox(i.src));const bk=d.querySelector('#bk');if(bk)bk.onclick=()=>{sel=null;reload()};
+ const upd=async(status,{needReason,title,note})=>{let reason,text;if(note){text=await ask({title:'Add investigation note',label:'Visible to admins only',confirm:'Save note',note:true});if(!text)return}else if(needReason){reason=await ask({title,label:'Reason (required)',confirm:'Confirm'});if(!reason)return}
+  await guarded(async()=>{try{await api('report-update',{id,...(status?{status}:{}),...(reason?{reason}:{}),...(text?{note:text}:{})});toast('Report updated');reload()}catch(e){toast(e.message==='reason_required'?'A reason is required':'Update failed: '+e.message)}})};
+ const on=(s,f)=>{const e=d.querySelector(s);if(e)e.onclick=f};
+ on('#a-rev',()=>upd('review',{}));on('#a-esc',()=>upd('escalated',{}));on('#a-res',()=>upd('resolved',{needReason:1,title:'Resolve report'}));on('#a-rej',()=>upd('rejected',{needReason:1,title:'Reject report'}));on('#a-note',()=>upd(null,{note:1}));
+ const mod=type=>async()=>{const reason=await ask({title:type==='warn'?'Warn reported account':'Restrict reported account',label:'Reason (recorded in the audit log)',confirm:'Record'});if(!reason)return;await guarded(async()=>{try{await api('moderate-user',{uid:r.targetUid,type,reason,reportId:id});toast('Recorded and enforced');reload()}catch(e){toast('Not allowed: '+e.message)}})};
+ on('#a-warn',mod('warn'));on('#a-rst',mod('restrict'));
+}
+
+async function start(){
+  $('#signin').onclick=async()=>{try{await fb.signInWithPopup(auth,new fb.GoogleAuthProvider())}catch(e){if(e&&/popup/i.test(e.code||''))await fb.signInWithRedirect(auth,new fb.GoogleAuthProvider());else $('#loginMsg').textContent='Sign-in failed ('+(e.code||e.message)+'). If this is an unauthorised-domain error, add this domain in Firebase Authentication settings.'}};
+  fb.onAuthStateChanged(auth,async u=>{
+    user=u;$('#boot').style.display='none';
+    if(!u){me=null;$('#app').style.display='none';$('#login').style.display='flex';return}
+    try{me=await api('whoami');$('#login').style.display='none';$('#app').style.display='block';const first=NAV.flatMap(g=>g[1]).find(i=>can(i[2]));view=first?first[0]:'settings';shell();render()}
+    catch(e){me=null;$('#app').style.display='none';$('#login').style.display='flex';
+      if(e.message==='not_admin'){$('#loginMsg').innerHTML=`This account is not an authorised Saturn administrator.<br><span class="mute" style="font-size:12px">Account UID (give this to the owner if you should have access):</span><br><span class="mono">${esc(e.body.uid||u.uid)}</span>`}
+      else $('#loginMsg').textContent=e.status===401?'Session expired. Sign in again.':'Could not reach the Saturn backend ('+e.message+').';
+      $('#signin').textContent='Sign in with a different account';await fb.signOut(auth).catch(()=>{})}
+  });
+}
+try{
+  const v=CFG.sdk,base='https://www.gstatic.com/firebasejs/'+v+'/';
+  const [a,b]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js')]);
+  fb=b;auth=b.getAuth(a.initializeApp(CFG.firebase));await start();
+}catch(e){$('#boot').textContent='Could not load sign-in. Check your connection.'}
+</script>
+</body>
+</html>
