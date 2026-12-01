@@ -3691,7 +3691,7 @@ const TreasuryCfg={addr:null,state:'idle',err:'',_p:null,_t:0,
   return this._p}};
 const PUBLIC_CONFIG=Object.freeze({
  get PLATFORM_TREASURY_WALLET(){return TreasuryCfg.state==='ok'?TreasuryCfg.addr:null}, // PUBLIC receiving address, read-only: loaded at runtime from the Saturn backend (GET /api/treasury ← PLATFORM_TREASURY_WALLET env var, the single source of truth). Never hardcoded here, never persisted, no fallback: null until verified, and every fee path fails closed while it is null.
- PLATFORM_FEE_BPS:100,          // 100 bps = 1% of the trade amount (integer 0–1000) — unchanged from before
+ PLATFORM_FEE_BPS:130,          // 130 bps = 1.30% of the trade amount (integer 0–1000). Of this, 0.30% is counted as trader cashback and 0.20% as referral reward (counting only, see backend lib/cashback.js)
  TOKEN_LAUNCH_FEE_SOL:null,     // TOKEN_LAUNCH_FEE: null = not set. Launch payments are NOT active.
  COLLECTION_ENABLED:true});     // trading-fee collection is now wired (see report); launch fee stays inert until TOKEN_LAUNCH_FEE_SOL is set
 const LAMPORTS=1000000000n,ADDR=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/,SIGRE=/^[1-9A-HJ-NP-Za-km-z]{64,90}$/;
@@ -9739,7 +9739,7 @@ const longest=()=>{let b=0,n=0;D.ci.forEach((s,i)=>{n=i&&D.ci[i-1]===shift(s,-1)
 const done=()=>D.ci.includes(today());
 const code=()=>{if(!D.ref){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';const r=crypto.getRandomValues(new Uint8Array(8));r.forEach(v=>c+=a[v%a.length]);D.ref=c;save()}return D.ref};
 /* r314 the invite code is the trader's own Saturn name (profile display name, else @username); the old random code is only the fallback when no name is set */
-const refId=()=>{try{const P=D.prof||{},n=String(P.name||'').trim().slice(0,24),u=String(P.user||'').trim().replace(/^@/,'').slice(0,24);return n||(u?'@'+u:'')||code()}catch(e){return code()}};
+const refId=()=>{try{const sc=RW&&RW.d&&RW.d.referral&&RW.d.referral.code;if(sc)return sc;const P=D.prof||{},n=String(P.name||'').trim().slice(0,24),u=String(P.user||'').trim().replace(/^@/,'').slice(0,24);return n||(u?'@'+u:'')||code()}catch(e){return code()}};
 const link=()=>location.origin+location.pathname+'?ref='+encodeURIComponent(refId().replace(/^@/,''));
 const nm=()=>D.prof.name||(WalletService.address?WP.def(WalletService.address):'Your profile');
 const av=(s)=>D.prof.avatar?`<img class="r18-av" style="width:${s}px;height:${s}px" src="${D.prof.avatar}" alt="">`:(window.SatDP&&SatDP.isAddr(WalletService.address)?`<img class="r18-av" style="width:${s}px;height:${s}px" src="${SatDP.uri(WalletService.address,s>=56)}" alt="">`:`<span class="r18-av" style="width:${s}px;height:${s}px;font-size:${s*.4}px">${(D.prof.name||WalletService.address)?esc((nm()[0]||'').toUpperCase()):'<svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'}</span>`);
@@ -9755,6 +9755,10 @@ const RXA={open:false}; // Achievements list expansion (view state only)
 const rwBig=x=>{try{return BigInt(x==null?0:x)}catch(e){return 0n}};
 const fSol=l=>{const n=Number(rwBig(l))/1e9;if(!(n>0))return'0';if(n>=0.001)return n.toFixed(3);return n.toFixed(6).replace(/0+$/,'').replace(/\.$/,'')};
 const rwRefresh=()=>{if(/^#\/rewards/.test(location.hash))route(true)};
+function rwAutoRef(r){try{const q=new URLSearchParams(location.search).get('ref');if(q&&/^[A-Za-z0-9]{8,12}$/.test(q))localStorage.setItem('sat-pref',q.toUpperCase());
+ const c=localStorage.getItem('sat-pref');if(!c||!r.referral||!r.referral.available)return;
+ if(r.referral.referredBy||c===r.referral.code){localStorage.removeItem('sat-pref');return}
+ SyncService._post('/api/rewards',{action:'referral-apply',wallet:WalletService.address,code:c},true).then(x=>{if(x&&x.http&&x.http!==502&&x.http!==503&&x.http!==429)localStorage.removeItem('sat-pref');if(x&&x.http===200){RW.at=0;rwLoad(true)}}).catch(()=>{})}catch(e){}}
 async function rwLoad(force){
  const w=WalletService.address;if(RW.busy)return;
  if(!w||typeof BACKEND_URL!=='string'||!BACKEND_URL)return;
@@ -9763,7 +9767,7 @@ async function rwLoad(force){
  RW.busy=true;RW.try=Date.now();if(RW.st!=='ok'||RW.w!==w)RW.st='loading';
  try{const r=await SyncService._post('/api/rewards',{action:'summary',wallet:w},true);
   if(!r)RW.st=SyncService._fail==='no_token'?'signin':'error';
-  else if(r.http===200&&r.ok){RW.st='ok';RW.d=r;RW.w=w;RW.at=Date.now()}
+  else if(r.http===200&&r.ok){RW.st='ok';RW.d=r;RW.w=w;RW.at=Date.now();rwAutoRef(r)}
   else if(r.http===401)RW.st='signin';
   else if(r.http===403&&(r.error==='wallet_not_linked'||r.error==='no_linked_wallet'))RW.st='link';
   else RW.st='error'}
@@ -9849,8 +9853,8 @@ function rewards(){
  const cbBtn=(()=>{const off=t=>'<button type="button" class="rx-cta" disabled>'+t+'</button>';
   if(!d)return off('Claim');if(RW.claiming==='cashback')return off('Claiming…');if(RW.claiming||pend||!payOn||bcl<min||bcl<=0n)return off('Claim');
   return '<button type="button" class="rx-cta" data-r18="rwclaim" data-k="cashback">Claim</button>'})();
- const cbE=d?rwBig(cb.earned):0n,cbPct=d&&cb.rateBps!=null?(Number(cb.rateBps)/100)+'%':'25%',cbOff=d&&!payOn;
- const cash='<div class="rx rx-det"><section class="rx-hero rx-c"><div class="rx-k">'+(cbOff?'Earned so far':'Ready to claim')+'</div>'+amtH(d?rxS(cbOff?cbE:bcl):'—')+cbBtn+msgH+(d?'<p class="rx-pst" role="status">'+esc(cbOff?cbPct+' of the fees you pay Saturn comes back to you. Payouts open soon, and your balance keeps building.':payTxt(bcl,false))+'</p>':stlD)+'</section>'
+ const cbE=d?rwBig(cb.earned):0n,cbPct=d&&cb.rateBps!=null?(Number(cb.rateBps)/100).toFixed(2)+'%':'0.30%',cbOff=d&&!payOn;
+ const cash='<div class="rx rx-det"><section class="rx-hero rx-c"><div class="rx-k">'+(cbOff?'Earned so far':'Ready to claim')+'</div>'+amtH(d?rxS(cbOff?cbE:bcl):'—')+cbBtn+msgH+(d?'<p class="rx-pst" role="status">'+esc(cbOff?cbPct+' of every trade you make comes back to you. Payouts open soon, and your balance keeps building.':payTxt(bcl,false))+'</p>':stlD)+'</section>'
   +'<div class="rx-kv2"><div><span>Trades</span><b>'+(d?esc(String(cb.trades==null?0:cb.trades)):'—')+'</b></div><div><span>Volume</span><b>'+(d?rxS(cb.volume)+' SOL':'—')+'</b></div></div>'
   +'<p class="rx-foot">Trade <i>·</i> Cashback builds <i>·</i> Claim</p></div>';
  // ---------- Creator rewards ----------
@@ -9878,10 +9882,13 @@ function rewards(){
   +(crHist.length?'<div class="clhist rx-hist"><b>Recent claims</b>'+crHist.map(x=>'<div><span>'+esc(new Date(x.at).toLocaleDateString())+'</span><span>'+fmtSol(BigInt(x.net))+' SOL net · <a class="lk2" href="https://solscan.io/tx/'+esc(x.sig)+'" target="_blank" rel="noopener noreferrer">'+esc(short(x.sig))+'</a></span></div>').join('')+'</div>':'')
   +(crQuiet?'':'<section class="rx-pump clc sr-cf" id="claimcard">'+ClaimInner()+'</section>')+'</div>';
  // ---------- Referrals ----------
+ const rf=d&&d.referral&&d.referral.available?d.referral:null,rfPct=rf?(Number(rf.rateBps)/100).toFixed(2)+'%':'0.20%';
  const ref='<div class="rx rx-det" id="sr-ref"><section class="rx-hero rx-c"><div class="rx-k">Your invite code</div><div class="rx-code" style="font-size:min(52px,calc((100vw - 48px) / '+(Math.max(8,[...refId()].length)*0.62).toFixed(2)+'))">'+esc(refId())+'</div>'
   +'<div class="rx-two"><button type="button" class="rx-cta" data-r18="refcode">Copy code</button><button type="button" class="rx-cta dk" data-r18="refshare">Share</button></div></section>'
-  +'<ol class="rx-ns">'+['Share your code','They open Saturn','Rewards arrive here'].map((t,i)=>'<li><i>'+(i+1)+'</i><span>'+t+'</span></li>').join('')+'</ol>'
-  +'<p class="rx-foot rx-foot2">Referral earnings aren’t tracked yet</p></div>';
+  +'<div class="rx-kv2"><div><span>Friends joined</span><b>'+(rf?esc(String(rf.referred)):'—')+'</b></div><div><span>Earned so far</span><b>'+(rf?rxS(rf.earned)+' SOL':'—')+'</b></div></div>'
+  +(rf&&!rf.referredBy?'<div class="rx-ap"><input id="ref-in" class="in" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Have a friend\u2019s code?" aria-label="Friend\u2019s invite code"><button type="button" class="rx-cta" data-r18="refapply">Apply</button></div>':'')
+  +'<ol class="rx-ns">'+['Share your code','They trade on Saturn','You earn '+rfPct+' of their trades'].map((t,i)=>'<li><i>'+(i+1)+'</i><span>'+t+'</span></li>').join('')+'</ol>'
+  +'<p class="rx-foot rx-foot2">Earnings are counted now. Payouts open soon.</p></div>';
  // ---------- Achievements (device-only XP/streak) ----------
  const tr=D.tr.length,lg=longest(),mine=!!w&&typeof LAUNCHED!=='undefined'&&Object.values(LAUNCHED).some(r=>r&&r.signature&&r.creator===w);
  const AL=[['First check-in','Check in once',D.ci.length>=1,D.ci.length],['First trade','Make a Saturn trade',tr>=1,tr],['Launch a token','Create your first token',mine,mine?1:0],['3-day streak','Check in three days in a row',lg>=3,lg/3],['Week of Saturn','Check in seven days in a row',lg>=7,lg/7],['Trader','Confirm 10 Saturn trades',tr>=10,tr/10]];
@@ -10185,6 +10192,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-r18]');if(
  else if(a==='acmore'){const y=window.pageYOffset||0;RXA.open=!RXA.open;route(true);requestAnimationFrame(()=>window.scrollTo(0,y))}
  else if(a==='rwretry'){RW.st='idle';RW.try=0;rwLoad(true)}
  else if(a==='rwinv'){const el=document.getElementById('sr-ref');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});else location.hash='#/rewards/referrals'}
+ else if(a==='refapply'){const el=document.getElementById('ref-in'),c=el?el.value.trim():'';if(!c){toast('Enter a code');return}t.disabled=true;SyncService._post('/api/rewards',{action:'referral-apply',wallet:WalletService.address,code:c},true).then(r=>{t.disabled=false;const m={invalid_code:'That code isn\u2019t valid',code_not_found:'Code not found',cannot_refer_self:'You can\u2019t use your own code',already_referred:'You already used a code'};if(r&&r.http===200&&r.ok){try{localStorage.removeItem('sat-pref')}catch(e){}toast('Code applied');RW.st='idle';rwLoad(true)}else toast(m[r&&r.error]||'Couldn\u2019t apply the code')}).catch(()=>{t.disabled=false;toast('Couldn\u2019t apply the code')})}
  else if(a==='refcode'){const c=refId();navigator.clipboard&&navigator.clipboard.writeText(c).then(()=>toast('Code copied'),()=>toast(c))}
  else if(a==='refcopy'){navigator.clipboard&&navigator.clipboard.writeText(link()).then(()=>toast('Link copied'),()=>toast(link()))}
  else if(a==='refshare'){if(navigator.share)navigator.share({title:'Saturn',text:'Trade on Saturn',url:link()}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(link()).then(()=>toast('Link copied'),()=>toast(link()));else toast(link())}
@@ -13785,6 +13793,7 @@ html body .rh-wrap.rx .rh-back{width:34px;color:var(--rm)}
 .rx-pump .btn.pri{background:var(--rg);color:#1a1408;border:0;border-radius:24px;font-weight:700}
 .rx-code{margin-top:2px;font:400 clamp(50px,16vw,66px)/1.05 var(--rf);color:var(--rg);letter-spacing:.01em;overflow-wrap:anywhere}
 .rx-sub{margin:6px 0 0;font-size:15.5px;line-height:1.4;color:var(--rm)}.rx-sub.c{text-align:center}
+.rx-ap{display:flex;gap:10px;margin-top:22px}.rx-ap .in{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.08em}.rx-ap .rx-cta{margin-top:0;flex:0 0 auto;padding-left:22px;padding-right:22px}
 .rx-two{display:flex;gap:12px;margin-top:22px}.rx-two .rx-cta{margin-top:0;flex:1.15;min-width:0}.rx-two .rx-cta.dk{flex:1}
 .rx-hr{border:0;border-top:1px solid var(--rln);margin:26px 0 0}
 .rx-ah{position:relative;display:flex;flex-direction:column;align-items:center;padding:8px 0 4px;text-align:center}
