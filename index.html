@@ -2912,6 +2912,26 @@ html.ts-lock,html.ts-lock body{overflow:hidden!important}
 @keyframes bzpulse{50%{opacity:1}}
 #ts-root .bz-b{appearance:none;margin-top:9px;min-height:40px;padding:0 16px;border:1px solid var(--tln);border-radius:20px;background:transparent;color:var(--tg);font:600 14px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#ts-root .bz-r,#ts-root .bz-p i.a{animation:none}#ts-root .bz-art{transition:none}}
+#ts-root .bz{min-height:96px;padding:12px 14px;border-radius:12px}
+#ts-root .bz-art{width:76px;height:76px;transform-origin:center}
+#ts-root .bz[data-ph=live] .bz-art{transform:none}
+#ts-root .bz-pl{left:19px;top:19px;width:38px;height:38px;animation:bzbob 2.4s ease-in-out infinite}
+#ts-root .bz-t{width:76px;height:76px}
+#ts-root .bz-r{width:76px;height:76px;border-width:3px;animation-duration:1.4s}
+#ts-root .bz-r.in{left:11px;top:11px;width:54px;height:54px;border-width:2px}
+#ts-root .bz-art::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1.5px solid var(--bz-ac);opacity:0;z-index:0;animation:bzhalo 1.8s ease-out infinite}
+#ts-root .bz-art::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#f1ebdf;box-shadow:0 0 8px rgba(241,235,223,.8);animation:bzmoon 2.2s linear infinite}
+@keyframes bzmoon{0%{transform:translate(37.1px,-15.0px);z-index:3}4.16667%{transform:translate(37.2px,-11.1px);z-index:3}8.33333%{transform:translate(34.7px,-6.5px);z-index:3}12.5%{transform:translate(29.9px,-1.4px);z-index:3}16.6667%{transform:translate(23.1px,3.7px);z-index:3}20.8333%{transform:translate(14.7px,8.7px);z-index:3}25%{transform:translate(5.2px,13.0px);z-index:3}29.1667%{transform:translate(-4.5px,16.4px);z-index:3}33.3333%{transform:translate(-14.0px,18.7px);z-index:3}37.5%{transform:translate(-22.5px,19.8px);z-index:3}41.6667%{transform:translate(-29.5px,19.5px);z-index:3}45.8333%{transform:translate(-34.5px,17.8px);z-index:3}50%{transform:translate(-37.1px,15.0px);z-index:3}54.1667%{transform:translate(-37.2px,11.1px);z-index:0}58.3333%{transform:translate(-34.7px,6.5px);z-index:0}62.5%{transform:translate(-29.9px,1.4px);z-index:0}66.6667%{transform:translate(-23.1px,-3.7px);z-index:0}70.8333%{transform:translate(-14.7px,-8.7px);z-index:0}75%{transform:translate(-5.2px,-13.0px);z-index:0}79.1667%{transform:translate(4.5px,-16.4px);z-index:0}83.3333%{transform:translate(14.0px,-18.7px);z-index:0}87.5%{transform:translate(22.5px,-19.8px);z-index:0}91.6667%{transform:translate(29.5px,-19.5px);z-index:0}95.8333%{transform:translate(34.5px,-17.8px);z-index:0}100%{transform:translate(37.1px,-15.0px);z-index:0}}
+@keyframes bzbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes bzhalo{from{transform:scale(.8);opacity:.55}to{transform:scale(1.9);opacity:0}}
+@keyframes bzsweep{from{background-position:-60px 0}to{background-position:60px 0}}
+#ts-root .bz-p{margin-top:12px}
+#ts-root .bz-p i{height:4px}
+#ts-root .bz-p i.a{opacity:1;background:linear-gradient(90deg,rgba(255,255,255,.15) 0,var(--bz-ac) 50%,rgba(255,255,255,.15) 100%) 0 0/60px 100% repeat-x;animation:bzsweep .9s linear infinite}
+#ts-root .bz[data-k=ok] .bz-art::after,#ts-root .bz[data-k=bad] .bz-art::after,#ts-root .bz[data-k=ok] .bz-art::before,#ts-root .bz[data-k=bad] .bz-art::before{animation-play-state:paused}
+#ts-root .bz[data-k=ok] .bz-art::before,#ts-root .bz[data-k=bad] .bz-art::before{opacity:0}
+@media (prefers-reduced-motion:reduce){#ts-root .bz-pl,#ts-root .bz-art::before,#ts-root .bz-art::after,#ts-root .bz-p i.a{animation:none}}
+
 
 #ts-root .ts-h h2{text-transform:none!important;letter-spacing:0!important;font-weight:400!important;font-size:clamp(26px,8vw,32px)!important}
 #ts-root .ts-foot{position:sticky;bottom:calc(-26px - env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,rgba(23,21,15,0),var(--tbg) 14px);padding:14px 0 calc(26px + env(safe-area-inset-bottom,0px));margin:0 0 calc(-26px - env(safe-area-inset-bottom,0px))}
