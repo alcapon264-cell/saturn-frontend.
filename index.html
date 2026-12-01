@@ -9849,7 +9849,8 @@ function rewards(){
  const cbBtn=(()=>{const off=t=>'<button type="button" class="rx-cta" disabled>'+t+'</button>';
   if(!d)return off('Claim');if(RW.claiming==='cashback')return off('Claiming…');if(RW.claiming||pend||!payOn||bcl<min||bcl<=0n)return off('Claim');
   return '<button type="button" class="rx-cta" data-r18="rwclaim" data-k="cashback">Claim</button>'})();
- const cash='<div class="rx rx-det"><section class="rx-hero rx-c"><div class="rx-k">Ready to claim</div>'+amtH(d?rxS(bcl):'—')+cbBtn+msgH+(d?'<p class="rx-pst" role="status">'+esc(payTxt(bcl,false))+'</p>':stlD)+'</section>'
+ const cbE=d?rwBig(cb.earned):0n,cbPct=d&&cb.rateBps!=null?(Number(cb.rateBps)/100)+'%':'25%',cbOff=d&&!payOn;
+ const cash='<div class="rx rx-det"><section class="rx-hero rx-c"><div class="rx-k">'+(cbOff?'Earned so far':'Ready to claim')+'</div>'+amtH(d?rxS(cbOff?cbE:bcl):'—')+cbBtn+msgH+(d?'<p class="rx-pst" role="status">'+esc(cbOff?cbPct+' of the fees you pay Saturn comes back to you. Payouts open soon, and your balance keeps building.':payTxt(bcl,false))+'</p>':stlD)+'</section>'
   +'<div class="rx-kv2"><div><span>Trades</span><b>'+(d?esc(String(cb.trades==null?0:cb.trades)):'—')+'</b></div><div><span>Volume</span><b>'+(d?rxS(cb.volume)+' SOL':'—')+'</b></div></div>'
   +'<p class="rx-foot">Trade <i>·</i> Cashback builds <i>·</i> Claim</p></div>';
  // ---------- Creator rewards ----------
