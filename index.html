@@ -24626,7 +24626,7 @@ function uri(seed,animate){seed=String(seed||'');const k=seed+(animate?'a':'s');
  const o=pick(seed),p=PAL[o.pal];
  const svg='<svg data-sdp1="1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+(animate?'<style>'+ANIM+'</style>':'')+'<rect width="100" height="100" fill="'+p.bg+'"/>'+body[o.ch](p)+acc[ACC[o.ac]](p)+'</svg>';
  u='data:image/svg+xml,'+encodeURIComponent(svg);C.set(k,u);if(C.size>3000)C.delete(C.keys().next().value);return u}
-const isAddr=w=>/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(w||''));
+const isAddr=w=>/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(w||''))||/^0x[0-9a-fA-F]{40}$/.test(String(w||''));
 window.SatDP={uri,pick,total:CH.length*PAL.length*ACC.length,isAddr};
 /* other people / list rows: static (cheap) generated picture instead of the grey silhouette */
 try{const A0=WP.av;WP.av=function(w){return isAddr(w)?uri(w,false):A0.apply(this,arguments)}}catch(e){}
