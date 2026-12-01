@@ -2912,25 +2912,25 @@ html.ts-lock,html.ts-lock body{overflow:hidden!important}
 @keyframes bzpulse{50%{opacity:1}}
 #ts-root .bz-b{appearance:none;margin-top:9px;min-height:40px;padding:0 16px;border:1px solid var(--tln);border-radius:20px;background:transparent;color:var(--tg);font:600 14px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#ts-root .bz-r,#ts-root .bz-p i.a{animation:none}#ts-root .bz-art{transition:none}}
-#ts-root .bz{min-height:96px;padding:12px 14px;border-radius:12px}
-#ts-root .bz-art{width:76px;height:76px;transform-origin:center}
-#ts-root .bz[data-ph=live] .bz-art{transform:none}
-#ts-root .bz-pl{left:19px;top:19px;width:38px;height:38px;animation:bzbob 2.4s ease-in-out infinite}
-#ts-root .bz-t{width:76px;height:76px}
-#ts-root .bz-r{width:76px;height:76px;border-width:3px;animation-duration:1.4s}
-#ts-root .bz-r.in{left:11px;top:11px;width:54px;height:54px;border-width:2px}
-#ts-root .bz-art::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1.5px solid var(--bz-ac);opacity:0;z-index:0;animation:bzhalo 1.8s ease-out infinite}
-#ts-root .bz-art::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#f1ebdf;box-shadow:0 0 8px rgba(241,235,223,.8);animation:bzmoon 2.2s linear infinite}
-@keyframes bzmoon{0%{transform:translate(37.1px,-15.0px);z-index:3}4.16667%{transform:translate(37.2px,-11.1px);z-index:3}8.33333%{transform:translate(34.7px,-6.5px);z-index:3}12.5%{transform:translate(29.9px,-1.4px);z-index:3}16.6667%{transform:translate(23.1px,3.7px);z-index:3}20.8333%{transform:translate(14.7px,8.7px);z-index:3}25%{transform:translate(5.2px,13.0px);z-index:3}29.1667%{transform:translate(-4.5px,16.4px);z-index:3}33.3333%{transform:translate(-14.0px,18.7px);z-index:3}37.5%{transform:translate(-22.5px,19.8px);z-index:3}41.6667%{transform:translate(-29.5px,19.5px);z-index:3}45.8333%{transform:translate(-34.5px,17.8px);z-index:3}50%{transform:translate(-37.1px,15.0px);z-index:3}54.1667%{transform:translate(-37.2px,11.1px);z-index:0}58.3333%{transform:translate(-34.7px,6.5px);z-index:0}62.5%{transform:translate(-29.9px,1.4px);z-index:0}66.6667%{transform:translate(-23.1px,-3.7px);z-index:0}70.8333%{transform:translate(-14.7px,-8.7px);z-index:0}75%{transform:translate(-5.2px,-13.0px);z-index:0}79.1667%{transform:translate(4.5px,-16.4px);z-index:0}83.3333%{transform:translate(14.0px,-18.7px);z-index:0}87.5%{transform:translate(22.5px,-19.8px);z-index:0}91.6667%{transform:translate(29.5px,-19.5px);z-index:0}95.8333%{transform:translate(34.5px,-17.8px);z-index:0}100%{transform:translate(37.1px,-15.0px);z-index:0}}
-@keyframes bzbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
-@keyframes bzhalo{from{transform:scale(.8);opacity:.55}to{transform:scale(1.9);opacity:0}}
-@keyframes bzsweep{from{background-position:-60px 0}to{background-position:60px 0}}
-#ts-root .bz-p{margin-top:12px}
-#ts-root .bz-p i{height:4px}
-#ts-root .bz-p i.a{opacity:1;background:linear-gradient(90deg,rgba(255,255,255,.15) 0,var(--bz-ac) 50%,rgba(255,255,255,.15) 100%) 0 0/60px 100% repeat-x;animation:bzsweep .9s linear infinite}
-#ts-root .bz[data-k=ok] .bz-art::after,#ts-root .bz[data-k=bad] .bz-art::after,#ts-root .bz[data-k=ok] .bz-art::before,#ts-root .bz[data-k=bad] .bz-art::before{animation-play-state:paused}
-#ts-root .bz[data-k=ok] .bz-art::before,#ts-root .bz[data-k=bad] .bz-art::before{opacity:0}
-@media (prefers-reduced-motion:reduce){#ts-root .bz-pl,#ts-root .bz-art::before,#ts-root .bz-art::after,#ts-root .bz-p i.a{animation:none}}
+#ts-root .bz{min-height:56px;padding:8px 12px;gap:10px;border-radius:12px}
+#ts-root .bz-art{width:40px;height:40px;transform:none!important}
+#ts-root .bz-art svg{display:block;width:40px;height:40px;overflow:visible}
+#ts-root .bz-art .g{transform-box:view-box;transform-origin:50% 50%}
+#ts-root .bz-art .rg{animation:bzspin .38s linear infinite}
+#ts-root .bz-art .tr{animation:bzspin .38s linear infinite}
+#ts-root .bz-art .mn{animation:bzspin .18s linear infinite}
+#ts-root .bz-art .bd{animation:bzband .13s linear infinite}
+@keyframes bzspin{to{transform:rotate(360deg)}}
+@keyframes bzband{to{transform:translateY(24px)}}
+#ts-root .bz-art .ck{display:none}
+#ts-root .bz[data-k=ok] .bz-art .sp,#ts-root .bz[data-k=bad] .bz-art .sp{display:none}
+#ts-root .bz[data-k=ok] .bz-art .ck{display:block}
+#ts-root .bz[data-k=warn]:not([data-pending=true]) .bz-art .g,#ts-root .bz[data-k=warn]:not([data-pending=true]) .bz-art .bd{animation-play-state:paused}
+#ts-root .bz-l{font-size:15px}
+#ts-root .bz-s{font-size:12px;margin-top:1px}
+#ts-root .bz-p{display:none}
+@media (prefers-reduced-motion:reduce){#ts-root .bz-art .g,#ts-root .bz-art .bd{animation-duration:2.4s}}
+
 
 
 #ts-root .ts-h h2{text-transform:none!important;letter-spacing:0!important;font-weight:400!important;font-size:clamp(26px,8vw,32px)!important}
@@ -5865,7 +5865,7 @@ const BuyAnim=(()=>{
   return '<b class="bz-l">'+esc(v.l)+'</b><span class="bz-s">'+v.s+(nt?'<br>'+esc(nt):'')+'</span>'+p+(v.check?'<button type="button" class="bz-b" data-ts="bzcheck">Check status</button>':'')}
  function html(){
   const v=view();if(term(v)&&ph==='hero')toLive();
-  return '<div class="bz" data-ph="'+ph+'" data-k="'+v.k+'" data-pending="'+(v.check?'true':'false')+'" role="status" aria-live="polite" aria-atomic="true"><div class="bz-art" aria-hidden="true"><i class="bz-t b"><i class="bz-r"></i><i class="bz-r in"></i></i><i class="bz-pl"></i><i class="bz-t f"><i class="bz-r"></i><i class="bz-r in"></i></i></div><div class="bz-tx">'+tx(v)+'</div></div>'}
+  return '<div class="bz" data-ph="'+ph+'" data-k="'+v.k+'" data-pending="'+(v.check?'true':'false')+'" role="status" aria-live="polite" aria-atomic="true"><div class="bz-art" aria-hidden="true"><svg viewBox="-42 -42 84 84"><g class="sp"><g><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur=".38s" repeatCount="indefinite"/><circle r="40" fill="none" stroke="#e9b95a" stroke-opacity=".5" stroke-width="2" stroke-dasharray="22 300" transform="rotate(-90)"/><circle r="40" fill="none" stroke="#e9b95a" stroke-opacity=".25" stroke-width="2" stroke-dasharray="14 300" transform="rotate(-110)"/></g><g><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur=".38s" repeatCount="indefinite"/><ellipse rx="38" ry="10" fill="none" stroke="#8f6f2f" stroke-width="3"/></g><clipPath id="bzc"><circle r="17"/></clipPath><circle r="17" fill="#e9b95a"/><g clip-path="url(#bzc)"><g><animateTransform attributeName="transform" type="translate" from="0 0" to="0 24" dur=".13s" repeatCount="indefinite"/><rect x="-20" y="-50" width="40" height="4" fill="#c99a3e"/><rect x="-20" y="-38" width="40" height="4" fill="#c99a3e"/><rect x="-20" y="-26" width="40" height="4" fill="#c99a3e"/><rect x="-20" y="-14" width="40" height="4" fill="#c99a3e"/><rect x="-20" y="-2" width="40" height="4" fill="#c99a3e"/><rect x="-20" y="10" width="40" height="4" fill="#c99a3e"/></g></g><g><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur=".38s" repeatCount="indefinite"/><path d="M-38 0 A38 10 0 0 0 38 0" fill="none" stroke="#f1d08a" stroke-width="3"/></g><g><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur=".18s" repeatCount="indefinite"/><circle cx="40" r="3.5" fill="#f1ebdf"/></g></g><g class="ck"><circle r="30" fill="none" stroke="#9be28a" stroke-width="4"/><path d="M-12 1 L-3 10 L13 -8" fill="none" stroke="#9be28a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div><div class="bz-tx">'+tx(v)+'</div></div>'}
  function toLive(){clearTimeout(tmr);tmr=0;if(ph!=='hero')return;ph='live';mark('hero_end');const b=document.querySelector('#txstat .bz');if(b)b.dataset.ph='live'}
  function paint(el){ // in-place update: keeps the ring DOM (and its running CSS animation) across stage changes
   if(!on||!el)return false;
