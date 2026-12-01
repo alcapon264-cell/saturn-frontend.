@@ -3439,7 +3439,44 @@ html body button.tk3-dep span,html body button.tk3-dep svg{color:#1a1408!importa
 html body .stk-ch button.on,html body .px-mcats.stk-ch button.on,html body .px-chips button.on,html body .px-sub a.on{background:#1d1d22!important;color:#fff!important;border-color:rgba(255,255,255,.16)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)!important}
 /* r273 list refresh never fades the whole list (that was the flashing); row slide, glow, price flash and market-cap roll stay */
 html body .df-in,html body #grid .df-in,html body .dcx.df-in{animation:none!important;opacity:1!important}
-</style></head><body class="onb-on">
+</style><style id="r300-trade">
+/* r300: calmer Trade / Review screens. De-boxed token row, % chips, quiet "short on SOL" card, Deposit-shaped gold buttons */
+html body #ts-root .ts-tk{border:0;background:none;padding:6px 0;margin:6px 0 2px;border-radius:0}
+html body #ts-root .ts-tk-px b{font-size:16px}
+html body #ts-root .ts-tk-px i{font:500 12.5px Inter,system-ui,sans-serif;color:var(--tx2)}
+html body #ts-root .ts-chips{flex-wrap:nowrap;gap:10px;margin:18px 0 14px}
+html body #ts-root .ts-chips button{flex:1 1 0;min-width:0;min-height:44px;padding:0;border-radius:12px;background:#171512;border:1px solid rgba(255,255,255,.085);color:#f1ebdf;font-size:15px}
+html body #ts-root .ts-chips button.on{background:#26211b;color:#e6b85c;border-color:rgba(230,184,92,.35)}
+html body #ts-root .ts-rows{background:#12100e;border:1px solid rgba(255,255,255,.085);border-radius:18px;padding:2px 16px}
+html body #ts-root .ts-rows .ts-r{border-bottom:1px solid rgba(255,255,255,.06)}
+html body #ts-root .ts-rows .ts-r:last-child{border-bottom:0}
+html body #ts-root #ts-go,html body #ts-root #ts-conf{border-radius:12px;min-height:52px;font-size:17px;font-weight:700;background:#e9b95a;color:#1a1408;box-shadow:none}
+html body #ts-root #ts-go:disabled{background:#2a2622;color:#6f695f;opacity:1}
+html body #ts-root #ts-conf.sell{background:#f0f0ea;color:#1a1408}
+html body #ts-root .ts-ok{color:#9be28a}
+html body #ts-root .ts-up{text-transform:uppercase;letter-spacing:.04em;font-size:13px;text-align:center;margin-top:22px}
+html body #ts-root .ts-big{text-align:center;margin-top:6px}
+html body #ts-root .ts-big+.ts-sub{text-align:center}
+html body #ts-root .ts-shortcard{margin:14px 0}
+html body #ts-root .ts-am{color:#e6b85c}
+html body #ts-root.ts-isshort #txstat{display:none}
+html body #ts-root .ts-tabs{display:flex;gap:6px;background:#12100e;border-radius:14px;padding:4px;margin:6px 0 0;border:0}
+html body #ts-root .ts-tabs button{flex:1;text-align:center;padding:11px 0;border-radius:11px;color:#8f887c;font:600 16px Inter,system-ui,sans-serif;background:none;border:0;box-shadow:none}
+html body #ts-root .ts-tabs button::after,html body #ts-root .ts-tabs button.on::after{display:none!important}
+html body #ts-root .ts-tabs button.on{background:#26211b;color:#f1ebdf}
+html body #ts-root .ts-tk{margin:18px 0 0}
+html body #ts-root .ts-tk-id i[data-ts=copy]{cursor:pointer}
+html body #ts-root .ts-lbl.ts-up{text-align:center;text-transform:uppercase;letter-spacing:.04em;font-size:13px;margin:26px 0 0}
+html body #ts-root .ts-amt{justify-content:center;margin:6px 0 0}
+html body #ts-root .ts-amt input{text-align:right}
+html body #ts-root .ts-balline{text-align:center;color:var(--tx2);font-size:14px;margin:6px 0 0}
+html body #ts-root .ts-balline b{color:var(--tx2);font-weight:500}
+html body #ts-root .ts-rows .ts-r{padding:13px 0;min-height:0;font-size:15px}
+html body #ts-root .ts-fine{text-align:center;color:#6f695f;font-size:12.5px;margin:12px 0 0;min-height:0}
+html body #ts-root #ts-back{display:block;width:100%;text-align:center;padding:14px 0 4px}
+
+</style>
+</head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
@@ -12073,20 +12110,19 @@ function tkStrip(){
  const t=st.token;if(!t)return'';
  let av='';try{av=typeof Avatar==='function'?Avatar(t,36):''}catch(_){}
  let mc='\u2014',px='\u2014';try{if(t.mc!=null&&typeof chFmtM==='function')mc='$'+chFmtM(t.mc);if(t.price!=null&&typeof chFmtP==='function')px='$'+chFmtP(t.price)}catch(_){}
- return `<div class="ts-tk" aria-label="Token"><span class="ts-tk-av">${av}</span><span class="ts-tk-id"><b>${E(t.name||t.tick)}</b><i>$${E(t.tick)}</i></span><span class="ts-tk-px"><b>MC ${E(mc)}</b><i>Price ${E(px)}</i></span></div>${caRow(t.id,tkNet())}`}
+ return `<div class="ts-tk" aria-label="Token"><span class="ts-tk-av">${av}</span><span class="ts-tk-id"><b>${E(t.name||t.tick)}</b><i data-ts="copy" data-v="${E(t.id)}" title="Copy address">$${E(t.tick)}${t.id&&String(t.id).length>12?' \u00b7 '+E(String(t.id).slice(0,4)+'\u2026'+String(t.id).slice(-6)):''}</i></span><span class="ts-tk-px"><b>${E(mc)}</b><i>Market cap</i></span></div>`}
 function formHtml(){
- const t=st.token,buy=st.side==='buy',unit=buy?CHAINS.sol.native:t.tick;
- return `${tabs()}${tkStrip()}<div class="ts-lbl" id="ts-lbl"></div>
+ const t=st.token,buy=st.side==='buy',unit=buy?CHAINS.sol.native:t.tick;let pxs='\u2014';try{if(t.price!=null&&typeof chFmtP==='function')pxs='$'+chFmtP(t.price)}catch(_){}
+ return `${tabs()}${tkStrip()}<div class="ts-lbl ts-up" id="ts-lbl"></div>
  <div class="ts-amt"><input id="amt" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="0" aria-label="Amount in ${E(unit)}" value="${E(st.amount)}"><span class="ts-unit">${E(unit)}</span></div>
+ <div class="ts-balline" id="ts-balline"></div>
  <div class="ts-chips" id="ts-chips" role="group" aria-label="Quick amounts"></div>
  <div class="ts-rows">
-  <div class="ts-r"><span>Network</span><b>${E(tkNetName())}</b></div>
   <div class="ts-r"><span>You receive</span><b id="ts-recv">\u2014</b></div>
-  <div class="ts-r"><span>Price impact</span><b id="ts-imp">\u2014</b></div>
-  <div class="ts-r"><span>Network fee</span><b id="ts-fee">\u2014</b></div>
+  <div class="ts-r"><span>Price</span><b>${E(pxs)}</b></div>
   <div class="ts-r"><span>Slippage</span><b>${slipSel()}</b></div>
  </div><div class="ts-foot"><div class="ts-msg" id="ts-msg" role="status" aria-live="polite"></div>
- <button type="button" class="ts-cta" id="ts-go" data-ts="review" disabled>Review trade</button></div>`}
+ <button type="button" class="ts-cta" id="ts-go" data-ts="review" disabled>Enter an amount</button></div>`}
 function validateForm(){
  const t=st.token,buy=st.side==='buy';
  if(buy){const p=parseSol(st.amount);if(!p.ok)return{err:p.err};if(p.l<=0n)return{empty:true};
@@ -12102,7 +12138,7 @@ function validateForm(){
 function decFor(){if(st.view==='swap'&&st.sw)return st.sw.from.dec;if(st.side==='buy')return 9;return st.tokBal&&st.tokBal.decimals!=null?st.tokBal.decimals:9}
 function chipsHtml(){
  const t=st.token,buy=st.side==='buy';let h='';
- if(buy){const q=quickPresets();h=q.map(v=>`<button type="button" data-ts="chip" data-v="${v}" class="${Number(st.amount)===v?'on':''}">${fmtNum(v)}</button>`).join('')+`<button type="button" data-ts="max">Max</button>`}
+ if(buy){const okb=st.nat!=null&&buyMax(t,st.nat)>0n;h=[25,50,75].map(p=>`<button type="button" data-ts="bpct" data-v="${p}" ${okb?'':'disabled'}>${p}%</button>`).join('')+`<button type="button" data-ts="max">Max</button>`}
  else{const ok=st.tokBal&&st.tokBal.st==='ok'&&st.tokBal.raw>0n;
   h=[25,50,75].map(p=>`<button type="button" data-ts="pct" data-v="${p}" ${ok?'':'disabled'} class="${ok&&st.amount&&strToRaw(st.amount,st.tokBal.decimals)===st.tokBal.raw*BigInt(p)/100n?'on':''}">${p}%</button>`).join('')+`<button type="button" data-ts="max" ${ok?'':'disabled'} class="${ok&&st.amount&&strToRaw(st.amount,st.tokBal.decimals)===st.tokBal.raw?'on':''}">Max</button>`}
  return h}
@@ -12117,14 +12153,16 @@ function paintForm(){
  if(lbl){let bal;
   if(buy)bal=st.nat!=null?fmtBal(st.nat,9)+' SOL':'\u2026';
   else{const b=st.tokBal;bal=!b||b.st==='loading'?'\u2026':b.st==='error'?'unavailable':fmtRaw(b.raw,b.decimals)+' '+E(t.tick)}
-  lbl.innerHTML=(buy?'You pay':'You sell')+' \u00b7 balance <b id="ts-bal">'+bal+'</b>'}
+  lbl.textContent=buy?'You pay':'You sell';const bl=$q('#ts-balline');if(bl)bl.innerHTML='Balance <b id="ts-bal">'+bal+'</b>'}
  const ch=$q('#ts-chips');if(ch)ch.innerHTML=chipsHtml();
  const rc=$q('#ts-recv');if(rc)rc.innerHTML=recvText();
  const im=$q('#ts-imp');if(im){if(st.qs==='ok'&&st.q){im.className=impCls(st.q.imp);im.textContent=fmtImpact(st.q.imp)}else if(st.qs==='pump'){im.className='mu';im.textContent='Launch curve'}else{im.className='';im.textContent='\u2014'}}
  const fe=$q('#ts-fee');if(fe)fe.textContent='\u2248 '+rawToStr(netFeeLamports(t),9)+' SOL';
  const v=validateForm();
  if(v.err)setMsg(v.err,'bad');else if(st.qs==='err')setMsg(st.qerr,'bad');else if(st.qs==='pump')setMsg('Launch-curve tokens are priced when the transaction is built; your wallet shows exact amounts before you sign.','');else setMsg('','');
- const go=$q('#ts-go');if(go)go.disabled=!(v.ok&&(st.qs==='ok'||st.qs==='pump'))||st.busy}
+ const go=$q('#ts-go'),shortSol=!!(buy&&v.err&&/^Not enough SOL/.test(v.err));
+ if(go){go.disabled=!(v.ok&&(st.qs==='ok'||st.qs==='pump'))||st.busy;if(shortSol){go.disabled=false;go.dataset.ts='addsol';go.textContent='Add SOL';go.classList.add('ts-add')}else{go.dataset.ts='review';go.classList.remove('ts-add');if(!st.busy&&go.textContent!=='Getting a fresh quote\u2026')go.textContent=(v.empty||v.wait)&&!st.amount?'Enter an amount':'Review trade'}}
+ if(shortSol)setMsg(v.err,'')}
 function sizeInput(i){if(!i||i.closest('.ts-box'))return;i.style.width=Math.max(1.2,(i.value.length||1)+.35)+'ch'}
 function scheduleQuote(){
  clearTimeout(qT);const my=++st.qseq;st.q=null;st.qerr='';
@@ -12156,28 +12194,26 @@ function svcFeeRow(t,amount){
  return['Saturn service fee ('+(fs.q.feeBps/100)+'%)','\u2248 '+rawToStr(fs.q.fee,9)+' SOL']}
 function reviewRows(){
  const t=st.token,q=st.q,buy=st.side==='buy',pump=isPumpToken(t),w=WalletService.address;S.cur=S.cur&&S.cur.id===t.id?S.cur:t;S.side=st.side;
- const rows=[['Token',E(t.tick)+' \u00b7 '+E(t.name||t.tick)],['Action',buy?'Buy':'Sell'],
-  ['Amount',buy?E(st.amount)+' SOL':E(st.amount)+' '+E(t.tick)],
-  ['Estimated received',pump?'<span class="mu">Set when signed</span>':(buy?'\u2248 '+fmtRaw(q.out,q.outDec)+' '+E(t.tick):'\u2248 '+fmtRaw(q.out,9,6)+' SOL')]];
- if(!pump&&q&&q.min!=null)rows.push(['Minimum received',(buy?fmtRaw(q.min,q.outDec)+' '+E(t.tick):fmtRaw(q.min,9,6)+' SOL')]);
- rows.push(['Price',pump?'<span class="mu">Launch curve</span>':priceLine(q,t)]);
- rows.push(['Price impact',pump?'<span class="mu">Launch curve</span>':`<span class="${impCls(q.imp)}">${fmtImpact(q.imp)}</span>`]);
- rows.push(['Network fee (est.)','\u2248 '+rawToStr(netFeeLamports(t),9)+' SOL']);
- const sf=svcFeeRow(t,st.amount);rows.push(sf);
- rows.push(['Slippage',E(slipVal())]);rows.push(['Wallet',E(short(w))]);rows.push(['Route',pump?'Launch curve':'Jupiter']);
+ const rows=[];
+ if(!pump&&q){rows.push(['Estimated received',buy?'\u2248 '+fmtRaw(q.out,q.outDec)+' '+E(t.tick):'\u2248 '+fmtRaw(q.out,9,6)+' SOL']);
+  if(q.min!=null)rows.push(['Minimum received',(buy?fmtRaw(q.min,q.outDec)+' '+E(t.tick):fmtRaw(q.min,9,6)+' SOL')]);
+  rows.push(['Price impact',`<span class="${impCls(q.imp)}">${fmtImpact(q.imp)}</span>`])}
+ rows.push(['Network fee','\u2248 '+rawToStr(netFeeLamports(t),9)+' SOL']);
+ const sf=svcFeeRow(t,st.amount);rows.push([sf[0].replace('Saturn service fee','Saturn fee'),sf[1]==='None on this route'?'<span class="ts-ok">None on this route</span>':sf[1]]);
+ rows.push(['Slippage',E(slipVal())]);rows.push(['Route',pump?'Launch curve':'Jupiter']);
  return rows}
 function reviewHtml(){
  const t=st.token,buy=st.side==='buy',q=st.q,pump=isPumpToken(t);
  const head=`<div class="ts-h"><h2>Review trade</h2>${closeBtn}</div>${tkStrip()}
- <div class="ts-sub">${buy?'Buy':'Sell'}</div>
+ <div class="ts-sub ts-up">${buy?'You buy with':'You sell'}</div>
  <div class="ts-big">${E(st.amount)} <small>${buy?'SOL':E(t.tick)}</small></div>
- <div class="ts-sub" style="margin-top:2px">${pump?'Priced on the launch curve when signed':'\u2248 '+(buy?fmtRaw(q.out,q.outDec)+' '+E(t.tick):fmtRaw(q.out,9,6)+' SOL')}</div>`;
+ <div class="ts-sub" style="margin-top:2px">${pump?((buy&&typeof SOLUSD==='number'&&SOLUSD>0&&Number(st.amount)>0?'\u2248 $'+(Number(st.amount)*SOLUSD).toFixed(2)+' \u00b7 ':'')+'priced on the launch curve'):'\u2248 '+(buy?fmtRaw(q.out,q.outDec)+' '+E(t.tick):fmtRaw(q.out,9,6)+' SOL')}</div>`;
  const rows=reviewRows().map(r=>`<div class="ts-r"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
  return `<input type="hidden" id="amt" value="${E(st.amount)}"><input type="hidden" id="slip" value="${E(slipVal())}">${head}<div class="ts-rows">${rows}</div>
- <div class="ts-foot"><div class="ts-msg" id="ts-msg" role="status" aria-live="polite">Your wallet will show the final transaction. Nothing is sent until you approve it there.</div>
- <div id="txstat">${TxStatus()}</div>
+ <div class="ts-foot"><div id="ts-short"></div><div id="txstat">${TxStatus()}</div>
  <button type="button" class="ts-cta ${buy?'':'sell'}" id="ts-conf" data-ts="confirm">Confirm trade</button>
- <button type="button" class="ts-link" id="ts-back" data-ts="back">Back</button></div>`}
+ <button type="button" class="ts-link" id="ts-back" data-ts="back">Back</button>
+ <div class="ts-msg ts-fine" id="ts-msg" role="status" aria-live="polite">Your wallet shows the final transaction. Nothing is sent until you approve.</div></div>`}
 async function goReview(){
  const v=validateForm();if(!v.ok||st.busy)return;
  const go=$q('#ts-go');if(go){go.disabled=true;go.textContent='Getting a fresh quote\u2026'}
@@ -12186,8 +12222,20 @@ async function goReview(){
  if(st.view!=='form')return;
  if(!(st.qs==='ok'||st.qs==='pump')){paintForm();return}
  st.done=null;st.fail='';S.tradeSt='idle';BuyAnim.reset();st.view='review';render();paintConfirm();if(SettingsSvc.get('confirmBeforeSigning')===false)confirmTrade()}
+function shortCard(){
+ let bal=st.nat;try{if(bal==null&&typeof _sb!=='undefined'&&_sb)bal=_sb.l}catch(e){}
+ const p=parseSol(st.amount),t=st.token;let need=null;
+ if(p.ok&&p.l>0n)need=p.l+p.l*(isPumpToken(t)?125n:0n)/10000n+buyReserve(t);
+ const f=l=>E(rawToStr(l<0n?0n:l,9))+' SOL',has=bal!=null,over=has&&need!=null&&need>bal;
+ return '<div class="ts-rows ts-shortcard">'+(has?'<div class="ts-r"><span>Your balance</span><b>'+f(bal)+'</b></div>':'')
+  +'<div class="ts-r"><span>Needed with fees</span><b>'+(over?'\u2248 '+f(need):'More than your balance')+'</b></div>'
+  +'<div class="ts-r"><span>Short by</span><b class="ts-am">'+(over?'\u2248 '+f(need-bal):'A little')+'</b></div></div>'}
 function paintConfirm(){
  const c=$q('#ts-conf'),bk=$q('#ts-back');if(!c)return;
+ {const sh=!st.busy&&!st.done&&st.side==='buy'&&st.view==='review'&&/^Not enough SOL/i.test(String(st.fail||'')),sx=$q('#ts-short');
+  if(sx)sx.innerHTML=sh?shortCard():'';if(root)root.classList.toggle('ts-isshort',!!sh);
+  if(sh){c.disabled=false;c.dataset.ts='addsol';c.textContent='Add SOL';c.classList.add('ts-add');if(bk)bk.style.display='';return}
+  c.classList.remove('ts-add')}
  if(st.done){c.textContent='Done';c.dataset.ts='close';c.disabled=false;c.classList.remove('sell');if(bk)bk.style.display='none';return}
  if(st.busy){c.disabled=true;c.innerHTML=st.busyBuy?(st.busySide==='sell'?'Processing sale\u2026':'Processing purchase\u2026'):'<span class="ts-spin" style="width:20px;height:20px;border-width:2.5px"></span> Confirming\u2026';if(bk)bk.style.display='none';return}
  c.disabled=false;c.dataset.ts=st.view==='swapreview'?'swconfirm':'confirm';c.textContent=st.fail?'Try again':(st.view==='swapreview'?'Confirm swap':'Confirm '+(st.side==='buy'?'buy':'sell'));if(bk)bk.style.display=''}
@@ -12866,6 +12914,8 @@ async function onClick(e){
   case 'close':close();return;
   case 'side':if(st.view!=='form'||v===st.side)return;st.side=v;st.amount='';st.q=null;st.qs='idle';st.qerr='';st.done=null;S.side=v;render();if(v==='sell')loadTokBal();else{const r=await CHAINS.sol.nativeBalance(true);if(r.ok){st.nat=r.raw;paintForm()}}return;
   case 'chip':setAmount(v);scheduleQuote();return;
+  case 'bpct':{if(st.nat==null)return;const mx=buyMax(st.token,st.nat);if(mx<=0n)return;setAmount(rawToStr(mx*BigInt(parseInt(v,10))/100n,9));scheduleQuote();return}
+  case 'addsol':{close();setTimeout(()=>{try{window.wxOpen('deposit')}catch(e){}},760);return}
   case 'pct':{const bl=st.tokBal;if(!bl||bl.st!=='ok')return;setAmount(rawToStr(bl.raw*BigInt(parseInt(v,10))/100n,bl.decimals));scheduleQuote();return}
   case 'max':{
    if(st.side==='sell'){const bl=st.tokBal;if(!bl||bl.st!=='ok'||bl.raw<=0n)return;setAmount(rawToStr(bl.raw,bl.decimals));scheduleQuote();return}
