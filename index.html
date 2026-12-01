@@ -12522,15 +12522,15 @@ async function xsFetch(sw,raw){
  if(!r.ok||!j)console.warn('[Saturn cross-chain quote] HTTP',r.status,'| content-type:',(r.headers&&r.headers.get&&r.headers.get('content-type'))||'?','| error code:',code||'none');
  if(r.status===401)throw{k:'auth',m:'Sign in to your Saturn account to get cross-chain quotes.'};
  if(r.status===429)throw{k:'rate',m:'Too many quote requests. Wait a moment, then retry.'};
- if(code==='no_route'||code==='no_executable_route')throw{k:'noroute',m:'No route available for this swap.'};
+ if(code==='no_route'||code==='no_executable_route')throw{k:'noroute',m:'No route for this swap. Cross-chain swaps need a larger amount (try a few dollars or more). Very small amounts can\u2019t cover bridge fees.'};
  if(r.status===404&&!j)throw{k:'svc',m:'Saturn\u2019s server has no cross-chain quote route (HTTP 404). /api/lifi-quote is not deployed on the backend.'};
  if(!j)throw{k:'svc',m:'The quote service sent an unreadable reply (HTTP '+r.status+'). Retry in a moment.'};
  if(/config|not_configured|missing_env/i.test(code))throw{k:'svc',m:'Saturn\u2019s server isn\u2019t configured for cross-chain quotes yet ('+code+').'};
  if(!r.ok&&(!code||j.ok===true))throw{k:'svc',m:'The quote service is unavailable ('+r.status+'). Retry in a moment.'};
- if(!j||j.ok!==true||!j.quote){const c=j&&j.error;if(c==='no_route'||c==='no_executable_route')throw{k:'noroute',m:'No route available for this swap.'};throw{k:'svc',m:c==='provider_timeout'||c==='provider_unavailable'||c==='provider_rate_limited'?'The routing provider is unavailable right now. Retry in a moment.':'The quote request was rejected'+(c?' ('+String(c).slice(0,40)+')':'')+'.'}}
+ if(!j||j.ok!==true||!j.quote){const c=j&&j.error;if(c==='no_route'||c==='no_executable_route')throw{k:'noroute',m:'No route for this swap. Cross-chain swaps need a larger amount (try a few dollars or more). Very small amounts can\u2019t cover bridge fees.'};throw{k:'svc',m:c==='provider_timeout'||c==='provider_unavailable'||c==='provider_rate_limited'?'The routing provider is unavailable right now. Retry in a moment.':'The quote request was rejected'+(c?' ('+String(c).slice(0,40)+')':'')+'.'}}
  const q=j.quote,e=q.estimate,a=q.action;
- if(!q.transactionRequest||typeof q.transactionRequest!=='object'||!e||typeof e!=='object')throw{k:'noroute',m:'No route available for this swap.'};
- if(!/^[0-9]{1,78}$/.test(String(e.toAmount||''))||BigInt(e.toAmount)<=0n)throw{k:'noroute',m:'No route available for this swap.'};
+ if(!q.transactionRequest||typeof q.transactionRequest!=='object'||!e||typeof e!=='object')throw{k:'noroute',m:'No route for this swap. Cross-chain swaps need a larger amount (try a few dollars or more). Very small amounts can\u2019t cover bridge fees.'};
+ if(!/^[0-9]{1,78}$/.test(String(e.toAmount||''))||BigInt(e.toAmount)<=0n)throw{k:'noroute',m:'No route for this swap. Cross-chain swaps need a larger amount (try a few dollars or more). Very small amounts can\u2019t cover bridge fees.'};
  if(e.fromAmount!=null&&String(e.fromAmount)!==raw.toString())throw{k:'mismatch',m:'The route was for a different amount, so it was discarded.'};
  if(a){const bad=String(a.fromChainId)!==xsId(f)||String(a.toChainId)!==xsId(t)||(a.fromAmount!=null&&String(a.fromAmount)!==raw.toString())||
    (a.fromAddress&&String(a.fromAddress).toLowerCase()!==fa.toLowerCase())||(a.toAddress&&String(a.toAddress).toLowerCase()!==ta.toLowerCase())||
