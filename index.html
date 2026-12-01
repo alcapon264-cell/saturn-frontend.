@@ -20671,7 +20671,7 @@ function card(){const w=WalletService.address;
  const sigs=RC.sigs.length?'<p class="rx-pst">'+RC.sigs.map((x,i)=>`<a href="https://solscan.io/tx/${e(x)}" target="_blank" rel="noopener noreferrer" style="color:#e8b95a;margin:0 6px">Step ${i+1} ↗</a>`).join('')+'</p>':'';
  const n=RC.st==='ready'||RC.st==='claiming'?RC.list.length:RC.st==='empty'?0:null;
  return `<div class="rx rx-det" id="rc-card"><section class="rx-hero rx-c"><div class="rx-k">Ready to claim</div>${amtH(amt)}${btn}${RC.msg&&RC.st!=='error'?`<p class="rx-msg" role="status">${e(RC.msg)}</p>`:''}<p class="rx-pst" role="status">${e(st)}</p>${sigs}</section>`
-  +`<div class="rx-kv2"><div><span>Empty accounts</span><b>${n==null?'—':n}</b></div><div><span>Unclaimed</span><b>${n==null?'—':sol(RC.tot)+' SOL'}</b></div>${(()=>{const c=window.__satCB;return c&&c.ok?`<div><span>Cashback earned</span><b>${e(c.earned)} SOL</b></div><div><span>Cashback available</span><b>${e(c.avail)} SOL</b></div>`:''})()}</div>`+((()=>{const c=window.__satCB;return c&&c.ok?`<p class="rx-pst">${e(c.rate)} of every trade comes back to you. Payouts open soon.</p>`:''})())
+  +`<div class="rx-kv2"><div><span>Empty accounts</span><b>${n==null?'—':n}</b></div><div><span>Unclaimed</span><b>${n==null?'—':sol(RC.tot)+' SOL'}</b></div>${(()=>{const c=window.__satCB;return c&&c.ok?`<div><span>Cashback earned</span><b>${e(c.earned)} SOL</b></div><div><span>Cashback available</span><b>${e(c.avail)} SOL</b></div>`:''})()}</div>`
   +'<p class="rx-foot">Trade <i>·</i> Cashback builds <i>·</i> Claim</p></div>'}
 function paint(){const el=document.getElementById('rc-card');if(el){el.outerHTML=card()}
  const hv=document.getElementById('rc-hub');if(hv)hv.textContent=RC.st==='ready'?sol(RC.tot)+' SOL':''}
