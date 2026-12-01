@@ -7740,12 +7740,6 @@ function ActionsHtml(t){return `<div class="acts"><button type="button" class="b
    REAL DATA ONLY. Candle sources, in priority order: (1) historical OHLCV from GeckoTerminal for the token's pool (optional, see CHART_CONFIG),
    (2) real trade prices read from Solana RPC (LiveTrades) / the PumpAPI stream, (3) the live price samples LiveMarket already collects.
    Nothing is generated, smoothed or back-filled. Trade bubbles are real swaps only (signature required, de-duplicated by signature). */
-/* r302: chart history goes through Saturn's own cached /api/candles first (GeckoTerminal throttles phones that call it directly); if Saturn's route is unreachable the original direct request is used, so nothing gets worse. Same response shape, so every chart call site is unchanged. */
-(()=>{const of=window.fetch.bind(window),RX=/^https:\/\/api\.geckoterminal\.com\/api\/v2\/networks\/([a-z0-9_-]+)\/pools\/([A-Za-z0-9]+)\/ohlcv\/(minute|hour|day)\?([^#]*)$/;
-window.fetch=function(input,init){try{const u=typeof input==='string'?input:input&&input.url,m=u&&RX.exec(u);
- if(m&&typeof BACKEND_URL==='string'){const q=new URLSearchParams(m[4]),p=new URLSearchParams({network:m[1],pool:m[2],tf:m[3],aggregate:q.get('aggregate')||'1',limit:q.get('limit')||'300'});if(q.get('token'))p.set('token',q.get('token'));
-  return of(BACKEND_URL+'/api/candles?'+p.toString(),{signal:init&&init.signal,referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():Promise.reject(0)).then(j=>{if(!j||!Array.isArray(j.list))throw 0;return new Response(JSON.stringify({data:{attributes:{ohlcv_list:j.list}}}),{status:200,headers:{'content-type':'application/json'}})}).catch(e=>{if(init&&init.signal&&init.signal.aborted)throw e;return of(input,init)})}}catch(e){}
- return of(input,init)}})();
 const CHART_CONFIG={HISTORY_ENABLED:true,HISTORY_API:'https://api.geckoterminal.com/api/v2',MAX_TRADES:600,MAX_TICKS:4000};
 /* index-56: GeckoTerminal network id for a token's chart/pool history. Solana -> 'solana'; EVM -> MCH.gt(token); unknown/unsupported -> null (callers must show an error state, never fall back to Solana). */
 const chNet=t=>{try{if(window.MCH&&typeof MCH.gt==='function')return MCH.gt(t)||null}catch(e){}return t&&t.chain&&t.chain!=='sol'?null:'solana'};
