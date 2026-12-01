@@ -21301,7 +21301,7 @@ function pl(x){
  return null}
 function ini(w,nm){const n=String(nm||w||'?').replace(/[^A-Za-z0-9]/g,'');return(n.slice(0,2)||'?').toLowerCase()}
 function hue(w){let h=2166136261;for(const c of String(w||''))h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0)%360}
-function avH(w,sz,nm0){let h='';try{h=w&&!/^0x/.test(w)?socAv(w,sz):''}catch(x){}if(h&&(!/data-ph="1"/.test(h)||/sdp1/.test(h)))return h;const nm=nm0||(w?WP.name(w):'');return`<span class="q2-ini" style="width:${sz}px;height:${sz}px;background:hsl(${hue(w)},62%,74%)">${e(ini(w,nm))}</span>`}
+function avH(w,sz,nm0){let h='';try{h=w&&(window.SatDP||!/^0x/.test(w))?socAv(w,sz):''}catch(x){}if(h&&(!/data-ph="1"/.test(h)||/sdp1/.test(h)))return h;const nm=nm0||(w?WP.name(w):'');return`<span class="q2-ini" style="width:${sz}px;height:${sz}px;background:hsl(${hue(w)},62%,74%)">${e(ini(w,nm))}</span>`}
 const mile=P=>P&&P.kind==='unrealized'&&!P.act&&!P.stale&&P.pct>=100?(P.pct>=900?'10x':P.pct>=400?'5x':P.pct>=200?'3x':'2x'):'';
 
 /* ---- filters (persisted on this device) ---- */
