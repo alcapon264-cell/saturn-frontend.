@@ -4529,7 +4529,7 @@ async function fetchOlderTrades(t){
 function stopLiveTrades(){if(LiveTrades.timer)clearInterval(LiveTrades.timer);if(LiveTrades.tick)clearInterval(LiveTrades.tick);
  if(LiveTrades.ws){try{LiveTrades.ws.close()}catch(e){}}
  LiveTrades.timer=null;LiveTrades.tick=null;LiveTrades.ws=null;LiveTrades.wsOk=false}
-function renderLive(){const el=$('#live');if(el)el.innerHTML=ActiveTradesHtml();try{if(window.SatActivity)SatActivity.paint()}catch(e){}{const p=document.getElementById('pulse-st');if(p){const m=pulseStatus();if(p.textContent!==m)p.textContent=m;p.hidden=!m}}if(S.sub==='traders'&&$('#act'))$('#act').innerHTML=Activity(S.cur)}
+function renderLive(){const el=$('#live');if(el){const h=ActiveTradesHtml();if(el.__h!==h||!el.firstChild){el.innerHTML=h;el.__h=h}}try{if(window.SatActivity)SatActivity.paint()}catch(e){}{const p=document.getElementById('pulse-st');if(p){const m=pulseStatus();if(p.textContent!==m)p.textContent=m;p.hidden=!m}}if(S.sub==='traders'&&$('#act'))$('#act').innerHTML=Activity(S.cur)}
 async function pollLiveTrades(t){
  if(LiveTrades.mint!==t.id||!LiveTrades.pair)return;
  if(LiveTrades.polling)return; // a poll is already in flight (timer + WebSocket notification can otherwise overlap and double-fetch the same trades)
