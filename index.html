@@ -9741,7 +9741,7 @@ const code=()=>{if(!D.ref){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';c
 const refId=()=>{try{const P=D.prof||{},n=String(P.name||'').trim().slice(0,24),u=String(P.user||'').trim().replace(/^@/,'').slice(0,24);return n||(u?'@'+u:'')||code()}catch(e){return code()}};
 const link=()=>location.origin+location.pathname+'?ref='+encodeURIComponent(refId().replace(/^@/,''));
 const nm=()=>D.prof.name||(WalletService.address?WP.def(WalletService.address):'Your profile');
-const av=(s)=>D.prof.avatar?`<img class="r18-av" style="width:${s}px;height:${s}px" src="${D.prof.avatar}" alt="">`:`<span class="r18-av" style="width:${s}px;height:${s}px;font-size:${s*.4}px">${(D.prof.name||WalletService.address)?esc((nm()[0]||'').toUpperCase()):'<svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'}</span>`;
+const av=(s)=>D.prof.avatar?`<img class="r18-av" style="width:${s}px;height:${s}px" src="${D.prof.avatar}" alt="">`:(window.SatDP&&SatDP.isAddr(WalletService.address)?`<img class="r18-av" style="width:${s}px;height:${s}px" src="${SatDP.uri(WalletService.address,s>=56)}" alt="">`:`<span class="r18-av" style="width:${s}px;height:${s}px;font-size:${s*.4}px">${(D.prof.name||WalletService.address)?esc((nm()[0]||'').toUpperCase()):'<svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'}</span>`);
 const refresh=()=>{if(/^#\/(rewards|portfolio)/.test(location.hash))route(true)};
 const switchAccountScope=()=>{const next=scopeKey();if(next===activeK)return;activeK=next;D=L(activeK);refresh()};
 try{if(typeof AuthService!=='undefined'&&AuthService.on){AuthService.on(switchAccountScope);switchAccountScope()}}catch(e){}
@@ -21301,7 +21301,7 @@ function pl(x){
  return null}
 function ini(w,nm){const n=String(nm||w||'?').replace(/[^A-Za-z0-9]/g,'');return(n.slice(0,2)||'?').toLowerCase()}
 function hue(w){let h=2166136261;for(const c of String(w||''))h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0)%360}
-function avH(w,sz,nm0){let h='';try{h=w&&!/^0x/.test(w)?socAv(w,sz):''}catch(x){}if(h&&!/data-ph="1"/.test(h))return h;const nm=nm0||(w?WP.name(w):'');return`<span class="q2-ini" style="width:${sz}px;height:${sz}px;background:hsl(${hue(w)},62%,74%)">${e(ini(w,nm))}</span>`}
+function avH(w,sz,nm0){let h='';try{h=w&&!/^0x/.test(w)?socAv(w,sz):''}catch(x){}if(h&&(!/data-ph="1"/.test(h)||/sdp1/.test(h)))return h;const nm=nm0||(w?WP.name(w):'');return`<span class="q2-ini" style="width:${sz}px;height:${sz}px;background:hsl(${hue(w)},62%,74%)">${e(ini(w,nm))}</span>`}
 const mile=P=>P&&P.kind==='unrealized'&&!P.act&&!P.stale&&P.pct>=100?(P.pct>=900?'10x':P.pct>=400?'5x':P.pct>=200?'3x':'2x'):'';
 
 /* ---- filters (persisted on this device) ---- */
@@ -24575,6 +24575,67 @@ if(typeof RLo==='function'){let last=0,tmr=0;
 /* foreground marker */
 const fg=()=>{if(!document.hidden)window.__tk2Fg=Date.now()};
 document.addEventListener('visibilitychange',fg);addEventListener('pageshow',fg);
+})();
+</script>
+
+<script id="sat-default-profile">
+/* Default profile pictures: every wallet gets one automatically (700 looks), derived from its address. Nothing stored. Own photo always wins. */
+(function(){'use strict';if(window.SatDP)return;
+const PAL=[
+ {n:'Gold',a:'#e6b85c',b:'#c9973f',c:'#8a6a2f',bg:'#171512'},
+ {n:'Cream',a:'#f1ebdf',b:'#d9d2c3',c:'#8f887c',bg:'#171512'},
+ {n:'Copper',a:'#d9825b',b:'#b4623c',c:'#7a3f24',bg:'#1a1210'},
+ {n:'Sage',a:'#9be28a',b:'#6fb862',c:'#3f7a38',bg:'#101510'},
+ {n:'Sky',a:'#8cc4f0',b:'#5e9bd0',c:'#35618f',bg:'#10141a'},
+ {n:'Rose',a:'#f0a0b8',b:'#d17896',c:'#8f4660',bg:'#1a1015'},
+ {n:'Violet',a:'#b9a0f0',b:'#8f72d0',c:'#55408f',bg:'#14101a'},
+ {n:'Mint',a:'#8fe8d0',b:'#5cc4aa',c:'#2f7a68',bg:'#101a17'},
+ {n:'Amber',a:'#f0a040',b:'#d07a20',c:'#8f4a10',bg:'#1a1308'},
+ {n:'Slate',a:'#b8c4d4',b:'#8a98ab',c:'#566274',bg:'#12151a'}
+];
+const ACC=['none','sparkle','halo','crown','dots','moonlet','ringglow'];
+const CH=['Ringed','Astro','Comet','Moon','Star','Saucer','Bot','Rocket','Void','Ghost'];
+const tw=(x,y,r,k)=>`<circle class="${k||'tw'}" cx="${x}" cy="${y}" r="${r}" fill="#f1ebdf"/>`;
+const body={
+Ringed:p=>`<g class="bob o"><ellipse cx="50" cy="52" rx="38" ry="9" fill="none" stroke="${p.b}" stroke-width="4" transform="rotate(-18 50 52)"/><circle cx="50" cy="50" r="22" fill="${p.a}"/><path d="M30 44q20 8 40 0M29 54q21 8 42 0" stroke="${p.b}" stroke-width="3" fill="none"/></g>`,
+Astro:p=>`<g class="bob o"><circle cx="50" cy="52" r="28" fill="${p.a}"/><rect x="26" y="40" width="48" height="26" rx="13" fill="#12100e"/><g class="bl o"><circle cx="40" cy="53" r="3.5" fill="${p.b}"/><circle cx="60" cy="53" r="3.5" fill="${p.b}"/></g><path d="M42 61q8 5 16 0" stroke="${p.b}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M36 33q14-9 28 0" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/></g>`,
+Comet:p=>`<g class="cm"><path d="M20 80L62 38" stroke="${p.a}" stroke-width="3" stroke-linecap="round" opacity=".5"/><path d="M28 80L68 40" stroke="${p.a}" stroke-width="2" stroke-linecap="round" opacity=".3"/><circle cx="66" cy="36" r="9" fill="${p.a}"/></g>`,
+Moon:p=>`<g class="pu o"><circle cx="50" cy="50" r="28" fill="${p.a}"/><circle cx="40" cy="42" r="6" fill="${p.b}"/><circle cx="60" cy="58" r="8" fill="${p.b}"/><circle cx="56" cy="38" r="3.5" fill="${p.b}"/><circle cx="38" cy="62" r="3" fill="${p.b}"/></g>`,
+Star:p=>`<g class="sp o"><path d="M50 14l9 24 26 2-20 17 7 25-22-14-22 14 7-25-20-17 26-2z" fill="${p.a}"/></g><circle cx="50" cy="52" r="8" fill="#12100e"/><circle cx="50" cy="52" r="3" fill="${p.a}" class="tw"/>`,
+Saucer:p=>`<g class="hv o"><ellipse cx="50" cy="52" rx="34" ry="11" fill="${p.c}"/><path d="M32 50q18-30 36 0z" fill="${p.a}" opacity=".95"/><g class="bl o"><circle cx="43" cy="44" r="2.3" fill="#12100e"/><circle cx="57" cy="44" r="2.3" fill="#12100e"/></g><circle cx="30" cy="54" r="2" fill="#f1ebdf" class="tw"/><circle cx="50" cy="58" r="2" fill="#f1ebdf" class="tw2"/><circle cx="70" cy="54" r="2" fill="#f1ebdf" class="tw"/><path d="M38 64l-8 22h40l-8-22z" fill="${p.a}" class="bm"/></g>`,
+Bot:p=>`<g class="bob o"><rect x="28" y="30" width="44" height="40" rx="12" fill="${p.a}"/><rect x="34" y="38" width="32" height="20" rx="8" fill="#12100e"/><g class="bl o"><circle cx="43" cy="48" r="3.2" fill="${p.b}"/><circle cx="57" cy="48" r="3.2" fill="${p.b}"/></g><rect x="48" y="20" width="4" height="10" fill="${p.c}"/><circle cx="50" cy="18" r="4" fill="${p.b}" class="tw"/><rect x="22" y="44" width="6" height="14" rx="3" fill="${p.c}"/><rect x="72" y="44" width="6" height="14" rx="3" fill="${p.c}"/></g>`,
+Rocket:p=>`<g class="bob o"><g class="sw o"><path d="M50 14q16 18 12 46H38q-4-28 12-46z" fill="${p.a}"/><circle cx="50" cy="40" r="7" fill="#12100e"/><circle cx="50" cy="40" r="4" fill="${p.b}"/><path d="M38 52l-10 14 12-3zM62 52l10 14-12-3z" fill="${p.b}"/><g class="fl o"><path d="M44 62q6 20 12 0z" fill="${p.b}"/></g></g></g>`,
+Void:p=>`<g class="sx o"><ellipse cx="50" cy="50" rx="36" ry="14" fill="none" stroke="${p.a}" stroke-width="3" opacity=".85" transform="rotate(25 50 50)"/><ellipse cx="50" cy="50" rx="30" ry="10" fill="none" stroke="${p.b}" stroke-width="2.5" opacity=".65" transform="rotate(25 50 50)"/><ellipse cx="50" cy="50" rx="23" ry="7" fill="none" stroke="${p.c}" stroke-width="2" opacity=".65" transform="rotate(25 50 50)"/></g><circle cx="50" cy="50" r="10" fill="#050403"/>`,
+Ghost:p=>`<g class="bob o"><path d="M50 24c-14 0-24 12-24 28v22l8-7 8 7 8-7 8 7 8-7 8 7V52c0-16-10-28-24-28z" fill="${p.a}"/><g class="bl o"><circle cx="41" cy="48" r="4" fill="#12100e"/><circle cx="59" cy="48" r="4" fill="#12100e"/></g><ellipse cx="50" cy="60" rx="4" ry="5" fill="#12100e"/></g>`
+};
+const acc={
+none:p=>'',
+sparkle:p=>tw(18,22,1.8)+tw(82,26,1.4,'tw2')+tw(80,80,1.6)+tw(20,78,1.3,'tw2'),
+halo:p=>`<ellipse class="bob o" cx="50" cy="12" rx="14" ry="3.5" fill="none" stroke="${p.a}" stroke-width="2" opacity=".9"/>`,
+crown:p=>`<path class="bob o" d="M38 14l4 6 8-8 8 8 4-6v9H38z" fill="${p.a}"/>`,
+moonlet:p=>`<circle class="bob o" cx="82" cy="20" r="6" fill="${p.b}"/><circle cx="84" cy="18" r="2" fill="${p.a}"/>`,
+ringglow:p=>`<circle cx="50" cy="50" r="44" fill="none" stroke="${p.a}" stroke-width="1.5" opacity=".35" class="tw"/>`,
+dots:p=>`<circle cx="18" cy="50" r="2" fill="${p.a}" class="tw"/><circle cx="82" cy="50" r="2" fill="${p.b}" class="tw2"/><circle cx="50" cy="90" r="2" fill="${p.a}" class="tw"/>`
+};
+
+function h32(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h>>>0}
+function pick(seed){const h=h32(String(seed));return{ch:CH[h%10],pal:Math.floor(h/10)%PAL.length,ac:Math.floor(h/60)%ACC.length}}
+const ANIM=`@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}} @keyframes spin{to{transform:rotate(360deg)}} @keyframes tw{0%,100%{opacity:.25}50%{opacity:1}} @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}} @keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}} @keyframes fly{0%{transform:translate(-30px,30px);opacity:0}15%{opacity:1}100%{transform:translate(30px,-30px);opacity:0}} @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}} @keyframes hover{0%,100%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(4px,-6px) rotate(4deg)}} @keyframes beam{0%,100%{opacity:.15}50%{opacity:.6}} @keyframes flame{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.5)}} @keyframes swirl{to{transform:rotate(-360deg)}} .bob{animation:bob 3s ease-in-out infinite}.o{transform-box:fill-box;transform-origin:center} .sp{animation:spin 14s linear infinite}.tw{animation:tw 2.2s ease-in-out infinite}.tw2{animation:tw 3.1s ease-in-out .7s infinite} .bl{animation:blink 4s infinite}.sw{animation:sway 3.4s ease-in-out infinite}.pu{animation:pulse 2.6s ease-in-out infinite} .hv{animation:hover 3.6s ease-in-out infinite}.bm{animation:beam 2.4s ease-in-out infinite}.fl{animation:flame .35s ease-in-out infinite;transform-origin:50% 0} .sx{animation:swirl 9s linear infinite}.cm{animation:fly 3s ease-in infinite}`;
+const C=new Map();
+function uri(seed,animate){seed=String(seed||'');const k=seed+(animate?'a':'s');let u=C.get(k);if(u)return u;
+ const o=pick(seed),p=PAL[o.pal];
+ const svg='<svg data-sdp1="1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+(animate?'<style>'+ANIM+'</style>':'')+'<rect width="100" height="100" fill="'+p.bg+'"/>'+body[o.ch](p)+acc[ACC[o.ac]](p)+'</svg>';
+ u='data:image/svg+xml,'+encodeURIComponent(svg);C.set(k,u);if(C.size>3000)C.delete(C.keys().next().value);return u}
+const isAddr=w=>/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(w||''));
+window.SatDP={uri,pick,total:CH.length*PAL.length*ACC.length,isAddr};
+/* other people / list rows: static (cheap) generated picture instead of the grey silhouette */
+try{const A0=WP.av;WP.av=function(w){return isAddr(w)?uri(w,false):A0.apply(this,arguments)}}catch(e){}
+try{const G0=WP.get;WP.get=function(w){const r=G0.apply(this,arguments);try{if(r&&!r.hasAvatar&&isAddr(w))return Object.assign({},r,{avatar:uri(w,false)})}catch(e){}return r};}catch(e){}
+/* header avatar button: the signed-in wallet's generated picture */
+let last='';const st=document.createElement('style');st.id='sat-dp-wbtn';(document.head||document.documentElement).appendChild(st);
+function tick(){try{const a=WalletService&&WalletService.address||'';if(a===last)return;last=a;
+ st.textContent=a&&isAddr(a)?'html body header .hd #wbtn{background:center/cover no-repeat url("'+uri(a,false)+'")!important}html body header .hd #wbtn:after{display:none!important}':''}catch(e){}}
+setInterval(tick,1500);setTimeout(tick,300);
 })();
 </script>
 </body></html>
