@@ -15309,22 +15309,23 @@ const row=(grp,k,icon,label,sub,on,dis)=>'<button type="button" class="sv2-row'+
 SChart.sheetHtml=function(){const C=V.c,O=V.o;C.grid=C.crosshair=C.priceLine=true;const sel=this.type==='line'?'line':(C.style==='depth'?'area':C.style==='hollow'?'hollow':C.style==='heikin'?'heikin':'candle'),
  chip=(a,k,v,l,on,d)=>'<button type="button" data-v2="'+a+'"'+(k?' data-k="'+k+'"':'')+' data-v="'+v+'" class="'+(on?'on':'')+'" aria-pressed="'+!!on+'"'+(d?' disabled':'')+'>'+l+'</button>',
  sw=(a,k,l,sub,on)=>'<button type="button" class="sv2-row" role="switch" aria-checked="'+!!on+'" data-v2="'+a+'" data-k="'+k+'"><span class="sv2-rl">'+l+(sub?'<small>'+sub+'</small>':'')+'</span><i class="sv2-sw"></i></button>',
- head='<div class="sv2-grip" data-grip="1"><i></i></div><div class="sv2-hd" data-grip="1"><h3>Chart</h3><button type="button" class="sv2-x" data-v2="close" aria-label="Close settings">'+ic(IC.x,20)+'</button></div>',
+ head='<div class="sv2-grip" data-grip="1"><i></i></div><div class="sv2-hd" data-grip="1"><h3>Chart settings</h3><button type="button" class="sv2-dn" data-v2="close">Done</button></div>',
  tfs=['1s','15s','1m','5m','15m','1h','4h','1D'];
  /* r317: the "Trades on chart" choice was removed from Chart settings; any filter left over from earlier in this session is reset to All so the chart can't stay filtered with no way to change it */
  if(this.tradeFilter&&this.tradeFilter!=='all'){this.tradeFilter='all';try{this.renderTradePop(null)}catch(_){}try{this.sched()}catch(_){}}
- return head+'<div class="sv2-body" data-scr="chart"><button type="button" class="sv2-rst" data-v2="resetc">Reset to default</button>'
-  +'<h4>Type</h4><div class="sv2-chips">'+[['candle','Candles'],['line','Line']].map(([v,l])=>chip('kt','',v,l,sel===v||(v==='candle'&&(sel==='hollow'||sel==='heikin')))).join('')+'</div>'
-  +'<h4>Interval</h4><div class="sv2-chips">'+tfs.map(v=>chip('tf','',v,v==='1D'?'1d':v,this.tf===v)).join('')+'</div>'
-  +'<h4>Show value as</h4><div class="sv2-two"><div>'+seg('mode',[['mcap','Market cap',!this.sf()],['price','Price']],this.mode)+'</div><div>'+seg('ccy',[['usd','USD'],['sol','SOL',!(typeof SOLUSD==="number"&&SOLUSD>0)]],this.ccy)+'</div></div>'
-  +'<div class="sv2-list">'+sw('logs','scale','Log scale','Easier to read big price moves',C.scale==='log')+'</div>'
-  +'<h4>Indicators</h4><div class="sv2-chips">'+[['volume','Volume'],['ema','EMA'],['rsi','RSI']].map(([k,l])=>chip('tog',k,'',l,C[k])).join('')+'</div>'
-  +'<h4>Price alert</h4><div class="sv2-al"><div><b>Alert me at a price</b></div><button type="button" data-v2="alert">Set alert</button></div>'
-  +'<button type="button" class="sv2-done" data-v2="close">Done</button></div>'};
+ const _t=this.cur(),nowTxt=(()=>{try{return _t?'Now: MC '+(_t.mc!=null?this.fmtX(_t.mc,'mcap'):'\u2014')+' \u00b7 Price '+(_t.price!=null?this.fmtX(_t.price,'price'):'\u2014'):''}catch(e){return''}})();
+ return head+'<div class="sv2-body sv2-mk" data-scr="chart">'
+  +'<div class="sv2-l">Show value as</div>'+seg('mode',[['mcap','Market cap',!this.sf()],['price','Price']],this.mode)+(nowTxt?'<div class="sv2-now">'+e2(nowTxt)+'</div>':'')
+  +'<div class="sv2-l">Currency</div>'+seg('ccy',[['usd','USD'],['sol','SOL',!(typeof SOLUSD==="number"&&SOLUSD>0)]],this.ccy)
+  +'<div class="sv2-l">Timeframe</div><div class="sv2-tfs">'+tfs.map(v=>chip('tf','',v,v==='1D'?'1d':v,this.tf===v)).join('')+'</div>'
+  +'<div class="sv2-l">Chart style</div>'+seg('kt',[['candle','Candles'],['line','Line']],sel==='line'?'line':'candle')
+  +'<div class="sv2-l">Indicators</div><div class="sv2-list">'+sw('tog','volume','Volume','Bars under the chart',C.volume)+sw('tog','ema','EMA','Moving average line',C.ema)+sw('tog','rsi','RSI','Momentum panel',C.rsi)+sw('logs','scale','Log scale','Easier to read big price moves',C.scale==='log')+'</div>'
+  +'<div class="sv2-al"><div><b>Price alert</b><span>Notify me when this token hits a level</span></div><button type="button" data-v2="alert">Set alert</button></div>'
+  +'<button type="button" class="sv2-rst" data-v2="resetc">Reset to default</button></div>'};
 SChart.sheetPaint=function(){const s=this._sheet;if(!s)return;const b=s.sh.querySelector('.sv2-body'),top=b?b.scrollTop:0;s.sh.innerHTML=this.sheetHtml();const nb=s.sh.querySelector('.sv2-body');if(nb)nb.scrollTop=top};
 const setTf=(S,v)=>{if(S.tf!==v){S.tf=v;S.vw=null;S.hover=null;CanvasSChart.tf=v;S.renderTradePop(null);S.syncChips();S.loadHist();S.sched()}};
 const setType=(S,v)=>{if(S.type===v)return;S._mo={to:v,t0:performance.now()};S.type=v;try{localStorage.setItem('sat-ctype',v)}catch(e){}S.hover=null;S.renderTradePop(null);S.syncChips();S.sched()};
-SChart.openSheet=function(){if(!this.cur())return;this.closeSheet(true);const bd=document.createElement('div'),sh=document.createElement('div');bd.className='sv2-bd';sh.className='sv2-sheet';sh.id='sc-sheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Chart settings');
+SChart.openSheet=function(){if(!this.cur())return;this.closeSheet(true);const bd=document.createElement('div'),sh=document.createElement('div');bd.className='sv2-bd';sh.className='sv2-sheet sv2-mkh';sh.id='sc-sheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Chart settings');
  document.body.appendChild(bd);document.body.appendChild(sh);const esc2=e=>{if(e.key==='Escape')this.closeSheet()};document.addEventListener('keydown',esc2);this._sheet={bd,sh,esc:esc2};this.sheetPaint();document.documentElement.style.overflow='hidden';const gb=$('.sc-gear');if(gb)gb.setAttribute('aria-expanded','true');
  requestAnimationFrame(()=>{bd.classList.add('on');sh.classList.add('on')});bd.addEventListener('click',()=>this.closeSheet());
  let dy=null;sh.addEventListener('pointerdown',e=>{if(e.target.closest('button')||!e.target.closest('[data-grip]'))return;dy={y:e.clientY,id:e.pointerId};try{sh.setPointerCapture(e.pointerId)}catch(_){}sh.style.transition='none'});
@@ -24479,6 +24480,40 @@ html body .fs-a{height:46px;padding:0 20px;border-radius:14px;background:#1f1c27
 html body .q2-ic{overflow:hidden}html body .q2-ic:has(>img){background:#1a1714!important}
 html body .fs-go{height:46px;border-radius:14px;background:#e8b85a;color:#1a1308;font:700 15px Inter,system-ui,sans-serif}
 </style>
+<style id="r318-chart-sheet">
+/* r318: Chart settings in the approved bottom-sheet look (flat panels, hairline borders, 12px corners, gold). Appearance only: same controls, same data-v2 handlers. */
+html body .sv2-sheet.sv2-mkh{top:auto!important;height:auto!important;max-height:92dvh!important;background:#12100e!important;border:1px solid rgba(255,255,255,.14)!important;border-bottom:0!important;border-radius:22px 22px 0 0!important;box-shadow:none!important}
+html body .sv2-mkh .sv2-grip{display:grid!important;padding:8px 0 4px!important}
+html body .sv2-mkh .sv2-grip i{width:38px!important;height:4px!important;border-radius:2px!important;background:#3a362f!important}
+html body .sv2-mkh .sv2-hd{padding:4px 18px 6px!important;display:flex!important;align-items:center!important}
+html body .sv2-mkh .sv2-hd h3{flex:1;margin:0!important;font:400 26px/1.1 'Iowan Old Style','Palatino Linotype',Pagella,Georgia,serif!important;letter-spacing:0!important;color:#f1ebdf!important}
+html body .sv2-mkh .sv2-dn{height:36px;padding:0 16px;border:0;border-radius:12px;background:#e9b95a;color:#1a1408;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
+html body .sv2-mkh .sv2-body{padding:0 18px calc(env(safe-area-inset-bottom) + 22px)!important}
+html body .sv2-mkh .sv2-l{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8f887c;margin:14px 0 7px}
+html body .sv2-mkh .sv2-now{font:500 12.5px/1.3 Inter,system-ui,sans-serif;color:#8f887c;margin-top:8px}
+html body .sv2-mkh .sv2-seg{background:#171512!important;border:1px solid rgba(255,255,255,.085)!important;border-radius:12px!important;padding:3px!important;gap:3px!important;box-shadow:none!important}
+html body .sv2-mkh .sv2-seg button{min-height:38px!important;border-radius:9px!important;background:transparent!important;color:#8f887c!important;font:600 14px Inter,system-ui,sans-serif!important;border:1px solid transparent!important;box-shadow:none!important;padding:0 6px!important;white-space:nowrap}
+html body .sv2-mkh .sv2-seg button.on{background:#1d1a17!important;color:#f1ebdf!important;border-color:rgba(255,255,255,.14)!important}
+html body .sv2-mkh .sv2-seg button:disabled{opacity:.35}
+html body .sv2-mkh .sv2-tfs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+html body .sv2-mkh .sv2-tfs button{height:40px!important;padding:0!important;border-radius:12px!important;background:#171512!important;border:1px solid rgba(255,255,255,.085)!important;color:#8f887c!important;font:600 14px Inter,system-ui,sans-serif!important;box-shadow:none!important}
+html body .sv2-mkh .sv2-tfs button.on{color:#e6b85c!important;background:rgba(230,184,92,.1)!important;border-color:rgba(230,184,92,.45)!important}
+html body .sv2-mkh .sv2-list{margin:0!important;border:0!important;background:none!important;border-radius:0!important}
+html body .sv2-mkh .sv2-list .sv2-row{padding:11px 0!important;min-height:0!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.085)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body .sv2-mkh .sv2-list .sv2-row:last-child{border-bottom:0!important}
+html body .sv2-mkh .sv2-rl{font:600 15px/1.2 Inter,system-ui,sans-serif!important;color:#f1ebdf!important}
+html body .sv2-mkh .sv2-rl small{margin-top:1px!important;font:500 12.5px/1.3 Inter,system-ui,sans-serif!important;color:#8f887c!important}
+html body .sv2-mkh .sv2-sw{width:46px!important;height:28px!important;border-radius:14px!important;background:#2a2723!important}
+html body .sv2-mkh .sv2-sw:after{top:3px!important;left:3px!important;width:22px!important;height:22px!important;background:#8f887c!important;box-shadow:none!important}
+html body .sv2-mkh .sv2-row[aria-checked=true] .sv2-sw{background:#e6b85c!important}
+html body .sv2-mkh .sv2-row[aria-checked=true] .sv2-sw:after{background:#1a1408!important;transform:translateX(18px)!important}
+html body .sv2-mkh .sv2-al{margin-top:14px!important;border:1px solid rgba(255,255,255,.085)!important;background:#171512!important;border-radius:14px!important;padding:12px 14px!important}
+html body .sv2-mkh .sv2-al b{font:600 15px/1.2 Inter,system-ui,sans-serif!important;color:#f1ebdf!important}
+html body .sv2-mkh .sv2-al span{font:500 12.5px/1.3 Inter,system-ui,sans-serif!important;color:#8f887c!important}
+html body .sv2-mkh .sv2-al button{height:36px!important;padding:0 14px!important;border-radius:12px!important;border:1px solid rgba(255,255,255,.14)!important;background:#1d1a17!important;color:#f1ebdf!important;font:700 14px Inter,system-ui,sans-serif!important}
+html body .sv2-mkh .sv2-rst{display:block!important;margin:14px auto 0!important;padding:6px 10px!important;height:auto!important;background:none!important;border:0!important;color:#8f887c!important;font:600 14px Inter,system-ui,sans-serif!important}
+</style>
+
 <script id="saturn-r302-js">
 /* r302 Perp coin logos (Hyperliquid's own coin icons), letter badge if a logo is missing */
 (function(){'use strict';
