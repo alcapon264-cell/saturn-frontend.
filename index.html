@@ -3497,12 +3497,12 @@ html body #ts-root #ts-back{display:block;width:100%;text-align:center;padding:1
 
 </style>
 <style id="r301-pos">
-html body .tp #posp .pos3.pm{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px!important;margin:16px 14px 22px!important;border:0!important;border-radius:12px!important;background:#15130f!important;overflow:visible}
+html body .tp #posp .pos3.pm{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px!important;margin:0 14px 2px!important;border:0!important;border-radius:12px!important;background:#15130f!important;overflow:visible}
 html body .tp #posp .pos3.pm:before,html body .tp #posp .pos3.pm:after{display:none}
-.pm-k{display:block;color:#8f887c;font:500 13px Inter,system-ui,sans-serif;margin-bottom:6px}
-.pm-n{display:flex;align-items:center;gap:8px}.pm-n b{font:600 26px 'Iowan Old Style',Georgia,serif;color:#f1ebdf;white-space:nowrap}.pm-n b.up{color:#9be28a}.pm-n b.dn{color:#f07a6a}
-.pm-n .p3-b{margin:0!important;padding:4px 8px;border-radius:8px;font-size:13px;white-space:nowrap}
-.pm-r{text-align:right}.pm-mc{color:#f1ebdf;font:700 16px Inter,system-ui,sans-serif;white-space:nowrap}.pm-mc u{text-decoration:none;color:#8f887c;margin:0 5px}
+.pm-k{display:block;color:#8f887c;font:500 12px Inter,system-ui,sans-serif;margin-bottom:4px;white-space:nowrap}
+.pm-n{display:flex;align-items:center;gap:8px}.pm-n b{font:600 22px 'Iowan Old Style',Georgia,serif;color:#f1ebdf;white-space:nowrap}.pm-n b.up{color:#9be28a}.pm-n b.dn{color:#f07a6a}
+.pm-n .p3-b{margin:0!important;padding:3px 7px;border-radius:8px;font-size:12px;white-space:nowrap}.pm-l{min-width:0;flex:1 1 auto}.pm-r{flex:0 0 auto;min-width:0}
+.pm-r{text-align:right}.pm-mc{color:#f1ebdf;font:700 14px Inter,system-ui,sans-serif;white-space:nowrap}.pm-mc u{text-decoration:none;color:#8f887c;margin:0 5px}
 html body .tp .mbar-actions .btn{height:52px!important;min-height:52px!important;border-radius:12px!important;font-size:17px!important;font-weight:700!important}
 html body .tp .mbar-actions .btn.pri{background:#e9b95a!important;color:#1a1408!important;border:0!important}
 html body .tp .mbar-actions .btn.sell{background:#141210!important;color:#f1ebdf!important;border:1px solid rgba(255,255,255,.12)!important}
@@ -7046,7 +7046,8 @@ function PositionHtml(t){
  const cell=(k,v,s,r)=>`<div${r?' class="r"':''}><span>${k}</span><b>${v}</b>${s?`<em>${s}</em>`:''}</div>`;
  const invUsd=cost!=null&&SOLUSD?tk3Usd(cost*SOLUSD):null,avgUsd=avg!=null&&SOLUSD?'$'+fp(avg*SOLUSD):null;
  const fmtMc=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+v.toFixed(0);
- const nowMc=num(t.mc)>0?num(t.mc):null,entryMc=avg!=null&&priced&&SOLUSD&&nowMc!=null?nowMc*(avg*SOLUSD)/t.price:null;
+ const nowMc=num(t.mc)>0?num(t.mc):null;let entryMc=avg!=null&&priced&&SOLUSD&&nowMc!=null?nowMc*(avg*SOLUSD)/t.price:null;
+ {const ek=w+'|'+t.id+'|'+S.bal.raw.toString();if(entryMc!=null){if(!window.__entryMc)window.__entryMc=new Map();const c=window.__entryMc.get(ek);if(c==null)window.__entryMc.set(ek,entryMc);else entryMc=c}} // entry MC is a fixed fact about your buy: computed once per position, so live price ticks never move it
  const amtTxt=esc(n>=1e3?cn(n):amt),mainTxt=pl!=null?`<b class="${cls}">${plTxt}</b>${badge}`:`<b>${val}</b>`;
  const right=entryMc!=null?`<span class="pm-k">Entry MC → Now</span><div class="pm-mc">${fmtMc(entryMc)}<u>→</u>${fmtMc(nowMc)}</div>`:(nowMc!=null?`<span class="pm-k">Market cap</span><div class="pm-mc">${fmtMc(nowMc)}</div>`:'');
  return `<div class="pos3 pm"><div class="pm-l"><span class="pm-k">Your position · ${amtTxt}</span><div class="pm-n">${mainTxt}</div></div>${right?`<div class="pm-r">${right}</div>`:''}</div>${trades}`}
