@@ -12169,7 +12169,7 @@ function paintForm(){
  const im=$q('#ts-imp');if(im){if(st.qs==='ok'&&st.q){im.className=impCls(st.q.imp);im.textContent=fmtImpact(st.q.imp)}else if(st.qs==='pump'){im.className='mu';im.textContent='Launch curve'}else{im.className='';im.textContent='\u2014'}}
  const fe=$q('#ts-fee');if(fe)fe.textContent='\u2248 '+rawToStr(netFeeLamports(t),9)+' SOL';
  const v=validateForm();
- if(v.err)setMsg(v.err,'bad');else if(st.qs==='err')setMsg(st.qerr,'bad');else if(st.qs==='pump')setMsg('Launch-curve tokens are priced when the transaction is built; your wallet shows exact amounts before you sign.','');else setMsg('','');
+ if(v.err)setMsg(v.err,'bad');else if(st.qs==='err')setMsg(st.qerr,'bad');else setMsg('','');
  const go=$q('#ts-go'),shortSol=!!(buy&&v.err&&/^Not enough SOL/.test(v.err));
  if(go){go.disabled=!(v.ok&&(st.qs==='ok'||st.qs==='pump'))||st.busy;if(shortSol){go.disabled=false;go.dataset.ts='addsol';go.textContent='Add SOL';go.classList.add('ts-add')}else{go.dataset.ts='review';go.classList.remove('ts-add');if(!st.busy&&go.textContent!=='Getting a fresh quote\u2026')go.textContent=(v.empty||v.wait)&&!st.amount?'Enter an amount':'Review trade'}}
  if(shortSol)setMsg(v.err,'')}
