@@ -4925,13 +4925,25 @@ async function jupFeeInnerCheck(q,c,sim2,swapB64,feePreB64){const pf=q&&q.platfo
  if(quoted<=0n||paid*2n<quoted||paid*2n>quoted*3n)return{ok:false,reason:jupFeeMismatch(paid,ex,pf)};
  return{ok:true,delta:paid,viaInner:true}}
 
+// Speed: the treasury's fee account never changes once it exists, and a token's own fee account rarely does, so both lookups are remembered
+// (the wrapped-SOL account for the whole session, the per-token one for 10 minutes). warmFeeCandidates() fills them while the person is still
+// reading the token page / review sheet, so "Setting up the fee account" no longer waits on two network round trips at tap time.
+let _wsolFeeAcc=null;const _tokFeeCand=new Map();
+async function jupTokFeeCand(tokenMint,web3,spl,treasury){
+ const hit=_tokFeeCand.get(tokenMint);if(hit&&Date.now()-hit.at<600000)return hit.v;
+ let v=null;try{const prog=await getMintProgram(tokenMint),acc=spl.getAssociatedTokenAddressSync(new web3.PublicKey(tokenMint),treasury,false,new web3.PublicKey(prog)).toBase58();
+  const info=await solRpc('getAccountInfo',[acc,{encoding:'base64'}]);
+  v=info&&info.value&&info.value.owner===prog?{mint:tokenMint,program:prog,account:acc}:null // only if it already exists with the right owner; Saturn does not create per-token fee accounts
+  _tokFeeCand.set(tokenMint,{at:Date.now(),v})}catch(e){v=null}
+ return v}
+async function warmFeeCandidates(tokenMint){try{
+ if(!(PUBLIC_CONFIG.COLLECTION_ENABLED===true)||!ADDR.test(tokenMint||''))return;
+ const {web3,spl,treasury,ata}=await treasuryFeeAtaAddr();
+ await Promise.all([(async()=>{if(_wsolFeeAcc)return;const info=await solRpc('getAccountInfo',[ata.toBase58(),{encoding:'base64'}]);if(info&&info.value)_wsolFeeAcc=ata.toBase58()})().catch(()=>{}),jupTokFeeCand(tokenMint,web3,spl,treasury)])}catch(e){}}
 async function jupFeeCandidates(tokenMint,create){
  const {web3,spl,treasury,ata:wsolAta}=await treasuryFeeAtaAddr(),out=[];
- const wsolP=(async()=>create?await ensureTreasuryFeeAta():wsolAta.toBase58())();
- const tokP=(async()=>{try{const prog=await getMintProgram(tokenMint),acc=spl.getAssociatedTokenAddressSync(new web3.PublicKey(tokenMint),treasury,false,new web3.PublicKey(prog)).toBase58();
-  const info=await solRpc('getAccountInfo',[acc,{encoding:'base64'}]);
-  return info&&info.value&&info.value.owner===prog?{mint:tokenMint,program:prog,account:acc}:null // only if it already exists with the right owner; Saturn does not create per-token fee accounts
- }catch(e){return null}})();
+ const wsolP=(async()=>{if(_wsolFeeAcc)return _wsolFeeAcc;const a=create?await ensureTreasuryFeeAta():wsolAta.toBase58();if(create)_wsolFeeAcc=a;return a})();
+ const tokP=jupTokFeeCand(tokenMint,web3,spl,treasury);
  const [wsolAcc,tok]=await Promise.all([wsolP,tokP]);
  out.push({mint:SOLM,program:TOKEN_PROGRAM_ID,account:wsolAcc});if(tok)out.push(tok);
  return out}
@@ -7672,7 +7684,7 @@ async function profileOnly(id){try{const c=new AbortController(),to=setTimeout((
  finally{clearTimeout(to)}}catch(e){return null}}
 async function loadToken(id,force){const r=S.nav,a=$('#app');
  const paint=t=>{if(r!==S.nav||!t)return false;
-  S.side='buy';S.sub='act';S.tradeSt='idle';S.tradeSig=null;S.tradeErr=null;S.bal=null;a.innerHTML=TokenPage(t);warmTradeLibs();scheduleTradesWatchdog(t);setTimeout(()=>TokenDebugScan(),80);
+  S.side='buy';S.sub='act';S.tradeSt='idle';S.tradeSig=null;S.tradeErr=null;S.bal=null;a.innerHTML=TokenPage(t);warmTradeLibs();try{if(tokenKind(t.id)!=='PUMP_LAUNCH')warmFeeCandidates(t.id)}catch(e){}scheduleTradesWatchdog(t);setTimeout(()=>TokenDebugScan(),80);
   if(S.quickBuy){TS.setPending(S.quickBuy);S.quickBuy=null}loadBalance(t);startLiveTrades(t);loadBoard();LiveMarket.start(t);PumpStream.start(t);HolderWatch.start(t);loadTrust(t);try{TS.onToken(t)}catch(e){}
   if(PumpStream.last&&PumpStream.last.raw&&PumpStream.lastEventAt&&Date.now()-PumpStream.lastEventAt<15000)applyPumpEvent(PumpStream.last.raw);
   return true};
@@ -12334,7 +12346,8 @@ async function goReview(){
  if(st.view!=='form')return;
  if(!(st.qs==='ok'||st.qs==='pump')){paintForm();return}
  st.done=null;st.fail='';S.tradeSt='idle';BuyAnim.reset();st.view='review';render();paintConfirm();
- try{if(st.side==='buy'&&isPumpToken(st.token)){S.cur=S.cur&&S.cur.id===st.token.id?S.cur:st.token;const q0=currentQuote();if(q0&&q0.amount!=null){const amt=String(Number(q0.amount)/1e9);if(Number(amt)>0)PumpService.prefetch('buy',{mint:st.token.id,amount:amt,tokensRaw:undefined,slippagePct:parseFloat(($('#slip')||{}).value)||PUMP_CONFIG.SLIPPAGE_PCT})}}}catch(e){}
+ try{if(tokenKind(st.token.id)!=='PUMP_LAUNCH')warmFeeCandidates(st.token.id)}catch(e){}
+ try{if(st.side==='buy'&&isPumpToken(st.token)&&tokenKind(st.token.id)==='PUMP_LAUNCH'){S.cur=S.cur&&S.cur.id===st.token.id?S.cur:st.token;const q0=currentQuote();if(q0&&q0.amount!=null){const amt=String(Number(q0.amount)/1e9);if(Number(amt)>0)PumpService.prefetch('buy',{mint:st.token.id,amount:amt,tokensRaw:undefined,slippagePct:parseFloat(($('#slip')||{}).value)||PUMP_CONFIG.SLIPPAGE_PCT})}}}catch(e){}
  if(SettingsSvc.get('confirmBeforeSigning')===false)confirmTrade()}
 function shortCard(){
  let bal=st.nat;try{if(bal==null&&typeof _sb!=='undefined'&&_sb)bal=_sb.l}catch(e){}
