@@ -5637,6 +5637,13 @@ const PumpService={
   const parsed=PumpTx.parse(bytes),tradeSol=Number(p.devBuySol||0),intent={kind,sol:isFinite(tradeSol)?tradeSol:0,slippagePct:body.slippage};
   const ver=PumpVerify.verify(parsed,{kind,wallet,mint:undefined,tradeSol:intent.sol,intent});
   return{provider:'pumpportal',wallet,body,http:{status:res.status,contentType:res.headers&&res.headers.get?(res.headers.get('content-type')||''):'',length:bytes.length},bytes,parsed,ver,fetchedAt:Date.now()}},
+ // Speed: while the person reads the review sheet, the buy transaction is already built, parsed and verified in the background.
+ // Confirm then only has to sign and send. Used once, only for the exact same wallet/mint/amount/slippage, and never older than PRE_MAX_MS.
+ _preKey(kind,p){return [kind,WalletService.address,p.mint,String(p.amount),String(p.slippagePct)].join('|')},
+ prefetch(kind,p){try{if(kind!=='buy'||!WalletService.address)return;const key=this._preKey(kind,p);if(this._pre&&this._pre.key===key&&Date.now()-this._pre.at<9000)return;
+  const prom=this.fetchTx(kind,{...p,publicKey:WalletService.address});prom.catch(()=>{});this._pre={key,at:Date.now(),prom}}catch(e){}},
+ async _takePre(kind,p){const x=this._pre;this._pre=null;if(!x||x.key!==this._preKey(kind,p)||Date.now()-x.at>12000)return null;
+  try{const t=await x.prom;if(t&&t.ver&&t.ver.ok&&Date.now()-t.fetchedAt<12000)return t}catch(e){}return null},
  async fetchTx(kind,p){
   if(kind==='create'&&PUMP_CONFIG.PORTAL&&PUMP_CONFIG.PORTAL.ENABLED){try{const pr=await this.fetchTxPortal(kind,p);
    if(pr.ver&&pr.ver.ok)return pr;
@@ -5697,7 +5704,7 @@ const PumpService={
   this._busy=true;this.lastDiag=null;let sig;
   try{
    await st('preparing');
-   let t;this._portalNote=undefined;try{t=await this.fetchTx(kind,{...p,publicKey:WalletService.address})}catch(e){this.lastDiag='PROVIDER FAILURE — the provider returned NO transaction bytes: '+(e&&e.message||e)+(this._portalNote?'\n'+this._portalNote:'');return{ok:false,reason:e.message}}
+   let t;this._portalNote=undefined;try{t=kind==='buy'?await this._takePre(kind,p):null;if(t)try{BuyAnim.mark('prefetched_tx_used')}catch(e){}if(!t)t=await this.fetchTx(kind,{...p,publicKey:WalletService.address})}catch(e){this.lastDiag='PROVIDER FAILURE — the provider returned NO transaction bytes: '+(e&&e.message||e)+(this._portalNote?'\n'+this._portalNote:'');return{ok:false,reason:e.message}}
    let baseDiag;try{baseDiag=this.describe({ok:true,signed:false,...t})}catch(e){baseDiag=rawTxDiag(t.bytes,t.provider||'provider')}
    this.lastDiag=baseDiag;
    if(kind==='create'){const sw=pumpSwapGuard(t.parsed);if(sw.length){this.lastDiag='CREATE GUARD: the '+(t.provider||'provider')+' returned a transaction that invokes '+sw.join(', ')+' (a swap program). It was discarded and never shown to the wallet.\n\n'+baseDiag;return{ok:false,reason:'Token creation was stopped: the provider returned a swap transaction instead of a token-creation transaction, so nothing was sent to your wallet.',verification:t.ver}}}
@@ -6044,7 +6051,7 @@ async function buyMaxClick(){const t=S.cur;if(!t||!WalletService.address)return;
  const mx=buyMax(t,bal);if(mx<=0n){toast('Not enough SOL to cover network fees and account rent.');return}
  const a=$('#amt');if(!a)return;a.value=fmtSol(mx);if(BMODE==='usd'){await freshSol();syncUsdFromSol()}updTrade()}
 async function buyGuard(){const t=S.cur,p=parseSol(($('#amt')||{}).value);if(!p.ok)return p.err;if(p.l<=0n)return null;
- const bl=await solBalNow(true);if(bl==null)return null;const mx=buyMax(t,bl);
+ const bl=await solBalNow(false);if(bl==null)return null;const mx=buyMax(t,bl);
  return p.l>mx?'Not enough SOL. You can spend at most '+fmtSol(mx)+' SOL after network fees and account rent.':null}
 function updTrade(){$('#est').textContent=estText(S.cur);$('#fee').innerHTML=feeHtml(S.cur,($('#amt')||{}).value);buyPrev()}
 function launchFeeNote(){const v=validateConfig(PUBLIC_CONFIG),f=PUBLIC_CONFIG.TOKEN_LAUNCH_FEE_SOL,active=v.ok&&v.treasuryReady&&PUBLIC_CONFIG.COLLECTION_ENABLED===true&&typeof f==='number'&&f>0;
@@ -12326,7 +12333,9 @@ async function goReview(){
  if(go){go.textContent='Review trade'}
  if(st.view!=='form')return;
  if(!(st.qs==='ok'||st.qs==='pump')){paintForm();return}
- st.done=null;st.fail='';S.tradeSt='idle';BuyAnim.reset();st.view='review';render();paintConfirm();if(SettingsSvc.get('confirmBeforeSigning')===false)confirmTrade()}
+ st.done=null;st.fail='';S.tradeSt='idle';BuyAnim.reset();st.view='review';render();paintConfirm();
+ try{if(st.side==='buy'&&isPumpToken(st.token)){S.cur=S.cur&&S.cur.id===st.token.id?S.cur:st.token;const q0=currentQuote();if(q0&&q0.amount!=null){const amt=String(Number(q0.amount)/1e9);if(Number(amt)>0)PumpService.prefetch('buy',{mint:st.token.id,amount:amt,tokensRaw:undefined,slippagePct:parseFloat(($('#slip')||{}).value)||PUMP_CONFIG.SLIPPAGE_PCT})}}}catch(e){}
+ if(SettingsSvc.get('confirmBeforeSigning')===false)confirmTrade()}
 function shortCard(){
  let bal=st.nat;try{if(bal==null&&typeof _sb!=='undefined'&&_sb)bal=_sb.l}catch(e){}
  const p=parseSol(st.amount),t=st.token;let need=null;
