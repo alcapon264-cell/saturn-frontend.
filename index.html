@@ -15310,12 +15310,13 @@ SChart.sheetHtml=function(){const C=V.c,O=V.o;C.grid=C.crosshair=C.priceLine=tru
  chip=(a,k,v,l,on,d)=>'<button type="button" data-v2="'+a+'"'+(k?' data-k="'+k+'"':'')+' data-v="'+v+'" class="'+(on?'on':'')+'" aria-pressed="'+!!on+'"'+(d?' disabled':'')+'>'+l+'</button>',
  sw=(a,k,l,sub,on)=>'<button type="button" class="sv2-row" role="switch" aria-checked="'+!!on+'" data-v2="'+a+'" data-k="'+k+'"><span class="sv2-rl">'+l+(sub?'<small>'+sub+'</small>':'')+'</span><i class="sv2-sw"></i></button>',
  head='<div class="sv2-grip" data-grip="1"><i></i></div><div class="sv2-hd" data-grip="1"><h3>Chart</h3><button type="button" class="sv2-x" data-v2="close" aria-label="Close settings">'+ic(IC.x,20)+'</button></div>',
- tfs=['1s','15s','1m','5m','15m','1h','4h','1D'],tm=this.tradeFilter||'all';
+ tfs=['1s','15s','1m','5m','15m','1h','4h','1D'];
+ /* r317: the "Trades on chart" choice was removed from Chart settings; any filter left over from earlier in this session is reset to All so the chart can't stay filtered with no way to change it */
+ if(this.tradeFilter&&this.tradeFilter!=='all'){this.tradeFilter='all';try{this.renderTradePop(null)}catch(_){}try{this.sched()}catch(_){}}
  return head+'<div class="sv2-body" data-scr="chart"><button type="button" class="sv2-rst" data-v2="resetc">Reset to default</button>'
   +'<h4>Type</h4><div class="sv2-chips">'+[['candle','Candles'],['line','Line']].map(([v,l])=>chip('kt','',v,l,sel===v||(v==='candle'&&(sel==='hollow'||sel==='heikin')))).join('')+'</div>'
   +'<h4>Interval</h4><div class="sv2-chips">'+tfs.map(v=>chip('tf','',v,v==='1D'?'1d':v,this.tf===v)).join('')+'</div>'
   +'<h4>Show value as</h4><div class="sv2-two"><div>'+seg('mode',[['mcap','Market cap',!this.sf()],['price','Price']],this.mode)+'</div><div>'+seg('ccy',[['usd','USD'],['sol','SOL',!(typeof SOLUSD==="number"&&SOLUSD>0)]],this.ccy)+'</div></div>'
-  +'<h4>Trades on chart</h4><div class="sv2-chips">'+[['all','All'],['large','Large'],['mine','Mine']].map(([v,l])=>chip('tm','',v,l,tm===v)).join('')+'</div>'
   +'<div class="sv2-list">'+sw('logs','scale','Log scale','Easier to read big price moves',C.scale==='log')+'</div>'
   +'<h4>Indicators</h4><div class="sv2-chips">'+[['volume','Volume'],['ema','EMA'],['rsi','RSI']].map(([k,l])=>chip('tog',k,'',l,C[k])).join('')+'</div>'
   +'<h4>Price alert</h4><div class="sv2-al"><div><b>Alert me at a price</b></div><button type="button" data-v2="alert">Set alert</button></div>'
