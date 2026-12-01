@@ -3476,6 +3476,17 @@ html body #ts-root .ts-fine{text-align:center;color:#6f695f;font-size:12.5px;mar
 html body #ts-root #ts-back{display:block;width:100%;text-align:center;padding:14px 0 4px}
 
 </style>
+<style id="r301-pos">
+html body .tp #posp .pos3.pm{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px!important;margin:0 14px;border:1px solid rgba(255,255,255,.09)!important;border-radius:14px!important;background:#12100e!important;overflow:visible}
+html body .tp #posp .pos3.pm:before,html body .tp #posp .pos3.pm:after{display:none}
+.pm-k{display:block;color:#8f887c;font:500 11.5px Inter,system-ui,sans-serif;margin-bottom:3px}
+.pm-n{display:flex;align-items:center;gap:8px}.pm-n b{font:700 20px Inter,system-ui,sans-serif;color:#f1ebdf}.pm-n b.up{color:#9be28a}.pm-n b.dn{color:#f07a6a}
+.pm-n .p3-b{margin:0!important;padding:3px 7px;border-radius:8px;font-size:12px}
+.pm-r{text-align:right}.pm-mc{color:#f1ebdf;font:700 15px Inter,system-ui,sans-serif;white-space:nowrap}.pm-mc u{text-decoration:none;color:#8f887c;margin:0 5px}
+html body .tp .mbar-actions .btn{height:52px!important;min-height:52px!important;border-radius:12px!important;font-size:17px!important;font-weight:700!important}
+html body .tp .mbar-actions .btn.pri{background:#e9b95a!important;color:#1a1408!important;border:0!important}
+html body .tp .mbar-actions .btn.sell{background:#141210!important;color:#f1ebdf!important;border:1px solid rgba(255,255,255,.12)!important}
+</style>
 </head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -6915,12 +6926,11 @@ function PositionHtml(t){
   badge=pct==null?'':`<span class="p3-b ${cls}">${pct>=0?'▲':'▼'} ${Math.abs(pct).toLocaleString('en-US',{maximumFractionDigits:2})}%</span>`;
  const cell=(k,v,s,r)=>`<div${r?' class="r"':''}><span>${k}</span><b>${v}</b>${s?`<em>${s}</em>`:''}</div>`;
  const invUsd=cost!=null&&SOLUSD?tk3Usd(cost*SOLUSD):null,avgUsd=avg!=null&&SOLUSD?'$'+fp(avg*SOLUSD):null;
- return `<div class="pos3">${head}<div class="p3-v${u==null?' na':''}">${val}</div>
- ${pl!=null?`<div class="p3-r"><span class="p3-pl ${cls}">${plTxt}</span>${badge}</div>`:(priced?'':'<div class="p3-r"><span class="p3-s">No market price yet</span></div>')}
- <div class="p3-amt">${esc(n>=1e3?cn(n):amt)} ${esc(t.tick)}</div>
- <div class="p3-g p3-g3">${cell('Holding',esc(n>=1e3?cn(n):amt)+' '+esc(t.tick))}${cell('Invested',cost==null?'—':esc(fSolN(cost))+' SOL',invUsd?'≈ '+invUsd:'')}${cell('Avg. entry',avg==null?'—':esc(fSolN(avg))+' SOL',avgUsd?'≈ '+avgUsd:'',1)}</div>
- ${b?'':'<div class="p3-n">Entry price and profit/loss need a complete record of your Saturn trades for this token on this device — it isn’t available for tokens bought elsewhere.</div>'}
- <button type="button" class="p3-sh" data-act="share" data-id="${esc(t.id)}"><span aria-hidden="true">↗</span> Share position</button></div>${trades}`}
+ const fmtMc=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':'$'+v.toFixed(0);
+ const nowMc=num(t.mc)>0?num(t.mc):null,entryMc=avg!=null&&priced&&SOLUSD&&nowMc!=null?nowMc*(avg*SOLUSD)/t.price:null;
+ const amtTxt=esc(n>=1e3?cn(n):amt),mainTxt=pl!=null?`<b class="${cls}">${plTxt}</b>${badge}`:`<b>${val}</b>`;
+ const right=entryMc!=null?`<span class="pm-k">Entry MC → Now</span><div class="pm-mc">${fmtMc(entryMc)}<u>→</u>${fmtMc(nowMc)}</div>`:(nowMc!=null?`<span class="pm-k">Market cap</span><div class="pm-mc">${fmtMc(nowMc)}</div>`:'');
+ return `<div class="pos3 pm"><div class="pm-l"><span class="pm-k">Your position · ${amtTxt}</span><div class="pm-n">${mainTxt}</div></div>${right?`<div class="pm-r">${right}</div>`:''}</div>${trades}`}
 /* ===== Live market: adaptive polling, stale-response + overlap guards, visible status ===== */
 /* ===== r68 BCurve: on-chain Pump.fun bonding-curve price/market cap (display only; never touches trade code). =====
    Account: PDA ["bonding-curve", mint] under the Pump program. The 8-byte discriminator and first fields match Pump public docs/IDL: five little-endian u64 values then a bool. Later optional fields are versioned; custom quote-mint accounts are rejected below rather than mispriced as SOL.
