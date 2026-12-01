@@ -3487,6 +3487,76 @@ html body .tp .mbar-actions .btn{height:52px!important;min-height:52px!important
 html body .tp .mbar-actions .btn.pri{background:#e9b95a!important;color:#1a1408!important;border:0!important}
 html body .tp .mbar-actions .btn.sell{background:#141210!important;color:#f1ebdf!important;border:1px solid rgba(255,255,255,.12)!important}
 </style>
+<style id="r304-create">
+/* Create token redesign (mocks 13/14/14b): compact fields, one-screen step 1, plain-words step 2 */
+html body .ct{padding-bottom:28px}
+html body .ct .ct-steps{margin:14px 0 4px}
+html body .ct .ct-steps li:not(.ln){font-size:13px}html body .ct .ct-steps li i{width:24px;height:24px;font-size:12px}
+html body .ct .ct-steps li.done i{background:#e9b95a;color:#1a1408;border:0}
+html body .ct.ct-s1 .ct-r13{display:flex;gap:14px;margin-top:18px;align-items:stretch}
+html body .ct.ct-s1 .ct-up{display:block;margin:0;flex:none;width:96px;position:relative}
+html body .ct.ct-s1 .upw,html body .ct.ct-s1 .up-img{display:block;width:96px;height:100%;min-height:0}
+html body .ct.ct-s1 .up-img{border-radius:20px;border:1.5px dashed #5b4a22;background:#14110d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden}
+html body .ct.ct-s1 .up-img.has{border-style:solid}
+html body .ct.ct-s1 .up-img .up-ic svg{width:26px;height:26px}
+html body .ct.ct-s1 .up-t{font:600 12px Inter,system-ui,sans-serif;color:#c9a24f}
+html body .ct.ct-s1 .up-img.has .up-t{display:none}
+html body .ct.ct-s1 .ct-upt b,html body .ct.ct-s1 .ct-upt #imgl{display:none}
+html body .ct.ct-s1 .ct-upt{position:absolute;right:6px;bottom:6px}
+html body .ct.ct-s1 .ct-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+html body .ct.ct-s1 .ct-f{background:#12100e;border:1px solid rgba(255,255,255,.085);border-radius:14px;padding:9px 14px 8px;margin:0}
+html body .ct.ct-s1 .ct-f .ct-l{margin:0 0 2px}
+html body .ct.ct-s1 .ct-f .ct-l label{font-size:11px;letter-spacing:.06em}
+html body .ct.ct-s1 .ct-f .cnt,html body .ct.ct-s1 .ct-f .ct-opt{font-size:11px;color:#5f594d}
+html body .ct.ct-s1 .ct-f .in{min-height:0;height:auto;padding:2px 0 0;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-size:16px}
+html body .ct.ct-s1 .ct-f textarea.in{min-height:64px;padding:2px 0 0;font-size:15px}
+html body .ct.ct-s1 .ct-fd{margin-top:12px}
+html body .ct.ct-s1 .ct-fb{margin-top:12px;padding:12px 14px}
+html body .ct.ct-s1 .ct-fb .ct-amt .in{font:400 30px "Iowan Old Style",Georgia,serif;padding-right:46px!important}
+html body .ct.ct-s1 .ct-fb .ct-amt span{right:0;top:auto;bottom:8px;transform:none;font-size:15px}
+html body .ct.ct-s1 .ct-chips{display:flex;gap:8px;margin-top:10px;flex-wrap:nowrap}
+html body .ct.ct-s1 .ct-chip{flex:1;min-width:0;min-height:40px;padding:0;border-radius:11px;background:#1a1713;color:#bdb6a5;font:600 14px Inter,system-ui,sans-serif;border:0}
+html body .ct.ct-s1 .ct-chip.on{background:#2a2216;color:#e6b85c;box-shadow:inset 0 0 0 1px #6b5420}
+html body .ct.ct-s1 .ct-lk{margin-top:12px;background:#12100e;border:1px solid rgba(255,255,255,.085);border-radius:14px;padding:0 14px}
+html body .ct.ct-s1 .ct-lk summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:14px 0;cursor:pointer}
+html body .ct.ct-s1 .ct-lk summary::-webkit-details-marker{display:none}
+html body .ct.ct-s1 .ct-lk summary b{display:block;font:600 15px Inter,system-ui,sans-serif;color:var(--tx)}
+html body .ct.ct-s1 .ct-lk summary em{display:block;font-style:normal;color:#8f887c;font-size:12px;margin-top:2px}
+html body .ct.ct-s1 .ct-lk summary i{font-style:normal;color:#8f887c;font-size:22px;transition:transform .15s}
+html body .ct.ct-s1 .ct-lk[open] summary i{transform:rotate(90deg)}
+html body .ct.ct-s1 .ct-lk .ct-l{margin:6px 0 6px}
+html body .ct.ct-s1 .ct-lk .in{min-height:46px;border-radius:12px!important;margin-bottom:10px}
+html body .ct .ct-btn{min-height:52px;border-radius:12px;font-size:17px}
+html body .ct .ct-btn.gold{background:#e9b95a}
+html body .ct>.ct-btn.gold{margin-top:18px}
+html body .ct .ct-foot{font-size:12.5px;margin-top:10px}
+/* step 2 */
+html body .ct.ct-rv .ct-s2{border-radius:16px;padding:14px;margin:18px 0 0}
+html body .ct.ct-rv .ct-s2 .ct-who{align-items:flex-start;gap:14px}
+html body .ct.ct-rv .ct-s2 .ct-who.big b{font-size:22px;white-space:normal}
+html body .ct.ct-rv .ct-s2 .ct-desc{margin:6px 0 0;font-size:13px;line-height:1.4;max-height:3.6em;overflow:hidden}
+html body .ct.ct-rv .ct-rows{border-radius:16px;padding:0;margin:12px 0 0}
+html body .ct.ct-rv .ct-rows .kvr{display:flex;justify-content:space-between;padding:13px 16px;border-top:1px solid rgba(255,255,255,.06);font-size:15px}
+html body .ct.ct-rv .ct-rows .kvr:first-child{border-top:0}
+html body .ct.ct-rv .ct-rows .kvr span{color:#8f887c}
+html body .ct.ct-rv .ct-rows .tot b{color:#e6b85c}html body .ct.ct-rv .ct-rows .low b{color:#f07a6a}
+html body .ct.ct-rv .ct-act{margin-top:6px}
+html body .ct.ct-rv .ct-act .ct-btn.ghost{background:#141210;border:1px solid rgba(255,255,255,.12)}
+html body .ct.ct-rv .ct-sumfoot{margin-top:10px}
+html body .ct.ct-rv.ct-fail{display:flex;flex-direction:column}
+html body .ct.ct-rv.ct-fail .ct-sum{display:block}
+html body .ct.ct-rv.ct-fail .ct-rows,html body .ct.ct-rv.ct-fail .ct-sumfoot{display:none}
+html body .ct.ct-rv.ct-fail #crstat{order:1}html body .ct.ct-rv.ct-fail .ct-act{order:2}
+html body .ct.ct-rv.ct-fail .ct-card.ct-bad{border-color:rgba(240,122,106,.28);border-radius:16px;padding:16px;margin:12px 0 0}
+html body .ct.ct-rv.ct-fail .ct-card.ct-bad .ct-big{font-size:24px;margin:0}
+html body .ct-need{margin-top:12px;border:1px solid rgba(255,255,255,.085);border-radius:14px;overflow:hidden}
+html body .ct-need div{display:flex;justify-content:space-between;padding:12px 14px;font-size:15px}
+html body .ct-need div+div{border-top:1px solid rgba(255,255,255,.06)}
+html body .ct-need span{color:#8f887c}html body .ct-need .low b{color:#f07a6a}
+html body .ct.ct-s1 .up-ic{background:none;width:auto;height:auto}
+html body .ct.ct-s1 textarea.in{resize:none}
+html body .ct .ct-btn{font-weight:700}
+</style>
 </head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -7623,6 +7693,7 @@ function CreateStatus(){const st=S.createSt;try{ctSync()}catch(e){}if(!st||st===
  const exp=s=>'https://explorer.solana.com/tx/'+encodeURIComponent(s),expTok=m=>'https://explorer.solana.com/address/'+encodeURIComponent(m),d=S.createDraft||{},sym=String(d.symbol||'').toUpperCase();
  const who=`<div class="ct-who">${Avatar({img:d.imageDataUrl,tick:sym,id:sym},44)}<div><b>${esc(d.name||'')}</b><span>$${esc(sym)}</span></div></div>`;
  if(st==='confirmed')return `<div class="ct-card ct-ok">${who}<div class="ct-big">✓ Token launched</div><p class="ct-sub">Confirmed on-chain on Solana.</p>${Timeline(st,TL_CREATE)}<div class="ct-lab">MINT ADDRESS</div><div class="ct-mint"><code>${esc(S.createMint)}</code><button type="button" class="ct-mini" data-act="copy" data-v="${esc(S.createMint)}">Copy</button></div><div class="ct-links"><a href="${expTok(S.createMint)}" target="_blank" rel="noopener">Token on Explorer ↗</a><a href="${exp(S.createSig)}" target="_blank" rel="noopener">Transaction ↗</a></div><div class="ct-btns"><a class="ct-btn gold" href="#/token/${esc(S.createMint)}">View token</a><button type="button" class="ct-btn ghost" data-act="share" data-id="${esc(S.createMint)}">Share</button></div></div>`;
+ if(st==='failed'&&ctShort()){const nd=ctNeed(d);return `<div class="ct-card ct-bad" role="alert"><div class="ct-big">Not enough SOL</div><p class="ct-sub">Nothing was created and nothing was charged. Add a little SOL and try again.</p><div class="ct-need"><div><span>You need about</span><b>${esc(ctSol(nd.total))} SOL</b></div><div class="low"><span>You have</span><b>${S.ctBalL==null?'—':esc(ctSol(S.ctBalL))+' SOL'}</b></div></div></div>`}
  if(st==='failed'){const sg=S.createSig;return `<div class="ct-card ct-bad" role="alert"><div class="ct-big">Launch failed</div><p class="ct-sub">${sg?'A transaction was submitted but its confirmation was not received. Check it on Explorer before trying again — it may still land.':'Nothing was created. No transaction was confirmed on-chain, and no token was launched.'}</p><div class="ct-err">${esc(scrubBrand(S.createErr||'Token creation failed.'))}</div>${sg?`<div class="ct-links"><a href="${exp(sg)}" target="_blank" rel="noopener">View transaction ↗</a></div>`:''}${PumpService.lastDiag&&PumpService.diagCtx==='create'&&devDiagEnabled()?'<div class="ct-btns"><button type="button" class="ct-btn ghost" data-act="copydiag">Copy technical details</button></div>':''}</div>`}
  const L={uploading:'Uploading image & metadata…',preparing:'Preparing your launch…',verifying:'Verifying the transaction…',building:'Building the creation transaction…',approve:'Waiting for wallet approval…',sending:'Submitting to Solana…',confirming:'Confirming on-chain…'};
  const H={approve:'Approve the request in your wallet. Nothing is sent until you do.',sending:'Your signed transaction is being sent.',confirming:'Waiting for the network to confirm. Keep this page open.'};
@@ -7643,36 +7714,39 @@ function setFB(v){const i=$('#cdb');if(!i)return;i.value=v;fieldCheck(i);prev()}
 function ctSync(){try{window.__satLaunchScene&&window.__satLaunchScene(S.createSt)}catch(e){}const r=document.querySelector('.ct-rv');if(!r)return;const st=S.createSt,busy=['uploading','preparing','verifying','building','approve','sending','confirming'].includes(st),done=st==='confirmed';
  r.classList.toggle('ct-busy',busy);r.classList.toggle('ct-done',done);r.classList.toggle('ct-fail',st==='failed');
  const sp=$('#ctsteps');if(sp)sp.outerHTML=ctSteps(busy||done?3:2,done);
- const lb=r.querySelector('[data-act="launch"]');if(lb){lb.disabled=busy||done||!WalletService.address;lb.textContent=WalletService.address?(st==='failed'?'Try again':'Confirm & Create'):'Connect wallet to continue'}
+ const lb=r.querySelector('[data-act="launch"]');if(lb){lb.disabled=busy||done||!WalletService.address;const sh=st==='failed'&&ctShort();lb.dataset.act=sh?'ctaddsol':'launch';lb.textContent=WalletService.address?(st==='failed'?(sh?'Add SOL':'Try again'):'Confirm & launch'):'Connect wallet to continue'}
  const bb=r.querySelector('[data-act="createback"]');if(bb)bb.disabled=busy||done}
 function Create(){if(S.createStep==='review')return CreateReview();
  const d=S.createDraft||{},g=(id,v)=>v==null?'':esc(v),pm=S.createMode==='pump'&&pumpUiOn(),fe=id=>`<div class="ferr" id="e-${id}" role="alert"></div>`,ev='oninput="prev();cnt(this);fieldCheck(this,1)" onblur="fieldCheck(this)"',
   lab=(id,t,n,x)=>`<div class="ct-l"><label for="${id}">${t}</label>${n?`<span class="cnt" id="n-${id}">${x}/${n}</span>`:''}</div>`,
   lk=(id,t,ph,v)=>`${lab(id,t,0)}<input class="in" id="${id}" type="text" placeholder="${ph}" inputmode="url" enterkeyhint="next" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" value="${g(id,v)}" oninput="prev()">`,
   fbv=d.devBuySol?String(d.devBuySol):'';
- return `<div class="ct">${ctHead('onclick="ctBack()"')}${ctSteps(1)}${PUMP_UI_TEMP_BRANDING?'':pumpModeSelector()}
- <div class="ct-up"><div class="upw"><label class="up-img${S.img?' has':''}" for="img" aria-label="Choose token image"><img id="imgp" class="up-prev" alt="Selected token image" ${S.img?`src="${esc(S.img)}"`:'hidden'}><span class="up-ic" aria-hidden="true">${CT_CAM}</span></label></div><div class="ct-upt"><b>Token image</b><span id="imgl">${S.img?'✓ Image selected — tap to change':CT_IMG_HINT}</span><button type="button" class="ct-mini" id="rmimg" data-act="rmimg" ${S.img?'':'hidden'}>Remove</button></div></div><input id="img" type="file" accept="image/*" hidden onchange="pickImg(this)">
- ${lab('cn','NAME',32,(d.name||'').length)}<input class="in" id="cn" maxlength="32" placeholder="e.g. Rocket Cat" autocomplete="off" enterkeyhint="next" value="${g('cn',d.name)}" ${ev}>${fe('cn')}
- ${lab('ct','TICKER',10,(d.symbol||'').length)}<input class="in" id="ct" maxlength="10" placeholder="e.g. RCAT" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="next" value="${g('ct',d.symbol)}" oninput="ctUp(this);prev();cnt(this);fieldCheck(this,1)" onblur="fieldCheck(this)">${fe('ct')}
+return `<div class="ct ct-s1">${ctHead('onclick="ctBack()"')}${ctSteps(1)}${PUMP_UI_TEMP_BRANDING?'':pumpModeSelector()}
+ <div class="ct-r13"><div class="ct-up"><div class="upw"><label class="up-img${S.img?' has':''}" for="img" aria-label="Choose token image"><img id="imgp" class="up-prev" alt="Selected token image" ${S.img?`src="${esc(S.img)}"`:'hidden'}><span class="up-ic" aria-hidden="true">${CT_CAM}</span><span class="up-t">Add image</span></label></div><div class="ct-upt"><b>Token image</b><span id="imgl">${S.img?'✓ Image selected — tap to change':CT_IMG_HINT}</span><button type="button" class="ct-mini" id="rmimg" data-act="rmimg" ${S.img?'':'hidden'}>Remove</button></div></div><input id="img" type="file" accept="image/*" hidden onchange="pickImg(this)">
+ <div class="ct-col"><div class="ct-f">${lab('cn','NAME',32,(d.name||'').length)}<input class="in" id="cn" maxlength="32" placeholder="e.g. Rocket Cat" autocomplete="off" enterkeyhint="next" value="${g('cn',d.name)}" ${ev}>${fe('cn')}</div>
+ <div class="ct-f">${lab('ct','TICKER',10,(d.symbol||'').length)}<input class="in" id="ct" maxlength="10" placeholder="RCAT" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="next" value="${g('ct',d.symbol)}" oninput="ctUp(this);prev();cnt(this);fieldCheck(this,1)" onblur="fieldCheck(this)">${fe('ct')}</div></div></div>
  ${pm?'':`<div class="ct-two"><div>${lab('dec','DECIMALS',0)}<input class="in" id="dec" type="number" min="0" max="9" step="1" value="${d.decimals!=null?d.decimals:6}" ${ev}>${fe('dec')}</div><div>${lab('sup','INITIAL SUPPLY',0)}<input class="in" id="sup" type="text" inputmode="numeric" placeholder="e.g. 1000000000" value="${g('sup',d.supply)}" ${ev}>${fe('sup')}</div></div><p class="ct-note">Whole numbers only. Supply is minted to your wallet in the same transaction.</p>`}
- ${lab('cd','DESCRIPTION',500,(d.description||'').length)}<textarea class="in" id="cd" rows="3" maxlength="500" placeholder="What is this token about?" oninput="cnt(this);prev()">${g('cd',d.description)}</textarea>${fe('cd')}
- <p class="ct-note">${pm?'Launching on Solana. Your connected wallet signs it — decimals and supply are set by the launch protocol. Image and metadata are stored permanently.':'This creates a real SPL (Token-2022) token on Solana mainnet, signed by your connected wallet. Image and metadata are stored permanently.'}</p>
- ${pm?`<div class="ct-l"><label for="cdb">FIRST BUY</label><span class="ct-opt">SOL · optional</span></div><div class="ct-amt"><input class="in" id="cdb" type="text" inputmode="decimal" enterkeyhint="done" placeholder="0" autocomplete="off" value="${esc(fbv)}" oninput="prev();fieldCheck(this,1)" onblur="fieldCheck(this)"><span>SOL</span></div>${fe('cdb')}<div class="ct-chips" id="ctchips" role="group" aria-label="First buy presets">${['0','0.1','0.5','1'].map(v=>`<button type="button" class="ct-chip" data-v="${v}" onclick="setFB('${v}')">${v}</button>`).join('')}</div>`:''}
- ${lk('c1','WEBSITE','https://yoursite.xyz',d.website)}${lk('c2','X / TWITTER','https://x.com/yourhandle',d.twitter)}${lk('c3','TELEGRAM','https://t.me/yourgroup',d.telegram)}
- <div class="ct-l ct-pvh"><label>LAUNCH PREVIEW</label><span class="ct-opt gold">How it will appear</span></div><div id="pv" class="ct-pv"></div>
- <button class="ct-btn gold" type="button" data-act="review">Review</button><p class="ct-foot">You’ll review every detail and approve in your wallet before anything is sent.${pm?'':'<br>'+launchFeeNote()}</p></div>`}
-function CreateReview(){const d=S.createDraft,row=(l,x)=>`<div class="kvr"><span>${l}</span><b>${x}</b></div>`,none='<em class="ct-none">Not added</em>',sym=String(d.symbol||'').toUpperCase();
+ <div class="ct-f ct-fd">${lab('cd','DESCRIPTION',500,(d.description||'').length)}<textarea class="in" id="cd" rows="3" maxlength="500" placeholder="What is this token about?" oninput="cnt(this);prev()">${g('cd',d.description)}</textarea>${fe('cd')}</div>
+ ${pm?'':`<p class="ct-note">This creates a real SPL (Token-2022) token on Solana mainnet, signed by your connected wallet. Image and metadata are stored permanently.</p>`}
+ ${pm?`<div class="ct-f ct-fb"><div class="ct-l"><label for="cdb">FIRST BUY</label><span class="ct-opt">optional</span></div><div class="ct-amt"><input class="in" id="cdb" type="text" inputmode="decimal" enterkeyhint="done" placeholder="0" autocomplete="off" value="${esc(fbv)}" oninput="prev();fieldCheck(this,1)" onblur="fieldCheck(this)"><span>SOL</span></div>${fe('cdb')}<div class="ct-chips" id="ctchips" role="group" aria-label="First buy presets">${['0','0.1','0.5','1'].map(v=>`<button type="button" class="ct-chip" data-v="${v}" onclick="setFB('${v}')">${v}</button>`).join('')}</div></div>`:''}
+ <details class="ct-lk"${(d.website||d.twitter||d.telegram)?' open':''}><summary><span><b>Links</b><em>Website, X, Telegram · optional</em></span><i aria-hidden="true">›</i></summary>
+ ${lk('c1','WEBSITE','https://yoursite.xyz',d.website)}${lk('c2','X / TWITTER','https://x.com/yourhandle',d.twitter)}${lk('c3','TELEGRAM','https://t.me/yourgroup',d.telegram)}</details>
+ <div id="pv" class="ct-pv" hidden></div>
+ <button class="ct-btn gold" type="button" data-act="review">Review</button><p class="ct-foot">You’ll approve everything in your wallet before anything is sent.${pm?'':'<br>'+launchFeeNote()}</p></div>`}
+const CT_CREATE_LAM=20000000n,CT_FEE_LAM=50000n;
+const ctSol=l=>{const v=Number(l)/1e9;return (v>=0.01?v.toFixed(3):v>=0.001?v.toFixed(4):v.toFixed(5)).replace(/0+$/,'').replace(/\.$/,'')||'0'};
+function ctNeed(d){let fb=0n;try{const n=Number(d&&d.devBuySol)||0;if(n>0)fb=BigInt(Math.round(n*1e9))}catch(e){}return{fb,total:fb+CT_CREATE_LAM+CT_FEE_LAM}}
+function ctShort(){const d=S.createDraft;if(!d||S.createSig||S.createSt!=='failed')return false;if(!/Custom\W{1,4}1\b|insufficient|not enough|0x1\b|lamports/i.test(String(S.createErr||'')))return false;return S.ctBalL==null||S.ctBalL<ctNeed(d).total}
+async function ctLoadBal(){try{const l=await solBalNow(true);S.ctBalL=l;const el=$('#ct-bal'),d=S.createDraft;if(el){el.textContent=l==null?'Unavailable':ctSol(l)+' SOL';el.parentNode.classList.toggle('low',l!=null&&d&&l<ctNeed(d).total)}}catch(e){}}
+function CreateReview(){const d=S.createDraft,row=(l,x,c)=>`<div class="kvr${c?' '+c:''}"><span>${l}</span><b>${x}</b></div>`,sym=String(d.symbol||'').toUpperCase();
  const busy=['uploading','preparing','verifying','building','approve','sending','confirming'].includes(S.createSt),done=S.createSt==='confirmed',w=WalletService.address;
- const cls=busy?' ct-busy':done?' ct-done':S.createSt==='failed'?' ct-fail':'';
+ const cls=busy?' ct-busy':done?' ct-done':S.createSt==='failed'?' ct-fail':'',nd=ctNeed(d),pump=d.mode==='pump';
+ setTimeout(()=>{if(WalletService.address)ctLoadBal()},0);
  return `<div class="ct ct-rv${cls}">${ctHead(`data-act="createback" ${busy||done?'disabled':''}`)}${ctSteps(busy||done?3:2,done)}
- <div class="ct-sum"><section class="ct-card"><div class="ct-who big">${Avatar({img:d.imageDataUrl,tick:sym,id:sym},64)}<div><b>${esc(d.name)}</b><span>$${esc(sym)}</span></div></div>
- ${d.description?`<p class="ct-desc">${esc(d.description)}</p>`:''}
- ${d.mode==='pump'?row('Launch type','Bonding curve')+row('First buy',d.devBuySol>0?esc(String(d.devBuySol))+' SOL':'None')+row('Decimals / supply','Set by the launch protocol'):row('Decimals',d.decimals)+row('Initial supply',BigInt(d.supply).toLocaleString())}
- ${row('Website',d.website?esc(d.website):none)}${row('X / Twitter',d.twitter?esc(d.twitter):none)}${row('Telegram',d.telegram?esc(d.telegram):none)}
- ${row('Connected wallet',w?`<code>${short(w)}</code>`:'<span class="dn">Not connected</span>')}</section>
- <section class="ct-card ct-fees"><div class="ct-lab">FEES</div><p>${d.mode==='pump'?"Launch-protocol fees (a 0.00001 SOL creation fee and 0.25% per trade, per the protocol's documentation) plus Solana network fees are paid from your wallet in SOL. Saturn adds no launch fee to these launches. Your wallet shows the exact amounts before you sign.":`Solana network fees (rent + fees) are paid from your wallet in SOL, in addition to any Saturn fee. ${launchFeeNote()}`}</p></section>
- <div class="warnbox">⚠ This is a real on-chain launch on Solana mainnet and cannot be undone. Saturn never holds your keys — your wallet must approve the actual transaction.${d.mode==='pump'?' The transaction is verified before your wallet is asked to sign.':''}</div></div>
- <div class="ct-act"><button class="ct-btn gold" data-act="launch" ${busy||done||!w?'disabled':''}>${w?(S.createSt==='failed'?'Try again':'Confirm & Create'):'Connect wallet to continue'}</button><button class="ct-btn ghost" data-act="createback" ${busy||done?'disabled':''}>Back to edit</button></div>
+ <div class="ct-sum"><section class="ct-card ct-s2"><div class="ct-who big">${Avatar({img:d.imageDataUrl,tick:sym,id:sym},60)}<div><b>${esc(d.name)}</b><span>$${esc(sym)} · ${pump?'Launchpad':'Token'}</span>${d.description?`<p class="ct-desc">${esc(d.description)}</p>`:''}</div></div></section>
+ <section class="ct-card ct-rows">${pump?'':row('Decimals',d.decimals)+row('Initial supply',BigInt(d.supply).toLocaleString())}${row('First buy',nd.fb>0n?esc(ctSol(nd.fb))+' SOL':'None')}${row('Launch cost (est.)','≈ '+ctSol(CT_CREATE_LAM)+' SOL')}${row('Network fee','≈ '+ctSol(CT_FEE_LAM)+' SOL')}${row('Total','≈ '+ctSol(nd.total)+' SOL','tot')}${row('Your balance','<span id="ct-bal">'+(w?'…':'Not connected')+'</span>')}</section></div>
+ <div class="ct-act"><button class="ct-btn gold" data-act="launch" ${busy||done||!w?'disabled':''}>${w?(S.createSt==='failed'?(ctShort()?'Add SOL':'Try again'):'Confirm & launch'):'Connect wallet to continue'}</button><button class="ct-btn ghost" data-act="createback" ${busy||done?'disabled':''}>Back to edit</button></div>
+ <p class="ct-foot ct-sumfoot">You’ll approve it in your wallet. Launching can’t be undone.</p>
  <div id="crstat">${CreateStatus()}</div></div>`}
 function prev(){const pv=$('#pv');if(!pv)return;const g=i=>(($('#'+i)||{}).value||''),name=g('cn').trim(),sym=g('ct').trim().toUpperCase(),desc=g('cd').trim(),pm=S.createMode==='pump'&&pumpUiOn(),fb=$('#cdb');
  const t={id:sym||'x',name:name||'Token name',tick:sym||'TICK',img:S.img},fv=fb?fb.value.trim():null,fn=fv===''?0:Number(fv),ln=[['Website',g('c1').trim()],['X',g('c2').trim()],['Telegram',g('c3').trim()]].filter(x=>x[1]);
@@ -9121,6 +9195,7 @@ document.addEventListener('click',async e=>{
   if(!v.ok){showErrs(v.errors);toast(Object.values(v.errors)[0]);return}
   S.createDraft=draft;S.createStep='review';S.createSt='idle';S.createErr=null;S.createSig=null;S.createMint=null;
   $('#app').innerHTML=Create()}
+ else if(a==='ctaddsol'){try{wxOpen('deposit')}catch(e){}}
  else if(a==='createback'){if(el.disabled)return;S.createStep='form';$('#app').innerHTML=Create();prev()}
  else if(a==='cmode'){if(!pumpUiOn()||(v!=='saturn'&&v!=='pump')||(PUMP_UI_TEMP_BRANDING&&v==='saturn'))return;const dd=S.createDraft||{},rd=id=>{const e=$('#'+id);return e?e.value:undefined};
   S.createDraft={...dd,name:rd('cn')??dd.name,symbol:rd('ct')??dd.symbol,description:rd('cd')??dd.description,website:rd('c1')??dd.website,twitter:rd('c2')??dd.twitter,telegram:rd('c3')??dd.telegram};S.createMode=v;$('#app').innerHTML=Create();prev()}
