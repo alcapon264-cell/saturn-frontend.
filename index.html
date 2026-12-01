@@ -12837,19 +12837,19 @@ async function setAsset(a){
  if(st.pick==='from'){if(xsSameA(a,sw.to))sw.to=sw.from;sw.from=a}else{if(xsSameA(a,sw.from))sw.from=sw.to;sw.to=a}
  st.amount='';sw.q=null;sw.qs='idle';sw.xq=null;sw.xerr='';sw.xs='idle';st.view='swap';render();swLoadBal()}
 function swReviewHtml(){
- const sw=st.sw,q=sw.q,w=WalletService.address,buy=sw.from.native;
- const rows=[['From',E(st.amount)+' '+E(sw.from.sym)],['To (estimated)','\u2248 '+fmtRaw(q.out,q.outDec)+' '+E(sw.to.sym)],
+ const sw=st.sw,q=sw.q,buy=sw.from.native;
+ const rows=[['You receive (est.)','\u2248 '+fmtRaw(q.out,q.outDec)+' '+E(sw.to.sym)],
   ['Minimum received',q.min!=null?fmtRaw(q.min,q.outDec)+' '+E(sw.to.sym):'\u2014'],['Rate',swRate(sw)],
-  ['Price impact',`<span class="${impCls(q.imp)}">${fmtImpact(q.imp)}</span>`],['Network fee (est.)','\u2248 '+rawToStr(netFeeLamports(null),9)+' SOL']];
- const other=buy?sw.to:sw.from;const tk=swToken(other);S.side=buy?'buy':'sell';rows.push(svcFeeRow(tk,st.amount));
- rows.push(['Slippage',E(slipVal())],['Wallet',E(short(w))],['Route','Jupiter']);
+  ['Price impact',`<span class="${impCls(q.imp)}">${fmtImpact(q.imp)}</span>`],['Network fee','\u2248 '+rawToStr(netFeeLamports(null),9)+' SOL']];
+ const other=buy?sw.to:sw.from;const tk=swToken(other);S.side=buy?'buy':'sell';{const sf=svcFeeRow(tk,st.amount);rows.push([sf[0].replace('Saturn service fee','Saturn fee'),sf[1]==='None on this route'?'<span class="ts-ok">None on this route</span>':sf[1]])}
+ rows.push(['Slippage',E(slipVal())]);
  return `<input type="hidden" id="amt" value="${E(st.amount)}"><input type="hidden" id="slip" value="${E(slipVal())}">
- <div class="ts-h"><h2>Review swap</h2>${closeBtn}</div><div class="ts-big">${E(st.amount)} <small>${E(sw.from.sym)}</small></div>
+ <div class="ts-h"><h2>Review swap</h2>${closeBtn}</div><div class="ts-sub ts-up">You swap</div><div class="ts-big">${E(st.amount)} <small>${E(sw.from.sym)}</small></div>
  <div class="ts-sub" style="margin-top:2px">\u2248 ${fmtRaw(q.out,q.outDec)} ${E(sw.to.sym)}</div>
  <div class="ts-rows">${rows.map(r=>`<div class="ts-r"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
- <div class="ts-foot"><div class="ts-msg" id="ts-msg" role="status" aria-live="polite">Your wallet will show the final transaction. Nothing is sent until you approve it there.</div>
- <div id="txstat">${TxStatus()}</div>
- <button type="button" class="ts-cta" id="ts-conf" data-ts="swconfirm">Confirm swap</button><button type="button" class="ts-link" id="ts-back" data-ts="swback">Back</button></div>`}
+ <div class="ts-foot"><div id="txstat">${TxStatus()}</div>
+ <button type="button" class="ts-cta" id="ts-conf" data-ts="swconfirm">Confirm swap</button><button type="button" class="ts-link" id="ts-back" data-ts="swback">Back</button>
+ <div class="ts-msg ts-fine" id="ts-msg" role="status" aria-live="polite">Your wallet shows the final transaction. Nothing is sent until you approve.</div></div>`}
 function swToken(a){
  const tk={id:a.mint,tick:a.sym,name:a.name||a.sym,price:null,swapAsset:true};const sw=st.sw,q=sw&&sw.q;
  if(q&&SOLUSD){const buy=sw.from.native,sol=Number(buy?q.inRaw:q.out)/1e9,tok=Number(buy?q.out:q.inRaw)/Math.pow(10,a.dec);if(sol>0&&tok>0)tk.price=sol*SOLUSD/tok}
