@@ -9955,7 +9955,7 @@ function youBal(){const T=pfTotals();
  const segs=[];if(T.solUsd>0)segs.push([T.solUsd,'SOL']);T.priced.slice().sort((a,b)=>b.val-a.val).slice(0,4).forEach(r=>segs.push([r.val,r.t?r.t.tick:short(r.mint)]));
  const known=segs.reduce((a,x)=>a+x[0],0),rest=T.total-known;if(rest>0.005)segs.push([rest,'Other']);const tot=segs.reduce((a,x)=>a+x[0],0);
  const bar=tot>0?'<div class="yo-bar" role="img" aria-label="Portfolio allocation">'+segs.map((x,i)=>'<i class="a'+Math.min(i,5)+'" style="flex:'+(x[0]/tot).toFixed(4)+' 1 0" title="'+esc(x[1])+' '+(x[0]/tot*100).toFixed(1)+'%"></i>').join('')+'</div>':'';
- return '<div class="yo-amt">'+(SettingsSvc.ccy()==='SOL'?esc(ccySol(T.total)):yoMoney(T.total))+'</div><div class="yo-chg">'+chg+'</div>'+youSpark(T.total)+bar}
+ return '<div class="yo-amt">'+(SettingsSvc.ccy()==='SOL'?esc(ccySol(T.total)):yoMoney(T.total))+'</div><div class="yo-chg">'+chg+'</div>'+bar}
 function youPos(){const w=WalletService.address,T=pfTotals();
  if(PF.st==='error')return '<div class="yo-empty">Holdings unavailable. <button type="button" class="yo-lk" data-act="pfretry">Retry</button></div>';
  if(yoLoading()&&!PF.rows.length)return '<div class="yo-r"><span class="yo-sk"></span></div><div class="yo-r"><span class="yo-sk"></span></div>';
@@ -24385,12 +24385,6 @@ html body .yo .yo-brow{display:flex;align-items:center;justify-content:space-bet
 html body .yo .yo-brow #yo-bal{min-width:0}
 html body .yo .yo-dep{flex:none;height:44px;padding:0 20px;border:0;border-radius:12px;background:#e9b95a;color:#1a1408;font:700 16px Inter,system-ui,sans-serif;cursor:pointer}
 html body .yo .yo-dep:active{transform:scale(.97)}
-/* r299: with Deposit beside the balance, the amount column was too narrow, so $1.25 broke into "$1" / "." / "25" and the chart squeezed in next to it. Stack balance, change and chart in one column and keep the amount on one line */
-html body .yo .yo-brow{align-items:flex-start}
-html body .yo .yo-brow .yo-dep{margin-top:12px}
-html body .yo .yo-brow #yo-bal{grid-template-columns:minmax(0,1fr);flex:1 1 auto}
-html body .yo .yo-brow #yo-bal>.yo-spark{grid-column:1;grid-row:auto;justify-self:start;width:100%;max-width:210px;height:46px;margin:8px 0 2px}
-html body .yo .yo-brow #yo-bal .yo-amt{overflow-wrap:normal;white-space:nowrap}
 /* r298 profile menu: slides in from the left; the page steps aside */
 #pdr{position:fixed;inset:0;z-index:9000;visibility:hidden;pointer-events:none}
 #pdr.on{visibility:visible;pointer-events:auto}
