@@ -9854,6 +9854,7 @@ function rewards(){
   if(!d)return off('Claim');if(RW.claiming==='cashback')return off('Claiming…');if(RW.claiming||pend||!payOn||bcl<min||bcl<=0n)return off('Claim');
   return '<button type="button" class="rx-cta" data-r18="rwclaim" data-k="cashback">Claim</button>'})();
  const cbE=d?rwBig(cb.earned):0n,cbPct=d&&cb.rateBps!=null?(Number(cb.rateBps)/100).toFixed(2)+'%':'0.30%',cbOff=d&&!payOn;
+ try{window.__satCB={ok:!!d,earned:d?rxS(cbE):'0',avail:d?rxS(bcl):'0',rate:cbPct}}catch(x){}
  const cash='<div class="rx rx-det"><section class="rx-hero rx-c"><div class="rx-k">'+(cbOff?'Earned so far':'Ready to claim')+'</div>'+amtH(d?rxS(cbOff?cbE:bcl):'—')+cbBtn+msgH+(d?'<p class="rx-pst" role="status">'+esc(cbOff?cbPct+' of every trade you make comes back to you. Payouts open soon, and your balance keeps building.':payTxt(bcl,false))+'</p>':stlD)+'</section>'
   +'<div class="rx-kv2"><div><span>Trades</span><b>'+(d?esc(String(cb.trades==null?0:cb.trades)):'—')+'</b></div><div><span>Volume</span><b>'+(d?rxS(cb.volume)+' SOL':'—')+'</b></div></div>'
   +'<p class="rx-foot">Trade <i>·</i> Cashback builds <i>·</i> Claim</p></div>';
@@ -20657,24 +20658,25 @@ async function claim(){const w=WalletService.address;if(!w||RC.st!=='ready'||RC.
   RC.msg='Claimed '+sol(RC.got)+' SOL back to your wallet.';try{toast(RC.msg)}catch(x){}}
  catch(x){const m=String(x&&x.message||x||'');RC.msg=(RC.got>0n?'Claimed '+sol(RC.got)+' SOL so far. ':'')+(/reject|denied|declin|cancel|closed/i.test(m)?'You cancelled in your wallet.':m.slice(0,160))}
  RC.st='idle';RC.at=0;await scan(true)}
-/* r172: Reclaim SOL is its own section under the cashback summary (like Pump.fun's Cashback tab): the SOL rent is the wallet's OWN deposit coming back from Solana, never presented as a Saturn reward */
+/* r170: drawn in the original Trading cashback design (Ready to claim · Claim · status · two rows · footer) */
 function card(){const w=WalletService.address;
- let sub='',btn='<button type="button" class="rx-cbtn" disabled>Claim</button>';
+ const amtH=v=>{const n=String(v).length;return '<div class="rx-amt '+(n<=2?'a1':n<=4?'a2':n<=6?'a3':'a4')+'"><b>'+v+'</b><small>SOL</small></div>'};
+ let amt='—',st='',btn='<button type="button" class="rx-cta" disabled>Claim</button>';
+ if(!w){st='Connect a wallet to see your cashback';btn='<button type="button" class="rx-cta" data-act="wallet">Connect wallet</button>'}
+ else if(RC.st==='loading'||RC.st==='idle')st='Checking your wallet…';
+ else if(RC.st==='error'){st=RC.msg;btn='<button type="button" class="rx-cta" data-rc="scan">Try again</button>'}
+ else if(RC.st==='empty'){amt='0';st='Nothing to claim yet'}
+ else if(RC.st==='ready'){amt=sol(RC.tot);st='SOL left in empty token accounts from your trades';btn='<button type="button" class="rx-cta" data-rc="claim">Claim</button>'}
+ else if(RC.st==='claiming'){amt=sol(RC.tot);st='Step '+RC.step+' of '+RC.steps+' — approve it in your wallet';btn='<button type="button" class="rx-cta" disabled>Claiming…</button>'}
+ const sigs=RC.sigs.length?'<p class="rx-pst">'+RC.sigs.map((x,i)=>`<a href="https://solscan.io/tx/${e(x)}" target="_blank" rel="noopener noreferrer" style="color:#e8b95a;margin:0 6px">Step ${i+1} ↗</a>`).join('')+'</p>':'';
  const n=RC.st==='ready'||RC.st==='claiming'?RC.list.length:RC.st==='empty'?0:null;
- if(!w){sub='Connect a wallet to check';btn='<button type="button" class="rx-cbtn" data-act="wallet">Connect</button>'}
- else if(RC.st==='loading'||RC.st==='idle')sub='Checking your wallet\u2026';
- else if(RC.st==='error'){sub=e(RC.msg||'Couldn\u2019t read your token accounts right now.');btn='<button type="button" class="rx-cbtn" data-rc="scan">Try again</button>'}
- else if(RC.st==='empty')sub='0 accounts to claim';
- else if(RC.st==='ready'){sub=n+(n===1?' account':' accounts')+' to claim \u00b7 '+sol(RC.tot)+' SOL';btn='<button type="button" class="rx-cbtn" data-rc="claim">Claim</button>'}
- else if(RC.st==='claiming'){sub='Step '+RC.step+' of '+RC.steps+' \u2014 approve it in your wallet';btn='<button type="button" class="rx-cbtn" disabled>Claiming\u2026</button>'}
- const sigs=RC.sigs.length?'<p class="rx-rnote">'+RC.sigs.map((x,i)=>`<a href="https://solscan.io/tx/${e(x)}" target="_blank" rel="noopener noreferrer" style="color:#e8b95a;margin:0 6px">Step ${i+1} \u2197</a>`).join('')+'</p>':'';
- return '<div id="rc-card" class="rx-rec"><h2 class="rx-lb">Reclaim SOL</h2><div class="rx-rrow"><span class="rx-rcl"><b>SOL rent</b><em>'+sub+'</em></span>'+btn+'</div>'
-  +(RC.msg&&RC.st!=='error'?'<p class="rx-rnote" role="status">'+e(RC.msg)+'</p>':'')+sigs
-  +'<p class="rx-rnote">Holding each coin locks up a little SOL on-chain. It\u2019s your own deposit from Solana, not a Saturn reward. Reclaim clears out coins you\u2019ve fully exited and puts that SOL back in your wallet. Saturn takes no fee.</p></div>'}
+ return `<div class="rx rx-det" id="rc-card"><section class="rx-hero rx-c"><div class="rx-k">Ready to claim</div>${amtH(amt)}${btn}${RC.msg&&RC.st!=='error'?`<p class="rx-msg" role="status">${e(RC.msg)}</p>`:''}<p class="rx-pst" role="status">${e(st)}</p>${sigs}</section>`
+  +`<div class="rx-kv2"><div><span>Empty accounts</span><b>${n==null?'—':n}</b></div><div><span>Unclaimed</span><b>${n==null?'—':sol(RC.tot)+' SOL'}</b></div>${(()=>{const c=window.__satCB;return c&&c.ok?`<div><span>Cashback earned</span><b>${e(c.earned)} SOL</b></div><div><span>Cashback available</span><b>${e(c.avail)} SOL</b></div>`:''})()}</div>`+((()=>{const c=window.__satCB;return c&&c.ok?`<p class="rx-pst">${e(c.rate)} of every trade comes back to you. Payouts open soon.</p>`:''})())
+  +'<p class="rx-foot">Trade <i>·</i> Cashback builds <i>·</i> Claim</p></div>'}
 function paint(){const el=document.getElementById('rc-card');if(el){el.outerHTML=card()}
  const hv=document.getElementById('rc-hub');if(hv)hv.textContent=RC.st==='ready'?sol(RC.tot)+' SOL':''}
 const RB=window.RewardsBase;window.RewardsBase=function(){const sub=(location.hash.slice(2).split('/')[1]||'').split('?')[0];
- if(sub==='cashback'){setTimeout(()=>scan(false),0);const h=RB.apply(this,arguments);if(typeof h!=='string')return card();const k=h.lastIndexOf('<p class="rx-foot">');return k>0?h.slice(0,k)+card()+h.slice(k):h+card()}
+ if(sub==='cashback'){setTimeout(()=>scan(false),0);try{RB.apply(this,arguments)}catch(x){}return card()}
  let h=RB.apply(this,arguments);try{if(!sub&&typeof h==='string'){setTimeout(()=>scan(false),0);
   h=h.replace('<span class="rx-mt">Trading cashback</span>','<span class="rx-mt">Trading cashback</span><span class="rx-mv" id="rc-hub">'+(RC.st==='ready'?sol(RC.tot)+' SOL':'')+'</span>')}}catch(x){}return h};
 document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('[data-rc]');if(!b)return;ev.preventDefault();if(b.dataset.rc==='claim')claim();else scan(true)});
