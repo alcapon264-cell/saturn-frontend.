@@ -10500,8 +10500,7 @@ window.SettingsPage=function(){const s=UI.s,w=WalletService.address,u=AuthServic
  <h2>${TT('Data')}</h2><a class="st-r" href="#/history">${L('History','Trades Saturn recorded on this browser')}<span class="st-v"></span>${chev}</a>${act('Export history','Trades Saturn recorded on this browser','CSV','data-hx="export"')}${act('Language','',E(SaturnI18n.nativeName()),'data-setsub="language"')}${act('Network status','Saturn server and live-trade connection','','data-setsub="net"')}
  <h2>${TT('Support')}</h2>${act('FAQs','Answers to common questions','','data-setsub="faq"')}${act('Legal','Terms, privacy and risk disclosures','','data-setsub="legal"')}${act('Live chat','Contact Saturn support','','data-setsub="livechat"')}
  <h2>${TT('About')}</h2>${act('Terms and risk','','','data-setsub="risk"')}${lnk('privacy','Privacy policy')}${lnk('help','Help and support')}${u?act('Report a problem','','','data-setsub="report"'):info('Report a problem','',TT('Sign in required'))}<a class="st-r" href="${w?explorerAcct(w):'https://solscan.io'}" target="_blank" rel="noopener noreferrer">${L('Explorer')}<span class="st-v">Solscan</span>${chev}</a>${info('Version','Build identifier',SATURN_BUILD)}
- ${(out||u)?`<div class="st-out">${out}</div>`:''}
- ${u?`<div class="st-dlwrap"><button type="button" class="st-r st-dlrow" data-setsub="delete">${L('Delete account','Permanently remove your Saturn profile and data')}<span class="st-v"></span>${chev}</button></div>`:''}</div>`};
+ ${(out||u)?`<div class="st-out">${out}${u?`<button type="button" class="st-btn st-del" data-setsub="delete">${TT('Delete account')}</button>`:''}</div>`:''}</div>`};
 window.pumpPrioSolLabel=k=>({low:'0.00005',medium:String(PUMP_CONFIG.PRIORITY_FEE_SOL),high:'0.0005'}[k])+' SOL';
 /* Settings secondary views live inside the same Settings route */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-setsub]');if(!b||S.view!=='settings'||!$('#app'))return;window.setSub=b.dataset.setsub||'';$('#app').innerHTML=SettingsPage();window.scrollTo(0,0);
@@ -24522,6 +24521,11 @@ html body #ts-root .sw-ft .ts-cta:disabled{background:#5c4524!important;color:#b
 <style id="r320-del-row">
 html body .st-dlrow b,html body .st-dlrow .st-t,html body .st-dlrow>span:first-child{color:#f07a6a!important}
 </style>
+<style id="r321-feed-gutter">
+/* r321: Pulse rows start at the same left edge as the Everyone/Following header (was ~14px further in). Appearance only. */
+html body .soc.p2.q2 #soc-feed .sf-i.q2r,html body .soc.p2.q2 #soc-rows>.sf-i.q2r,html body .soc.p2.q2 #soc-rows>.sf-i.q2r:nth-child(2n){padding-left:8px!important}
+</style>
+
 
 
 
