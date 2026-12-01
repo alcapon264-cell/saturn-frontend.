@@ -4787,7 +4787,8 @@ const TradeService={
     if(rawAmt==null||rawAmt<=0n)return{ok:false,reason:'Enter a valid amount first — nothing was sent.'};
     inputMint=t.id;outputMint=SOLM;amount=rawAmt.toString()}
    const tokenMint=side==='buy'?outputMint:inputMint;
-   const bs=await jupBuildSwap({side,tokenMint,amount,feeActive,create:true,st:setTradeSt}),sw=bs.sw;
+   const pre=side==='buy'?await takePrebuiltSwap({side,tokenMint,amount,feeActive}):null;if(pre)BuyAnim.mark('prebuilt_swap_used');
+   const bs=pre||await jupBuildSwap({side,tokenMint,amount,feeActive,create:true,st:setTradeSt}),sw=bs.sw;
    _tradeSim={err:bs.sim?bs.sim.err:null,feeMint:bs.feeMint||null,platformFee:bs.q&&bs.q.platformFee||null,tried:bs.tried||null,logs:bs.sim&&Array.isArray(bs.sim.logs)?bs.sim.logs.slice(-12):null};
    // SIGNING GATE: a swap whose pre-send simulation reported ANY error is never handed to the wallet (jupBuildSwap already refuses these; this re-checks so no future path can skip it).
    if(!bs.sim)throw new TradeErr('simulation','The network pre-check did not run, so the swap was not sent to your wallet.',{platformFee:_tradeSim.platformFee,tried:bs.tried||null});
@@ -4947,6 +4948,15 @@ async function jupFeeCandidates(tokenMint,create){
  const [wsolAcc,tok]=await Promise.all([wsolP,tokP]);
  out.push({mint:SOLM,program:TOKEN_PROGRAM_ID,account:wsolAcc});if(tok)out.push(tok);
  return out}
+// Speed: while the review sheet is open the whole swap (quote, build, fee check, pre-send simulation) is built in the background. If Confirm is tapped within
+// a few seconds of that, the already-simulated bytes are reused (same safety gates, nothing skipped); otherwise, or if anything differs, the normal path runs.
+let _preSwap=null;
+const preSwapKey=a=>[WalletService.address,a.side,a.tokenMint,a.amount,slippageBps(),a.feeActive?1:0].join('|');
+function prebuildSwap(a){try{if(!WalletService.address||a.side!=='buy')return;if(a.feeActive&&!_wsolFeeAcc)return; // never opens the one-time fee account (that needs a wallet prompt)
+ const key=preSwapKey(a);if(_preSwap&&_preSwap.key===key&&Date.now()-_preSwap.at<6000)return;
+ const prom=jupBuildSwap({...a,create:false});prom.catch(()=>{});_preSwap={key,at:Date.now(),prom}}catch(e){}}
+async function takePrebuiltSwap(a){const x=_preSwap;_preSwap=null;if(!x||x.key!==preSwapKey(a)||Date.now()-x.at>14000)return null;
+ try{const bs=await x.prom;if(bs&&bs.sim&&!bs.sim.err&&bs.sw&&Date.now()-x.at<14000)return bs}catch(e){}return null}
 /*SATURN-FEE-PROOF-START*/
 // r37 FEE PROOF. Before r37 the Jupiter trade path returned feeCollected:<config flag>, i.e. it CLAIMED a fee from configuration alone. A fee is now only ever reported as collected after the CONFIRMED
 // transaction is read back from the chain and the Saturn treasury's fee token account is shown to have grown. Pure function (testable) + a background reader. Nothing here signs, sends or changes a transaction,
@@ -12346,7 +12356,10 @@ async function goReview(){
  if(st.view!=='form')return;
  if(!(st.qs==='ok'||st.qs==='pump')){paintForm();return}
  st.done=null;st.fail='';S.tradeSt='idle';BuyAnim.reset();st.view='review';render();paintConfirm();
- try{if(tokenKind(st.token.id)!=='PUMP_LAUNCH')warmFeeCandidates(st.token.id)}catch(e){}
+ try{if(tokenKind(st.token.id)!=='PUMP_LAUNCH'){const id=st.token.id;warmFeeCandidates(id);
+  if(st.side==='buy'){const q0=currentQuote();if(q0&&q0.amount!=null){const feeActive=PUBLIC_CONFIG.COLLECTION_ENABLED===true&&validateConfig(PUBLIC_CONFIG).treasuryReady;
+   const a={side:'buy',tokenMint:id,amount:q0.amount.toString(),feeActive},go=()=>prebuildSwap(a);warmFeeCandidates(id).then(go,go);
+   clearInterval(st._preT);st._preT=setInterval(()=>{if(st.view!=='review'||st.busy){clearInterval(st._preT);st._preT=null;return}prebuildSwap(a)},7000)}}}}catch(e){}
  try{if(st.side==='buy'&&isPumpToken(st.token)&&tokenKind(st.token.id)==='PUMP_LAUNCH'){S.cur=S.cur&&S.cur.id===st.token.id?S.cur:st.token;const q0=currentQuote();if(q0&&q0.amount!=null){const amt=String(Number(q0.amount)/1e9);if(Number(amt)>0)PumpService.prefetch('buy',{mint:st.token.id,amount:amt,tokensRaw:undefined,slippagePct:parseFloat(($('#slip')||{}).value)||PUMP_CONFIG.SLIPPAGE_PCT})}}}catch(e){}
  if(SettingsSvc.get('confirmBeforeSigning')===false)confirmTrade()}
 function shortCard(){
