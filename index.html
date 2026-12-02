@@ -10892,7 +10892,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  if(p==='granted'){UI.s.notif=true;UI.save();UI.sync();m.textContent='Notifications are on for this browser. Saturn can show alerts while it is open; background push needs a server sender and is not set up.'}
  else{m.textContent='Permission was not granted. Allow notifications for this site in your browser settings, then try again.'}},true);
 /* ---- SEARCH ---- */
-window.SearchPage=function(){return `<div class="srch soc-in" data-f="all"><div class="srch-bar">${ico('sch2')}<input id="sq" type="search" inputmode="search" enterkeyhint="search" placeholder="Search" aria-label="Search tokens, traders or wallets" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="srch-x" data-soc="sclear" aria-label="Clear search" hidden>${ico('x')}</button><button type="button" class="srch-c" data-soc="sclose">Cancel</button></div><div class="rf-stabs">${[['all','All'],['tokens','Tokens'],['traders','Traders'],['wallets','Wallets']].map(([v,l],i)=>`<button type="button" data-sf="${v}" class="${i?'':'on'}">${l}</button>`).join('')}</div><div id="srch-res"></div></div>`};
+window.SearchPage=function(){return `<div class="srch soc-in" data-f="all"><div class="rf-stabs">${[['all','All'],['tokens','Tokens'],['perps','Perps'],['prediction','Prediction'],['stocks','Stocks'],['traders','Traders']].map(([v,l],i)=>`<button type="button" data-sf="${v}" class="${i?'':'on'}">${l}</button>`).join('')}</div><div id="srch-res"></div><div class="srch-fl"><div class="srch-bar sfb">${ico('sch2')}<input id="sq" type="search" inputmode="search" enterkeyhint="search" placeholder="Search Saturn" aria-label="Search tokens, perps, stocks, traders or wallets" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="srch-x" data-soc="sclear" aria-label="Clear search" hidden>${ico('x')}</button><button type="button" class="srch-paste" data-srch="paste">Paste</button></div><button type="button" class="srch-c srch-c2" data-soc="sclose" aria-label="Close search">${ico('x')}</button></div></div>`};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sf]');if(!b)return;const s=b.closest('.srch');if(!s)return;s.dataset.f=b.dataset.sf;s.querySelectorAll('[data-sf]').forEach(x=>x.classList.toggle('on',x===b))});
 let raf=0;const tag=()=>{raf=0;const r=document.getElementById('srch-res');if(!r)return;let cur='all';[...r.children].forEach(c=>{if(c.classList.contains('sr-h')){const x=c.textContent.trim().toLowerCase();cur=/^(tokens|trending)/.test(x)?'tokens':/^(wallet|transaction)/.test(x)?'wallets':/^(users|traders)/.test(x)?'traders':x.startsWith('recent')?'recent':'all'}if(c.dataset.sec!==cur)c.dataset.sec=cur})};
 new MutationObserver(()=>{if(!raf&&document.getElementById('srch-res'))raf=requestAnimationFrame(tag)}).observe(document.body,{childList:true,subtree:true});
@@ -25177,6 +25177,122 @@ document.addEventListener('click',function(e){
  else if(a==='row'){window.CHFROM=1}
 });
 try{if(/^#\/champions(\/|\?|$)/.test(location.hash)&&typeof route==='function')route(true)}catch(e){}
+})();
+</script>
+<style id="srch-v3-css">
+/* Search v3: glass nav + glass floating search bar, deposit-shaped tabs/bar, white selected tab */
+html body nav.rn .rn-pill,html body nav.rn .rn-s{background:rgba(255,255,255,.10)!important;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.05),0 10px 34px rgba(0,0,0,.55)!important}
+html body nav.rn .rn-pill a{color:#c9c9cc!important}
+html body nav.rn .rn-pill a.on{color:#fff!important;background:rgba(255,255,255,.12)!important;border-color:transparent!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+html body nav.rn .rn-s{color:#fff!important}
+html body nav.rn .rn-s.on{background:rgba(255,255,255,.18)!important}
+html.srch-lock nav.rn{z-index:90}
+html body #srch-ov{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .srch{padding:14px 16px 190px!important}
+html body .srch.soc-in{animation:none!important;transform:none!important;filter:none!important}
+html body .srch .rf-stabs{display:flex;gap:8px;border:0!important;overflow-x:auto;scrollbar-width:none;padding:6px 16px 4px;margin:0 -16px}
+html body .srch .rf-stabs::-webkit-scrollbar{display:none}
+html body .srch .rf-stabs button{flex:none;background:#1a1612!important;border:0!important;border-radius:12px;padding:10px 16px;color:var(--v2-mu,#8f877a);font-size:14px;font-weight:600}
+html body .srch .rf-stabs button.on{background:#26211a!important;color:#fff!important}
+.srch-fl{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:85;display:flex;gap:10px;align-items:center;max-width:520px;margin:0 auto}
+html body .srch-bar.sfb{flex:1;min-width:0;height:56px;padding:0 8px 0 16px!important;gap:10px;border:0!important;border-radius:16px!important;overflow:hidden;background:rgba(255,255,255,.10)!important;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.05),0 10px 34px rgba(0,0,0,.55)}
+html body .srch-bar.sfb .ic{stroke:#fff;color:#fff}
+html body .srch-bar.sfb input{font:400 17px -apple-system,"SF Pro Text",system-ui,sans-serif!important;color:#fff;height:56px}
+html body .srch-bar.sfb input::placeholder{color:#c9c9cc}
+.srch-x[hidden]{display:none!important}
+html body .srch-bar.sfb .srch-x{width:34px;height:34px;flex:none;background:rgba(255,255,255,.12);color:#fff}
+html body .srch-bar.sfb .srch-x .ic{stroke:#fff;width:16px;height:16px}
+.idle-row .sr-r,.srch #srch-res>[data-xs] .sr-r{min-height:0;padding:9px 0!important}
+.srch .sr-p .tnum{color:#fff;font-weight:700;font-size:16px}
+.srch .sr-p{text-align:right}
+.srch .sr-n b{font-size:16px}
+.srx-tk{width:42px;height:42px;flex:none;display:grid;place-items:center}
+.srch-paste{flex:none;height:40px;padding:0 16px;border:0;border-radius:9px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+html body .srch-bar.sfb input:not(:placeholder-shown)~.srch-paste{display:none}
+html body .srch-c2{flex:none;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.10)!important;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.05),0 10px 34px rgba(0,0,0,.55)}
+html body .srch-c2 .ic{width:20px;height:20px;stroke:#fff}
+html body .sr-rc button{border-radius:12px;background:#1a1612}
+html body .sr-r{border-bottom:0!important}
+html body .srch[data-q=empty] #srch-res>:not([data-xs=idle]),html body .srch[data-q=empty] .mn-srow{display:none!important}
+.srch[data-q=typed] #srch-res>[data-xs=idle]{display:none}
+.srch[data-q=typed][data-f=perps] #srch-res>*:not([data-xs=perps]),.srch[data-q=typed][data-f=stocks] #srch-res>*:not([data-xs=stocks]),.srch[data-q=typed][data-f=prediction] #srch-res>*:not([data-xs=prediction]){display:none!important}
+.srch[data-q=typed][data-f=tokens] #srch-res>[data-xs],.srch[data-q=typed][data-f=traders] #srch-res>[data-xs]{display:none!important}
+.srch[data-q=typed][data-f=all] #srch-res>[data-xs=prediction]{display:none}
+.srch:not([data-f=all]) .idle-all{display:none!important}
+.idle-row[data-k=prediction],.idle-row[data-k=traders]{display:none}
+.srch[data-f=prediction] .idle-row:not([data-k=prediction]),.srch[data-f=perps] .idle-row:not([data-k=perps]),.srch[data-f=stocks] .idle-row:not([data-k=stocks]),.srch[data-f=tokens] .idle-row:not([data-k=tokens]),.srch[data-f=traders] .idle-row:not([data-k=traders]){display:none}
+.srch[data-f=prediction] .idle-row[data-k=prediction],.srch[data-f=traders] .idle-row[data-k=traders]{display:block}
+.srx-cards{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:14px -16px 0;padding:0 16px}
+.srx-cards::-webkit-scrollbar{display:none}
+.srx-c{flex:none;width:158px;background:#14120e;border-radius:16px;padding:12px;color:inherit;text-decoration:none;display:block}
+.srx-c b{display:block;font-size:15px;margin-top:10px;color:var(--v2-tx,#f3ede2)}
+.srx-c .mu{font-size:12px}
+.srx-ct{display:flex;align-items:center;gap:8px}
+.srx-k{font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:3px 7px;border-radius:7px;background:#2a241d;color:#c9c2b4}
+.srx-cv{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:700;font-size:14px;color:var(--v2-tx,#f3ede2)}
+.srx-cv .srx-ch{display:inline}
+.srx-lab{display:flex;justify-content:space-between;align-items:center;margin:20px 4px 8px;font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--v2-mu,#8f877a)}
+.srx-lab button{background:none;border:0;color:var(--v2-mu,#8f877a);font-size:13px;font-weight:600;letter-spacing:0;cursor:pointer}
+.srx-rc{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.srx-rc button{flex:none;display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;background:#1a1612;border:0;color:var(--v2-tx,#f3ede2);font-size:14px;font-weight:600;cursor:pointer}
+.srx-rc svg{color:var(--v2-mu,#8f877a)}
+.srx-av{width:42px;height:42px;border-radius:50%;background:#1a1612;display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--v2-tx,#f3ede2);overflow:hidden;flex:none}
+.srx-av img{width:100%;height:100%;object-fit:cover}
+.srx-up{color:var(--v2-up,#9be28b)}.srx-dn{color:var(--v2-dn,#f07a6c)}
+.srx-ch{display:block;font-size:12.5px;font-weight:700;text-align:right}
+</style>
+<script id="srch-v3-js">
+(function(){
+const PAPI='https://saturn-perps-staging.onrender.com';
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let C=null,CP=null;
+const num=v=>typeof v==='number'&&isFinite(v);
+function load(){if(C&&Date.now()-C.at<60000)return Promise.resolve(C);if(CP)return CP;
+ CP=fetch(PAPI+'/v1/perps/markets',{credentials:'omit'}).then(r=>r.json()).then(j=>{
+  if(!j||j.ok!==true||!Array.isArray(j.markets))throw new Error('bad');
+  C={at:Date.now(),ok:true,rows:j.markets.filter(m=>m&&typeof m.market==='string'&&/^[A-Z0-9]{2,12}$/.test(m.market))}}).catch(()=>{C={at:Date.now(),ok:false,rows:[]}}).finally(()=>{CP=null});return CP}
+const isStock=m=>m.venue==='hyperliquid:xyz';
+const price=p=>!num(p)?'—':'$'+(p>=1000?p.toLocaleString('en-US',{maximumFractionDigits:0}):p>=1?p.toFixed(2):p.toPrecision(3));
+const chOf=m=>m.stats24h&&num(m.stats24h.changePct)?m.stats24h.changePct:(m.change24h&&num(m.change24h.changePct)?m.change24h.changePct:null);
+const chHtml=ch=>ch==null||!num(ch)?'':`<span class="srx-ch ${ch>=0?'srx-up':'srx-dn'}">${ch>=0?'+':''}${ch.toFixed(1)}%</span>`;
+const av=m=>{const ic=m.icon==='/v1/perps/logos/'+m.market?PAPI+m.icon:null;return `<span class="srx-av">${ic?`<img src="${esc(ic)}" alt="" loading="lazy">`:esc(m.market.slice(0,1))}</span>`};
+function row(m){return `<a class="sr-r" data-sq="1" href="#/perps/trade/${esc(m.market)}">${av(m)}<div class="sr-n"><b>${esc(m.market)}${isStock(m)?'':'-PERP'}</b><span class="mu">${isStock(m)?'Stock':'Perp'}</span></div><div class="sr-p"><span class="tnum">${price(m.price)}</span>${chHtml(chOf(m))}</div></a>`}
+function tokRow(t){return `<a class="sr-r" data-sq="1" href="#/token/${esc(t.id)}"><span class="srx-tk">${Avatar(t,42)}</span><div class="sr-n"><b>${esc(t.name)}</b><span class="mu">Token · $${esc(t.tick)}${t.mc!=null?' · '+usd(t.mc)+' MC':''}</span></div><div class="sr-p"><span class="tnum">${t.price!=null?'$'+fp(t.price):'—'}</span>${chHtml(t.chg)}</div></a>`}
+const tokens=()=>{try{return pool().slice(0,8)}catch(e){return[]}};
+function card(kind,href,icon,name,sub,pr,chv){return `<a class="srx-c" data-sq="1" href="${esc(href)}"><div class="srx-ct">${icon}<span class="srx-k">${kind}</span></div><b>${esc(name)}</b><span class="mu">${sub}</span><div class="srx-cv"><span>${pr}</span>${chHtml(chv)}</div></a>`}
+function idle(){const rows=C&&C.ok?C.rows:[],pf=rows.filter(m=>!isStock(m)),sf=rows.filter(m=>isStock(m)),tk=tokens(),cards=[];
+ if(tk[0]){const t=tk[0];cards.push(card('TOKEN','#/token/'+t.id,Avatar(t,34),t.name,'$'+esc(t.tick)+(t.mc!=null?' · '+usd(t.mc)+' MC':''),t.price!=null?'$'+fp(t.price):'—',t.chg))}
+ if(pf[0]){const m=pf[0];cards.push(card('PERP','#/perps/trade/'+m.market,av(m),m.market+'-PERP','Perp',price(m.price),chOf(m)))}
+ if(sf[0]){const m=sf[0];cards.push(card('STOCK','#/perps/trade/'+m.market,av(m),m.market,'Stock',price(m.price),chOf(m)))}
+ let rc=[];try{rc=(SOC.rs||[]).slice(0,6)}catch(e){}
+ const lab=q=>{try{return window.socRecentLabel?socRecentLabel(q):(q.length>20?q.slice(0,18)+'…':q)}catch(e){return q}};
+ const mix=[],n=Math.max(tk.length,pf.length,sf.length);
+ for(let i=0;i<n&&mix.length<12;i++){if(sf[i])mix.push(['stocks',row(sf[i])]);if(pf[i])mix.push(['perps',row(pf[i])]);if(tk[i])mix.push(['tokens',tokRow(tk[i])])}
+ const bad=C&&!C.ok,wait=!C;
+ return (cards.length?`<div class="srx-cards idle-all">${cards.join('')}</div>`:'')
+ +(rc.length?`<div class="srx-lab idle-all"><span>RECENT</span><button type="button" data-srch="clr">Clear</button></div><div class="srx-rc idle-all">${rc.map(q=>`<button type="button" data-soc="sq" data-q="${esc(q)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(lab(q))}</button>`).join('')}</div>`:'')
+ +`<div class="srx-lab idle-all"><span>TRENDING</span></div>`
+ +mix.map(([k,h])=>`<div class="idle-row" data-k="${k}">${h}</div>`).join('')
+ +(mix.length?'':`<div class="sr-note idle-all">${bad?'<b>Unavailable right now</b> — markets couldn’t be reached.':wait?'Loading…':'Nothing trending yet.'}</div>`)
+ +`<div class="idle-row" data-k="prediction"><div class="sr-note">Browse live prediction markets.</div><a class="sr-r" data-sq="1" href="#/predict"><span class="srx-av">%</span><div class="sr-n"><b>Open Prediction</b><span class="mu">Browse and trade markets</span></div></a></div>`
+ +`<div class="idle-row" data-k="traders"><div class="sr-note">Search traders by username, display name or wallet address.</div></div>`}
+function typed(q){const note=h=>`<div class="sr-note">${h}</div>`,rows=C&&C.ok?C.rows:[],match=m=>m.market.toLowerCase().includes(q)||String(m.symbol||'').toLowerCase().includes(q);
+ const pf=rows.filter(m=>!isStock(m)&&match(m)).slice(0,8),sf=rows.filter(m=>isStock(m)&&match(m)).slice(0,8),bad=C&&!C.ok,wait=!C;
+ const body=(a,none)=>a.length?a.map(row).join(''):wait?note('Loading…'):bad?note('<b>Unavailable right now</b> — markets couldn’t be reached.'):note(none);
+ return [['perps','Perps',body(pf,'<b>No perps found</b>')],['stocks','Stocks',body(sf,'<b>No stocks found</b>')],['prediction','Prediction',note('Prediction search isn’t available here yet.')+`<a class="sr-r" data-sq="1" href="#/predict"><span class="srx-av">%</span><div class="sr-n"><b>Open Prediction</b><span class="mu">Browse and trade markets</span></div></a>`]].map(([k,h,b])=>`<div data-xs="${k}"><div class="sr-h">${h}</div>${b}</div>`).join('')}
+let mo=null,busy=false;
+function paint(){const r=document.getElementById('srch-res');if(!r||busy)return;busy=true;if(mo)mo.disconnect();
+ try{const q=((document.getElementById('sq')||{}).value||'').trim().toLowerCase(),sr=r.closest('.srch');if(sr)sr.dataset.q=q?'typed':'empty';
+  r.querySelectorAll('[data-xs]').forEach(e=>e.remove());
+  r.insertAdjacentHTML(q?'beforeend':'afterbegin',q?typed(q):`<div data-xs="idle">${idle()}</div>`)}finally{busy=false;watch()}}
+function watch(){const r=document.getElementById('srch-res');if(!r)return;if(!mo)mo=new MutationObserver(()=>{if(!busy&&!r.querySelector('[data-xs]'))paint()});mo.observe(r,{childList:true})}
+function boot(){const r=document.getElementById('srch-res');if(!r||r.dataset.xb)return;r.dataset.xb='1';mo=null;paint();watch();load().then(paint);
+ const i=document.getElementById('sq');if(i)i.addEventListener('input',()=>{const sr=r.closest('.srch');if(sr)sr.dataset.q=i.value.trim()?'typed':'empty';setTimeout(paint,320)})}
+new MutationObserver(()=>{const r=document.getElementById('srch-res');if(r&&!r.dataset.xb)boot()}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-srch]');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.srch==='clr'){try{SOC.rs=[];if(typeof socSaveRs==='function')socSaveRs()}catch(x){}paint();return}
+ const i=document.getElementById('sq');if(!i)return;
+ try{navigator.clipboard.readText().then(x=>{x=(x||'').trim();if(x){i.value=x;i.dispatchEvent(new Event('input',{bubbles:true}))}i.focus()}).catch(()=>{i.focus()})}catch(x){i.focus()}},true);
 })();
 </script>
 </body></html>
