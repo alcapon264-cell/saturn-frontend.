@@ -2912,6 +2912,11 @@ html.ts-lock,html.ts-lock body{overflow:hidden!important}
 @keyframes bzpulse{50%{opacity:1}}
 #ts-root .bz-b{appearance:none;margin-top:9px;min-height:40px;padding:0 16px;border:1px solid var(--tln);border-radius:20px;background:transparent;color:var(--tg);font:600 14px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#ts-root .bz-r,#ts-root .bz-p i.a{animation:none}#ts-root .bz-art{transition:none}}
+#ts-root #txstat .bz[data-k=""],#ts-root #txstat .bz[data-k="ok"]{display:none}
+#ts-root .ts-cta .bzb{width:28px;height:28px;flex:0 0 auto}
+#ts-root .ts-cta .bzb.ck{width:22px;height:22px}
+#ts-root .ts-cta:disabled:has(.bzb){opacity:1;background:#6b5526;color:#1a1408}
+#ts-root .ts-cta.ts-okbtn,#ts-root .ts-cta.ts-okbtn:disabled{background:#4a7a45!important;color:#f1ebdf!important;opacity:1}
 #ts-root .bz{min-height:56px;padding:8px 12px;gap:10px;border-radius:12px}
 #ts-root .bz-art{width:40px;height:40px;transform:none!important}
 #ts-root .bz-art svg{display:block;width:40px;height:40px;overflow:visible}
@@ -5904,7 +5909,7 @@ const BuyAnim=(()=>{
  function view(){
   if(fin)return fin;
   const s=S.tradeSt,sig=S.tradeSig;
-  if(s==='confirmed')return{k:'ok',l:nm()+' confirmed',s:'Confirmed on Solana.'+exp(sig),step:4};
+  if(s==='confirmed')return{k:'ok',l:nm()+' confirmed',s:'Confirmed on Solana.',step:4};
   if(s==='failed')return failView();
   if(s==='approve')return{k:'',l:'Waiting for wallet approval',s:'Approve in your wallet. Nothing is sent until you do.',step:1};
   if(s==='sending')return sig?{k:'',l:'Submitted \u2014 awaiting network confirmation',s:esc(short(sig))+' \u00b7 Sent to Solana. Not confirmed yet.'+exp(sig),step:2}:{k:'',l:'Submitting transaction',s:'Handing the approved transaction to the network.',step:2};
@@ -5919,11 +5924,14 @@ const BuyAnim=(()=>{
   return '<div class="bz" data-ph="'+ph+'" data-k="'+v.k+'" data-pending="'+(v.check?'true':'false')+'" role="status" aria-live="polite" aria-atomic="true"><div class="bz-art" aria-hidden="true"><svg viewBox="-42 -42 84 84"><g class="sp"><g><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur=".38s" repeatCount="indefinite"/><circle r="40" fill="none" stroke="#e9b95a" stroke-opacity=".5" stroke-width="2" stroke-dasharray="22 300" transform="rotate(-90)"/><circle r="40" fill="none" stroke="#e9b95a" stroke-opacity=".25" stroke-width="2" stroke-dasharray="14 300" transform="rotate(-110)"/></g><g><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur=".38s" repeatCount="indefinite"/><ellipse rx="38" ry="10" fill="none" stroke="#8f6f2f" stroke-width="3"/></g><clipPath id="bzc"><circle r="17"/></clipPath><circle r="17" fill="#e9b95a"/><g clip-path="url(#bzc)"><g><animateTransform attributeName="transform" type="translate" from="0 0" to="0 24" dur=".13s" repeatCount="indefinite"/><rect x="-20" y="-50" width="40" height="4" fill="#c99a3e"/><rect x="-20" y="-38" width="40" height="4" fill="#c99a3e"/><rect x="-20" y="-26" width="40" height="4" fill="#c99a3e"/><rect x="-20" y="-14" width="40" height="4" fill="#c99a3e"/><rect x="-20" y="-2" width="40" height="4" fill="#c99a3e"/><rect x="-20" y="10" width="40" height="4" fill="#c99a3e"/></g></g><g><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur=".38s" repeatCount="indefinite"/><path d="M-38 0 A38 10 0 0 0 38 0" fill="none" stroke="#f1d08a" stroke-width="3"/></g><g><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur=".18s" repeatCount="indefinite"/><circle cx="40" r="3.5" fill="#f1ebdf"/></g></g><g class="ck"><circle r="30" fill="none" stroke="#9be28a" stroke-width="4"/><path d="M-12 1 L-3 10 L13 -8" fill="none" stroke="#9be28a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div><div class="bz-tx">'+tx(v)+'</div></div>'}
  function toLive(){clearTimeout(tmr);tmr=0;if(ph!=='hero')return;ph='live';mark('hero_end');const b=document.querySelector('#txstat .bz');if(b)b.dataset.ph='live'}
  function paint(el){ // in-place update: keeps the ring DOM (and its running CSS animation) across stage changes
-  if(!on||!el)return false;
+  if(!on||!el)return false;stageLine();
   const b=el.firstElementChild;if(!b||!b.classList.contains('bz')){el.innerHTML=html();return true}
   const v=view();if(term(v)&&ph==='hero')toLive();
   b.dataset.ph=ph;b.dataset.k=v.k;b.dataset.pending=v.check?'true':'false';const t=b.querySelector('.bz-tx');if(t)t.innerHTML=tx(v);return true}
- const repaint=()=>paint(document.getElementById('txstat'));
+ const stageLine=()=>{const m=document.getElementById('ts-msg');if(!m||!on)return;const v=view();
+  if(term(v)){m.textContent='';return}
+  m.textContent=({approve:'Waiting for wallet approval',sending:'Submitting\u2026',confirming:'Confirming\u2026'})[S.tradeSt]||'Preparing\u2026';m.className='ts-msg ts-fine'};
+ const repaint=()=>{const r=paint(document.getElementById('txstat'));stageLine();return r};
  return{
   isOn:()=>on,
   html,paint,
@@ -5932,7 +5940,7 @@ const BuyAnim=(()=>{
    if(on&&running)return;
    sd=side==='sell'?'sell':'buy';on=true;running=true;ph='hero';fin=null;nt='';t0=now();marks=[{stage:'tap',ms:0}];try{window.__saturnBuyTimings=marks}catch(e){}
    clearTimeout(tmr);if(raf&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(raf);
-   const el=document.getElementById('txstat');if(el)el.innerHTML=html();
+   const el=document.getElementById('txstat');if(el)el.innerHTML=html();stageLine();
    if(typeof requestAnimationFrame==='function')raf=requestAnimationFrame(()=>{raf=0;mark('first_frame')});
    tmr=setTimeout(()=>{tmr=0;toLive()},HERO_MS)},
   mark,
@@ -12380,7 +12388,7 @@ async function goReview(quick){
  if(go){go.textContent='Review trade'}
  if(st.view!=='form')return;
  if(!(st.qs==='ok'||st.qs==='pump')){if(quick){render();loadTokBal()}paintForm();return}
- st.done=null;st.fail='';S.tradeSt='idle';BuyAnim.reset();st.view='review';render();paintConfirm();
+ st.done=null;st.doneAt=null;st.fail='';S.tradeSt='idle';BuyAnim.reset();st.view='review';render();paintConfirm();
  try{if(tokenKind(st.token.id)!=='PUMP_LAUNCH'){const id=st.token.id;warmFeeCandidates(id);
   if(st.side==='buy'){const q0=currentQuote();if(q0&&q0.amount!=null){const feeActive=PUBLIC_CONFIG.COLLECTION_ENABLED===true&&validateConfig(PUBLIC_CONFIG).treasuryReady;
    const a={side:'buy',tokenMint:id,amount:q0.amount.toString(),feeActive},go=()=>prebuildSwap(a);warmFeeCandidates(id).then(go,go);
@@ -12395,19 +12403,25 @@ function shortCard(){
  return '<div class="ts-rows ts-shortcard">'+(has?'<div class="ts-r"><span>Your balance</span><b>'+f(bal)+'</b></div>':'')
   +'<div class="ts-r"><span>Needed with fees</span><b>'+(over?'\u2248 '+f(need):'More than your balance')+'</b></div>'
   +'<div class="ts-r"><span>Short by</span><b class="ts-am">'+(over?'\u2248 '+f(need-bal):'A little')+'</b></div></div>'}
+const BZ_BTN='<svg class="bzb" viewBox="-42 -42 84 84" aria-hidden="true"><g><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur=".38s" repeatCount="indefinite"/><circle r="40" fill="none" stroke="#1a1408" stroke-opacity=".55" stroke-width="3" stroke-dasharray="22 300" transform="rotate(-90)"/></g><g><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur=".38s" repeatCount="indefinite"/><ellipse rx="38" ry="10" fill="none" stroke="#5a4414" stroke-width="3.5"/></g><clipPath id="bzbc"><circle r="17"/></clipPath><circle r="17" fill="#1a1408"/><g clip-path="url(#bzbc)"><g><animateTransform attributeName="transform" type="translate" from="0 0" to="0 24" dur=".13s" repeatCount="indefinite"/><rect x="-20" y="-50" width="40" height="4" fill="#5a4414"/><rect x="-20" y="-38" width="40" height="4" fill="#5a4414"/><rect x="-20" y="-26" width="40" height="4" fill="#5a4414"/><rect x="-20" y="-14" width="40" height="4" fill="#5a4414"/><rect x="-20" y="-2" width="40" height="4" fill="#5a4414"/><rect x="-20" y="10" width="40" height="4" fill="#5a4414"/></g></g><g><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur=".38s" repeatCount="indefinite"/><path d="M-38 0 A38 10 0 0 0 38 0" fill="none" stroke="#1a1408" stroke-width="3.5"/></g><g><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur=".18s" repeatCount="indefinite"/><circle cx="40" r="4" fill="#1a1408"/></g></svg>',
+ BZ_CK='<svg class="bzb ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function paintConfirm(){
  const c=$q('#ts-conf'),bk=$q('#ts-back');if(!c)return;
  {const sh=!st.busy&&!st.done&&st.side==='buy'&&st.view==='review'&&/^Not enough SOL/i.test(String(st.fail||'')),sx=$q('#ts-short');
   if(sx)sx.innerHTML=sh?shortCard():'';if(root)root.classList.toggle('ts-isshort',!!sh);
   if(sh){c.disabled=false;c.dataset.ts='addsol';c.textContent='Add SOL';c.classList.add('ts-add');if(bk)bk.style.display='';return}
   c.classList.remove('ts-add')}
- if(st.done){c.textContent='Done';c.dataset.ts='close';c.disabled=false;c.classList.remove('sell');if(bk)bk.style.display='none';return}
- if(st.busy){c.disabled=true;c.innerHTML=st.busyBuy?(st.busySide==='sell'?'Processing sale\u2026':'Processing purchase\u2026'):'<span class="ts-spin" style="width:20px;height:20px;border-width:2.5px"></span> Confirming\u2026';if(bk)bk.style.display='none';return}
+ if(st.done){c.dataset.ts='close';c.disabled=false;c.classList.remove('sell');if(bk)bk.style.display='none';
+  if(st.doneAt==null)st.doneAt=Date.now();const wait=1300-(Date.now()-st.doneAt);
+  if(wait>0){c.classList.add('ts-okbtn');c.innerHTML=BZ_CK+BuyAnim.nm()+' confirmed';clearTimeout(st._okT);st._okT=setTimeout(paintConfirm,wait+30);return}
+  c.classList.remove('ts-okbtn');c.textContent='Done';return}
+ c.classList.remove('ts-okbtn');
+ if(st.busy){c.disabled=true;c.innerHTML=st.busyBuy?BZ_BTN+(st.busySide==='sell'?'Processing sale\u2026':'Processing purchase\u2026'):'<span class="ts-spin" style="width:20px;height:20px;border-width:2.5px"></span> Confirming\u2026';if(bk)bk.style.display='none';return}
  c.disabled=false;c.dataset.ts=st.view==='swapreview'?'swconfirm':'confirm';c.textContent=st.fail?'Try again':(st.view==='swapreview'?'Confirm swap':'Confirm '+(st.side==='buy'?'buy':'sell'));if(bk)bk.style.display=''}
 
 /* ---------- Execute: existing TradeService, unchanged ---------- */
 async function runTrade(token,side,amount,isSwap){
- if(st.busy)return;st.busy=true;st.fail='';st.done=null;S.tradeSt='idle';try{RpcStats.reset()}catch(e){}
+ if(st.busy)return;st.busy=true;st.fail='';st.done=null;st.doneAt=null;S.tradeSt='idle';try{RpcStats.reset()}catch(e){}
  BuySound.unlock();const buyUi=side==='buy';st.busyBuy=true;st.busySide=side;BuyAnim.start(side); // r67: ring is shown synchronously, before any await below
  paintConfirm();
  const prevCur=S.cur,prevSide=S.side,w0=WalletService.address;
