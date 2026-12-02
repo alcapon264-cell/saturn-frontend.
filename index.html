@@ -12506,13 +12506,14 @@ function nwAvail(){const X=SaturnEVM,s=X.NETS.map(n=>X.status(n.key).state),tot=
  if(s.some(x=>x==='checking'))return['mute','Checking networks\u2026'];if(live===tot)return['ok','All networks live'];return['warn',live+' of '+tot+' networks live']}
 const NW_BG={robinhood:'#0f1a10',arb:'#213147'};
 const nwCoin=n=>`<span class="fd-coin" style="background:${NW_BG[n.key]||n.color}">${FD_EVG[n.glyph]||''}</span>`;
+function nwLogo(k,fb){try{if(window.MCH&&MCH.BY&&MCH.BY[k]&&MCH.lg){const h=MCH.lg(k,34,'mn-li');if(h)return '<span class="nw-lg">'+h+'</span>'}}catch(e){}return fb} /* real network logos, same as the Filters sheet */
 const NW_CH='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8f877a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 function nwRow(id,name,tick,coin,s){const off=s&&s.state!=='live';
  return `<button type="button" class="nw-row${off?' off':''}" data-ts="dnet" data-v="${id}"><span class="nw-c">${coin}</span><span class="nw-b"><span class="nw-t"><span class="nw-n">${E(name)}</span><span class="nw-k">${E(tick)}${off?' \u00b7 '+(s.state==='checking'?'Checking\u2026':'Setup needed'):''}</span></span>${NW_CH}</span></button>`}
-function networksHtml(need){const X=SaturnEVM,ev=g=>X.NETS.filter(n=>n.group===g).map(n=>nwRow(n.key,n.name,n.native.sym,nwCoin(n),X.status(n.key))).join(''),av=nwAvail();
+function networksHtml(need){const X=SaturnEVM,ev=g=>X.NETS.filter(n=>n.group===g).map(n=>nwRow(n.key,n.name,n.native.sym,nwLogo(n.key,nwCoin(n)),X.status(n.key))).join(''),av=nwAvail();
  return `<div class="nw"><div class="nw-hd"><button type="button" class="nw-bk" data-ts="dback" aria-label="Back">${FD_I.back}</button></div><h2 class="nw-h">Choose network</h2><p class="nw-s">Which network are you sending from?</p>
   <p class="nw-av ${av[0]}"><i></i>${E(av[1])}</p>${need}
-  <div class="nw-g">Ethereum ecosystem</div>${ev('eco')}<div class="nw-g">Other EVM networks</div>${ev('other')}<div class="nw-g">Solana</div>${nwRow('sol','Solana','SOL',FD_SOLCOIN,null)}</div>`}
+  <div class="nw-l">${nwRow('sol','Solana','SOL',nwLogo('sol',FD_SOLCOIN),null)}${ev('eco')}${ev('other')}</div></div>`}
 function depositHtml(){
  const step=st.dstep||'address',net=st.net,t=st.token;
  const need=(t&&st.need!=null)?`<p class="fd-s">To trade <b>${E(t.tick)}</b> you need at least <b>${fmtRaw(st.need,9,4)} SOL</b> for the amount, network fees and account rent.</p>`:'';
@@ -14391,6 +14392,11 @@ html.mn-nologo .mn-lg::before,html.mn-nologo .mn-li::before{content:attr(data-ab
 #ts-root .nw-n{font-size:16.5px}
 #ts-root .nw-k{font-size:13.5px;margin-top:2px}
 #ts-root .nw-b{padding:0 2px 0 0}
+#ts-root .nw-h{font-size:30px;margin-top:4px}#ts-root .nw .nw-s{display:none}#ts-root .nw-av{margin:6px 0 10px}
+#ts-root .nw-l{margin-top:4px}#ts-root .nw-row{min-height:56px;gap:13px}#ts-root .nw-c .fd-coin{width:34px;height:34px;font-size:15px}
+#ts-root .nw-c .nw-lg{display:inline-grid}#ts-root .nw-c .nw-lg .mn-li{--bs:34px!important}
+#ts-root .nw-t{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}#ts-root .nw-n{display:inline;font-size:16px}#ts-root .nw-k{display:inline;font-size:13px;margin:0}
+#ts-root .nw-l .nw-row:last-child .nw-b{border-bottom:0}
 #ts-root.fd .ts-body:has(.nw){padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 
 #ts-root .sw-note{margin:0 0 16px;text-align:center;color:var(--tx2);font-size:15px}
