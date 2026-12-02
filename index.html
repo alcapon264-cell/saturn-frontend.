@@ -20901,6 +20901,10 @@ function card(){const w=WalletService.address;
  const n=RC.st==='ready'||RC.st==='claiming'?RC.list.length:RC.st==='empty'?0:null;
  return `<div class="rx rx-det" id="rc-card"><section class="rx-hero rx-c"><div class="rx-k">Ready to claim</div>${amtH(amt)}${btn}${RC.msg&&RC.st!=='error'?`<p class="rx-msg" role="status">${e(RC.msg)}</p>`:''}<p class="rx-pst" role="status">${e(st)}</p>${sigs}</section>`
   +`<div class="rx-kv2"><div><span>Empty accounts</span><b>${n==null?'—':n}</b></div><div><span>Unclaimed</span><b>${n==null?'—':sol(RC.tot)+' SOL'}</b></div>${(()=>{const c=window.__satCB;return c&&c.ok?`<div><span>Cashback earned</span><b>${e(c.earned)} SOL</b></div><div><span>Cashback available</span><b>${e(c.avail)} SOL</b></div>`:''})()}</div>`
+  +(()=>{try{const d=typeof RW!=='undefined'&&RW.st==='ok'?RW.d:null;if(!d||!d.config||!d.config.payoutsEnabled||!d.cashback)return'';
+   const cl=BigInt(d.cashback.claimable||0),min=BigInt(d.config.minClaimLamports||0),off=t=>'<button type="button" class="rx-cta" style="margin-top:14px" disabled>'+t+'</button>';
+   if(RW.claiming==='cashback')return off('Claiming cashback…');if(d.claim)return off('Cashback payout confirming…');if(cl<=0n||cl<min)return'';
+   return '<button type="button" class="rx-cta" style="margin-top:14px" data-r18="rwclaim" data-k="cashback">Claim cashback · '+sol(cl)+' SOL</button>'}catch(x){return''}})()
   +'<p class="rx-foot">Trade <i>·</i> Cashback builds <i>·</i> Claim</p></div>'}
 function paint(){const el=document.getElementById('rc-card');if(el){el.outerHTML=card()}
  const hv=document.getElementById('rc-hub');if(hv)hv.textContent=RC.st==='ready'?sol(RC.tot)+' SOL':''}
