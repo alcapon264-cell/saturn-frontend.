@@ -12367,6 +12367,7 @@ function reviewRows(){
   rows.push(['Price impact',`<span class="${impCls(q.imp)}">${fmtImpact(q.imp)}</span>`])}
  rows.push(['Network fee','\u2248 '+rawToStr(netFeeLamports(t),9)+' SOL']);
  const sf=svcFeeRow(t,st.amount);rows.push([sf[0].replace('Saturn service fee','Saturn fee'),sf[1]==='None on this route'?'<span class="ts-ok">None on this route</span>':sf[1]]);
+ try{if(!pump&&sf[0].indexOf('(')>0){const fs0=feeState(t,st.amount);if(fs0&&!fs0.err&&fs0.q&&fs0.q.collectionEnabled&&fs0.q.fee>0n&&fs0.q.feeBps>0){const cb=fs0.q.fee*30n/BigInt(fs0.q.feeBps);if(cb>0n)rows.push(['Cashback to you ('+(30/100)+'%)','<span class="ts-ok">\u2248 '+rawToStr(cb,9)+' SOL</span>'])}}}catch(e){} // the 0.30% share of the fee that comes back to the trader (net Saturn fee 1%)
  rows.push(['Slippage',E(slipVal())]);rows.push(['Route',pump?'Launch curve':'Jupiter']);
  return rows}
 function reviewHtml(){
