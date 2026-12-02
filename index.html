@@ -5864,6 +5864,21 @@ function estText(t){const v=parseFloat(($('#amt')||{}).value)||0;if(!SOLUSD||!t.
 // The ring is started synchronously by the Confirm-buy tap, before any await. Labels come straight from S.tradeSt (set by setTradeSt, i.e. the real lifecycle);
 // a stage change only rewrites the text node, so the ring DOM and its CSS animation are never recreated. "Purchase confirmed" is shown only for S.tradeSt==='confirmed'
 // (set after confirmSignature saw confirmed/finalized without error) or after bzCheck() read that status from the RPC itself.
+/* Buy sound: a short two-note chime, built once as a WAV so it also plays on iPhone with the ringer switch on silent. */
+const BuySound=(()=>{
+ let a=null,ready=false;
+ const wav=()=>{const sr=22050,n=Math.floor(sr*.55),d=new Int16Array(n);
+  const note=(f,t0,len,amp)=>{for(let i=Math.floor(t0*sr);i<n&&i<Math.floor((t0+len)*sr);i++){const t=i/sr-t0,e=Math.exp(-t*9)*Math.min(1,t*400);d[i]+=Math.round(32767*amp*e*(Math.sin(2*Math.PI*f*t)+.35*Math.sin(4*Math.PI*f*t)))}};
+  note(1318.5,0,.3,.28);note(1975.5,.085,.45,.3);
+  const b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,d[i],true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))};
+ const mk=()=>{if(a)return a;try{a=new Audio(wav());a.preload='auto';a.volume=1}catch(e){a=null}return a};
+ return{
+  /* call from a tap: lets the browser play the chime later, when the purchase confirms */
+  unlock(){try{const x=mk();if(!x||ready)return;x.muted=true;const p=x.play();const done=()=>{try{x.pause();x.currentTime=0;x.muted=false;ready=true}catch(e){}};if(p&&p.then)p.then(done,()=>{x.muted=false});else done()}catch(e){}},
+  play(){try{const x=mk();if(!x)return;x.muted=false;x.currentTime=0;const p=x.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}}})();
 const BuyAnim=(()=>{
  const HERO_MS=500,PROG=['fee_setup','quoting','preparing','verifying','building'],STEPS=['Prepare','Approve','Submit','Confirm'];
  const SUB={quoting:'Fetching a fresh quote.',fee_setup:'Setting up the fee account.',preparing:'Preparing the transaction.',verifying:'Verifying the transaction and fees.',building:'Building and pre-checking the swap.'};
@@ -6787,7 +6802,7 @@ function uiAction(a,el,e){
   case 'tsswap':UI.closeAll();TS.openSwap();return true;
   case 'tsdeposit':UI.closeAll();if(window.MCH&&MCH.isEvm(S.cur))TS.openEvmDeposit(S.cur.chain);else TS.openDeposit('sol');return true;
   case 'mtradeclose':return closeMobileTrade();
-  case 'mtradepreset':{const v=el&&el.dataset.v,t=S.cur;if(!t)return true;if(v==='max')TS.open(t,'buy',{max:true});else TS.open(t,'buy',{amount:v});return true;}
+  case 'mtradepreset':{const v=el&&el.dataset.v,t=S.cur;if(!t)return true;if(v==='max')TS.open(t,'buy',{max:true});else{BuySound.unlock();try{warmTradeLibs();warmFeeCandidates(t.id)}catch(_){}TS.open(t,'buy',{amount:v,quick:true})}return true;}
   case 'lbsort':LB.by=el.dataset.v;renderLB();return true;
   case 'pfrefresh':loadPortfolio(true);return true;
   case 'pfretry':loadPortfolio(true);return true;
@@ -9231,8 +9246,8 @@ document.addEventListener('click',async e=>{
  else if(a==='wbg'){if(e.target===el)closeWM()}
  else if(a==='wpick'){if(W.busy)return;W.busy=v;W.err='';renderWM();try{await WalletService.connect(v);W.busy=null;closeWM();toast('Wallet connected')}catch(x){W.busy=null;W.err=(x&&x.message)||'Connection was cancelled.';renderWM()}}
  else if(a==='wdisc'){const A=WALLET_ACTION[walletKind()||'external'];closeWM();await saturnDisconnectWallet();toast(A.done)}
- else if(a==='trade'){if(el.disabled)return;if(!WalletService.address)openWM();else{warmTradeLibs();if(S.side==='buy'){if(BMODE==='usd'){if(!(await freshSol())){toast('SOL price unavailable \u2014 switch to SOL mode or try again.');return}await usdIn()}/* R68 instant-buy optimization: for Jupiter-routed tokens, the authoritative jupSolPreflight checks balance + rent + fees after transaction construction, so avoid a duplicate forced balance RPC here. Keep buyGuard for Pump launch routes. */if(isPumpToken(S.cur)){const ge=await buyGuard();if(ge){toast(ge);return}}}const q0=currentQuote(),t0=S.cur,sd0=S.side,w0=WalletService.address;{const ra=($('#amt')||{}).value,pos=sd0==='buy'?(()=>{const p=parseSol(ra);return p.ok&&p.l>0n})():parseFloat(ra)>0;if(!pos){toast(sd0==='buy'?'Enter an amount to buy.':'Enter an amount to sell.');return}if(!q0){const fs=t0&&!isPumpToken(t0)?feeState(t0,ra):null;toast(fs&&fs.err?fs.err:'Enter a valid amount first.');return}}if(q0&&SettingsSvc.get('confirmBeforeSigning')!==false&&!(await tradeReview(q0,t0,sd0)))return;const r=await TradeService.trade(q0);toast(r.ok?'Trade confirmed: '+short(r.signature):cleanTradeMsg(r.reason));if(r.ok){loadBalance(S.cur,true);if(r.signature&&t0&&w0)histRecord({wallet:w0,mint:t0.id,tick:t0.tick,name:t0.name,side:sd0,spendIn:sd0==='buy'&&q0&&q0.amount!=null?String(q0.amount):null,sig:r.signature}).catch(()=>{});SyncService.report({type:'trade',side:sd0,wallet:w0,mint:t0.id,sig:r.signature}).catch(()=>{})}}}
- else if(a==='buy'){const qv=el.dataset.quick;if(qv)S.quickBuy=qv;setTimeout(()=>{const tr=$('#trade');if(tr)tr.scrollIntoView({behavior:'smooth',block:'start'})},qv?650:80)}
+ else if(a==='trade'){if(el.disabled)return;if(!WalletService.address)openWM();else{warmTradeLibs();if(S.side==='buy'){if(BMODE==='usd'){if(!(await freshSol())){toast('SOL price unavailable \u2014 switch to SOL mode or try again.');return}await usdIn()}/* R68 instant-buy optimization: for Jupiter-routed tokens, the authoritative jupSolPreflight checks balance + rent + fees after transaction construction, so avoid a duplicate forced balance RPC here. Keep buyGuard for Pump launch routes. */if(isPumpToken(S.cur)){const ge=await buyGuard();if(ge){toast(ge);return}}}const q0=currentQuote(),t0=S.cur,sd0=S.side,w0=WalletService.address;{const ra=($('#amt')||{}).value,pos=sd0==='buy'?(()=>{const p=parseSol(ra);return p.ok&&p.l>0n})():parseFloat(ra)>0;if(!pos){toast(sd0==='buy'?'Enter an amount to buy.':'Enter an amount to sell.');return}if(!q0){const fs=t0&&!isPumpToken(t0)?feeState(t0,ra):null;toast(fs&&fs.err?fs.err:'Enter a valid amount first.');return}}if(q0&&SettingsSvc.get('confirmBeforeSigning')!==false&&!(await tradeReview(q0,t0,sd0)))return;const r=await TradeService.trade(q0);toast(r.ok?'Trade confirmed: '+short(r.signature):cleanTradeMsg(r.reason));if(r.ok){if(sd0==='buy')BuySound.play();loadBalance(S.cur,true);if(r.signature&&t0&&w0)histRecord({wallet:w0,mint:t0.id,tick:t0.tick,name:t0.name,side:sd0,spendIn:sd0==='buy'&&q0&&q0.amount!=null?String(q0.amount):null,sig:r.signature}).catch(()=>{});SyncService.report({type:'trade',side:sd0,wallet:w0,mint:t0.id,sig:r.signature}).catch(()=>{})}}}
+ else if(a==='buy'){const qv=el.dataset.quick;if(qv){S.quickBuy=qv;BuySound.unlock()}setTimeout(()=>{const tr=$('#trade');if(tr)tr.scrollIntoView({behavior:'smooth',block:'start'})},qv?650:80)}
  else if(a==='review'){
   if(S.img&&dataUrlBytes(S.img)>=100*1024){toast('That image is larger than the free permanent-storage limit (100 KB) — choose another image.');return}
   if(pumpUiOn()&&S.createMode==='pump'){const rawDb=(($('#cdb')||{}).value||'').trim();
@@ -12225,13 +12240,15 @@ async function open(t,side,o){
  st.addr=WalletService.address;st.net=ch.id;st.need=null;st.sw=null;S.tradeSt='idle';BuyAnim.reset();
  mount();st.view='check';st.err='';render();
  if(!ch.ready){st.view='deposit';st.net=ch.id;st.dstep='address';st.dv=newDv();render();evmEnter(ch.id);return true}
- const r=await ch.nativeBalance(true);
+ const qk=!!o.quick&&st.side==='buy'&&!!st.amount;
+ const r=(qk&&ch.id==='sol'&&_sb&&_sb.wallet===WalletService.address&&Date.now()-_sb.at<60000)?{ok:true,raw:_sb.l}:await ch.nativeBalance(true);
  if(seq!==st.gate||!root)return true;
  if(o.auto&&!(S.cur&&S.cur.id===t.id)){close();return false}
  if(!r.ok){st.view='check';st.err=r.reason;render();return true}
  st.nat=r.raw;const need=minNeeded(t,st.side);
  if(r.raw<need){st.need=need;st.view='deposit';st.net='sol';st.dv=newDv();render();startPoll();return true}
  if(o.max&&st.side==='buy'){const mx=buyMax(t,r.raw);if(mx>0n)st.amount=rawToStr(mx,9)}
+ if(qk){st.view='form';goReview(true);return true}
  st.view='form';render();loadTokBal();if(st.amount)scheduleQuote();return true}
 async function loadTokBal(){
  const t=st.token,w=WalletService.address;if(!t||!w)return;const c=BalanceService.get(w,t.id);
@@ -12349,20 +12366,20 @@ function reviewHtml(){
  <button type="button" class="ts-cta ${buy?'':'sell'}" id="ts-conf" data-ts="confirm">Confirm trade</button>
  <button type="button" class="ts-link" id="ts-back" data-ts="back">Back</button>
  <div class="ts-msg ts-fine" id="ts-msg" role="status" aria-live="polite">Your wallet shows the final transaction. Nothing is sent until you approve.</div></div>`}
-async function goReview(){
- const v=validateForm();if(!v.ok||st.busy)return;
+async function goReview(quick){
+ const v=validateForm();if(!v.ok||st.busy){if(quick){render();loadTokBal()}return}
  const go=$q('#ts-go');if(go){go.disabled=true;go.textContent='Getting a fresh quote\u2026'}
  if(!isPumpToken(st.token)){const my=++st.qseq;st.qs='loading';await runQuote(my)}
  if(go){go.textContent='Review trade'}
  if(st.view!=='form')return;
- if(!(st.qs==='ok'||st.qs==='pump')){paintForm();return}
+ if(!(st.qs==='ok'||st.qs==='pump')){if(quick){render();loadTokBal()}paintForm();return}
  st.done=null;st.fail='';S.tradeSt='idle';BuyAnim.reset();st.view='review';render();paintConfirm();
  try{if(tokenKind(st.token.id)!=='PUMP_LAUNCH'){const id=st.token.id;warmFeeCandidates(id);
   if(st.side==='buy'){const q0=currentQuote();if(q0&&q0.amount!=null){const feeActive=PUBLIC_CONFIG.COLLECTION_ENABLED===true&&validateConfig(PUBLIC_CONFIG).treasuryReady;
    const a={side:'buy',tokenMint:id,amount:q0.amount.toString(),feeActive},go=()=>prebuildSwap(a);warmFeeCandidates(id).then(go,go);
    clearInterval(st._preT);st._preT=setInterval(()=>{if(st.view!=='review'||st.busy){clearInterval(st._preT);st._preT=null;return}prebuildSwap(a)},7000)}}}}catch(e){}
  try{if(st.side==='buy'&&isPumpToken(st.token)&&tokenKind(st.token.id)==='PUMP_LAUNCH'){S.cur=S.cur&&S.cur.id===st.token.id?S.cur:st.token;const q0=currentQuote();if(q0&&q0.amount!=null){const amt=String(Number(q0.amount)/1e9);if(Number(amt)>0)PumpService.prefetch('buy',{mint:st.token.id,amount:amt,tokensRaw:undefined,slippagePct:parseFloat(($('#slip')||{}).value)||PUMP_CONFIG.SLIPPAGE_PCT})}}}catch(e){}
- if(SettingsSvc.get('confirmBeforeSigning')===false)confirmTrade()}
+ if(quick===true||SettingsSvc.get('confirmBeforeSigning')===false)confirmTrade()}
 function shortCard(){
  let bal=st.nat;try{if(bal==null&&typeof _sb!=='undefined'&&_sb)bal=_sb.l}catch(e){}
  const p=parseSol(st.amount),t=st.token;let need=null;
@@ -12384,7 +12401,7 @@ function paintConfirm(){
 /* ---------- Execute: existing TradeService, unchanged ---------- */
 async function runTrade(token,side,amount,isSwap){
  if(st.busy)return;st.busy=true;st.fail='';st.done=null;S.tradeSt='idle';try{RpcStats.reset()}catch(e){}
- const buyUi=side==='buy';st.busyBuy=true;st.busySide=side;BuyAnim.start(side); // r67: ring is shown synchronously, before any await below
+ BuySound.unlock();const buyUi=side==='buy';st.busyBuy=true;st.busySide=side;BuyAnim.start(side); // r67: ring is shown synchronously, before any await below
  paintConfirm();
  const prevCur=S.cur,prevSide=S.side,w0=WalletService.address;
  const fail=m=>{st.fail=m;const ts=$q('#txstat');if(!(S.tradeSt==='failed')){BuyAnim.fail(m)}else if(ts)ts.innerHTML=TxStatus()};
@@ -12400,7 +12417,7 @@ async function runTrade(token,side,amount,isSwap){
   if(!q0){const fs=!isPumpToken(token)?feeState(token,amount):null;fail(fs&&fs.err?fs.err:'Enter a valid amount first.');return}
   const r=await TradeService.trade(q0);
   if(r.ok){
-   st.done={sig:r.signature};toast('Trade confirmed: '+short(r.signature));
+   st.done={sig:r.signature};toast('Trade confirmed: '+short(r.signature));if(side==='buy')BuySound.play();
    const ts=$q('#txstat');if(ts)ts.innerHTML=TxStatus();setMsg('','');
    if(r.signature&&w0){histRecord({wallet:w0,mint:token.id,tick:token.tick,name:token.name,side,spendIn:side==='buy'&&q0&&q0.amount!=null?String(q0.amount):null,sig:r.signature}).catch(()=>{});
     SyncService.report({type:'trade',side,wallet:w0,mint:token.id,sig:r.signature}).catch(()=>{})}
@@ -13123,7 +13140,7 @@ const tradable=t=>!!t&&!t.localOnly&&!!(t.pair||isPumpToken(t));
 function onToken(t){
  const qa=st.pending;st.pending=null;const tapped=Date.now()-st.lastTap<3500;st.lastTap=0;
  if(!tradable(t)||!((TS_AUTO_OPEN&&tapped)||qa!=null))return;
- open(t,'buy',{amount:qa,auto:true})}
+ open(t,'buy',{amount:qa,auto:true,quick:qa!=null&&Number(qa)>0})}
 window.TS={open,close,openDeposit,openReceive,openSwap,openEvm,onToken,setPending:a=>{st.pending=a},isOpen:()=>!!root,CHAINS,_state:st};
 window.openTradeSheet=(t,s)=>open(t,s,{});
 window.getNativeBalance=c=>(CHAINS[c||'sol']||CHAINS.sol).nativeBalance(true);
