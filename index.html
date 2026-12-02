@@ -25223,9 +25223,12 @@ html body .srch[data-q=empty] #srch-res>:not([data-xs=idle]),html body .srch[dat
 .srch[data-q=typed][data-f=all] #srch-res>[data-xs=prediction]{display:none}
 .srch:not([data-f=all]) .idle-all{display:none!important}
 html body .srch[data-f][data-q=empty] #srch-res>[data-xs=idle][data-sec]{display:block!important}
-.idle-row[data-k=prediction],.idle-row[data-k=traders]{display:none}
-.srch[data-f=prediction] .idle-row:not([data-k=prediction]),.srch[data-f=perps] .idle-row:not([data-k=perps]),.srch[data-f=stocks] .idle-row:not([data-k=stocks]),.srch[data-f=tokens] .idle-row:not([data-k=tokens]),.srch[data-f=traders] .idle-row:not([data-k=traders]){display:none}
-.srch[data-f=prediction] .idle-row[data-k=prediction],.srch[data-f=traders] .idle-row[data-k=traders]{display:block}
+.idle-row[data-k=predlink],.idle-row[data-k=traders]{display:none}
+.srch[data-f=prediction] .idle-row:not([data-k=predlink]),.srch[data-f=perps] .idle-row:not([data-k=perps]),.srch[data-f=stocks] .idle-row:not([data-k=stocks]),.srch[data-f=tokens] .idle-row:not([data-k=tokens]),.srch[data-f=traders] .idle-row:not([data-k=traders]){display:none}
+.srch[data-f=prediction] .idle-row[data-k=predlink],.srch[data-f=traders] .idle-row[data-k=traders]{display:block}
+.srch .sr-r .sr-n{min-width:0;flex:1}
+.srch .sr-r .sr-n b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srx-c b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srx-cards{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:14px -16px 0;padding:0 16px}
 .srx-cards::-webkit-scrollbar{display:none}
 .srx-c{flex:none;width:158px;background:#14120e;border-radius:16px;padding:12px;color:inherit;text-decoration:none;display:block}
@@ -25258,6 +25261,14 @@ function load(){if(C&&Date.now()-C.at<60000)return Promise.resolve(C);if(CP)retu
  CP=fetch(PAPI+'/v1/perps/markets',{credentials:'omit'}).then(r=>r.json()).then(j=>{
   if(!j||j.ok!==true||!Array.isArray(j.markets))throw new Error('bad');
   C={at:Date.now(),ok:true,rows:j.markets.filter(m=>m&&typeof m.market==='string'&&/^[A-Z0-9]{2,12}$/.test(m.market))}}).catch(()=>{C={at:Date.now(),ok:false,rows:[]}}).finally(()=>{CP=null});return CP}
+let PMF=null,PMFP=null;const PMS={};
+const volTxt=v=>{v=Number(v);return !isFinite(v)||v<=0?'':v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v)};
+const pmP=e=>{try{const o=e.outcomes&&e.outcomes[0],p=o&&o.yes&&o.yes.price;return e.kind==='single'&&typeof p==='number'&&isFinite(p)?Math.round(p*100)+'¢':null}catch(x){return null}};
+const pmImg=e=>typeof e.image==='string'&&/^https:\/\//.test(e.image)?e.image:null;
+function pmRow(e){const img=pmImg(e),pr=pmP(e),v=volTxt(e.volume);return `<a class="sr-r" data-sq="1" href="#/predict/e/${esc(e.slug)}"><span class="srx-av">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:'%'}</span><div class="sr-n"><b>${esc(e.title)}</b><span class="mu">Prediction${v?' · '+v+' vol':''}${e.count>1?' · '+e.count+' markets':''}</span></div><div class="sr-p">${pr?`<span class="tnum">${pr}</span><span class="srx-ch" style="color:var(--v2-mu,#8f877a)">Yes</span>`:''}</div></a>`}
+const okEv=e=>e&&typeof e.slug==='string'&&/^[a-z0-9-]+$/i.test(e.slug)&&typeof e.title==='string';
+function loadPMF(){if(PMF&&Date.now()-PMF.at<60000)return Promise.resolve(PMF);if(PMFP)return PMFP;PMFP=fetch(PAPI+'/v1/pm/feed?cat=trending&limit=6',{credentials:'omit'}).then(r=>r.json()).then(j=>{if(!j||j.ok!==true||!Array.isArray(j.markets))throw 0;PMF={at:Date.now(),ok:true,items:j.markets.filter(okEv)}}).catch(()=>{PMF={at:Date.now(),ok:false,items:[]}}).finally(()=>{PMFP=null});return PMFP}
+function loadPMS(q){if(PMS[q])return;PMS[q]={st:'loading',items:[]};fetch(PAPI+'/v1/pm/search?q='+encodeURIComponent(q),{credentials:'omit'}).then(r=>r.json()).then(j=>{if(!j||j.ok!==true||!Array.isArray(j.markets))throw 0;PMS[q]={st:'ok',items:j.markets.filter(okEv).slice(0,8)}}).catch(()=>{PMS[q]={st:'err',items:[]}}).then(()=>{const i=document.getElementById('sq');if(i&&i.value.trim().toLowerCase()===q)paint()})}
 const isStock=m=>m.venue==='hyperliquid:xyz';
 const price=p=>!num(p)?'—':'$'+(p>=1000?p.toLocaleString('en-US',{maximumFractionDigits:0}):p>=1?p.toFixed(2):p.toPrecision(3));
 const chOf=m=>m.stats24h&&num(m.stats24h.changePct)?m.stats24h.changePct:(m.change24h&&num(m.change24h.changePct)?m.change24h.changePct:null);
@@ -25271,29 +25282,32 @@ function idle(){const rows=C&&C.ok?C.rows.filter(m=>num(m.price)):[],pf=rows.fil
  if(tk[0]){const t=tk[0];cards.push(card('TOKEN','#/token/'+t.id,Avatar(t,34),t.name,'$'+esc(t.tick)+(t.mc!=null?' · '+usd(t.mc)+' MC':''),t.price!=null?'$'+fp(t.price):'—',t.chg))}
  if(pf[0]){const m=pf[0];cards.push(card('PERP','#/perps/trade/'+m.market,av(m),m.market+'-PERP','Perp',price(m.price),chOf(m)))}
  if(sf[0]){const m=sf[0];cards.push(card('STOCK','#/perps/trade/'+m.market,av(m),m.market,'Stock',price(m.price),chOf(m)))}
+ const pmi=PMF&&PMF.ok?PMF.items:[];
+ if(pmi[0]){const e=pmi[0],img=pmImg(e);cards.push(card('PREDICT','#/predict/e/'+e.slug,`<span class="srx-av">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:'%'}</span>`,e.title,'Prediction'+(volTxt(e.volume)?' · '+volTxt(e.volume)+' vol':''),pmP(e)||'—',null))}
  let rc=[];try{rc=(SOC.rs||[]).slice(0,6)}catch(e){}
  const lab=q=>{try{return window.socRecentLabel?socRecentLabel(q):(q.length>20?q.slice(0,18)+'…':q)}catch(e){return q}};
  const mix=[],n=Math.max(tk.length,pf.length,sf.length);
- for(let i=0;i<n&&mix.length<12;i++){if(sf[i])mix.push(['stocks',row(sf[i])]);if(pf[i])mix.push(['perps',row(pf[i])]);if(tk[i])mix.push(['tokens',tokRow(tk[i])])}
+ for(let i=0;i<n&&mix.length<12;i++){if(sf[i])mix.push(['stocks',row(sf[i])]);if(pf[i])mix.push(['perps',row(pf[i])]);if(tk[i])mix.push(['tokens',tokRow(tk[i])]);if(i<3&&pmi[i])mix.push(['prediction',pmRow(pmi[i])])}
  const bad=C&&!C.ok,wait=!C;
  return (cards.length?`<div class="srx-cards idle-all">${cards.join('')}</div>`:'')
  +(rc.length?`<div class="srx-lab idle-all"><span>RECENT</span><button type="button" data-srch="clr">Clear</button></div><div class="srx-rc idle-all">${rc.map(q=>`<button type="button" data-soc="sq" data-q="${esc(q)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(lab(q))}</button>`).join('')}</div>`:'')
  +`<div class="srx-lab idle-all"><span>TRENDING</span></div>`
  +mix.map(([k,h])=>`<div class="idle-row" data-k="${k}">${h}</div>`).join('')
  +(mix.length?'':`<div class="sr-note idle-all">${bad?'<b>Unavailable right now</b> — markets couldn’t be reached.':wait?'Loading…':'Nothing trending yet.'}</div>`)
- +`<div class="idle-row" data-k="prediction"><div class="sr-note">Browse live prediction markets.</div><a class="sr-r" data-sq="1" href="#/predict"><span class="srx-av">%</span><div class="sr-n"><b>Open Prediction</b><span class="mu">Browse and trade markets</span></div></a></div>`
+ +`<div class="idle-row" data-k="predlink">${pmi.length?pmi.map(pmRow).join(''):`<div class="sr-note">${PMF&&!PMF.ok?'<b>Unavailable right now</b> — prediction markets couldn’t be reached.':PMF?'No prediction markets right now.':'Loading…'}</div>`}<a class="sr-r" data-sq="1" href="#/predict"><span class="srx-av">%</span><div class="sr-n"><b>Open Prediction</b><span class="mu">Browse and trade markets</span></div></a></div>`
  +`<div class="idle-row" data-k="traders"><div class="sr-note">Search traders by username, display name or wallet address.</div></div>`}
+function pmBody(q){const note=h=>`<div class="sr-note">${h}</div>`;if(q.length<2)return note('Type at least 2 characters to search predictions.');loadPMS(q);const r=PMS[q];if(!r||r.st==='loading')return note('Searching predictions…');if(r.st==='err')return note('<b>Prediction search unavailable</b> — markets couldn’t be reached. Try again in a moment.');return r.items.length?r.items.map(pmRow).join(''):note('<b>No predictions found</b>')}
 function typed(q){const note=h=>`<div class="sr-note">${h}</div>`,rows=C&&C.ok?C.rows:[],match=m=>m.market.toLowerCase().includes(q)||String(m.symbol||'').toLowerCase().includes(q);
  const pf=rows.filter(m=>!isStock(m)&&match(m)).slice(0,8),sf=rows.filter(m=>isStock(m)&&match(m)).slice(0,8),bad=C&&!C.ok,wait=!C;
  const body=(a,none)=>a.length?a.map(row).join(''):wait?note('Loading…'):bad?note('<b>Unavailable right now</b> — markets couldn’t be reached.'):note(none);
- return [['perps','Perps',body(pf,'<b>No perps found</b>')],['stocks','Stocks',body(sf,'<b>No stocks found</b>')],['prediction','Prediction',note('Prediction search isn’t available here yet.')+`<a class="sr-r" data-sq="1" href="#/predict"><span class="srx-av">%</span><div class="sr-n"><b>Open Prediction</b><span class="mu">Browse and trade markets</span></div></a>`]].map(([k,h,b])=>`<div data-xs="${k}"><div class="sr-h">${h}</div>${b}</div>`).join('')}
+ return [['perps','Perps',body(pf,'<b>No perps found</b>')],['stocks','Stocks',body(sf,'<b>No stocks found</b>')],['prediction','Prediction',pmBody(q)]].map(([k,h,b])=>`<div data-xs="${k}"><div class="sr-h">${h}</div>${b}</div>`).join('')}
 let mo=null,busy=false;
 function paint(){const r=document.getElementById('srch-res');if(!r||busy)return;busy=true;if(mo)mo.disconnect();
  try{const q=((document.getElementById('sq')||{}).value||'').trim().toLowerCase(),sr=r.closest('.srch');if(sr)sr.dataset.q=q?'typed':'empty';
   r.querySelectorAll('[data-xs]').forEach(e=>e.remove());
   r.insertAdjacentHTML(q?'beforeend':'afterbegin',q?typed(q):`<div data-xs="idle">${idle()}</div>`)}finally{busy=false;watch()}}
 function watch(){const r=document.getElementById('srch-res');if(!r)return;if(!mo)mo=new MutationObserver(()=>{if(!busy&&!r.querySelector('[data-xs]'))paint()});mo.observe(r,{childList:true})}
-function boot(){const r=document.getElementById('srch-res');if(!r||r.dataset.xb)return;r.dataset.xb='1';mo=null;paint();watch();load().then(paint);
+function boot(){const r=document.getElementById('srch-res');if(!r||r.dataset.xb)return;r.dataset.xb='1';mo=null;paint();watch();load().then(paint);loadPMF().then(paint);
  const i=document.getElementById('sq');if(i)i.addEventListener('input',()=>{const sr=r.closest('.srch');if(sr)sr.dataset.q=i.value.trim()?'typed':'empty';setTimeout(paint,320)})}
 new MutationObserver(()=>{const r=document.getElementById('srch-res');if(r&&!r.dataset.xb)boot()}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-srch]');if(!t)return;e.preventDefault();e.stopPropagation();
