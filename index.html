@@ -14805,7 +14805,7 @@ MCH.hydrate=hydrate;MCH.cacheTok=cacheTok;MCH.evList=evList;
 /* ---------- Search: same overlay; one small network line under the existing filter tabs ---------- */
 const SP0=window.SearchPage;
 window.SearchPage=function(){return SP0.apply(this,arguments).replace('<div id="srch-res">',`<div class="mn-srow"><span>Network</span>${pill('search')}</div><div id="srch-res">`)};
-MCH.row=t=>`<a class="sr-r mn-r" data-sq="1" href="#/token/${esc(path(t))}">${wav(Avatar(t,38),t)}<div class="sr-n"><b>${esc(t.name)}</b><span class="mu mn-sub"><span>$${esc(t.tick)}</span>${t.mc!=null?'<span>'+usd(t.mc)+' MC</span>':''}</span></div><div class="sr-p"><span class="tnum">${t.price!=null?'$'+fp(t.price):'—'}</span>${Chg(t.chg)}</div></a>`;
+MCH.row=t=>`<a class="sr-r mn-r" data-sq="1" href="#/token/${esc(path(t))}">${wav(Avatar(t,42),t)}<div class="sr-n"><b>${esc(t.name)}</b><span class="mu mn-sub"><span>Token</span><span>$${esc(t.tick)}</span>${t.mc!=null?'<span>'+usd(t.mc)+' MC</span>':''}</span></div><div class="sr-p"><span class="tnum">${t.price!=null?'$'+fp(t.price):'—'}</span>${typeof t.chg==='number'&&isFinite(t.chg)?`<span class="srx-ch ${t.chg>=0?'srx-up':'srx-dn'}">${t.chg>=0?'+':''}${t.chg.toFixed(1)}%</span>`:''}</div></a>`;
 const netName=k=>k==='all'?'all networks':(BY[k]?BY[k].name:'this network');
 window.socPaintIdle=function(){const el=$('#srch-res');if(!el)return;const net=MCH.snet;
  const rec=SOC.rs.length?`<div class="sr-h">Recent</div><div class="sr-rc">${SOC.rs.map(q=>`<button type="button" data-soc="sq" data-q="${esc(q)}">${esc(window.socRecentLabel?socRecentLabel(q):(q.length>20?short(q):q))}</button>`).join('')}</div>`:'';
