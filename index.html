@@ -13624,6 +13624,15 @@ html body .tp .cm-me img,html body .tp .cm-me>*{width:36px!important;height:36px
 html body .tp .r18-cin .in{height:44px;padding:0 54px 0 16px;background:none!important;border:1px solid rgba(255,255,255,.14)!important;font-size:15px}
 html body .tp .cm-att{order:3;width:38px;height:38px;margin-left:-48px;background:none}
 html body .tp .cm-send{width:36px;height:36px;margin-left:0;order:4}
+/* same look on the Pulse trade screen (it keeps its own Reply link under each message) */
+.q2-td .cm-act{display:none}
+.q2-td .cm-emo{display:flex;position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:2;justify-content:space-between;padding:10px 20px;background:#13110e;box-shadow:0 -1px 0 rgba(241,235,223,.07)}
+.q2-td .cm-emo button{background:none;border:0;padding:2px 3px;font-size:25px;line-height:1;cursor:pointer}.q2-td .cm-emo button:active{transform:scale(1.25)}
+.q2-td .q2-you{display:none}
+.q2-td .cm-me{display:block;flex:none;width:36px;height:36px;border-radius:50%;overflow:hidden;order:0}.q2-td .cm-me>*,.q2-td .cm-me img{width:36px!important;height:36px!important;border-radius:50%;object-fit:cover}
+.q2-td .q2-pan{padding-bottom:70px}
+.q2-td .cm-empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:40px 20px;color:#8f887c}
+.q2-td .cm-empty .cm-pl{display:block;color:#e8b24a}
 @media(min-width:960px){html body .tp #soc-tok .soc-tok-h,html body .tp #soc-tok .soc-tok-c{padding-left:0;padding-right:0}}
 </style>
 
@@ -21905,7 +21914,7 @@ function tdReplies(){if(!td)return;td.querySelectorAll('.cm-m:not([data-q2rp])')
   const tm=m.querySelector('.cm-h time'),ra=b.querySelector('.q2-ra');if(tm&&ra)ra.prepend(tm);
   const tx=b.querySelector('.cm-t'),hd=b.querySelector('.cm-h');if(tx&&hd&&tx.previousElementSibling!==hd)hd.after(tx)});
  const cin=td.querySelector('.r18-cin');if(cin&&!cin.querySelector('.q2-you')){cin.insertAdjacentHTML('afterbegin','<span class="q2-you" aria-hidden="true">You</span>')}
- const i=td.querySelector('.r18-cin input.in');if(i&&i.placeholder!=='Reply...')i.placeholder='Reply...';tdAvatars()}
+ const i=td.querySelector('.r18-cin input.in');if(i&&i.placeholder!=='Join the conversation\u2026')i.placeholder='Join the conversation\u2026';tdAvatars()}
 function openTd(sig){const x=TR.get(sig);if(!x)return;closeTd(true);const o=document.createElement('div');o.id='td222';o.className='q2-td';o.setAttribute('role','dialog');o.setAttribute('aria-label','Trade');
  o._x=x;o.innerHTML=tdHtml(x);document.body.append(o);td=o;document.documentElement.classList.add('q2-lock');
  try{history.pushState({sat:'td222'},'')}catch(z){}
