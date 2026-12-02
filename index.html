@@ -17736,7 +17736,7 @@ if(/[?&#]chartdebug=1/.test(location.search+location.hash)){
 .tk2-on .rf-home #grid .dcx.tk2.tk2-new:after{background:linear-gradient(100deg,rgba(230,184,92,.28),rgba(230,184,92,0) 75%);animation:tk2Fl 2.6s ease-out}
 @keyframes tk2Fl{0%{opacity:0}14%{opacity:1}100%{opacity:0}}
 /* no full-row flash: the number itself animates (count, tint, change chip) so the list never blinks */
-.tk2-on .rf-home #grid .dcx.tk2.tk2-fu:after,.tk2-on .rf-home #grid .dcx.tk2.tk2-fd:after,.tk2-on .rf-home #grid .dcx.tk2.tk2-new:after{animation:none!important;background:none!important}
+.tk2-on .rf-home #grid .dcx.tk2.tk2-new:after{animation:none!important;background:none!important}
 .tk2-fu .tk2-mc b{animation:tk2Cu 2.2s ease-out}.tk2-fd .tk2-mc b{animation:tk2Cd 2.2s ease-out}
 @keyframes tk2Cu{0%,70%{color:#4fd08a}100%{color:#f3efe6}}@keyframes tk2Cd{0%,70%{color:#ff6b6b}100%{color:#f3efe6}}
 .tk2-fu .tk2-ch,.tk2-fd .tk2-ch{animation:tk2Pu .9s ease-in-out}
@@ -19870,13 +19870,23 @@ function animRows(g,before,same){const rows=[...g.querySelectorAll('.dcx.tk2')];
   if(r.dataset.tk2Tag){delete r.dataset.tk2Tag;if(on&&!rm){const tg=r.querySelector('.tk2-tag');if(tg)tg.classList.add('tk2-tpop')}}
   if(rm||!on)continue;
   const top=r.getBoundingClientRect().top;
-  if(before.has(go)){const dy=before.get(go)-top;if(Math.abs(dy)>2&&Math.abs(dy)<innerHeight*1.5&&r.animate){if(performance.now()-LASTSCR>350)r.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:480,easing:'cubic-bezier(.22,1,.36,1)'})}}
-  else if(before.size&&i<before.size){r.classList.add('tk2-new');setTimeout(()=>r.classList.remove('tk2-new'),2700);
-   if(r.animate&&performance.now()-LASTSCR>350)r.animate([{opacity:.4},{opacity:1}],{duration:300,easing:'ease-out'})}}}
+  if(before.has(go)){/* r-calm: rows never slide through each other any more; a moved row just snaps to its place */}
+  else if(before.size&&i<before.size&&!MOVED){r.classList.add('tk2-new');setTimeout(()=>r.classList.remove('tk2-new'),2700);
+   if(r.animate&&performance.now()-LASTSCR>350)r.animate([{opacity:.55},{opacity:1}],{duration:200,easing:'ease-out'})}}}
+let MOVED=false,LASTREORD=0;const PRE=new Set();
+function preAv(list){try{let n=0;for(const t of list){if(n++>40)break;const u=t&&t.img;if(u&&/^https:\/\//.test(u)&&!PRE.has(u)){PRE.add(u);if(PRE.size>400)PRE.delete(PRE.values().next().value);const im=new Image();im.referrerPolicy='no-referrer';im.decoding='async';im.src=u}}}catch(e){}}
 const DP=window.dcPatch;if(typeof DP==='function')window.dcPatch=function(g){
- let before=new Map(),k=ctxNow(),same=false;
+ let before=new Map(),k=ctxNow(),same=false;MOVED=false;
  try{if(g&&g.id==='grid'&&g.closest('.rf-home')){g.querySelectorAll('.dcx.tk2').forEach(r=>{if(vis(r))before.set(r.dataset.go,r.getBoundingClientRect().top)});same=CTX===k&&before.size>0}}catch(x){}
  let args=arguments;try{if(g&&g.id==='grid'&&Array.isArray(args[2])&&window.SatFlt){args=Array.prototype.slice.call(args);args[2]=SatFlt.apply(args[2])}}catch(x){}
+ /* r-calm: warm the picture cache first, and keep the on-screen order steady. If the same tokens are still listed, the order only changes
+    when the new ranking has held for ~10 s; values (price, market cap, buys) still update every time. */
+ try{if(g&&g.id==='grid'&&Array.isArray(args[2])){preAv(args[2]);
+  if(same&&g.closest('.rf-home')){const gk=t=>window.MCH&&MCH.isEvm(t)?MCH.path(t):t.id,old=[...g.querySelectorAll('.dcx.tk2')].map(r=>r.dataset.go),nl=args[2],nk=nl.map(gk);
+   if(old.length===nk.length&&old.every(x=>nk.includes(x))){const ord=nk.join(),now=Date.now();
+    if(old.join()!==ord){if(now-LASTREORD<10000){const m=new Map(nl.map(t=>[gk(t),t]));args=Array.prototype.slice.call(args);args[2]=old.map(x=>m.get(x))}else{LASTREORD=now;MOVED=true}}}
+   else{LASTREORD=Date.now();MOVED=true}}
+  else LASTREORD=Date.now()}}catch(x){}
  const res=DP.apply(this,args);try{if(window.SatFlt&&g&&g.id==='grid')SatFlt.empty(g)}catch(x){}
  try{if(g&&g.id==='grid'&&g.closest('.rf-home')){CTX=k;animRows(g,before,same)}}catch(x){}
  return res};
