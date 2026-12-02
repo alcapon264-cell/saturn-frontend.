@@ -20977,8 +20977,13 @@ window.socLoadProfile=async function(w,force){if(!SATURN_WALLET_ADDR.test(w))ret
  const T=socWalletTrades(w,fresh).then(v=>{if(SOC.pf[w]!==P)return;
   /* the quick server list can be shorter than the last full history: keep showing the full one until the new list has caught up (or 30 s) */
   const oldN=old0&&Array.isArray(old0.trades)?old0.trades.length:0;
-  if(oldN&&v.length<oldN){const t0=Date.now(),iv=setInterval(()=>{if(SOC.pf[w]!==P){clearInterval(iv);return}let d=false;try{const i=window.__satHistInfo&&__satHistInfo(w);d=!!(window.__satHistFull&&__satHistFull(w))}catch(e){}
-    if(v.length>=oldN||d||Date.now()-t0>30000){clearInterval(iv);P.trades=v;keep();paint();tokens(v.map(x=>x.mint))}},1500);tokens(P.trades.map(x=>x.mint));paint();return}
+  if(oldN&&v.length<oldN){const t0=Date.now(),k=x=>x.signature+':'+x.mint,
+    /* the saved full history plus anything newer the fresh list already has (e.g. the sell you just made), newest first */
+    merged=()=>{const have=new Set(old0.trades.map(k)),add=v.filter(x=>x&&!have.has(k(x)));return add.length?add.concat(old0.trades).sort((a,b)=>(b.time||0)-(a.time||0)):old0.trades},
+    iv=setInterval(()=>{if(SOC.pf[w]!==P){clearInterval(iv);return}let d=false;try{d=!!(window.__satHistFull&&__satHistFull(w))}catch(e){}
+     if(v.length>=oldN||d||Date.now()-t0>30000){clearInterval(iv);P.trades=v;keep();paint();tokens(v.map(x=>x.mint))}
+     else{const m=merged();if(m.length!==P.trades.length){P.trades=m;paint();tokens(m.map(x=>x.mint))}}},1500);
+    P.trades=merged();tokens(P.trades.map(x=>x.mint));paint();return}
   P.trades=v;keep();paint();tokens(v.map(x=>x.mint))},()=>{if(!P.trades)P.te=true;paint()});
  await Promise.allSettled([H,B,T])};
 setInterval(()=>{if(typeof S==='undefined'||S.view!=='profile-u'||document.hidden)return;let w='';try{w=decodeURIComponent((location.hash.match(/^#\/u\/([^/?#]+)/)||[])[1]||'')}catch(x){}
