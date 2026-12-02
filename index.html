@@ -6065,7 +6065,7 @@ function feeHtml(t,raw){if(isPumpToken(t))return pumpFeeHtml(t,raw);const s=feeS
  return row(b?'Trade amount':'Est. proceeds',fmtSol(q.amount)+' SOL')+row(b?'Fee (included)':'Fee ('+q.feeBps/100+'%)',fmtSol(q.fee)+' SOL')+row(b?'Total (you pay)':'You receive (est. net)',fmtSol(b?q.amount:q.total)+' SOL','border-top:1px solid var(--ln);padding-top:6px')+(q.treasuryReady?'':`<div class="note dn" style="text-align:left;margin-top:4px">${esc(TreasuryCfg.note())}</div>`)}
 const currentQuote=()=>{if(S.cur&&isPumpToken(S.cur)){const raw=($('#amt')||{}).value;if(S.side==='buy'){const p=parseSol(raw);return p.ok&&p.l>0n?{ok:true,side:'buy',amount:p.l}:null}return{ok:true,side:'sell',amount:0n}}const s=S.cur&&feeState(S.cur,($('#amt')||{}).value);return s&&s.q||null};
 /* ---- Buy amount: SOL/USD toggle, Max, pre-sign summary. Everything below only fills #amt with a SOL amount (or reports a problem); quote/fee/verify/sign/send logic is unchanged. ---- */
-const BUY_RES={BASE:10000n,JUP_PRIO:1000000n,JUP_WSOL:2100000n,ATA:2300000n}; // conservative lamport reserves; the swap pre-check stays the final authority
+const BUY_RES={BASE:10000n,JUP_PRIO:300000n,JUP_WSOL:2100000n,ATA:2300000n}; // conservative lamport reserves; the swap pre-check stays the final authority
 let _sb=null,_sbPend=false;
 async function solBalNow(force){const w=WalletService.address;if(!w)return null;if(!force&&_sb&&_sb.wallet===w&&Date.now()-_sb.at<15000)return _sb.l;
  try{const r=await solRpc('getBalance',[w,{commitment:'confirmed'}]);_sb={wallet:w,l:BigInt(r&&typeof r==='object'&&'value' in r?r.value:r),at:Date.now()};return _sb.l}catch(e){return null}}
@@ -12172,7 +12172,7 @@ window.SaturnPolyWallet=Object.freeze({version:'r140',CFG,CONTRACTS,PolyErr,iden
 (function(){
 'use strict';
 const TS_AUTO_OPEN=true;            // open the sheet right after a user taps a token (balance-gated). Set false to only open from Buy/Sell buttons.
-const TS_MIN_TRADE=1000000n;        // 0.001 SOL: smallest buy the balance gate treats as "enough" on top of fees + rent reserve
+const TS_MIN_TRADE=300000n;        // 0.001 SOL: smallest buy the balance gate treats as "enough" on top of fees + rent reserve
 const USDC_M='EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',USDT_M='Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
 const BUSY=['fee_setup','quoting','preparing','verifying','building','approve','sending','confirming'];
 const ETH_MISSING=[
