@@ -4592,7 +4592,7 @@ function startLiveTrades(t){stopLiveTrades();
  tryLiveWebSocket(t)}
 /* r79/r80.1: the separate BUY/SELL list and its stats are no longer rendered (the unused renderers ActiveTradesHtmlFeed, ActiveTradesHtml0 and tk3AH were removed in R80.1). LiveTrades polling/WebSocket and all trade data are untouched; trades now surface as chart pulses. */
 function ActiveTradesHtml(){return''}
-function pulseStatus(){const L=LiveTrades;if(!L||!L.pair)return'No active trading pair yet, so there is no live activity to show.';if(L.st==='unavailable'||L.st==='error')return'Live trade feed is unavailable right now, so the chart cannot pulse. It will resume automatically.';return''}
+function pulseStatus(){return''} /* the status text above the Pulse messages was removed on request */
 function PulseHtml(){const m=pulseStatus();return`<p class="pulse-note" id="pulse-st"${m?'':' hidden'}>${esc(m)}</p>`}
 // Selection is kept in LiveTrades so the 1s "time since" re-render (needed to keep 2s/6s/1m labels live)
 // doesn't wipe out a tapped row's detail — every render (tick or data update) reflects the same selection.
