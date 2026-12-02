@@ -8964,11 +8964,14 @@ let _osT=0,_osK='';const socSyncOwn=()=>{clearTimeout(_osT);_osT=setTimeout(asyn
   const r=await SocialData.profile(w,true);if(ep!==PXS.ep||r.st!=='ok'||w!==socMe())return;_osK=k;
   if(r.profile&&R18.adopt&&R18.adopt({name:r.profile.displayName,user:r.profile.username,bio:r.profile.bio,avatar:r.profile.avatar})){try{route(true)}catch(e){}}}catch(e){}},700)};
 try{WalletService.on(socSyncOwn);AuthService.on(socSyncOwn);socSyncOwn()}catch(e){}
+function socKeepLast(w){try{const P=SOC.pf[w];if(!P)return;SOC.last=SOC.last||{};const prev=SOC.last[w]||{};
+ const x={hold:P.hold||prev.hold||null,sol:P.sol!=null?P.sol:(prev.sol!=null?prev.sol:null),trades:P.trades||prev.trades||null,at:Date.now()};SOC.last[w]=x;
+ if(w===socMe()&&x.hold&&x.trades)localStorage.setItem('sat-pfc-'+w,JSON.stringify({...x,trades:x.trades.slice(0,300)}))}catch(e){}}
 async function socLoadProfile(w,force){if(!SATURN_WALLET_ADDR.test(w))return;
  /* Show the last known holdings / SOL / trades at once (from this session, or from the last visit for your own wallet), then refresh them in the background. */
  const LS='sat-pfc-'+w,old=(SOC.last=SOC.last||{})[w]||(()=>{try{const j=JSON.parse(localStorage.getItem(LS)||'null');return j&&Date.now()-j.at<86400000?j:null}catch(e){return null}})();
  const nav=S.nav,P=SOC.pf[w]={hold:old?old.hold:null,sol:old?old.sol:null,trades:old?old.trades:null,he:false,te:false},fresh=!!force||w===socMe();
- const keep=()=>{try{SOC.last[w]={hold:P.hold,sol:P.sol,trades:P.trades,at:Date.now()};if(w===socMe()&&P.hold&&P.trades)localStorage.setItem(LS,JSON.stringify(SOC.last[w]))}catch(e){}};
+ const keep=()=>socKeepLast(w);
  socPaintProfile(w);socLoadRegistry(w);
  /* stage1: the header and counts are already on screen; every section below now paints as soon as ITS OWN data is ready instead of after the slowest scan.
     Another trader's holdings/trades reuse a short cache (45 s / 60 s); your own wallet and the Retry button always read fresh. Calls/Performance still wait for BOTH holdings and trades. */
@@ -20471,8 +20474,9 @@ async function auto(w){if(auto.on&&auto.on===w)return;auto.on=w;try{for(let i=0;
 /* r277 honest history status: what the chain read actually achieved for this wallet (never shown as complete when transactions were skipped) */
 window.__satHistInfo=w=>{const h=H.get(w);return h?{miss:h.miss.length,err:h.err,read:h.read,done:h.done,lastErr:h.lastErr||null,r429:(window.SATURN_FTX&&SATURN_FTX.stats.r429)||0}:null};
 window.__satHistRetry=w=>{const h=H.get(w);if(!h)return;h.tries=0;h.err=0;retryMiss(w).then(()=>{if(h.read<CAP&&!h.done)return more(w,PG)}).catch(()=>{})};
-window.__satHistReady=w=>{try{const x=SOC.pf[w];if(x&&x.ex)return true}catch(e){}const h=H.get(w);if(!h)return false;if(Date.now()-(h.t0||0)>40000)return true;return(h.done||h.read>=AUTO||h.err>3)&&!h.busy&&(!h.miss.length||!!h.tries)};
-setInterval(()=>{const w=curW();if(!w||!document.querySelector('.prf.tr3'))return;const r=window.__satHistReady(w);if(r!==auto.rd){auto.rd=r;repaint()}},1000);
+window.__satHistReady=w=>{try{const x=SOC.pf[w];if(x&&x.ex)return true;const L=SOC.last&&SOC.last[w];if(L&&Array.isArray(L.trades)&&L.trades.length&&Date.now()-L.at<86400000)return true /* last visit's stats and positions show at once; the chain history refreshes them */}catch(e){}const h=H.get(w);if(!h)return false;if(Date.now()-(h.t0||0)>40000)return true;return(h.done||h.read>=AUTO||h.err>3)&&!h.busy&&(!h.miss.length||!!h.tries)};
+setInterval(()=>{const w=curW();if(!w||!document.querySelector('.prf.tr3'))return;const r=window.__satHistReady(w);if(r!==auto.rd){auto.rd=r;repaint()}
+ const h=H.get(w);if(h&&!h.busy){const k=h.read+':'+h.miss.length+':'+(h.done?1:0);if(auto.kr!==k){auto.kr=k;try{socKeepLast(w)}catch(e){}}}},1000);
 let rpT=0;function repaint(){if(rpT)return;rpT=setTimeout(()=>{rpT=0;const w=curW();if(!w)return;const P=SOC.pf[w];if(!P)return;try{socPaintProfile(w)}catch(x){}},250)}
 /* ---------- rows ---------- */
 const ago=s=>{if(!s)return'—';const d=Math.max(0,Date.now()/1000-s);return d<60?Math.floor(d)+'s ago':d<3600?Math.floor(d/60)+'m ago':d<86400?Math.floor(d/3600)+'h ago':Math.floor(d/86400)+'d ago'};
