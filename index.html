@@ -7671,7 +7671,9 @@ function tk3Gate(t){const w=WalletService.address;
  return{mode:'deposit',msg:l===0n?'Your wallet has 0 SOL · add SOL to start trading':'Your wallet has '+fmtSol(l)+' SOL · you need more than '+fmtSol(rs)+' SOL for fees and rent · add SOL to start trading'}}
 const TK3_DEP='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3.5"/><path d="M12 8.5v6.5M9 12.5l3 3 3-3"/></svg>';
 function tk3BarHtml(t){const g=tk3Gate(t);
- if(g.mode==='deposit')return `<button type="button" class="tk3-dep" data-act="tsdeposit">${TK3_DEP}<span>Deposit to buy</span></button>`;
+ if(g.mode==='deposit'){ /* holding this token: keep Sell reachable next to Deposit (the sell sheet checks its own, lower SOL minimum) */
+  try{if(balMatches(t)&&S.bal.st==='ok'&&S.bal.raw>0n)return `<div class="mbar-actions"><button type="button" class="btn pri" data-act="tsdeposit">Deposit</button><button type="button" class="btn sell" data-act="possell">Sell</button></div>`}catch(e){}
+  return `<button type="button" class="tk3-dep" data-act="tsdeposit">${TK3_DEP}<span>Deposit to buy</span></button>`}
  return `<div class="mbar-actions"><button type="button" class="btn pri" data-act="mbuy">Buy</button><button type="button" class="btn sell" data-act="possell">Sell</button></div>`}
 function tk3Paint(){const t=S.cur;if(!t)return;const b=$('#tk3bar');if(b){const h=tk3BarHtml(t);if(b.__h!==h){b.innerHTML=h;b.__h=h}}const tr=$('#trade');if(tr){const h=Trade(t);if(tr.__h!==h){tr.innerHTML=h;tr.__h=h}}}
 async function tk3Load(force){const w=WalletService.address;if(!w){TK3.bal=null;tk3Paint();return}
@@ -12254,7 +12256,8 @@ function tabs(){const b=st.side==='buy';return `${navBar('Trade',tkNet())}<div c
 function evmSwapPanel(){return `<div class="ts-card"><b>EVM tokens trade from their token page.</b><br>Swapping here is Solana-only (Jupiter). To buy or sell a token on Ethereum, Base, Arbitrum and the other EVM networks, find it in Discover or Search, open it and tap Trade.</div><button type="button" class="ts-cta" data-ts="evmgo">Open EVM networks</button>`}
 
 /* ---------- balance gate ---------- */
-function minNeeded(t,side){let r=buyReserve(t);if(side==='buy')r+=TS_MIN_TRADE;return r}
+function minNeeded(t,side){if(side==='sell'&&t&&!isPumpToken(t))return BUY_RES.BASE+200000n+BUY_RES.JUP_WSOL; /* a sell needs no token account or minimum trade: network fee + a small priority fee + the refundable wrapped-SOL account (~0.0023 SOL). The swap pre-check below stays the final authority. */
+ let r=buyReserve(t);if(side==='buy')r+=TS_MIN_TRADE;return r}
 async function open(t,side,o){
  o=o||{};if(!t)return false;
  if(!WalletService.address){if(o.auto)return false;openWM();return false}
