@@ -8824,7 +8824,7 @@ const socSkel=()=>Array.from({length:4},()=>`<div class="sf-i"><div class="sk" s
    Sources are merged with a k-way watermark: a trade is shown only once every source that could still hold something newer has been read past it, so the list
    is append-only (older rows are added at the bottom, nothing is ever inserted above what you are reading). Rows are de-duplicated by signature+mint.
    Limits are honest: the feed can only go as far back as the RPC still serves signatures for these addresses; it never invents history. */
-const FEED={FIRST:6,PAGE:20,LIM:10,GSRC:4,FSRC:10,MAXV:400,tm:0,io:null};
+const FEED={FIRST:6,PAGE:20,PAGE2:60,LIM:10,GSRC:4,FSRC:10,MAXV:4000,tm:0,io:null}; /* endless scroll: most raw trades are filtered out of Pulse (only big ones show), so a page is 60 raw trades and the cap is 4000, not 400 (400 raw trades was ~16 minutes: the feed then ended silently) */
 const feedNew=src=>({src,pool:new Map(),more:'idle',busy:false,gen:0,newN:0,gap:false,keys:new Set(),err:''});
 const feedKey=x=>x.signature+':'+x.mint;
 const feedSrc=(kind,id,ref)=>({kind,id,ref,before:null,done:false,oldest:Infinity,known:new Set()});
@@ -8857,8 +8857,8 @@ async function feedMore(tab,initial){const T=tab==='f'?SOC.f:SOC.g,F=T&&T.F;if(!
  try{const start=feedVisible(F).length;let g=0;
   /* stage2: the first read of every source runs in parallel (bounded by FTX.max) instead of one source after another */
   if(initial&&F.src.length>1&&F.src.every(s=>!s.done&&s.before===null&&s.oldest===Infinity)){const rs=await Promise.allSettled(F.src.map(async s=>{const sigs=await feedSigs(s,s.before);if(gen!==F.gen)return;await feedIngest(F,s,sigs,'older')}));if(gen!==F.gen)return;if(rs.every(x=>x.status==='rejected'))throw rs[0].reason}
-  while(g++<6){const act=F.src.filter(s=>!s.done);if(!act.length)break;const n=feedVisible(F).length;
-   if(n>=FEED.MAXV)break;if(initial?n>=FEED.PAGE:n-start>=FEED.PAGE)break;
+  while(g++<(initial?6:12)){const act=F.src.filter(s=>!s.done);if(!act.length)break;const n=feedVisible(F).length;
+   if(n>=FEED.MAXV)break;if(initial?n>=FEED.PAGE:n-start>=FEED.PAGE2)break;
    const s=act.reduce((a,b)=>b.oldest>a.oldest?b:a);const sigs=await feedSigs(s,s.before);if(gen!==F.gen)return;await feedIngest(F,s,sigs,'older');if(gen!==F.gen)return}
   const vis=feedVisible(F);await socEnsureTokens(vis.map(x=>x.mint));if(gen!==F.gen)return;
   T.items=vis;if(vis.length)PERF.mark('feed.firstPage');F.more=(F.src.every(s=>s.done)||vis.length>=FEED.MAXV)?'end':'idle';F.err=''}
@@ -21331,6 +21331,19 @@ if(typeof window.feedPaintMore==='function'){const FM=window.feedPaintMore;let b
  const r=FM.apply(this,arguments);
  if(F&&F.more==='end'&&m)m.innerHTML='';   /* r224: no end-of-feed message anywhere in Saturn */
  return r}}
+
+/* r-endless: most older trades are filtered out of Pulse (only big ones show), so one page of loading can add no visible row and the scroll looks like it ended.
+   Keep loading older pages by itself (up to 10 rounds per scroll) until real rows are added, and stop only when the sources are used up. */
+if(typeof window.feedMore==='function'){const FM0=window.feedMore;let idle=0;
+ addEventListener('scroll',()=>{idle=0},{passive:true});   /* a new scroll starts a fresh set of rounds */
+ window.feedMore=async function(tab,initial){const T0=tab==='f'?SOC.f:SOC.g,F0=T0&&T0.F;if(!F0||F0.busy||F0.more==='end')return FM0.apply(this,arguments);
+  const rows=()=>{const r=document.getElementById('soc-rows');return r?r.children.length:0},b=rows();
+  const res=await FM0.apply(this,arguments);
+  try{const F=T0.F;if(S.view!=='social'||F!==F0||initial)return res;
+   if(rows()-b>=6){idle=0}
+   else if(F.more==='idle'&&++idle<10){setTimeout(()=>{try{if(S.view==='social'&&T0.F===F&&F.more==='idle'&&!F.busy)window.feedMore(tab)}catch(e){}},350)}
+   else if(F.more!=='idle')idle=0}catch(e){}
+  return res}}
 
 /* ---------- the trade sheet ---------- */
 let sh=null;
