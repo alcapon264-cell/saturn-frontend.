@@ -8964,16 +8964,21 @@ let _osT=0,_osK='';const socSyncOwn=()=>{clearTimeout(_osT);_osT=setTimeout(asyn
   const r=await SocialData.profile(w,true);if(ep!==PXS.ep||r.st!=='ok'||w!==socMe())return;_osK=k;
   if(r.profile&&R18.adopt&&R18.adopt({name:r.profile.displayName,user:r.profile.username,bio:r.profile.bio,avatar:r.profile.avatar})){try{route(true)}catch(e){}}}catch(e){}},700)};
 try{WalletService.on(socSyncOwn);AuthService.on(socSyncOwn);socSyncOwn()}catch(e){}
-async function socLoadProfile(w,force){if(!SATURN_WALLET_ADDR.test(w))return;const nav=S.nav,P=SOC.pf[w]={hold:null,sol:null,trades:null,he:false,te:false},fresh=!!force||w===socMe();socPaintProfile(w);socLoadRegistry(w);
+async function socLoadProfile(w,force){if(!SATURN_WALLET_ADDR.test(w))return;
+ /* Show the last known holdings / SOL / trades at once (from this session, or from the last visit for your own wallet), then refresh them in the background. */
+ const LS='sat-pfc-'+w,old=(SOC.last=SOC.last||{})[w]||(()=>{try{const j=JSON.parse(localStorage.getItem(LS)||'null');return j&&Date.now()-j.at<86400000?j:null}catch(e){return null}})();
+ const nav=S.nav,P=SOC.pf[w]={hold:old?old.hold:null,sol:old?old.sol:null,trades:old?old.trades:null,he:false,te:false},fresh=!!force||w===socMe();
+ const keep=()=>{try{SOC.last[w]={hold:P.hold,sol:P.sol,trades:P.trades,at:Date.now()};if(w===socMe()&&P.hold&&P.trades)localStorage.setItem(LS,JSON.stringify(SOC.last[w]))}catch(e){}};
+ socPaintProfile(w);socLoadRegistry(w);
  /* stage1: the header and counts are already on screen; every section below now paints as soon as ITS OWN data is ready instead of after the slowest scan.
     Another trader's holdings/trades reuse a short cache (45 s / 60 s); your own wallet and the Retry button always read fresh. Calls/Performance still wait for BOTH holdings and trades. */
  const paint=()=>{if(nav===S.nav)socPaintProfile(w)},
   H=socHoldingsCached(w,fresh).then(async v=>{await socEnsureTokens(v.map(x=>x.mint));return{ok:true,v}},()=>({ok:false})),
   Sl=socSolBalanceCached(w,!!force).then(v=>({ok:true,v}),()=>({ok:false})),
   T=socWalletTrades(w,fresh).then(async v=>{await socEnsureTokens(v.map(x=>x.mint));return{ok:true,v}},()=>({ok:false}));
- H.then(h=>{if(nav!==S.nav)return;if(h.ok)P.hold=h.v;else P.he=true;paint()});
- Sl.then(s=>{if(nav!==S.nav)return;if(s.ok&&s.v!=null)P.sol=s.v;else P.se=true;paint()});
- Promise.all([H,T]).then(([h,t])=>{if(nav!==S.nav)return;if(t.ok)P.trades=t.v;else P.te=true;paint()});
+ H.then(h=>{if(nav!==S.nav)return;if(h.ok){P.hold=h.v;keep()}else if(!P.hold)P.he=true;paint()});
+ Sl.then(s=>{if(nav!==S.nav)return;if(s.ok&&s.v!=null){P.sol=s.v;keep()}else if(P.sol==null)P.se=true;paint()});
+ Promise.all([H,T]).then(([h,t])=>{if(nav!==S.nav)return;if(t.ok){P.trades=t.v;keep()}else if(!P.trades)P.te=true;paint()});
  await Promise.allSettled([H,Sl,T])}
 function socPositions(w){const P=SOC.pf[w];return(P.hold||[]).map(h=>{const t=socTok(h.mint),price=t&&t.price!=null?t.price:null,val=price!=null?price*h.amt:null;
  /* Entry is a SOL-denominated execution price taken straight from the wallet's own buy transactions (SOL spent / tokens received) — no USD conversion, so no historical SOL/USD is needed.
