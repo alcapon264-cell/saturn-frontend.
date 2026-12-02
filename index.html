@@ -9093,7 +9093,7 @@ function socPaintProfile(w){const el=$('#pu-body'),pe=$('#pr-perf'),P=SOC.pf[w];
 /* ---- Search ---- */
 let _sqN=0;
 
-const socTokRow=t=>`<a class="sr-r" data-sq="1" href="#/token/${esc(t.id)}">${Avatar(t,38)}<div class="sr-n"><b>${esc(t.name)}</b><span class="mu">$${esc(t.tick)}${t.mc!=null?' · '+usd(t.mc)+' MC':''}</span></div><div class="sr-p"><span class="tnum">${t.price!=null?'$'+fp(t.price):'—'}</span>${Chg(t.chg)}</div></a>`;
+const socTokRow=t=>`<a class="sr-r" data-sq="1" href="#/token/${esc(t.id)}"><span class="srx-tk">${Avatar(t,42)}</span><div class="sr-n"><b>${esc(t.name)}</b><span class="mu">Token · $${esc(t.tick)}${t.mc!=null?' · '+usd(t.mc)+' MC':''}</span></div><div class="sr-p"><span class="tnum">${t.price!=null?'$'+fp(t.price):'—'}</span>${typeof t.chg==='number'&&isFinite(t.chg)?`<span class="srx-ch ${t.chg>=0?'srx-up':'srx-dn'}">${t.chg>=0?'+':''}${t.chg.toFixed(1)}%</span>`:''}</div></a>`;
 function socPaintIdle(){const el=$('#srch-res');if(!el)return;const tr=pool().slice(0,6);
  el.innerHTML=(SOC.rs.length?`<div class="sr-h">Recent</div><div class="sr-rc">${SOC.rs.map(q=>`<button type="button" data-soc="sq" data-q="${esc(q)}">${esc(window.socRecentLabel?socRecentLabel(q):(q.length>20?short(q):q))}</button>`).join('')}</div>`:'')
  +(tr.length?`<div class="sr-h">Trending on Saturn</div>${tr.map(socTokRow).join('')}`:`<div class="sr-note">Type a token name, symbol, or paste a wallet address.</div>`)
@@ -25187,6 +25187,8 @@ html body nav.rn .rn-pill a.on{color:#fff!important;background:rgba(255,255,255,
 html body nav.rn .rn-s{color:#fff!important}
 html body nav.rn .rn-s.on{background:rgba(255,255,255,.18)!important}
 html.srch-lock nav.rn{z-index:90}
+html body .srch .mn-srow{display:none!important}
+html body .srch .rf-stabs{position:sticky;top:0;z-index:6;background:#0a0a08;padding-top:10px;padding-bottom:8px;margin-top:-14px}
 html body #srch-ov{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body .srch{padding:14px 16px 190px!important}
 html body .srch.soc-in{animation:none!important;transform:none!important;filter:none!important}
@@ -25202,7 +25204,8 @@ html body .srch-bar.sfb input::placeholder{color:#c9c9cc}
 .srch-x[hidden]{display:none!important}
 html body .srch-bar.sfb .srch-x{width:34px;height:34px;flex:none;background:rgba(255,255,255,.12);color:#fff}
 html body .srch-bar.sfb .srch-x .ic{stroke:#fff;width:16px;height:16px}
-.idle-row .sr-r,.srch #srch-res>[data-xs] .sr-r{min-height:0;padding:9px 0!important}
+html body .srch .sr-r{min-height:0!important;padding:7px 0!important}
+html body .srch .sr-h{margin:16px 4px 2px}
 .srch .sr-p .tnum{color:#fff;font-weight:700;font-size:16px}
 .srch .sr-p{text-align:right}
 .srch .sr-n b{font-size:16px}
@@ -25229,8 +25232,11 @@ html body .srch[data-q=empty] #srch-res>:not([data-xs=idle]),html body .srch[dat
 .srx-c .mu{font-size:12px}
 .srx-ct{display:flex;align-items:center;gap:8px}
 .srx-k{font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:3px 7px;border-radius:7px;background:#2a241d;color:#c9c2b4}
-.srx-cv{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:700;font-size:14px;color:var(--v2-tx,#f3ede2)}
-.srx-cv .srx-ch{display:inline}
+.srx-cv{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;margin-top:8px;font-weight:700;font-size:14px;color:var(--v2-tx,#f3ede2)}
+.srx-ct .srx-av,.srx-ct .srx-tk{width:34px;height:34px;flex:none}
+.srx-ct .srx-tk>*{width:34px!important;height:34px!important}
+.srx-c{min-height:112px}
+.srx-cv .srx-ch{display:inline;font-size:12.5px}
 .srx-lab{display:flex;justify-content:space-between;align-items:center;margin:20px 4px 8px;font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--v2-mu,#8f877a)}
 .srx-lab button{background:none;border:0;color:var(--v2-mu,#8f877a);font-size:13px;font-weight:600;letter-spacing:0;cursor:pointer}
 .srx-rc{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
@@ -25260,7 +25266,7 @@ function row(m){return `<a class="sr-r" data-sq="1" href="#/perps/trade/${esc(m.
 function tokRow(t){return `<a class="sr-r" data-sq="1" href="#/token/${esc(t.id)}"><span class="srx-tk">${Avatar(t,42)}</span><div class="sr-n"><b>${esc(t.name)}</b><span class="mu">Token · $${esc(t.tick)}${t.mc!=null?' · '+usd(t.mc)+' MC':''}</span></div><div class="sr-p"><span class="tnum">${t.price!=null?'$'+fp(t.price):'—'}</span>${chHtml(t.chg)}</div></a>`}
 const tokens=()=>{try{return pool().slice(0,8)}catch(e){return[]}};
 function card(kind,href,icon,name,sub,pr,chv){return `<a class="srx-c" data-sq="1" href="${esc(href)}"><div class="srx-ct">${icon}<span class="srx-k">${kind}</span></div><b>${esc(name)}</b><span class="mu">${sub}</span><div class="srx-cv"><span>${pr}</span>${chHtml(chv)}</div></a>`}
-function idle(){const rows=C&&C.ok?C.rows:[],pf=rows.filter(m=>!isStock(m)),sf=rows.filter(m=>isStock(m)),tk=tokens(),cards=[];
+function idle(){const rows=C&&C.ok?C.rows.filter(m=>num(m.price)):[],pf=rows.filter(m=>!isStock(m)),sf=rows.filter(m=>isStock(m)),tk=tokens(),cards=[];
  if(tk[0]){const t=tk[0];cards.push(card('TOKEN','#/token/'+t.id,Avatar(t,34),t.name,'$'+esc(t.tick)+(t.mc!=null?' · '+usd(t.mc)+' MC':''),t.price!=null?'$'+fp(t.price):'—',t.chg))}
  if(pf[0]){const m=pf[0];cards.push(card('PERP','#/perps/trade/'+m.market,av(m),m.market+'-PERP','Perp',price(m.price),chOf(m)))}
  if(sf[0]){const m=sf[0];cards.push(card('STOCK','#/perps/trade/'+m.market,av(m),m.market,'Stock',price(m.price),chOf(m)))}
