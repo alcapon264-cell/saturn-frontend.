@@ -11489,7 +11489,7 @@ html body .ob-side,html body .ob-card{min-width:0}
    confirmSignature, SOC/prCalc profile data, FOL.ident names, the existing #wm wallet picker (data-act="wallet"). No keys/seed phrases are ever read, requested or stored.
    Persistence: this device's localStorage (no Saturn backend endpoint for copy settings exists yet). Detection runs while Saturn is open. */
 (function(){'use strict';try{
-const LS_CFG='sat-copy-cfg-v1',LS_LED='sat-copy-led-v1',PRESETS=[0.1,0.25,0.5,1],POLL_MS=20000,EXPIRE_MS=10*60*1000,LED_MAX=500,DAY=864e5;
+const LS_CFG='sat-copy-cfg-v1',LS_LED='sat-copy-led-v1',PRESETS=[0.1,0.25,0.5,1,2],POLL_MS=20000,EXPIRE_MS=10*60*1000,LED_MAX=500,DAY=864e5;
 const STABLE=new Set(['EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v','Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB']);
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:d}catch(e){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
@@ -11650,28 +11650,34 @@ const ui={sheet:null,st:null,act(){if(this.actEl)this.renderAct()},
  shell(inner,label){this.close();const el=document.createElement('div');el.id='cp-sheet';el.innerHTML=`<div class="cp-bk" data-cp="close"></div><div class="cp-pn" role="dialog" aria-modal="true" aria-label="${esc(label)}"><i class="cp-grab"></i>${inner}</div>`;document.body.appendChild(el);document.documentElement.style.overflow='hidden';this.sheet=el;return el},
  async openCopy(w){if(!SATURN_WALLET_ADDR.test(w))return;const c=me(),old=c&&CFG.get(w,c),P=SOC.pf[w]||{};
   this.st={w,amt:old?old.amt:0.25,mode:old?old.mode:'buys',exec:old&&old.exec==='auto'&&isPrivyWallet()?'auto':'ask',autoOk:!!(old&&old.exec==='auto'&&old.autoAt&&isPrivyWallet()),daily:old?old.daily:2,maxTok:old?old.maxTok:1,slip:old?old.slip:5,msg:'',busy:false,old};
-  let win='';try{const A=prCalc(P.trades||[],P.hold||[]);if(A.closed.length>0)win=Math.round(A.wins/A.closed.length*100)+'% win rate'}catch(e){}
+  let win='';try{const A=prCalc(P.trades||[],P.hold||[]);if(A.closed.length>0)win=Math.round(A.wins/A.closed.length*100)+'% win rate';this.st.cl=A.closed.length;this.st.real=A.realized;this.st.wp=A.closed.length>0?Math.round(A.wins/A.closed.length*100):null}catch(e){}
   this.st.win=win;this.st.copiers=null;this.renderCopy();
   try{const r=await SyncService._post('/api/copy-count',{wallet:w},false);if(r&&r.ok===true&&r.http===200&&Number.isFinite(+r.copiers)&&this.st&&this.st.w===w){this.st.copiers=Math.max(0,+r.copiers);this.renderCopy(true)}}catch(e){}},
  renderCopy(keep){const s=this.st;if(!s)return;const c=me(),i=nm(s.w),old=s.old&&s.old.enabled,sub=[s.win,s.copiers!=null?s.copiers+' copier'+(s.copiers===1?'':'s'):''].filter(Boolean).join(' · ');
   const keepScroll=this.sheet&&this.sheet.querySelector('.cp-pn')?this.sheet.querySelector('.cp-pn').scrollTop:0;
   const row=(k,l,u,v)=>`<div class="cp-r"><label for="cp-${k}">${l}</label><span><input id="cp-${k}" data-cpi="${k}" inputmode="decimal" autocomplete="off" value="${esc(v)}" aria-label="${l}">${u}</span></div>`;
   const go=!c?`<button type="button" class="cp-go" data-act="wallet">Connect wallet to start</button>`:`<button type="button" class="cp-go" data-cp="start" ${s.busy?'disabled':''}>${s.busy?'Starting…':old?'Save changes':'Start copying'}</button>`;
-  const html=`<div class="cp-hd">${socAv(s.w,44)}<div><h2>Copy ${esc(i)}</h2>${sub?`<p>${esc(sub)}</p>`:''}</div><button type="button" class="cp-x" data-cp="close" aria-label="Close">×</button></div>
-  <div class="cp-k">Buy amount per trade</div><div class="cp-amt"><b>${fmt(s.amt)}</b><span>SOL</span></div>
+  const realTxt=s.cl>0&&isFinite(s.real)?(s.real>=0?'+':'\u2212')+fmt(Math.abs(s.real))+' SOL':'\u2014',realCls=s.cl>0&&isFinite(s.real)?(s.real>=0?'up':'dn'):'';
+  const ia=PRESETS.indexOf(s.amt),limTxt=fmt(s.daily)+' SOL a day \u00b7 '+fmt(s.maxTok)+' SOL a token \u00b7 '+fmt(s.slip)+'% slippage';
+  const html=`<button type="button" class="cp-x" data-cp="close" aria-label="Close">×</button>
+  <div class="cp-tr">${socAv(s.w,56)}<div><h2>Copy ${esc(i)}</h2><p>${s.exec==='auto'?'Auto-approve is on, within your limits':'You approve every trade in your wallet'}</p></div></div>
+  <div class="cp-st"><div><b class="${realCls}">${realTxt}</b><small>REALIZED</small></div><div><b>${s.wp!=null?s.wp+'%':'\u2014'}</b><small>WIN RATE</small></div><div><b>${s.copiers!=null?s.copiers:'\u2014'}</b><small>COPIERS</small></div></div>
+  <div class="cp-k">Amount per buy</div>
+  <div class="cp-am"><button type="button" data-cp="step" data-d="-1" aria-label="Less" ${ia<=0?'disabled':''}>\u2212</button><div class="cp-av"><b>${fmt(s.amt)}</b><span>SOL</span></div><button type="button" data-cp="step" data-d="1" aria-label="More" ${ia>=PRESETS.length-1?'disabled':''}>+</button></div>
   <div class="cp-chips" role="radiogroup" aria-label="Buy amount per trade">${PRESETS.map(a=>`<button type="button" class="cp-chip ${a===s.amt?'on':''}" role="radio" aria-checked="${a===s.amt}" data-cp="amt" data-v="${a}">${a}</button>`).join('')}</div>
-  <div class="cp-k">Copy</div><div class="cp-seg" role="radiogroup" aria-label="Copy"><button type="button" class="${s.mode==='buys'?'on':''}" role="radio" aria-checked="${s.mode==='buys'}" data-cp="mode" data-v="buys">Buys only</button><button type="button" class="${s.mode==='both'?'on':''}" role="radio" aria-checked="${s.mode==='both'}" data-cp="mode" data-v="both">Buys &amp; sells</button></div>
-  <div class="cp-k">Mode</div><div class="cp-seg" role="radiogroup" aria-label="Mode"><button type="button" class="${s.exec==='auto'?'':'on'}" role="radio" aria-checked="${s.exec!=='auto'}" data-cp="exec" data-v="ask">Ask me each time</button><button type="button" class="${s.exec==='auto'?'on':''}" role="radio" aria-checked="${s.exec==='auto'}" ${isPrivyWallet()?'':'aria-disabled="true"'} data-cp="exec" data-v="auto">Auto-approve</button></div>
-  ${s.exec==='auto'?`<label class="cp-opt"><input type="checkbox" data-cpa="1" ${s.autoOk?'checked':''}><span>I understand my Saturn Wallet will approve each copy trade automatically — only within the limits below, while Saturn is open. I can switch back to “Ask me each time” at any time.</span></label>`:''}
-  <p class="cp-note ${s.autoMsg?'warn':''}">${s.autoMsg?esc(s.autoMsg):isPrivyWallet()?(s.exec==='auto'?(LED.mine().some(e=>e.auto&&e.status==='confirmed')?'Auto-approve has signed and confirmed a trade on this device. Limits, slippage and the network pre-check still apply to every trade.':'Not verified yet: your first auto trade will show whether your Saturn Wallet signs without a prompt. If it can’t, nothing is sent and the trade waits for you.'):'Auto-approve is optional and off by default. It works only with your Saturn Wallet.'):'Auto-approve works only with your Saturn Wallet. '+esc((WalletService.wallet&&WalletService.wallet.name)||'Your wallet')+' will keep asking for every signature.'}</p>
-  <div class="cp-rows">${row('daily','Daily limit','SOL',s.daily)}${row('maxTok','Max per token','SOL',s.maxTok)}${row('slip','Slippage','%',s.slip)}</div>
-  <div class="cp-err" role="alert">${esc(s.msg||'')}</div>${go}${old?`<button type="button" class="cp-stop" data-cp="stop">Stop copying</button>`:''}
+  <div class="cp-two"><div><div class="cp-k">Copy</div><div class="cp-seg" role="radiogroup" aria-label="Copy"><button type="button" class="${s.mode==='buys'?'on':''}" role="radio" aria-checked="${s.mode==='buys'}" data-cp="mode" data-v="buys">Buys</button><button type="button" class="${s.mode==='both'?'on':''}" role="radio" aria-checked="${s.mode==='both'}" data-cp="mode" data-v="both">+ Sells</button></div></div>
+  <div><div class="cp-k">Approval</div><div class="cp-seg" role="radiogroup" aria-label="Approval"><button type="button" class="${s.exec==='auto'?'':'on'}" role="radio" aria-checked="${s.exec!=='auto'}" data-cp="exec" data-v="ask">Ask me</button><button type="button" class="${s.exec==='auto'?'on':''}" role="radio" aria-checked="${s.exec==='auto'}" ${isPrivyWallet()?'':'aria-disabled="true"'} data-cp="exec" data-v="auto">Auto</button></div></div></div>
+  ${s.exec==='auto'?`<label class="cp-opt"><input type="checkbox" data-cpa="1" ${s.autoOk?'checked':''}><span>I understand my Saturn Wallet will approve each copy trade automatically \u2014 only within the limits below, while Saturn is open. I can switch back to \u201cAsk me\u201d at any time.</span></label>`:''}
+  <p class="cp-note ${s.autoMsg?'warn':''}">${s.autoMsg?esc(s.autoMsg):isPrivyWallet()?(s.exec==='auto'?(LED.mine().some(e=>e.auto&&e.status==='confirmed')?'Auto-approve has signed and confirmed a trade on this device. Limits, slippage and the network pre-check still apply to every trade.':'Not verified yet: your first auto trade will show whether your Saturn Wallet signs without a prompt. If it can\u2019t, nothing is sent and the trade waits for you.'):'Auto-approve is optional and off by default. It works only with your Saturn Wallet.'):'Auto-approve works only with your Saturn Wallet. '+esc((WalletService.wallet&&WalletService.wallet.name)||'Your wallet')+' will keep asking for every signature.'}</p>
+  <button type="button" class="cp-lim" data-cp="lim" aria-expanded="${!!s.lim}"><span><b>Safety limits</b><small>${esc(limTxt)}</small></span><i>${s.lim?'\u2304':'\u203a'}</i></button>
+  ${s.lim?`<div class="cp-rows">${row('daily','Daily limit','SOL',s.daily)}${row('maxTok','Max per token','SOL',s.maxTok)}${row('slip','Slippage','%',s.slip)}</div>`:''}
+  <div class="cp-ft"><div class="cp-err" role="alert">${esc(s.msg||'')}</div>${go}${old?`<button type="button" class="cp-stop" data-cp="stop">Stop copying</button>`:''}
   ${c?`<button type="button" class="cp-link" data-cp="activity">Copy activity</button>`:''}
-  <p class="cp-fine"><i>◈</i><span>You’ll get an alert within seconds of their buys (while Saturn is open) and approve each one in your own wallet. Saturn never holds your keys. Copying doesn’t guarantee profit.</span></p>`;
+  <p class="cp-fine"><span>Saturn never holds your keys. Copying doesn\u2019t guarantee profit.</span></p></div>`;
   if(!this.sheet||this.sheet.dataset.k!=='copy'){const el=this.shell(html,'Copy trade settings');el.dataset.k='copy'}else this.sheet.querySelector('.cp-pn').innerHTML='<i class="cp-grab"></i>'+html;
   const pn=this.sheet.querySelector('.cp-pn');pn.scrollTop=keepScroll},
  readInputs(){const s=this.st;if(!s||!this.sheet)return;this.sheet.querySelectorAll('[data-cpi]').forEach(i=>{s[i.dataset.cpi]=i.value})},
- async doStart(){const s=this.st;if(!s||s.busy)return;this.readInputs();const r=validate(s);if(r.err){s.msg=r.err;this.renderCopy();return}
+ async doStart(){const s=this.st;if(!s||s.busy)return;this.readInputs();const r=validate(s);if(r.err){s.msg=r.err;if(/limit|Max per|Slippage/.test(r.err))s.lim=true;this.renderCopy();return}
   s.busy=true;s.msg='';this.renderCopy();
   try{await start(s.w,s);this.close();ui.mount();toast('Copying '+nm(s.w)+(s.exec==='auto'?' — Auto-approve is on (Saturn Wallet)':' — you’ll approve each trade in your wallet'))}catch(e){s.busy=false;s.msg=(e&&e.message)||'Couldn’t start copying.';this.renderCopy()}},
  openAct(){const el=this.shell('<div class="cp-ac" id="cp-ac"></div>','Copy activity');el.dataset.k='act';this.actEl=el;this.renderAct();socEnsureTokens(LED.mine().map(e=>e.mint)).then(()=>this.renderAct())},
@@ -11716,6 +11722,8 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
  else if(a==='tog'){e.preventDefault();youToggle(el.dataset.w)}
  else if(a==='amt'&&s){ui.readInputs();s.amt=+el.dataset.v;s.msg='';ui.renderCopy(true)}
  else if(a==='mode'&&s){ui.readInputs();s.mode=el.dataset.v;ui.renderCopy(true)}
+ else if(a==='step'&&s){ui.readInputs();const k=PRESETS.indexOf(+s.amt),n=Math.max(0,Math.min(PRESETS.length-1,(k<0?PRESETS.indexOf(0.25):k)+(+el.dataset.d||0)));s.amt=PRESETS[n];s.msg='';ui.renderCopy(true)}
+ else if(a==='lim'&&s){ui.readInputs();s.lim=!s.lim;ui.renderCopy(true)}
  else if(a==='exec'&&s){ui.readInputs();if(el.dataset.v==='auto'){if(isPrivyWallet()){s.exec='auto';s.autoMsg=''}else{s.exec='ask';s.autoMsg='Auto-approve works only with your Saturn Wallet. '+((WalletService.wallet&&WalletService.wallet.name)||'Your wallet')+' will keep asking for every signature.'}}else{s.exec='ask';s.autoOk=false;s.autoMsg=''}ui.renderCopy(true)}
  else if(a==='start'){ui.doStart()}
  else if(a==='stop'&&s){stop(s.w);ui.close();toast('Stopped copying '+nm(s.w))}
@@ -25023,6 +25031,41 @@ html body #toast.show{transform:translate(-50%,0) scale(1)!important}
 <script id="sat-banner">(function(){var el=null,mt=false,last=0;function mk(){if(el)return el;el=document.createElement('div');el.id='sat-bn';el.setAttribute('role','status');el.innerHTML='<span></span><button type="button" aria-label="Dismiss">×</button>';document.body.appendChild(el);el.querySelector('button').onclick=function(){el.classList.remove('on');try{if(el.dataset.id)localStorage.setItem('sat-an-dismissed',el.dataset.id)}catch(e){}};return el}
 function show(t,lv,id,dismiss){var b=mk();b.querySelector('span').textContent=t;b.className='on'+(lv==='warn'?' warn':'');b.dataset.id=id||'';b.querySelector('button').style.display=dismiss?'':'none'}
 window.SatBanner={set:function(r){if(r.maintenance&&r.maintenance.on){mt=true;show(r.maintenance.message||'Saturn is being updated. Back shortly.','warn','',false);return}if(mt){mt=false;if(el)el.classList.remove('on')}var a=r.announcement;if(a&&a.text){var d='';try{d=localStorage.getItem('sat-an-dismissed')||''}catch(e){}if(String(a.id)!==d)show(a.text,a.level,String(a.id||''),true)}else if(el&&!mt)el.classList.remove('on')},hit:function(j){if(j.error==='maintenance'){mt=true;show(j.message||'Saturn is being updated. Back shortly.','warn','',false)}else if(j.error==='account_restricted'&&Date.now()-last>8000){last=Date.now();try{toast('Your account is restricted, so this action is unavailable. Contact support if you think this is a mistake.')}catch(e){}}}}})();</script>
+<style id="cp-r2">
+html body #cp-sheet .cp-bk{background:rgba(0,0,0,.7)}
+html body #cp-sheet .cp-pn{background:#0f0f10;border-top:1px solid #1f1e1c;border-radius:30px 30px 0 0;padding:10px 18px 0;position:relative}
+html body #cp-sheet .cp-grab{display:block;width:40px;height:4px;border-radius:2px;background:#34312c;margin:0 auto 14px}
+html body #cp-sheet .cp-x{position:absolute;right:16px;top:20px;width:34px;height:34px;border-radius:50%;background:#1b1a18;color:#cfc6b6;font-size:18px}
+html body #cp-sheet .cp-tr{display:flex;align-items:center;gap:12px;padding-right:44px}
+html body #cp-sheet .cp-tr>:first-child{flex:none;width:56px;height:56px;border-radius:18px;border:1.5px solid #2a2723}
+html body #cp-sheet .cp-tr h2{font-family:inherit!important;font-size:21px;font-weight:800;text-transform:none;letter-spacing:0;margin:0;color:#f3ede2}
+html body #cp-sheet .cp-tr p{font-size:12.5px;color:#8f877a;font-weight:600;margin:4px 0 0}
+html body #cp-sheet .cp-st{display:flex;margin-top:16px;background:#1a1a1c;border:1px solid #232220;border-radius:18px;padding:13px 4px}
+html body #cp-sheet .cp-st>div{flex:1;text-align:center;border-right:1px solid #232220;min-width:0}
+html body #cp-sheet .cp-st>div:last-child{border:0}
+html body #cp-sheet .cp-st b{display:block;font-size:17px;font-weight:800;color:#f3ede2;white-space:nowrap}
+html body #cp-sheet .cp-st b.up{color:#9be28b}html body #cp-sheet .cp-st b.dn{color:#f07a6c}
+html body #cp-sheet .cp-st small{display:block;font-size:11px;color:#8f877a;font-weight:700;margin-top:4px;letter-spacing:.04em}
+html body #cp-sheet .cp-k{margin:22px 0 10px}
+html body #cp-sheet .cp-am{display:flex;align-items:center;justify-content:space-between;background:#1a1a1c;border:1px solid #232220;border-radius:20px;padding:10px 12px}
+html body #cp-sheet .cp-am button{width:42px;height:42px;border-radius:14px;border:0;background:#262628;color:#f3ede2;font-size:24px;font-weight:700;cursor:pointer}
+html body #cp-sheet .cp-am button:disabled{opacity:.35}
+html body #cp-sheet .cp-av b{font-family:inherit;font-size:34px;font-weight:700;letter-spacing:-.02em;color:#f3ede2}
+html body #cp-sheet .cp-av span{font-size:16px;font-weight:700;color:#8f877a;margin-left:6px}
+html body #cp-sheet .cp-chips{display:flex;gap:8px;margin-top:10px}
+html body #cp-sheet .cp-chips .cp-chip{flex:1;height:40px;padding:0;border-radius:13px;background:#1a1a1c;border:1px solid #232220;color:#b9b1a2;font-weight:800;font-size:14px}
+html body #cp-sheet .cp-chips .cp-chip.on{background:#f1ebdf;border-color:#f1ebdf;color:#0a0908}
+html body #cp-sheet .cp-two{display:flex;gap:12px}html body #cp-sheet .cp-two>div{flex:1;min-width:0}
+html body #cp-sheet .cp-seg button{height:40px;font-size:14px}
+html body #cp-sheet .cp-lim{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding:13px 15px;border-radius:16px;background:#151515;border:1px dashed #2f2d2a;color:#f3ede2;text-align:left;cursor:pointer}
+html body #cp-sheet .cp-lim b{display:block;font-size:14px;font-weight:800}
+html body #cp-sheet .cp-lim small{display:block;font-size:12px;color:#8f877a;font-weight:600;margin-top:4px}
+html body #cp-sheet .cp-lim i{font-style:normal;color:#8f877a;font-size:20px}
+html body #cp-sheet .cp-ft{position:sticky;bottom:0;margin:14px -18px 0;padding:12px 18px calc(24px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(15,15,16,0),#0f0f10 22%)}
+html body #cp-sheet .cp-go{width:100%;height:58px;border-radius:18px;border:0;background:linear-gradient(#d49a5c,#b97a3f)!important;color:#1a0f07!important;font-weight:800;font-size:18px;box-shadow:0 8px 24px rgba(185,122,63,.28)}
+html body #cp-sheet .cp-go:disabled{opacity:.6}
+html body #cp-sheet .cp-fine{font-size:11.5px;color:#6e675c;text-align:center;margin:11px 0 0;line-height:1.35}
+</style>
 <style id="r322-toast">html body #toast{background:rgba(23,21,18,.94)!important;color:var(--tx)!important;border:1px solid var(--ln2)!important;border-radius:14px!important;padding:10px 16px!important;font:500 13px/1.35 Inter,-apple-system,system-ui,sans-serif!important;box-shadow:0 8px 24px rgba(0,0,0,.5)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;max-width:min(84vw,330px)!important;transform:translate(-50%,10px)!important;transition:opacity .28s ease,transform .28s cubic-bezier(.2,.8,.2,1)!important}html body #toast.show{transform:translate(-50%,0)!important}</style>
 <style id="saturn-r302-css">
 /* r302 Filters sheet: compact, white bold text, rich gold Show button */
