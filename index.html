@@ -6995,6 +6995,7 @@ function renderList(){const g=$('#grid');if(!g)return;const ok=S.st==='ok',L=poo
  if(S.st==='error'){g.innerHTML=ErrBox(S.err);return}
  if(S.st==='loading'&&!S.items.length){g.innerHTML=S.view==='home'?`<div class="discover-cards">${Array.from({length:6},()=>`<article class="discover-card loading-card"><div class="sk" style="width:46px;height:46px;border-radius:14px"></div><div class="sk" style="height:16px;width:48%;margin-top:14px"></div><div class="sk" style="height:48px;margin-top:12px"></div><div class="sk" style="height:34px;margin-top:12px"></div></article>`).join('')}</div>`:TkSkel(10);return}
  const l=listTokens(),ca=S.q.trim(),addr=MINT.test(ca)&&!l.some(t=>t.id===ca);
+ if(!l.length&&window.__satHold&&!ca&&S.view==='home'){g.innerHTML=`<div class="discover-cards">${Array.from({length:6},()=>`<article class="discover-card loading-card"><div class="sk" style="width:46px;height:46px;border-radius:14px"></div><div class="sk" style="height:16px;width:48%;margin-top:14px"></div><div class="sk" style="height:48px;margin-top:12px"></div><div class="sk" style="height:34px;margin-top:12px"></div></article>`).join('')}</div>`;return}
  const open=addr?`<div class="addrcard"><div><b>${short(ca)}</b><span class="mu" style="font-size:12.5px">Looks like a Solana address — open it as a token or look it up as a wallet.</span></div><div class="acts"><a class="btn pri sm" href="#/token/${esc(ca)}">Open as token</a><a class="btn sm" href="${explorerAcct(ca)}" target="_blank" rel="noopener">View wallet on Solscan ↗</a></div></div>`:'';
  const lim=S.view==='home'&&!ca?12:l.length;
  if((S.view==='home'||S.view==='watch')&&!ca&&ct!=='leaderboard'){if(l.length)dcPatch(g,open,window.DF&&S.view==='home'?DF.view(l,ct):l.slice(0,lim));else if(S.view==='watch'){if(window.DF)DF.off();g.innerHTML=open+`<div class="discover-empty"><b>Nothing on your watchlist yet</b><span>Tap the star on any token to follow it. It will show up here.</span></div>`}else{if(window.DF)DF.off();g.innerHTML=open+`<div class="discover-empty"><b>${esc(emptyMsg())}</b><span>${ct==='followed'?'Tokens you watch, and tokens bought by traders you follow on Pulse, show up here.':'Market data isn’t available right now.'}</span></div>`}}else{if(window.DF)DF.off();g.innerHTML=open+(l.length?TokenTable(l.slice(0,lim)):`<div class="empty"><div class="ei" aria-hidden="true">${ico('search')}</div>${esc(emptyMsg())}</div>`)}}
@@ -20397,7 +20398,7 @@ async function load(k){const f=F[k];if(f.busy||Date.now()-f.at<2500)return;f.bus
  catch(e){}finally{f.busy=false}}
 const LT=window.listTokens;
 /* r310 stable order: a token keeps the place it first got; new tokens join at the bottom. The ranking is re-read only every 60 s while you are at the top and not touching. */
-const ORD={};window.__satTouch=window.__satTouch||0;
+const ORD={},HOLD={t0:0};window.__satTouch=window.__satTouch||0;
 ['touchstart','touchmove','scroll','wheel'].forEach(n=>addEventListener(n,()=>{window.__satTouch=Date.now()},{passive:true,capture:true}));
 function stable(ct,L){const o=ORD[ct]||(ORD[ct]={m:new Map(),at:Date.now()}),now=Date.now();
  if(now-o.at>60000&&(window.scrollY||0)<80&&now-window.__satTouch>4000){o.m=new Map();o.at=now}
@@ -20406,12 +20407,14 @@ window.listTokens=function(){const ct=tab(),q=(S.q||'').trim();
  if((ct==='new'||ct==='hot')&&!q&&solNet()){const f=F[ct];if(f.list&&f.list.length){const L=f.list.slice();
   /* r301 Hot: the live stream only lists a token that has 8+ buyers in 5 min, so on a quiet minute (or just after the server restarts) it can hold 2-3. Top it up with the regular Hot ranking, live tokens stay first. */
   if(ct==='hot'&&L.length<15){try{const have=new Set(L.map(t=>t.id));for(const t of LT.apply(this,arguments)){if(L.length>=40)break;if(t&&!have.has(t.id)){have.add(t.id);L.push(t)}}}catch(e){}}
-  return stable(ct,L)}}
- return LT.apply(this,arguments)};
+  const out=stable(ct,L);
+  if(out.length<8){if(!HOLD.t0){HOLD.t0=Date.now();setTimeout(()=>{try{window.renderList()}catch(e){}},6100)}if(Date.now()-HOLD.t0<6000){window.__satHold=true;return[]}}else HOLD.t0=0;
+  window.__satHold=false;return out}}
+ window.__satHold=false;return LT.apply(this,arguments)};
 /* keep the list moving: refresh the feed and redraw the list only while New or Hot is on screen */
 setInterval(async()=>{if(document.hidden||Date.now()-(window.__satTouch||0)<1500)return;const ct=tab();if((ct!=='new'&&ct!=='hot')||!solNet())return;try{if(S.view!=='home')return}catch(e){return}
  if(ct==='new'&&typeof NW!=='undefined'&&NW.ws&&NW.ws.readyState===1)return;const before=F[ct].at;await load(ct);if(F[ct].at!==before&&typeof window.renderList==='function'){try{window.renderList()}catch(e){}}},5000);
-document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-act="tab"]');if(b&&(b.dataset.v==='new'||b.dataset.v==='hot')){delete ORD[b.dataset.v]}if(b&&(b.dataset.v==='new'||b.dataset.v==='hot'))setTimeout(()=>load(b.dataset.v).then(()=>{try{window.renderList()}catch(x){}}),0)},true);
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-act="tab"]');if(b&&(b.dataset.v==='new'||b.dataset.v==='hot')){delete ORD[b.dataset.v];HOLD.t0=0}if(b&&(b.dataset.v==='new'||b.dataset.v==='hot'))setTimeout(()=>load(b.dataset.v).then(()=>{try{window.renderList()}catch(x){}}),0)},true);
 load('hot');load('new');
 window.__satDf199F=F;
 /* r200 LIVE NEW: while New is on screen, Saturn's server pushes each Pump.fun launch the moment it happens (Saturn's /tokens/live socket) */
