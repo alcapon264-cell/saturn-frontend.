@@ -11861,7 +11861,8 @@ const tok=id=>{const c=CACHE.get(id);return c&&c.t||null};
 function learn(arr){(arr||[]).forEach(t=>{if(t&&t.id)DF.known.add(t.id)});if(DF.known.size>KNOWN_MAX){[...DF.known].slice(0,DF.known.size-KNOWN_MAX).forEach(id=>{if(!DF.page.includes(id))DF.known.delete(id)})}}
 /* same filter + sort as the Discover tab itself (listTokens), over every real token loaded this session */
 function list(){const keep=S.items,m=new Map();(keep||[]).forEach(t=>m.set(t.id,t));DF.known.forEach(id=>{if(!m.has(id)){const t=tok(id);if(t)m.set(id,t)}});
- try{S.items=[...m.values()];return listTokens()}finally{S.items=keep}}
+ try{S.items=[...m.values()];const r=listTokens();return window.SatFlt&&Array.isArray(r)?SatFlt.apply(r):r}finally{S.items=keep}}
+DF.all=list;
 function vis(){return DF.page.map(tok).filter(Boolean)}
 DF.reset=function(){DF.gen++;DF.page=[];DF.seen=new Set();DF.busy=false;DF.err=null;DF.next=null;DF.nextGen=-1;DF.paint()};
 DF.off=function(){try{if(DF.io)DF.io.disconnect();if(DF.io2)DF.io2.disconnect()}catch(e){}DF.io=DF.io2=null;DF.el=null;const s=document.getElementById('dfs');if(s)s.remove()};
@@ -11869,6 +11870,7 @@ DF.view=function(l,ct){
  if(!OK.includes(ct)){DF.off();return l.slice(0,BATCH)}
  if(DF.key!==ct){DF.key=ct;DF.reset()}
  learn(S.items);
+ if(window.SatFlt)l=SatFlt.apply(l);
  let v=vis();
  if(!v.length){v=l.slice(0,BATCH);DF.page=v.map(t=>t.id);v.forEach(t=>DF.seen.add(t.id))}
  DF.ensure();return v};
@@ -20165,10 +20167,10 @@ window.tk2Morph=function(el,ne){try{
  if(!el.classList.contains('tk2')||!ne.classList.contains('tk2')||el.dataset.go!==ne.dataset.go)return false;
  const q=(r,c)=>r.querySelector(c);
  for(const c of ['.tk2-nm','.tk2-av']){const a=q(el,c),b=q(ne,c);if(!a||!b)return false;
-  if(c==='.tk2-av'){const ai=a.querySelector('img'),bi=b.querySelector('img');if(ai&&bi?ai.getAttribute('src')!==bi.getAttribute('src'):(!ai&&bi)?false:a.innerHTML!==b.innerHTML){window.__mf='av';return false}}
+  if(c==='.tk2-av'){const ai=a.querySelector('img'),bi=b.querySelector('img');if(ai&&bi?ai.getAttribute('src')!==bi.getAttribute('src'):(!ai&&bi)?true:a.innerHTML!==b.innerHTML){a.replaceWith(b)}}
   else{const ta=a.querySelector('.tk2-tk'),tb=b.querySelector('.tk2-tk'),na=a.querySelector('.tk2-n'),nb=b.querySelector('.tk2-n');
    if(!ta||!tb||!na||!nb)return false;if(na.innerHTML!==nb.innerHTML){na.innerHTML=nb.innerHTML;el.classList.toggle('tk2-hot',ne.classList.contains('tk2-hot'))}if(ta.textContent!==tb.textContent)ta.textContent=tb.textContent;
-   const ia=a.querySelector('.tk2-ic'),ib=b.querySelector('.tk2-ic');if(!ia||!ib||ia.innerHTML!==ib.innerHTML)return false}}
+   const ia=a.querySelector('.tk2-ic'),ib=b.querySelector('.tk2-ic');if(ia&&ib){if(ia.innerHTML!==ib.innerHTML)ia.innerHTML=ib.innerHTML}else if(!!ia!==!!ib)a.innerHTML=b.innerHTML}}
  const sync=c=>{const a=q(el,c),b=q(ne,c);if(a&&b&&a.innerHTML!==b.innerHTML){a.innerHTML=b.innerHTML}};
  const mA=q(el,'.tk2-mc b'),mB=q(ne,'.tk2-mc b');if(!mA||!mB)return false;
  mA.textContent=mB.textContent;
@@ -20394,16 +20396,22 @@ async function load(k){const f=F[k];if(f.busy||Date.now()-f.at<2500)return;f.bus
  try{const r=await fetch(API+k,{cache:'no-store',referrerPolicy:'no-referrer'});const j=r.ok?await r.json():null;if(j&&j.ok&&Array.isArray(j.tokens)){f.list=j.tokens.filter(x=>x&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x.mint)).map(tok);f.at=Date.now();f.recording=j.recording}}
  catch(e){}finally{f.busy=false}}
 const LT=window.listTokens;
+/* r310 stable order: a token keeps the place it first got; new tokens join at the bottom. The ranking is re-read only every 60 s while you are at the top and not touching. */
+const ORD={};window.__satTouch=window.__satTouch||0;
+['touchstart','touchmove','scroll','wheel'].forEach(n=>addEventListener(n,()=>{window.__satTouch=Date.now()},{passive:true,capture:true}));
+function stable(ct,L){const o=ORD[ct]||(ORD[ct]={m:new Map(),at:Date.now()}),now=Date.now();
+ if(now-o.at>60000&&(window.scrollY||0)<80&&now-window.__satTouch>4000){o.m=new Map();o.at=now}
+ L.forEach(t=>{if(!o.m.has(t.id))o.m.set(t.id,o.m.size)});return L.sort((a,b)=>o.m.get(a.id)-o.m.get(b.id))}
 window.listTokens=function(){const ct=tab(),q=(S.q||'').trim();
  if((ct==='new'||ct==='hot')&&!q&&solNet()){const f=F[ct];if(f.list&&f.list.length){const L=f.list.slice();
   /* r301 Hot: the live stream only lists a token that has 8+ buyers in 5 min, so on a quiet minute (or just after the server restarts) it can hold 2-3. Top it up with the regular Hot ranking, live tokens stay first. */
   if(ct==='hot'&&L.length<15){try{const have=new Set(L.map(t=>t.id));for(const t of LT.apply(this,arguments)){if(L.length>=40)break;if(t&&!have.has(t.id)){have.add(t.id);L.push(t)}}}catch(e){}}
-  return L}}
+  return stable(ct,L)}}
  return LT.apply(this,arguments)};
 /* keep the list moving: refresh the feed and redraw the list only while New or Hot is on screen */
-setInterval(async()=>{if(document.hidden)return;const ct=tab();if((ct!=='new'&&ct!=='hot')||!solNet())return;try{if(S.view!=='home')return}catch(e){return}
- if(ct==='new'&&typeof NW!=='undefined'&&NW.ws&&NW.ws.readyState===1)return;const before=F[ct].at;await load(ct);if(F[ct].at!==before&&typeof window.renderList==='function'){try{window.renderList()}catch(e){}}},3000);
-document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-act="tab"]');if(b&&(b.dataset.v==='new'||b.dataset.v==='hot'))setTimeout(()=>load(b.dataset.v).then(()=>{try{window.renderList()}catch(x){}}),0)},true);
+setInterval(async()=>{if(document.hidden||Date.now()-(window.__satTouch||0)<1500)return;const ct=tab();if((ct!=='new'&&ct!=='hot')||!solNet())return;try{if(S.view!=='home')return}catch(e){return}
+ if(ct==='new'&&typeof NW!=='undefined'&&NW.ws&&NW.ws.readyState===1)return;const before=F[ct].at;await load(ct);if(F[ct].at!==before&&typeof window.renderList==='function'){try{window.renderList()}catch(e){}}},5000);
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-act="tab"]');if(b&&(b.dataset.v==='new'||b.dataset.v==='hot')){delete ORD[b.dataset.v]}if(b&&(b.dataset.v==='new'||b.dataset.v==='hot'))setTimeout(()=>load(b.dataset.v).then(()=>{try{window.renderList()}catch(x){}}),0)},true);
 load('hot');load('new');
 window.__satDf199F=F;
 /* r200 LIVE NEW: while New is on screen, Saturn's server pushes each Pump.fun launch the moment it happens (Saturn's /tokens/live socket) */
@@ -20657,11 +20665,13 @@ const PICKS=[['rec','Recommended',{vol:100}],['fresh','Fresh',{age:300}],['trend
 const eq=p=>Object.keys(D).every(k=>(st[k]==null?null:st[k])===((p[k]===undefined?D[k]:p[k])==null?null:(p[k]===undefined?D[k]:p[k])));
 function pool(){const m=new Map();try{(S.items||[]).forEach(t=>t&&t.id&&m.set(t.id,t));const F=window.__satDf199F;if(F)['new','hot'].forEach(k=>F[k]&&Array.isArray(F[k].list)&&F[k].list.forEach(t=>t&&t.id&&m.set(t.id,t)))}catch(e){}
  const n=window.MCH&&MCH.net||'all';return[...m.values()].filter(t=>n==='all'||(n==='sol'?!(t.chain&&t.chain!=='sol'):t.chain===n))}
-const count=()=>pool().filter(pass).length;
+/* r310 the number on the button is the number of rows you can actually scroll through (what the list shows), not a pool merged from every tab */
+const count=()=>{try{const g=document.getElementById('grid');if(g&&S.view==='home'){const n=g.querySelectorAll('.dcx').length;if(n||!active())return n}}catch(e){}return pool().filter(pass).length};
+let fillN=0;function fill(){clearTimeout(fill.t);if(!active()||fillN>6)return;fill.t=setTimeout(()=>{try{const g=document.getElementById('grid');if(g&&g.querySelectorAll('.dcx').length<14&&window.INF&&INF.more){fillN++;INF.more();fill()}}catch(e){}},700)}
 const api=window.SatFlt={apply(l){return active()&&Array.isArray(l)?l.filter(pass):l},
  empty(g){const has=g.querySelector('.dcx');let n=g.querySelector(':scope>.fs-none');if(!has&&active()){if(!n){n=document.createElement('div');n.className='fs-none';n.innerHTML='<b>No tokens match your filters</b><button type="button" data-fs="reset">Clear filters</button>';g.appendChild(n)}}else if(n)n.remove()},
  dot(){const b=document.querySelector('.tk2-fl');if(b)b.classList.toggle('fs-on',active())},open};
-function rerender(){save();api.dot();try{if(typeof renderList==='function')renderList()}catch(e){}paint(true)}
+function rerender(){save();api.dot();try{if(typeof renderList==='function')renderList()}catch(e){}paint(true);fillN=0;fill()}
 let sh=null;
 function chip(a,v,l,on,x){return '<button type="button" class="fs-c'+(on?' on':'')+'" data-fs="'+a+'" data-v="'+esc(v)+'" aria-pressed="'+!!on+'">'+(x||'')+esc(l)+'</button>'}
 function body(){const cur=window.MCH&&MCH.net||'all',nets=[{key:'all',name:'All networks',color:'#8f887c'}].concat((MCH.NETS||[]).map(n=>({key:n.key,name:n.key==='robinhood'?'Robinhood':n.name,color:n.color})));
