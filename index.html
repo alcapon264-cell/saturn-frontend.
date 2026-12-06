@@ -12594,17 +12594,22 @@ async function phSend(){const prov=phProv(),p=st.ph,to=CHAINS.sol.address();if(!
   const out=await prov.signAndSendTransaction(tx),sig=typeof out==='string'?out:(out&&out.signature)||'';
   p.sig=sig;p.s='done';st.nat=null;if(root&&st.dstep==='phantom')render();try{refreshSolBalance()}catch(e){}}
  catch(e){p.s='ready';const m=String(e&&e.message||e);p.err=/reject|denied|declin|cancel|closed/i.test(m)?'Cancelled in Phantom. Nothing was sent.':/insufficient|0x1\b/i.test(m)?'Not enough SOL in Phantom for this amount and the fee.':'Could not send. Nothing was sent unless Phantom shows it.';if(root&&st.dstep==='phantom')render()}}
-const EX_L=[['binance','Binance'],['coinbase','Coinbase'],['bybit','Bybit']];
-function exchHtml(){const a=CHAINS.sol.address()||'',k=st.exk||'binance',n=(EX_L.find(x=>x[0]===k)||EX_L[0])[1],h=Math.ceil(a.length/2);
- return `<div class="nw ex"><div class="nw-hd"><button type="button" class="nw-bk" data-ts="dback" aria-label="Back">${FD_I.back}</button></div><h2 class="nw-h ph-h">Exchanges</h2><p class="nw-s">Withdraw SOL from your exchange to your Saturn Wallet.</p>
- <div class="ex-t">${EX_L.map(x=>`<button type="button" class="${x[0]===k?'on':''}" data-ts="exk" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
- <div class="ph-card"><div class="ex-s"><i>1</i><span>Open <b>Withdraw</b> in ${E(n)} and pick <b>SOL</b></span></div><div class="ex-s"><i>2</i><span>Choose the <b>Solana</b> network</span></div><div class="ex-s"><i>3</i><span>Paste your Saturn address below and confirm</span></div>
- <p class="ph-l">YOUR SOLANA ADDRESS</p><div class="ex-a" id="ts-addr" data-full="${E(a)}">${a?E(a.slice(0,h))+'<br>'+E(a.slice(h)):'Connect a wallet to see your address.'}</div></div>
+const EX_L=[['bybit','Bybit'],['coinbase','Coinbase'],['binance','Binance']];
+const EX_LG={
+ bybit:'<span class="ex-lg" style="background:#17181e;color:#fff;font:800 14px/1 -apple-system,Inter,sans-serif;letter-spacing:-.4px">by<span style="color:#f7a600">bit</span></span>',
+ coinbase:'<span class="ex-lg" style="background:#1652f0"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M23.5 11.5A9.5 9.5 0 1 0 23.5 18.5" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="butt"/></svg></span>',
+ binance:'<span class="ex-lg" style="background:#17181e"><svg width="38" height="38" viewBox="0 0 32 32" fill="#f0b90b"><path d="M16 4l4 4-4 4-4-4zM8 12l4 4-4 4-4-4zM24 12l4 4-4 4-4-4zM16 20l4 4-4 4-4-4zM16 13l3 3-3 3-3-3z"/></svg></span>'};
+function exchHtml(){const k=st.exk,bk=`<div class="nw-hd"><button type="button" class="nw-bk" data-ts="dback" aria-label="Back">${FD_I.back}</button></div>`;
+ if(!k)return `<div class="nw ex">${bk}<h2 class="nw-h ph-h">Deposit</h2><p class="nw-s">Choose an exchange to deposit from.</p><div class="hb-l">${EX_L.map(x=>`<button type="button" class="ex-row" data-ts="exk" data-v="${x[0]}"><span class="ex-n">${x[1]}</span>${EX_LG[x[0]]}</button>`).join('')}</div></div>`;
+ const a=CHAINS.sol.address()||'',n=(EX_L.find(x=>x[0]===k)||EX_L[0])[1],h=Math.ceil(a.length/2);
+ return `<div class="nw ex">${bk}<div class="ex-hd">${EX_LG[k]}<h2 class="nw-h ph-h">${E(n)}</h2></div><p class="nw-s">Withdraw SOL to your Saturn Wallet.</p>
+ <div class="ph-card"><div class="ex-s"><i>1</i><span>Open <b>Withdraw</b> in ${E(n)} and pick <b>SOL</b></span></div><div class="ex-s"><i>2</i><span>Choose the <b>Solana</b> network</span></div><div class="ex-s"><i>3</i><span>Paste your Saturn address below and confirm</span></div></div>
+ <div class="ph-card"><p class="ph-l">YOUR SOLANA ADDRESS</p><div class="ex-a" id="ts-addr" data-full="${E(a)}">${a?E(a.slice(0,h))+'<br>'+E(a.slice(h)):'Connect a wallet to see your address.'}</div></div>
  <div class="ph-bar"><button type="button" class="ts-cta" data-ts="copy" data-v="${E(a)}"${a?'':' disabled'}>${FD_I.copy}<span>Copy address</span></button></div></div>`}
 function hubRow(v,t,d,ic,tag){return `<button type="button" class="hb-row" data-ts="hubgo" data-v="${v}"><span class="hb-t"><span class="hb-n">${t}${tag||''}</span><span class="hb-d">${d}</span></span><span class="hb-i">${ic}</span></button>`}
 function hubHtml(){const ph=!!((window.phantom&&window.phantom.solana)||(window.solana&&window.solana.isPhantom));
  return `<div class="nw hub"><div class="nw-hd"><button type="button" class="nw-bk" data-ts="dback" aria-label="Back">${FD_I.back}</button></div><h2 class="nw-h">Add funds</h2><p class="nw-s">Choose how to deposit</p>
- <div class="hb-l">${hubRow('crypto','Crypto','Send from any wallet or exchange',HUB_QR)}${hubRow('phantom','Phantom','Connect and send',HUB_WL,ph?'<span class="hb-tag">Detected</span>':'')}${hubRow('exch','Exchanges','Binance, Coinbase, Bybit',HUB_SW)}</div></div>`}
+ <div class="hb-l">${hubRow('crypto','Crypto','Send from any wallet or exchange',HUB_QR)}${hubRow('phantom','Phantom','Connect and send',HUB_WL,ph?'<span class="hb-tag">Detected</span>':'')}${hubRow('exch','Exchanges','Bybit, Coinbase, Binance',HUB_SW)}</div></div>`}
 function depositHtml(){
  const step=st.dstep||'address',net=st.net,t=st.token;
  const need=(t&&st.need!=null)?`<p class="fd-s">To trade <b>${E(t.tick)}</b> you need at least <b>${fmtRaw(st.need,9,4)} SOL</b> for the amount, network fees and account rent.</p>`:'';
@@ -13223,9 +13228,9 @@ async function onClick(e){
   case 'phpct':phPct(Number(v));return;
   case 'phsend':phSend();return;
   case 'exk':if(st.dstep!=='exch')return;st.exk=v;render();return;
-  case 'hubgo':{if(st.view!=='deposit')return;if(v==='phantom'){st.net='sol';st.dstep='phantom';phReset();stopPoll();render();return}if(v==='exch'){st.net='sol';st.dstep='exch';st.exk='binance';stopPoll();render();return}st.dstep='networks';stopPoll();st.dv=newDv();render();SaturnEVM.Cfg.load().then(()=>{if(root&&st.view==='deposit'&&st.dstep==='networks')render()});return}
+  case 'hubgo':{if(st.view!=='deposit')return;if(v==='phantom'){st.net='sol';st.dstep='phantom';phReset();stopPoll();render();return}if(v==='exch'){st.net='sol';st.dstep='exch';st.exk=null;stopPoll();render();return}st.dstep='networks';stopPoll();st.dv=newDv();render();SaturnEVM.Cfg.load().then(()=>{if(root&&st.view==='deposit'&&st.dstep==='networks')render()});return}
   case 'dnets':{if(st.view!=='deposit')return;st.rcv=false;st.dstep='networks';stopPoll();st.dv=newDv();render();SaturnEVM.Cfg.load().then(()=>{if(root&&st.view==='deposit'&&st.dstep==='networks')render()});return}
-  case 'dback':{if(st.view!=='deposit')return;if(st.dstep==='phantom'||st.dstep==='exch'){st.dstep='hub';render();return}if(st.dstep==='hub'||st.rcv||(st.dstep==='networks'&&!st.hub)){close();return}if(st.dstep==='networks'){st.dstep='hub';stopPoll();st.dv=newDv();render();return}st.dstep='networks';stopPoll();st.dv=newDv();render();SaturnEVM.Cfg.load().then(()=>{if(root&&st.view==='deposit'&&st.dstep==='networks')render()});return}
+  case 'dback':{if(st.view!=='deposit')return;if(st.dstep==='exch'&&st.exk){st.exk=null;render();return}if(st.dstep==='phantom'||st.dstep==='exch'){st.dstep='hub';render();return}if(st.dstep==='hub'||st.rcv||(st.dstep==='networks'&&!st.hub)){close();return}if(st.dstep==='networks'){st.dstep='hub';stopPoll();st.dv=newDv();render();return}st.dstep='networks';stopPoll();st.dv=newDv();render();SaturnEVM.Cfg.load().then(()=>{if(root&&st.view==='deposit'&&st.dstep==='networks')render()});return}
   case 'evmcreate':{const dv=st.dv;if(st.view!=='deposit'||!dv||dv.busy)return;const key=st.net;dv.busy=true;dv.err='';render();
    try{dv.addr=await SaturnEVM.Wallet.create()}catch(e){dv.err=e&&e.message?String(e.message).slice(0,180):'Could not create your EVM address.'}
    dv.busy=false;if(!root||st.view!=='deposit'||st.net!==key)return;render();if(dv.addr&&st.evIntent&&st.evIntent.key===key&&SaturnEVM.status(key).swap){evOpen();return}if(dv.addr)startPoll();return}
@@ -25750,6 +25755,14 @@ html body #ts-root .ph-bar{margin-top:20px}
 html body #ts-root .ph-bar .ts-cta{width:100%;min-height:64px;border-radius:22px;font-size:19px;font-weight:700;background:linear-gradient(#efc772,#e6b552)!important;color:#1a1306!important;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:10px}
 html body #ts-root .ph-bar .ts-cta:disabled{opacity:.45}
 html body #ts-root .ex .ph-bar .ts-cta{background:#14141c!important;color:#fff!important;min-height:68px;height:68px;font-size:20px;font-weight:600}
+html body #ts-root .ex .hb-l{display:flex;flex-direction:column;gap:14px}
+html body #ts-root .ex-row{display:flex;align-items:center;justify-content:space-between;width:100%;height:96px;padding:0 20px 0 26px;background:#14141c;border:0;border-radius:26px;color:#fff;font:600 22px/1 -apple-system,Inter,system-ui,sans-serif;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html body #ts-root .ex-row:active{background:#1b1b25}
+html body #ts-root .ex-lg{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+html body #ts-root .ex-hd{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6px}
+html body #ts-root .ex-hd .ex-lg{width:40px;height:40px;border-radius:11px}
+html body #ts-root .ex-hd .ex-lg svg{width:24px;height:24px}
+html body #ts-root .ex-hd h2{margin:0}
 html body #ts-root .ex-t{display:flex;gap:10px;margin:0 0 12px}
 html body #ts-root .ex-t button{flex:1;height:56px;border:0;border-radius:20px;background:#14141c;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
 html body #ts-root .ex-t button.on{background:#22222c;box-shadow:inset 0 0 0 1.5px #efc772}
