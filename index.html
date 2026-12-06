@@ -17078,8 +17078,8 @@ if(typeof LiveMarket!=='undefined'&&typeof LiveMarket.sample==='function'){const
 const PICK=['price','mc','fdv','chg','pcg','liq','vol','vols','txns'];let tm=0,busy=false,fail=0,lastOk=0;
 const onEv=()=>S.view==='home'&&!document.hidden&&S.st==='ok'&&!!document.getElementById('grid'); /* r108: also while searching; Solana rows are skipped by isEvm below */
 async function evTick(){if(busy||!onEv())return;busy=true;
- try{const rows=new Set([...document.querySelectorAll('#grid .dcx,#grid .tk-r')].map(e=>String(e.dataset.go||'').toLowerCase()).filter(Boolean)),known=window.__satEvKnown?window.__satEvKnown():(S.items||[]),
-  T=known.filter(x=>isEvm(x)&&rows.has(String(MCH.path(x)).toLowerCase())).sort((a,b)=>((FRESH.get(kOf(a))||{ts:0}).ts)-((FRESH.get(kOf(b))||{ts:0}).ts)).slice(0,12);if(!T.length)return; /* r108: rows from cards, search results and later pages; least recently refreshed first so every visible row is reached */
+ try{const rows=new Set([...document.querySelectorAll('#grid .dcx,#grid .tk-r')].filter(e=>{const r=e.getBoundingClientRect();return r.bottom>-60&&r.top<innerHeight+60}).map(e=>String(e.dataset.go||'').toLowerCase()).filter(Boolean)),known=window.__satEvKnown?window.__satEvKnown():(S.items||[]),
+  T=known.filter(x=>isEvm(x)&&rows.has(String(MCH.path(x)).toLowerCase())).sort((a,b)=>((FRESH.get(kOf(a))||{ts:0}).ts)-((FRESH.get(kOf(b))||{ts:0}).ts)).slice(0,10);if(!T.length)return; /* r108: rows from cards, search results and later pages; least recently refreshed first so every visible row is reached */
   const got=[];let ok=0;for(let i=0;i<T.length;i+=4){const res=await Promise.allSettled(T.slice(i,i+4).map(x=>MCH.fetchEvm(x.chain,x.id,true)));
    res.forEach((r,j)=>{if(r.status==='fulfilled'){ok++;if(r.value)got.push([T[i+j],r.value])}})}
   if(!onEv())return;if(!ok)throw new Error('evm refresh failed');
@@ -17087,7 +17087,7 @@ async function evTick(){if(busy||!onEv())return;busy=true;
   if(by.size){const ap=x=>{const v=isEvm(x)&&by.get(kOf(x));return v?{...x,...v}:x};if(window.__satEvApply)window.__satEvApply(ap);else S.items=(S.items||[]).map(ap);S.upd=now;renderList()}
   fail=0;lastOk=now}
  catch(e){fail=Math.min(fail+1,4)}finally{busy=false}}
-function loop(){clearTimeout(tm);tm=setTimeout(async()=>{await evTick();loop()},Math.min(10000*Math.pow(2,fail),60000))}
+function loop(){clearTimeout(tm);tm=setTimeout(async()=>{await evTick();loop()},Math.min(4000*Math.pow(2,fail),60000))} /* only the rows on screen, every ~4 s like Solana, so the green/red flash and number count run on every EVM tab */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastOk>10000)evTick()});loop();
 /* chart history recovery: only for pool-identity failures (404 / empty answer), once per token+timeframe per 2 min */
 if(typeof SChart!=='undefined'&&typeof CanvasSChart!=='undefined'&&typeof chNet==='function'&&typeof chNum==='function'){const ALT=new Map();
