@@ -2647,6 +2647,17 @@ html body .sr-rc button{border:0;background:var(--p3);color:var(--tx);border-rad
 html body .sr-note{color:var(--mu);font-size:13.5px;padding:8px 0}
 .sr-lk{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:inherit;text-decoration:none}
 .sr-u .pu-fw{flex:none;min-height:40px;padding:0 18px;font-size:14px}
+/* traders search rows */
+html body .sr-r.sr-u,html body .sr .sr-r.sr-u{padding:12px 10px!important;margin:4px 0!important;border:0!important;border-radius:18px!important;gap:12px!important}
+html body .sr-r.sr-u.sr-f{background:#14120f!important}
+.sr-u .sr-lk{gap:13px}.sr-u .sr-n{display:flex;flex-direction:column;min-width:0}.sr-u .sr-n b{font-size:17px;font-weight:800;color:#f3ede2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-u .sr-n .mu{font-size:13.5px;font-weight:700;color:#8f877a;margin-top:2px}
+.sr-st{display:block;margin-top:4px;font-size:12px;font-weight:700;color:#a79f90;white-space:nowrap}.sr-st:empty{display:none}.sr-st b{color:#f3ede2}.sr-st i{display:inline-block;width:10px}
+html body .sr-u .pu-fw{flex:none!important;min-height:0!important;height:34px!important;border-radius:11px!important;padding:0 16px!important;font-size:13px!important;font-weight:800!important;border:0!important;background:rgba(255,255,255,.12)!important;color:#f3ede2!important}
+html body .sr-u .pu-fw:not(.on)::before{content:'+ '}
+html body .sr-u .pu-fw.on{background:rgba(230,180,90,.15)!important;color:#e6b45a!important}
+.sr-h{display:flex;justify-content:space-between;align-items:center}.sr-ct{font-size:12px;letter-spacing:.14em;color:#8f877a;font-weight:800;text-transform:uppercase}
+
 .srch[data-f=all] .sr-tabonly{display:none}
 /* the header's profile button (z-index:1201) used to float above the search overlay (z-index:80) and sit on top of the search field; the overlay also shows the page colour, not a second shade */
 html.srch-lock header .pop-wrap{z-index:auto!important}
@@ -9098,8 +9109,11 @@ function socPaintIdle(){const el=$('#srch-res');if(!el)return;const tr=pool().sl
  el.innerHTML=(SOC.rs.length?`<div class="sr-h">Recent</div><div class="sr-rc">${SOC.rs.map(q=>`<button type="button" data-soc="sq" data-q="${esc(q)}">${esc(window.socRecentLabel?socRecentLabel(q):(q.length>20?short(q):q))}</button>`).join('')}</div>`:'')
  +(tr.length?`<div class="sr-h">Trending on Saturn</div>${tr.map(socTokRow).join('')}`:`<div class="sr-note">Type a token name, symbol, or paste a wallet address.</div>`)
  +`<div class="sr-h sr-tabonly">Traders</div><div class="sr-note sr-tabonly">${SocialData.profilesOn()?'Search traders by username, display name or wallet address.':'Paste a wallet address to open its profile.'}</div>`}
-const socUserRow=p=>{const u=p.username?'@'+p.username:'',nm=p.displayName||u||WP.def(p.wallet),sub=p.displayName&&u?u:'Trader profile',tag='Profile';
- return `<div class="sr-r sr-u"><a class="sr-lk" data-sq="1" data-prof="1" href="#/u/${esc(p.wallet)}">${socAv(p.wallet,38)}<div class="sr-n"><b>${esc(nm)}</b><span class="mu">${esc(sub)}</span></div><em class="sr-tag">${tag}</em></a>${socFollowBtn(p.wallet)}</div>`};
+const socFc=w=>{try{const c=FOL.c&&FOL.c[w];return c&&c.followers!=null?'<b>'+c.followers.toLocaleString()+'</b> followers <i></i><b>'+c.following.toLocaleString()+'</b> following':''}catch(x){return''}};
+window.socFcFill=w=>{try{document.querySelectorAll('.sr-st[data-fc="'+w+'"]').forEach(el=>{el.innerHTML=socFc(w)})}catch(x){}};
+const socUserRow=(p,i)=>{const u=p.username?'@'+p.username:'',nm=p.displayName||u||WP.def(p.wallet),sub=p.displayName&&u?u:(p.displayName?'':'Trader');
+ try{if(!socFc(p.wallet)&&typeof FOL!=='undefined'&&FOL.counts)FOL.counts(p.wallet).then(()=>window.socFcFill(p.wallet),()=>{})}catch(x){}
+ return `<div class="sr-r sr-u${i===0?' sr-f':''}"><a class="sr-lk" data-sq="1" data-prof="1" href="#/u/${esc(p.wallet)}">${socAv(p.wallet,54)}<div class="sr-n"><b>${esc(nm)}</b>${sub?`<span class="mu">${esc(sub)}</span>`:''}<span class="sr-st" data-fc="${esc(p.wallet)}">${socFc(p.wallet)}</span></div></a>${socFollowBtn(p.wallet)}</div>`};
 async function socRunSearch(raw){const my=++_sqN,q=raw.trim(),el=$('#srch-res');if(!el)return;if(!q){socPaintIdle();return}
  const ql=q.toLowerCase(),local=pool().filter(t=>[t.name,t.tick,t.id].some(v=>v&&String(v).toLowerCase().includes(ql))).slice(0,8),long=q.length>=2,on=SocialData.profilesOn();
  let toks=local,tState=long?'loading':'done',users=[],uState=!on?'off':long?'loading':'done';
@@ -9110,7 +9124,7 @@ async function socRunSearch(raw){const my=++_sqN,q=raw.trim(),el=$('#srch-res');
   const sig=isSig?`<div class="sr-h">Transaction</div><a class="sr-r" target="_blank" rel="noopener" href="https://solscan.io/tx/${esc(q)}"><span class="sv" style="--h:200;width:38px;height:38px">Tx</span><div class="sr-n"><b>Open transaction on Solscan</b><span class="mu">${esc(q.slice(0,8))}…${esc(q.slice(-6))}</span></div></a>`:'';
   const w=isW?`<div class="sr-h">Wallet</div><a class="sr-r" data-sq="1" href="#/u/${esc(q)}">${socAv(q,38)}<div class="sr-n"><b>${esc(WP.name(q))}</b><span class="mu">Open profile</span></div></a>`:isSig?'':`<div class="sr-h sr-tabonly">Wallet</div><div class="sr-note sr-tabonly">Paste a Solana wallet address to open its profile.</div>`;
   const tk=`<div class="sr-h">Tokens</div>`+(toks.length?toks.map(socTokRow).join('')+(tState==='error'?note('Token search is partially unavailable — showing loaded tokens only.'):''):tState==='loading'?note('Searching tokens…'):tState==='error'?note('<b>Search data unavailable</b> — token search couldn’t be reached.'):note('<b>No tokens found</b>'));
-  const tr=`<div class="sr-h">Traders</div>`+(users.length?users.map(socUserRow).join(''):uState==='loading'?note('Searching traders…'):uState==='done'?note(long?'<b>No traders found</b>':'Type at least 2 characters to search traders.'):uState==='error'?note('<b>Trader search unavailable</b> — Saturn couldn’t be reached. Try again in a moment.'):note('Trader search isn’t available yet. Paste a wallet address to open its profile.'));
+  const tr=`<div class="sr-h">Traders${users.length?`<span class="sr-ct">${users.length} result${users.length>1?'s':''}</span>`:''}</div>`+(users.length?users.map((p,i)=>socUserRow(p,i)).join(''):uState==='loading'?note('Searching traders…'):uState==='done'?note(long?'<b>No traders found</b>':'Type at least 2 characters to search traders.'):uState==='error'?note('<b>Trader search unavailable</b> — Saturn couldn’t be reached. Try again in a moment.'):note('Trader search isn’t available yet. Paste a wallet address to open its profile.'));
   $('#srch-res').innerHTML=isW||isSig?sig+w+tr+tk:tk+tr+w}; // a pasted address leads with its wallet; a name leads with tokens, then traders
  paint();if(!long)return;
  searchTokens(q).then(rem=>{const m=new Map();local.forEach(t=>m.set(t.id,t));(Array.isArray(rem)?rem:[]).slice(0,14).forEach(t=>{if(t&&t.id&&!m.has(t.id))m.set(t.id,t)});toks=[...m.values()];tState='done'}).catch(()=>{tState='error'}).then(paint);
@@ -14827,7 +14841,7 @@ window.socRunSearch=async function(raw){
   const w=isW?`<div class="sr-h">Wallet</div><a class="sr-r" data-sq="1" href="#/u/${esc(q)}">${socAv(q,38)}<div class="sr-n"><b>${esc(WP.name(q))}</b><span class="mu">Open profile</span></div></a>`:isSig?'':`<div class="sr-h sr-tabonly">Wallet</div><div class="sr-note sr-tabonly">Paste a Solana wallet address to open its profile.</div>`;
   const where=netName(net);
   const tk=`<div class="sr-h">Tokens${net==='all'?'':' · '+esc(where)}</div>`+(unsup?note('<b>Network not supported</b> — Saturn has no market data for it.'):toks.length?toks.map(MCH.row).join('')+(tState==='error'?note('Token search is partially unavailable — showing loaded tokens only.'):partial?note('Some networks didn’t respond — results may be incomplete.'):''):tState==='loading'?note('Searching '+esc(where)+'…'):tState==='error'?note('<b>Search data unavailable</b> — token search couldn’t be reached.'):note('<b>No tokens found</b> on '+esc(where)+(net==='all'?'':'. Try another network or “All networks”')+'.'));
-  const tr=`<div class="sr-h">Traders</div>`+(users.length?users.map(socUserRow).join(''):uState==='loading'?note('Searching traders…'):uState==='done'?note(long?'<b>No traders found</b>':'Type at least 2 characters to search traders.'):uState==='error'?note('<b>Trader search unavailable</b> — Saturn couldn’t be reached. Try again in a moment.'):note('Trader search isn’t available yet. Paste a wallet address to open its profile.'));
+  const tr=`<div class="sr-h">Traders${users.length?`<span class="sr-ct">${users.length} result${users.length>1?'s':''}</span>`:''}</div>`+(users.length?users.map((p,i)=>socUserRow(p,i)).join(''):uState==='loading'?note('Searching traders…'):uState==='done'?note(long?'<b>No traders found</b>':'Type at least 2 characters to search traders.'):uState==='error'?note('<b>Trader search unavailable</b> — Saturn couldn’t be reached. Try again in a moment.'):note('Trader search isn’t available yet. Paste a wallet address to open its profile.'));
   $('#srch-res').innerHTML=isW||isSig?sig+w+tr+tk:tk+tr+w};
  paint();if(!long)return;
  MCH.search(q,net).then(r=>{if(my!==_sqN)return;unsup=!!r.unsupported;partial=!!r.partial;
