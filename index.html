@@ -7399,6 +7399,7 @@ async function wxPoll(){if(WX.mode!=='deposit'||document.hidden)return;const a=W
   else if(c<WX.base)WX.base=c;
   if(WX.mode==='deposit'&&wxEl()){const b=document.getElementById('wx-bal'),s=document.getElementById('wx-st');if(b)b.textContent=fmtL(c)+' SOL';if(s){const st=WX.dep;s.innerHTML=st.st==='pending'?'⏳ Incoming transfer detected (+'+fmtL(st.delta)+' SOL) — waiting for confirmation…':st.st==='confirmed'?'✓ Confirmed: your SOL balance increased by '+fmtL(st.delta)+' SOL.'+(st.sig?' '+wxSolscanLink(st.sig)+' <span class="mu">(latest transaction on this address)</span>':''):'Watching for deposits while this window is open.'}}}catch(e){}}
 function wxOpen(mode){if(!WalletService.address){toast('Connect a wallet first.');return}
+ if(mode==='deposit'&&window.TS&&typeof TS.openDeposit==='function'){wxClose();try{UI.closePops&&UI.closePops()}catch(e){}TS.openDeposit();return} // every Deposit button opens the one Add funds flow
  wxClose();UI.closePops&&UI.closePops();WX.mode=mode;WX.addr=WalletService.address;
  const m=document.createElement('div');m.id='wx';m.className='km';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label',mode==='deposit'?'Deposit SOL':'Withdraw SOL');document.body.appendChild(m);
  m.addEventListener('click',ev=>{if(ev.target===m&&!(WX.mode==='withdraw'&&WX.wd.busy))wxClose()});wxRender();
