@@ -12511,7 +12511,7 @@ function confirmTrade(){runTrade(st.token,st.side,st.amount,false)}
 function stopPoll(){clearInterval(st._poll);st._poll=null}
 function startPoll(){stopPoll();st._poll=setInterval(depTick,5000);depTick()}
 async function depTick(){
- if(!root||st.view!=='deposit'||document.hidden||st.dstep==='networks'||st.dstep==='hub')return;const seq=st.gate;
+ if(!root||st.view!=='deposit'||document.hidden||st.dstep==='networks'||st.dstep==='hub'||st.dstep==='phantom'||st.dstep==='exch')return;const seq=st.gate;
  if(st.net==='sol'){const r=await CHAINS.sol.nativeBalance(true);if(!root||seq!==st.gate||st.view!=='deposit'||st.net!=='sol')return;if(r.ok){st.nat=r.raw;if(st.dv&&st.dv.base==null)st.dv.base=r.raw;paintDeposit()}return}
  const dv=st.dv,n=SaturnEVM.BY[st.net];if(!dv||!dv.addr||!n||SaturnEVM.status(n.key).state!=='live')return;
  try{const b=await SaturnEVM.nativeBal(n.key,dv.addr);if(!root||seq!==st.gate||st.view!=='deposit'||st.net!==n.key||st.dv!==dv)return;dv.bal=b;dv.balErr='';if(dv.base==null)dv.base=b;paintDeposit()}
@@ -12560,6 +12560,46 @@ function networksHtml(need){const X=SaturnEVM,ev=g=>X.NETS.filter(n=>n.group===g
 const HUB_QR='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#efc772" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v7h-4M14 20v1"/></svg>',
  HUB_WL='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#8b6cff" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10V8a3 3 0 013-3h9"/><circle cx="16.5" cy="13" r="1.2" fill="#8b6cff"/></svg>',
  HUB_SW='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>';
+
+/* ---------- Add funds: Phantom (connect + send) and Exchanges (withdraw steps) ---------- */
+const phProv=()=>{const p=window.phantom&&window.phantom.solana;return p&&p.isPhantom?p:(window.solana&&window.solana.isPhantom?window.solana:null)};
+const phShort=a=>a?a.slice(0,4)+'…'+a.slice(-4):'';
+const phReset=()=>{st.ph={s:'idle',pk:null,bal:null,amt:'',err:'',sig:null}};
+const phLam=x=>{const m=String(x||'').match(/^(\d+)(?:\.(\d{0,9}))?$/);if(!m)return null;return BigInt(m[1])*1000000000n+BigInt((m[2]||'').padEnd(9,'0'))};
+function phantomHtml(){const p=st.ph||(st.ph={s:'idle',pk:null,bal:null,amt:'',err:'',sig:null}),prov=phProv(),me=CHAINS.sol.address()||'';
+ const head=(sub)=>`<div class="nw phx"><div class="nw-hd"><button type="button" class="nw-bk" data-ts="dback" aria-label="Back">${FD_I.back}</button></div><h2 class="nw-h ph-h">Phantom</h2><p class="nw-s">${sub}</p>`;
+ const to=`<div class="ph-card"><p class="ph-l">SENDS TO</p><div class="ph-r"><span class="ph-av sol">${nwLogo('sol',FD_SOLCOIN)}</span><span><b>Your Saturn Wallet</b><i>${E(phShort(me))} · Solana</i></span></div></div>`;
+ if(p.s==='done')return head('Sent')+`<div class="ph-card"><p class="ph-ok"><b>${E(p.amt)} SOL sent.</b> It lands in your Saturn Wallet after Solana confirms it.</p>${p.sig?`<a class="ph-a" href="${SOLSCAN_TX(p.sig)}" target="_blank" rel="noopener noreferrer">View on Solscan ↗</a>`:''}</div><div class="ph-bar"><button type="button" class="ts-cta" data-ts="close">Done</button></div></div>`;
+ if(!p.pk){const msg=p.err?`<p class="ph-e">${E(p.err)}</p>`:'';
+  return head('Send SOL from Phantom straight to your Saturn Wallet.')+`<div class="ph-card"><div class="ph-r"><span class="ph-av ph">${HUB_WL}</span><span><b>Phantom${prov?'<em class="hb-tag">Detected</em>':''}</b><i>${prov?'Not connected':'Phantom was not found in this browser'}</i></span></div></div>${to}${msg}<div class="ph-bar"><button type="button" class="ts-cta" data-ts="phconn"${prov&&p.s!=='connecting'?'':' disabled'}>${p.s==='connecting'?'Connecting…':'Connect Phantom'}</button></div></div>`}
+ const lam=phLam(p.amt),bal=p.bal,ok=lam!=null&&lam>0n&&bal!=null&&lam<=bal-5000n;
+ return head('Connected · '+E(phShort(p.pk)))+`<div class="ph-card ph-amt"><p class="ph-m">Amount to send</p><div class="ph-in"><input id="ph-amt" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${E(p.amt)}"><span>SOL</span></div><p class="ph-m">Phantom balance ${bal==null?'…':E(fmtRaw(bal,9,4))+' SOL'}</p><div class="ph-ch">${[25,50,75,100].map(x=>`<button type="button" data-ts="phpct" data-v="${x}">${x===100?'Max':x+'%'}</button>`).join('')}</div></div>
+ <div class="ph-card"><div class="ph-kv"><span>Network fee</span><b>≈ 0.000005 SOL</b></div><div class="ph-kv"><span>To</span><b>Your Saturn Wallet</b></div></div>${p.err?`<p class="ph-e">${E(p.err)}</p>`:''}<div class="ph-bar"><button type="button" class="ts-cta" id="ph-go" data-ts="phsend"${ok&&p.s!=='sending'?'':' disabled'}>${p.s==='sending'?'Waiting for Phantom…':(lam&&lam>0n?'Send '+E(p.amt)+' SOL':'Send')}</button></div></div>`}
+function phPaint(){const p=st.ph;if(!p||st.dstep!=='phantom')return;const lam=phLam(p.amt),ok=lam!=null&&lam>0n&&p.bal!=null&&lam<=p.bal-5000n,g=$q('#ph-go');if(g){g.disabled=!(ok&&p.s!=='sending');g.textContent=p.s==='sending'?'Waiting for Phantom…':(lam&&lam>0n?'Send '+p.amt+' SOL':'Send')}}
+async function phBal(){const p=st.ph;if(!p||!p.pk)return;try{const r=await solRpc('getBalance',[p.pk,{commitment:'confirmed'}]);p.bal=BigInt(r&&r.value!=null?r.value:r)}catch(e){p.bal=null}if(root&&st.dstep==='phantom')render()}
+async function phConnect(){const prov=phProv(),p=st.ph;if(!prov||!p||p.s==='connecting')return;p.s='connecting';p.err='';render();
+ try{const r=await prov.connect();const pk=String((r&&r.publicKey)||prov.publicKey||'');if(!pk)throw new Error('Phantom returned no account.');
+  if(pk===CHAINS.sol.address()){p.s='idle';p.err='This Phantom account is already your Saturn Wallet, so there is nothing to send.';render();return}
+  p.pk=pk;p.s='ready';render();phBal()}
+ catch(e){p.s='idle';p.err=/reject|denied|declin|cancel|closed/i.test(String(e&&e.message))?'Connection cancelled in Phantom.':'Could not connect to Phantom. Try again.';if(root&&st.dstep==='phantom')render()}}
+function phPct(x){const p=st.ph;if(!p||p.bal==null)return;let l=p.bal*BigInt(x)/100n;if(x===100)l=p.bal>5000n?p.bal-5000n:0n;const t=l.toString().padStart(10,'0');p.amt=(t.slice(0,-9)+'.'+t.slice(-9)).replace(/0+$/,'').replace(/\.$/,'')||'0';p.err='';render()}
+async function phSend(){const prov=phProv(),p=st.ph,to=CHAINS.sol.address();if(!prov||!p||!p.pk||!to||p.s==='sending')return;const lam=phLam(p.amt);
+ if(!lam||lam<=0n||p.bal==null||lam>p.bal-5000n){p.err='Enter an amount within your Phantom balance (keep a little SOL for the fee).';render();return}
+ if(String(prov.publicKey||'')!==p.pk){p.pk=null;p.s='idle';p.err='Phantom switched accounts. Connect again.';render();return}
+ p.s='sending';p.err='';render();
+ try{const web3=await loadWeb3(),bh=await solRpc('getLatestBlockhash',[{commitment:'confirmed'}]),blockhash=(bh&&bh.value?bh.value:bh||{}).blockhash;if(!blockhash)throw new Error('The network returned no recent blockhash.');
+  const tx=new web3.Transaction();tx.feePayer=new web3.PublicKey(p.pk);tx.recentBlockhash=blockhash;
+  tx.add(web3.SystemProgram.transfer({fromPubkey:new web3.PublicKey(p.pk),toPubkey:new web3.PublicKey(to),lamports:lam}));
+  const out=await prov.signAndSendTransaction(tx),sig=typeof out==='string'?out:(out&&out.signature)||'';
+  p.sig=sig;p.s='done';st.nat=null;if(root&&st.dstep==='phantom')render();try{refreshSolBalance()}catch(e){}}
+ catch(e){p.s='ready';const m=String(e&&e.message||e);p.err=/reject|denied|declin|cancel|closed/i.test(m)?'Cancelled in Phantom. Nothing was sent.':/insufficient|0x1\b/i.test(m)?'Not enough SOL in Phantom for this amount and the fee.':'Could not send. Nothing was sent unless Phantom shows it.';if(root&&st.dstep==='phantom')render()}}
+const EX_L=[['binance','Binance'],['coinbase','Coinbase'],['bybit','Bybit']];
+function exchHtml(){const a=CHAINS.sol.address()||'',k=st.exk||'binance',n=(EX_L.find(x=>x[0]===k)||EX_L[0])[1],h=Math.ceil(a.length/2);
+ return `<div class="nw ex"><div class="nw-hd"><button type="button" class="nw-bk" data-ts="dback" aria-label="Back">${FD_I.back}</button></div><h2 class="nw-h ph-h">Exchanges</h2><p class="nw-s">Withdraw SOL from your exchange to your Saturn Wallet.</p>
+ <div class="ex-t">${EX_L.map(x=>`<button type="button" class="${x[0]===k?'on':''}" data-ts="exk" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+ <div class="ph-card"><div class="ex-s"><i>1</i><span>Open <b>Withdraw</b> in ${E(n)} and pick <b>SOL</b></span></div><div class="ex-s"><i>2</i><span>Choose the <b>Solana</b> network</span></div><div class="ex-s"><i>3</i><span>Paste your Saturn address below and confirm</span></div>
+ <p class="ph-l">YOUR SOLANA ADDRESS</p><div class="ex-a" id="ts-addr" data-full="${E(a)}">${a?E(a.slice(0,h))+'<br>'+E(a.slice(h)):'Connect a wallet to see your address.'}</div></div>
+ <div class="ph-bar"><button type="button" class="ts-cta" data-ts="copy" data-v="${E(a)}"${a?'':' disabled'}>${FD_I.copy}<span>Copy address</span></button></div></div>`}
 function hubRow(v,t,d,ic,tag){return `<button type="button" class="hb-row" data-ts="hubgo" data-v="${v}"><span class="hb-t"><span class="hb-n">${t}${tag||''}</span><span class="hb-d">${d}</span></span><span class="hb-i">${ic}</span></button>`}
 function hubHtml(){const ph=!!((window.phantom&&window.phantom.solana)||(window.solana&&window.solana.isPhantom));
  return `<div class="nw hub"><div class="nw-hd"><button type="button" class="nw-bk" data-ts="dback" aria-label="Back">${FD_I.back}</button></div><h2 class="nw-h">Add funds</h2><p class="nw-s">Choose how to deposit</p>
@@ -12568,6 +12608,8 @@ function depositHtml(){
  const step=st.dstep||'address',net=st.net,t=st.token;
  const need=(t&&st.need!=null)?`<p class="fd-s">To trade <b>${E(t.tick)}</b> you need at least <b>${fmtRaw(st.need,9,4)} SOL</b> for the amount, network fees and account rent.</p>`:'';
  if(step==='hub')return hubHtml();
+ if(step==='phantom')return phantomHtml();
+ if(step==='exch')return exchHtml();
  if(step==='networks')return networksHtml(need);
  if(net!=='sol')return evmDepositHtml(SaturnEVM.BY[net]);
  const a=CHAINS.sol.address();
@@ -12604,7 +12646,7 @@ function evmDepositHtml(n){
   <p class="rc-b">Balance <b id="ts-dbal">${dv.bal!=null?fmtRaw(dv.bal,18)+' '+E(n.native.sym):'\u2026'}</b></p>
   ${s.swap&&st.evIntent&&st.evIntent.key===n.key?`<button type="button" class="ts-cta ghost" style="margin-top:14px" data-ts="evopen">Continue to trade</button>`:''}
   <div class="fd-act"><button type="button" class="ts-cta" data-ts="copy" data-v="${E(a)}">${FD_I.copy}<span>Copy address</span></button><button type="button" class="fd-sh" data-ts="dshare" data-v="${E(a)}" aria-label="Share address">${FD_I.share}</button></div></div>`}
-function evmPaint(){const dv=st.dv,n=SaturnEVM.BY[st.net];if(!dv||!n||st.dstep==='networks'||st.dstep==='hub')return;
+function evmPaint(){const dv=st.dv,n=SaturnEVM.BY[st.net];if(!dv||!n||st.dstep==='networks'||st.dstep==='hub'||st.dstep==='phantom'||st.dstep==='exch')return;
  const b=$q('#ts-dbal');if(b)b.textContent=dv.bal!=null?fmtRaw(dv.bal,18)+' '+n.native.sym:'…';
  const ok=$q('#ts-dok');if(!ok)return;const d=dv.bal!=null&&dv.base!=null?dv.bal-dv.base:0n;
  ok.innerHTML=dv.balErr?`<div class="ts-msg bad">${E(dv.balErr)}</div>`:d>0n?`<div class="ts-card ok"><b>Deposit detected.</b> +${fmtRaw(d,18,6)} ${E(n.native.sym)} is now in your ${E(n.name)} balance.</div>`:'<div class="ts-msg">Waiting for your deposit… this updates automatically.</div>'}
@@ -13139,6 +13181,7 @@ function onInput(e){
  if(i0&&i0.id==='pk-q'){const q=i0.value.trim().toLowerCase();let n=0;root.querySelectorAll('.pk-it').forEach(x=>{const m=!q||(x.dataset.s||'').includes(q);x.hidden=!m;if(m)n++});const nn=$q('#pk-none');if(nn)nn.hidden=n>0;return}
  if(i0&&i0.id==='ev-tok'&&st.ev){st.ev.tokIn=i0.value;clearTimeout(evTokT);evTokT=setTimeout(evLookup,350);return}
  if(i0&&i0.id==='ev-amt'&&st.ev){let v=i0.value.replace(/,/g,'.').replace(/[^0-9.]/g,'');const k=v.indexOf('.'),dec=st.ev.side==='buy'?18:(st.ev.tok?st.ev.tok.dec:18);if(k>=0)v=v.slice(0,k+1)+v.slice(k+1).replace(/\./g,'').slice(0,dec);if(v!==i0.value)i0.value=v;st.ev.amt=v;evSchedule();return}
+ if(i0&&i0.id==='ph-amt'&&st.ph){let v=i0.value.replace(/,/g,'.').replace(/[^0-9.]/g,'');const k=v.indexOf('.');if(k>=0)v=v.slice(0,k+1)+v.slice(k+1).replace(/\./g,'').slice(0,9);if(v!==i0.value)i0.value=v;st.ph.amt=v;st.ph.err='';phPaint();return}
  const i=e.target;if(!i||i.id!=='amt')return;
  let v=i.value.replace(/,/g,'.').replace(/[^0-9.]/g,'');const k=v.indexOf('.');
  if(k>=0)v=v.slice(0,k+1)+v.slice(k+1).replace(/\./g,'').slice(0,decFor());
@@ -13173,9 +13216,13 @@ async function onClick(e){
   case 'retry':open(st.token,st.side,{amount:st.amount});return;
   case 'net':if(st.view!=='deposit')return;st.net=v;render();if(v==='sol')startPoll();else stopPoll();return;
   case 'dnet':{if(st.view!=='deposit'||(v!=='sol'&&!SaturnEVM.BY[v]))return;st.net=v;st.dstep='address';st.dv=newDv();render();if(v==='sol')startPoll();else{stopPoll();evmEnter(v)}return}
-  case 'hubgo':{if(st.view!=='deposit')return;if(v==='phantom'){st.net='sol';st.dstep='address';st.dv=newDv();render();startPoll();return}st.dstep='networks';stopPoll();st.dv=newDv();render();SaturnEVM.Cfg.load().then(()=>{if(root&&st.view==='deposit'&&st.dstep==='networks')render()});return}
+  case 'phconn':phConnect();return;
+  case 'phpct':phPct(Number(v));return;
+  case 'phsend':phSend();return;
+  case 'exk':if(st.dstep!=='exch')return;st.exk=v;render();return;
+  case 'hubgo':{if(st.view!=='deposit')return;if(v==='phantom'){st.net='sol';st.dstep='phantom';phReset();stopPoll();render();return}if(v==='exch'){st.net='sol';st.dstep='exch';st.exk='binance';stopPoll();render();return}st.dstep='networks';stopPoll();st.dv=newDv();render();SaturnEVM.Cfg.load().then(()=>{if(root&&st.view==='deposit'&&st.dstep==='networks')render()});return}
   case 'dnets':{if(st.view!=='deposit')return;st.rcv=false;st.dstep='networks';stopPoll();st.dv=newDv();render();SaturnEVM.Cfg.load().then(()=>{if(root&&st.view==='deposit'&&st.dstep==='networks')render()});return}
-  case 'dback':{if(st.view!=='deposit')return;if(st.dstep==='hub'||st.rcv||(st.dstep==='networks'&&!st.hub)){close();return}if(st.dstep==='networks'){st.dstep='hub';stopPoll();st.dv=newDv();render();return}st.dstep='networks';stopPoll();st.dv=newDv();render();SaturnEVM.Cfg.load().then(()=>{if(root&&st.view==='deposit'&&st.dstep==='networks')render()});return}
+  case 'dback':{if(st.view!=='deposit')return;if(st.dstep==='phantom'||st.dstep==='exch'){st.dstep='hub';render();return}if(st.dstep==='hub'||st.rcv||(st.dstep==='networks'&&!st.hub)){close();return}if(st.dstep==='networks'){st.dstep='hub';stopPoll();st.dv=newDv();render();return}st.dstep='networks';stopPoll();st.dv=newDv();render();SaturnEVM.Cfg.load().then(()=>{if(root&&st.view==='deposit'&&st.dstep==='networks')render()});return}
   case 'evmcreate':{const dv=st.dv;if(st.view!=='deposit'||!dv||dv.busy)return;const key=st.net;dv.busy=true;dv.err='';render();
    try{dv.addr=await SaturnEVM.Wallet.create()}catch(e){dv.err=e&&e.message?String(e.message).slice(0,180):'Could not create your EVM address.'}
    dv.busy=false;if(!root||st.view!=='deposit'||st.net!==key)return;render();if(dv.addr&&st.evIntent&&st.evIntent.key===key&&SaturnEVM.status(key).swap){evOpen();return}if(dv.addr)startPoll();return}
@@ -25672,5 +25719,38 @@ html body #ts-root .rc .rc-card .fd-qs{background:none;box-shadow:none;width:100
 html body #ts-root .rc .rc-card .fd-ad{display:block;background:none;border-radius:0;padding:0;margin:26px 0 0;text-align:center;font:500 17px/1.55 ui-monospace,Menlo,monospace;color:#9a96a0}
 html body #ts-root .rc .fd-act{background:none;padding:0;margin-top:20px}
 html body #ts-root .rc .fd-act .ts-cta{width:100%;min-height:68px;height:68px;border-radius:22px;background:#14141c!important;color:#fff!important;font-size:20px;font-weight:600;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:10px}
+html body #ts-root .phx .ph-h{font:700 19px/1.2 -apple-system,Inter,system-ui,sans-serif;margin:8px 0 0}
+html body #ts-root .ph-card{background:#14141c;border-radius:26px;padding:20px;margin:0 0 12px;box-sizing:border-box}
+html body #ts-root .ph-l{margin:0 0 10px;font-size:12.5px;letter-spacing:.14em;font-weight:700;color:#7d7a72}
+html body #ts-root .ph-r{display:flex;align-items:center;gap:14px}
+html body #ts-root .ph-r b{display:block;font-size:19px;font-weight:700;color:#fff}
+html body #ts-root .ph-r i{display:block;font-style:normal;font-size:14.5px;color:#8a8a94;margin-top:3px}
+html body #ts-root .ph-av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;overflow:hidden}
+html body #ts-root .ph-av.ph{background:#6b4fe0}html body #ts-root .ph-av.ph svg{stroke:#fff}html body #ts-root .ph-av.ph svg circle{fill:#fff}
+html body #ts-root .ph-av.sol{width:44px;height:44px;background:none}
+html body #ts-root .ph-r em.hb-tag{font-style:normal;margin-left:10px;font-size:12px;font-weight:700;color:#3ddc84;background:#0e2a1a;border-radius:7px;padding:3px 8px;vertical-align:3px}
+html body #ts-root .ph-amt{padding:26px 20px;text-align:center}
+html body #ts-root .ph-m{margin:0;color:#8a8a94;font-size:14.5px}
+html body #ts-root .ph-in{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:10px 0 6px}
+html body #ts-root .ph-in input{background:none;border:0;outline:0;color:#fff;font:700 52px/1.1 -apple-system,Inter,system-ui,sans-serif;width:6.5ch;text-align:right;padding:0;min-width:0}
+html body #ts-root .ph-in span{font-size:26px;font-weight:700;color:#8a8a94}
+html body #ts-root .ph-ch{display:flex;gap:8px;justify-content:center;margin-top:16px}
+html body #ts-root .ph-ch button{background:#0b0a09;border:0;border-radius:14px;padding:9px 16px;font-weight:700;font-size:15px;color:#cfcfd6;cursor:pointer}
+html body #ts-root .ph-kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;color:#8a8a94;font-size:15px}
+html body #ts-root .ph-kv b{color:#fff;font-weight:700}
+html body #ts-root .ph-e{margin:0 4px 12px;color:#ff7a7a;font-size:14.5px;line-height:1.4}
+html body #ts-root .ph-ok{margin:0 0 12px;color:#e8e6e0;font-size:16px;line-height:1.45}
+html body #ts-root .ph-a{color:#efc772;font-weight:600;text-decoration:none}
+html body #ts-root .ph-bar{margin-top:20px}
+html body #ts-root .ph-bar .ts-cta{width:100%;min-height:64px;border-radius:22px;font-size:19px;font-weight:700;background:linear-gradient(#efc772,#e6b552)!important;color:#1a1306!important;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:10px}
+html body #ts-root .ph-bar .ts-cta:disabled{opacity:.45}
+html body #ts-root .ex .ph-bar .ts-cta{background:#14141c!important;color:#fff!important;min-height:68px;height:68px;font-size:20px;font-weight:600}
+html body #ts-root .ex-t{display:flex;gap:10px;margin:0 0 12px}
+html body #ts-root .ex-t button{flex:1;height:56px;border:0;border-radius:20px;background:#14141c;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+html body #ts-root .ex-t button.on{background:#22222c;box-shadow:inset 0 0 0 1.5px #efc772}
+html body #ts-root .ex-s{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px;color:#e8e6e0;font-size:16.5px;line-height:1.4}
+html body #ts-root .ex-s i{width:30px;height:30px;border-radius:50%;background:#0b0a09;display:grid;place-items:center;font:800 14px/1 -apple-system,Inter,system-ui,sans-serif;font-style:normal;color:#efc772;flex:0 0 auto}
+html body #ts-root .ex-s b{color:#fff}
+html body #ts-root .ex-a{font:500 15px/1.5 ui-monospace,Menlo,monospace;color:#9a96a0;word-break:break-all}
 </style>
 </body></html>
