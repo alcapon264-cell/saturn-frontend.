@@ -22331,7 +22331,7 @@ function page(){const m=market();
  <div class="stk-ch" role="tablist" aria-label="Filter stocks">${[['all','All'],['equity','Equities'],['etf','ETFs'],['watch','★ Watchlist']].map(([k,l])=>`<button type="button" role="tab" data-stk-f="${k}" aria-selected="${ST.filt===k}" class="${ST.filt===k?'on':''}">${l}</button>`).join('')}</div>
  <div class="stk-st" id="stk-st">${m.open?'<b class="o">US market open</b>':'<b class="c">US market closed</b>'}<span>${e(m.txt)}</span></div>
  <div class="stk-ls" id="stk-ls">${body()}</div>
- <p class="stk-ft">Tokenized stocks (xStocks) on Solana, each backed 1:1 by the real share. They trade 24/7 here; prices outside US market hours can differ from the exchange.</p></div>`}
+</div>`}
 function paint(){const a=document.getElementById('app');if(!a||!isStocks())return;
  const ls=document.getElementById('stk-ls');if(!ls){a.innerHTML=page();return}
  /* update in place when the same stocks are on screen (no flashing pictures) */
