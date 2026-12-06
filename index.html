@@ -8303,15 +8303,21 @@ const SChart={
 /* r80: fullscreen for the EXISTING chart. #sc (same canvas, data, timeframe, chart type and settings) is expanded with CSS; nothing is remounted, copied or replaced by an image. */
 SChart.full=false;
 SChart.applyFull=function(){const sc=$('#sc');if(!sc)return;if(this._fsY==null)this._fsY=window.pageYOffset||0;sc.classList.add('sc-full');document.documentElement.classList.add('sc-fs-lock');
- if(!sc.querySelector(':scope>.sc-fx')){const b=document.createElement('button');b.type='button';b.className='sc-fx';b.dataset.sc='fullx';b.setAttribute('aria-label','Close fullscreen chart');
-  const t=this.cur();b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>'+esc(t&&t.tick?t.tick:'Chart')+'</span>';sc.insertBefore(b,sc.firstChild)}
+ if(!sc.querySelector(':scope>.sc-fx')){const t0=this.cur(),id=esc(t0&&t0.id||''),h=document.createElement('div');h.className='sc-fx sc-fh';
+  h.innerHTML='<button type="button" class="sc-fb" data-sc="fullx" aria-label="Exit full screen chart"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v4a1 1 0 0 1-1 1H4M15 4v4a1 1 0 0 0 1 1h4M9 20v-4a1 1 0 0 0-1-1H4M15 20v-4a1 1 0 0 1 1-1h4"/></svg></button><div class="sc-ft"><b></b><span></span></div><button type="button" class="sc-fb sc-fst" data-act="follow" data-id="'+id+'" aria-label="Watch">\u2606</button><button type="button" class="sc-fb" data-act="share" data-id="'+id+'" aria-label="Share"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg></button>';
+  sc.insertBefore(h,sc.firstChild);this.fhPaint();clearInterval(this._fhT);this._fhT=setInterval(()=>this.fhPaint(),1000)}
  const f=sc.querySelector('.sc-fs');if(f){f.setAttribute('aria-pressed','true');f.setAttribute('aria-label','Exit fullscreen');f.title='Exit fullscreen'}
  if(!this._fsKey){this._fsKey=e=>{if(e.key==='Escape'&&!this._sheet)this.setFull(false)};document.addEventListener('keydown',this._fsKey)}
  this.hover=null;this.renderTradePop(null);requestAnimationFrame(()=>{this.resize();this.sched()})};
+SChart.fhPaint=function(){try{const h=document.querySelector('#sc .sc-fh'),t=this.cur();if(!h||!t)return;const b=h.querySelector('.sc-ft b'),sp=h.querySelector('.sc-ft span'),st=h.querySelector('.sc-fst');
+ const nm=t.tick||t.name||'Chart',c=t.chg,has=c!=null&&isFinite(c),mc=t.mc!=null?this.fmtX(t.mc,'mcap'):'\u2014';
+ if(b&&b.textContent!==nm)b.textContent=nm;
+ const html='MC '+esc(mc)+(has?' \u00b7 <em class="'+(c<0?'dn':'')+'">'+(c<0?'\u25bc ':'\u25b2 ')+Math.abs(c).toFixed(1)+'%</em>':'');if(sp&&sp.__h!==html){sp.innerHTML=html;sp.__h=html}
+ if(st){const on=typeof follows!=='undefined'&&follows.includes(t.id);const g=on?'\u2605':'\u2606';if(st.textContent!==g)st.textContent=g;st.classList.toggle('on',on)}}catch(e){}};
 SChart.setFull=function(on){on=!!on;if(on===this.full&&(!on||$('#sc.sc-full')))return;if(on&&!this.cur())return;this.full=on;
  if(on)this.applyFull();
  else{const sc=$('#sc');if(sc){sc.classList.remove('sc-full');const x=sc.querySelector(':scope>.sc-fx');if(x)x.remove();const f=sc.querySelector('.sc-fs');if(f){f.setAttribute('aria-pressed','false');f.setAttribute('aria-label','Fullscreen chart');f.title='Fullscreen'}}
-  document.documentElement.classList.remove('sc-fs-lock');if(this._fsKey){document.removeEventListener('keydown',this._fsKey);this._fsKey=null}
+  document.documentElement.classList.remove('sc-fs-lock');clearInterval(this._fhT);if(this._fsKey){document.removeEventListener('keydown',this._fsKey);this._fsKey=null}
   if(this._fsY!=null){const y=this._fsY;this._fsY=null;window.scrollTo(0,y)} // the page shrinks while the chart is fixed; put the reader back where they were
   this.hover=null;requestAnimationFrame(()=>{this.resize();this.fit();this.sched()})}};
 addEventListener('hashchange',()=>{if(SChart.full&&!/^#\/token\//.test(location.hash))SChart.setFull(false)});
@@ -13707,6 +13713,17 @@ html body .tp #chart #sc.sc-full .scw{order:1!important;flex:1 1 auto!important;
 html body .tp #chart #sc.sc-full .sc-cv{position:absolute!important;inset:0!important;height:auto!important;min-height:0!important;max-height:none!important}
 html body .tp #chart #sc.sc-full .sc-bar{order:2!important;flex:none}
 html body .tp #chart #sc.sc-full .sc-ohlc{order:3!important}
+html body .tp #chart #sc.sc-full .sc-fx.sc-fh{display:flex!important;align-items:center;gap:10px;height:auto;margin:8px 14px 6px;padding:0;align-self:stretch}
+html body .tp #chart #sc.sc-full .sc-fh .sc-fb{flex:none;width:38px;height:38px;min-width:0;border-radius:50%;background:#141210;border:1px solid #26221c;color:#ece6da;display:grid;place-items:center;padding:0;font-size:19px;line-height:1;cursor:pointer}
+html body .tp #chart #sc.sc-full .sc-fh .sc-fb.on{color:#e6b45a}
+html body .tp #chart #sc.sc-full .sc-ft{flex:1;min-width:0;line-height:1.2}
+html body .tp #chart #sc.sc-full .sc-ft b{display:block;font-size:17px;font-weight:700;color:#f3ede2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .tp #chart #sc.sc-full .sc-ft span{font-size:12.5px;color:#8f877a}
+html body .tp #chart #sc.sc-full .sc-ft em{font-style:normal;color:#9be28b;font-weight:600}
+html body .tp #chart #sc.sc-full .sc-ft em.dn{color:#f07a6c}
+html body .tp #chart #sc.sc-full #r83-tb{order:2!important;margin:0 8px 6px!important}
+html body .tp #chart #sc.sc-full #r83-full{display:none!important}
+html.sc-fs-lock #tk3bar,html.sc-fs-lock .tk3-bar,html.sc-fs-lock .mbar{display:none!important}
 html body .tp #chart #sc.sc-full .sc-credit{order:4!important}
 html body .tp #chart #sc.sc-full .sc-alert{order:5!important}
 
