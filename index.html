@@ -25616,4 +25616,5 @@ const y=()=>{try{return window.scrollY||window.pageYOffset||0}catch(e){return 0}
 const upd=()=>{let on=false;try{on=!!document.getElementById('grid')&&!document.getElementById('hb-root')&&y()>260}catch(e){}b.classList.toggle('on',on)};
 addEventListener('scroll',upd,{passive:true});document.addEventListener('scroll',upd,{passive:true,capture:true});addEventListener('hashchange',()=>setTimeout(upd,50));setInterval(upd,600);
 b.addEventListener('click',()=>{try{window.__satScrollTop?window.__satScrollTop(true):window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}})})();</script>
+<style id="fs-fix">html body .tp.tp3 #chart #sc.sc-full{background:#0a0908!important;z-index:2147483000!important;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important}</style>
 </body></html>
