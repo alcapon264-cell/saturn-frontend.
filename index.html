@@ -20499,10 +20499,20 @@ function fix(t){if(!t)return;const cur=t.img;
    first on Saturn's server (Pump.fun metadata from the live stream / Pump.fun), then on GeckoTerminal (its token picture).
    Each token is asked at most a few times; a real picture found is loaded with the same fallbacks as above. */
 const B58=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/,PIC=new Map(),ASK=new Map(),SQ=new Set(),GQ=new Set();let sBusy=false,gBusy=false,gWait=0;
+/* r400 DexScreener first: the token page gets its picture from DexScreener (info.imageUrl), so list tokens without one ask the same source, 30 at a time, right away */
+const DQ=new Set(),DA=new Map();let dBusy=false,dWait=0;
+async function dRun(){if(dBusy||!DQ.size||Date.now()<dWait)return;dBusy=true;const c=[...DQ].slice(0,30);c.forEach(m=>DQ.delete(m));
+ try{const r=await fetch('https://api.dexscreener.com/tokens/v1/solana/'+c.join(','),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'});
+  if(r.status===429){dWait=Date.now()+8000;c.forEach(m=>{DA.delete(m);DQ.add(m)});return}
+  const j=r.ok?await r.json():null,seen=new Set();(Array.isArray(j)?j:[]).forEach(p=>{const b=p&&p.baseToken,u=p&&p.info&&p.info.imageUrl;if(b&&b.address&&u&&!seen.has(b.address)&&gotPic(b.address,u))seen.add(b.address)});
+  c.forEach(m=>{if(!seen.has(m)){const n=(DA.get(m)||0)+1;DA.set(m,n);if(n<2)setTimeout(()=>DQ.add(m),4000)}})}
+ catch(x){c.forEach(m=>{const n=(DA.get(m)||0)+1;DA.set(m,n);if(n<2)setTimeout(()=>DQ.add(m),3000)})}finally{dBusy=false}}
+
 const isSol=t=>!t.chain||t.chain==='sol'||t.chain==='solana';
 function noteMissing(t){if(!t||typeof t.id!=='string'||!B58.test(t.id)||!isSol(t))return;const id=t.id;
  if(PIC.has(id)){const u=PIC.get(id);if(u&&!t.img&&!t.__src201)t.img=u;return}
  const e=t.__src201&&IMG.get(t.__src201);if(t.img||(t.__src201&&(!e||e.st!=='bad')))return;
+ if(!DA.has(id)){DA.set(id,0);DQ.add(id);if(DA.size>6000)DA.delete(DA.keys().next().value)}
  const a=ASK.get(id)||{s:0,g:0,at:0};ASK.set(id,a);if(Date.now()<a.at)return;
  if(a.s<4&&!(e&&e.st==='bad'))SQ.add(id);else if(a.g<2)GQ.add(id)}
 function gotPic(id,u){if(typeof u!=='string'||!/^https:\/\//.test(u)||/missing/.test(u))return false;PIC.set(id,u);if(PIC.size>6000)PIC.delete(PIC.keys().next().value);return true}
@@ -20518,7 +20528,7 @@ async function gRun(){if(gBusy||!GQ.size||Date.now()<gWait)return;gBusy=true;con
   const j=r.ok?await r.json():null;const seen=new Set();((j&&j.data)||[]).forEach(d=>{const a=d&&d.attributes||{};if(a.address&&gotPic(a.address,a.image_url))seen.add(a.address)});
   c.forEach(m=>{if(seen.has(m))return;const a=ASK.get(m);a.g++;a.at=Date.now()+(a.g<2?60000:0);if(a.g>=2)PIC.set(m,null)})}
  catch(x){c.forEach(m=>{const a=ASK.get(m);a.g++;a.at=Date.now()+30000})}finally{gBusy=false;gWait=Math.max(gWait,Date.now()+2500)}}
-setInterval(()=>{sRun();gRun()},1200);
+setInterval(()=>{dRun();sRun();gRun()},500);
 function pass(){const seen=[];try{(S.items||[]).forEach(t=>seen.push(t))}catch(e){}for(const k of ['new','hot'])(F[k].list||[]).forEach(t=>seen.push(t));
  try{if(typeof CACHE!=='undefined')CACHE.forEach(x=>{if(x&&x.t)seen.push(x.t)})}catch(e){}
  for(const t of seen){try{noteMissing(t);fix(t)}catch(e){}}
