@@ -25444,6 +25444,12 @@ const okEv=e=>e&&typeof e.slug==='string'&&/^[a-z0-9-]+$/i.test(e.slug)&&typeof 
 function loadPMF(){if(PMF&&Date.now()-PMF.at<60000)return Promise.resolve(PMF);if(PMFP)return PMFP;PMFP=fetch(PAPI+'/v1/pm/feed?cat=trending&limit=6',{credentials:'omit'}).then(r=>r.json()).then(j=>{if(!j||j.ok!==true||!Array.isArray(j.markets))throw 0;PMF={at:Date.now(),ok:true,items:j.markets.filter(okEv)}}).catch(()=>{PMF={at:Date.now(),ok:false,items:[]}}).finally(()=>{PMFP=null});return PMFP}
 function loadPMS(q){if(PMS[q])return;PMS[q]={st:'loading',items:[]};fetch(PAPI+'/v1/pm/search?q='+encodeURIComponent(q),{credentials:'omit'}).then(r=>r.json()).then(j=>{if(!j||j.ok!==true||!Array.isArray(j.markets))throw 0;PMS[q]={st:'ok',items:j.markets.filter(okEv).slice(0,8)}}).catch(()=>{PMS[q]={st:'err',items:[]}}).then(()=>{const i=document.getElementById('sq');if(i&&i.value.trim().toLowerCase()===q)paint()})}
 const isStock=m=>m.venue==='hyperliquid:xyz';
+let XS=null,XSP=null;
+function loadXS(){if(XS&&Date.now()-XS.at<60000)return Promise.resolve(XS);if(XSP)return XSP;
+ XSP=fetch(PAPI+'/v1/stocks',{credentials:'omit',headers:{accept:'application/json'}}).then(r=>r.json()).then(j=>{if(!j||!Array.isArray(j.stocks))throw 0;XS={at:Date.now(),ok:true,rows:j.stocks.filter(x=>x&&typeof x.ticker==='string'&&/^Xs[1-9A-HJ-NP-Za-km-z]{30,42}$/.test(x.mint))}}).catch(()=>{XS={at:Date.now(),ok:false,rows:[]}}).finally(()=>{XSP=null});return XSP}
+const xsRows=()=>XS&&XS.ok?XS.rows.slice().sort((a,b)=>(num(b.price)&&b.price>0)-(num(a.price)&&a.price>0)):[];
+const xsAv=x=>{const t=esc(String(x.ticker).slice(0,2));return `<span class="srx-av">${x.icon&&/^https:\/\//.test(x.icon)?`<img src="${esc(x.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${t}'))">`:t}</span>`};
+const xsRow=x=>`<a class="sr-r" data-sq="1" href="#/token/${esc(x.mint)}">${xsAv(x)}<div class="sr-n"><b>${esc(x.ticker)}</b><span class="mu">Stock${x.name?' · '+esc(x.name):''}</span></div><div class="sr-p"><span class="tnum">${num(x.price)&&x.price>0?'$'+(x.price>=1000?x.price.toLocaleString('en-US',{maximumFractionDigits:0}):x.price.toFixed(2)):'—'}</span>${chHtml(num(x.chg24)?x.chg24:null)}</div></a>`;
 const pn=v=>{const p=typeof v==='string'&&/^\d{1,15}(\.\d{1,18})?$/.test(v)?Number(v):v;return num(p)&&p>0?p:null};
 const price=p=>pn(p)==null?'—':(p=pn(p),'$'+(p>=1000?p.toLocaleString('en-US',{maximumFractionDigits:0}):p>=1?p.toFixed(2):p.toPrecision(3)));
 const nn=v=>{const x=typeof v==='string'&&v.trim()!==''?Number(v):v;return num(x)?x:null};
@@ -25454,16 +25460,16 @@ function row(m){return `<a class="sr-r" data-sq="1" href="#/perps/trade/${esc(m.
 function tokRow(t){return `<a class="sr-r" data-sq="1" href="#/token/${esc(t.id)}"><span class="srx-tk">${Avatar(t,42)}</span><div class="sr-n"><b>${esc(t.name)}</b><span class="mu">Token · $${esc(String(t.tick||'').length>12?String(t.tick).slice(0,12)+'…':t.tick)}${t.mc!=null?' · '+usd(t.mc)+' MC':''}</span></div><div class="sr-p"><span class="tnum">${t.price!=null?'$'+fp(t.price):'—'}</span>${chHtml(t.chg)}</div></a>`}
 const tokens=()=>{try{return pool().slice(0,8)}catch(e){return[]}};
 function card(kind,href,icon,name,sub,pr,chv){return `<a class="srx-c" data-sq="1" href="${esc(href)}"><div class="srx-ct">${icon}<span class="srx-k">${kind}</span></div><b>${esc(name)}</b><span class="mu">${sub}</span><div class="srx-cv"><span>${pr}</span>${chHtml(chv)}</div></a>`}
-function idle(){const rows=C&&C.ok?C.rows.slice().sort((a,b)=>(pn(b.price)!=null)-(pn(a.price)!=null)):[],pf=rows.filter(m=>!isStock(m)),sf=rows.filter(m=>isStock(m)),tk=tokens(),cards=[];
+function idle(){const rows=C&&C.ok?C.rows.slice().sort((a,b)=>(pn(b.price)!=null)-(pn(a.price)!=null)):[],pf=rows.filter(m=>!isStock(m)),sf=xsRows(),tk=tokens(),cards=[];
  if(tk[0]){const t=tk[0];cards.push(card('TOKEN','#/token/'+t.id,Avatar(t,34),t.name,'$'+esc(t.tick)+(t.mc!=null?' · '+usd(t.mc)+' MC':''),t.price!=null?'$'+fp(t.price):'—',t.chg))}
  if(pf[0]){const m=pf[0];cards.push(card('PERP','#/perps/trade/'+m.market,av(m),m.market+'-PERP','Perp',price(m.price),chOf(m)))}
- if(sf[0]){const m=sf[0];cards.push(card('STOCK','#/perps/trade/'+m.market,av(m),m.market,'Stock',price(m.price),chOf(m)))}
+ if(sf[0]){const x=sf[0];cards.push(card('STOCK','#/token/'+x.mint,xsAv(x),x.ticker,'Stock',num(x.price)&&x.price>0?'$'+x.price.toFixed(2):'—',num(x.chg24)?x.chg24:null))}
  const pmi=PMF&&PMF.ok?PMF.items:[];
  if(pmi[0]){const e=pmi[0],img=pmImg(e);cards.push(card('PREDICT','#/predict/e/'+e.slug,`<span class="srx-av">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:'%'}</span>`,e.title,'Prediction'+(e.count>1?' · '+e.count+' markets':''),pmP(e)||(volTxt(e.volume)?volTxt(e.volume)+' vol':'—'),null))}
  let rc=[];try{rc=(SOC.rs||[]).slice(0,6)}catch(e){}
  const lab=q=>{try{return window.socRecentLabel?socRecentLabel(q):(q.length>20?q.slice(0,18)+'…':q)}catch(e){return q}};
  const mix=[],n=Math.max(tk.length,pf.length,sf.length);
- for(let i=0;i<n&&mix.length<12;i++){if(sf[i])mix.push(['stocks',row(sf[i])]);if(pf[i])mix.push(['perps',row(pf[i])]);if(tk[i])mix.push(['tokens',tokRow(tk[i])]);if(i<3&&pmi[i])mix.push(['prediction',pmRow(pmi[i])])}
+ for(let i=0;i<n&&mix.length<12;i++){if(sf[i])mix.push(['stocks',xsRow(sf[i])]);if(pf[i])mix.push(['perps',row(pf[i])]);if(tk[i])mix.push(['tokens',tokRow(tk[i])]);if(i<3&&pmi[i])mix.push(['prediction',pmRow(pmi[i])])}
  const bad=C&&!C.ok,wait=!C;
  return (cards.length?`<div class="srx-cards idle-all">${cards.join('')}</div>`:'')
  +(rc.length?`<div class="srx-lab idle-all"><span>RECENT</span><button type="button" data-srch="clr">Clear</button></div><div class="srx-rc idle-all">${rc.map(q=>`<button type="button" data-soc="sq" data-q="${esc(q)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(lab(q))}</button>`).join('')}</div>`:'')
@@ -25474,16 +25480,16 @@ function idle(){const rows=C&&C.ok?C.rows.slice().sort((a,b)=>(pn(b.price)!=null
  +`<div class="idle-row" data-k="traders"><div class="sr-note">Search traders by username, display name or wallet address.</div></div>`}
 function pmBody(q){const note=h=>`<div class="sr-note">${h}</div>`;if(q.length<2)return note('Type at least 2 characters to search predictions.');loadPMS(q);const r=PMS[q];if(!r||r.st==='loading')return note('Searching predictions…');if(r.st==='err')return note('<b>Prediction search unavailable</b> — markets couldn’t be reached. Try again in a moment.');return r.items.length?r.items.map(pmRow).join(''):note('<b>No predictions found</b>')}
 function typed(q){const note=h=>`<div class="sr-note">${h}</div>`,rows=C&&C.ok?C.rows:[],match=m=>m.market.toLowerCase().includes(q)||String(m.symbol||'').toLowerCase().includes(q);
- const pf=rows.filter(m=>!isStock(m)&&match(m)).slice(0,8),sf=rows.filter(m=>isStock(m)&&match(m)).slice(0,8),bad=C&&!C.ok,wait=!C;
+ const pf=rows.filter(m=>!isStock(m)&&match(m)).slice(0,8),sf=xsRows().filter(x=>x.ticker.toLowerCase().includes(q)||String(x.name||'').toLowerCase().includes(q)).slice(0,8),bad=C&&!C.ok,wait=!C,xw=!XS,xb=XS&&!XS.ok;
  const body=(a,none)=>a.length?a.map(row).join(''):wait?note('Loading…'):bad?note('<b>Unavailable right now</b> — markets couldn’t be reached.'):note(none);
- return [['perps','Perps',body(pf,'<b>No perps found</b>')],['stocks','Stocks',body(sf,'<b>No stocks found</b>')],['prediction','Prediction',pmBody(q)]].map(([k,h,b])=>`<div data-xs="${k}"><div class="sr-h">${h}</div>${b}</div>`).join('')}
+ return [['perps','Perps',body(pf,'<b>No perps found</b>')],['stocks','Stocks',sf.length?sf.map(xsRow).join(''):xw?note('Loading…'):xb?note('<b>Unavailable right now</b> — stocks couldn’t be reached.'):note('<b>No stocks found</b>')],['prediction','Prediction',pmBody(q)]].map(([k,h,b])=>`<div data-xs="${k}"><div class="sr-h">${h}</div>${b}</div>`).join('')}
 let mo=null,busy=false;
 function paint(){const r=document.getElementById('srch-res');if(!r||busy)return;busy=true;if(mo)mo.disconnect();
  try{const q=((document.getElementById('sq')||{}).value||'').trim().toLowerCase(),sr=r.closest('.srch');if(sr)sr.dataset.q=q?'typed':'empty';
   r.querySelectorAll('[data-xs]').forEach(e=>e.remove());
   r.insertAdjacentHTML(q?'beforeend':'afterbegin',q?typed(q):`<div data-xs="idle">${idle()}</div>`)}finally{busy=false;watch()}}
 function watch(){const r=document.getElementById('srch-res');if(!r)return;if(!mo)mo=new MutationObserver(()=>{if(!busy&&!r.querySelector('[data-xs]'))paint()});mo.observe(r,{childList:true})}
-function boot(){const r=document.getElementById('srch-res');if(!r||r.dataset.xb)return;r.dataset.xb='1';mo=null;paint();watch();load().then(paint);loadPMF().then(paint);
+function boot(){const r=document.getElementById('srch-res');if(!r||r.dataset.xb)return;r.dataset.xb='1';mo=null;paint();watch();load().then(paint);loadXS().then(paint);loadPMF().then(paint);
  const i=document.getElementById('sq');if(i)i.addEventListener('input',()=>{const sr=r.closest('.srch');if(sr)sr.dataset.q=i.value.trim()?'typed':'empty';setTimeout(paint,320)})}
 new MutationObserver(()=>{const r=document.getElementById('srch-res');if(r&&!r.dataset.xb)boot()}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-srch]');if(!t)return;e.preventDefault();e.stopPropagation();
