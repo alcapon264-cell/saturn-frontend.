@@ -15769,7 +15769,7 @@ html body .tp.tp3 #chart #sc #sc-cv,html body .tp.tp3 #chart #sc .sc-cv{height:1
 #r83-tb button{appearance:none;-webkit-appearance:none;border:0!important;background:none!important;box-shadow:none!important;color:var(--mu);font-size:15px;font-weight:600;line-height:1;font-family:inherit;height:44px;min-width:44px;padding:0 11px;border-radius:12px;cursor:pointer;display:inline-grid;place-items:center;-webkit-tap-highlight-color:transparent}
 #r83-tb .r83tf button{min-width:0;padding:0 9px}
 #r83-tb .r83tf button.on{color:var(--ac,#f0b94a)}
-#r83-tb .r83ic button{color:var(--tx);padding:0;width:44px}
+#r83-tb .r83ic button{color:#ece6da;padding:0;width:40px;background:none!important;border:0!important}
 #r83-tb .r83ic button svg{width:24px;height:24px}
 #r83-tb button:active{opacity:.7}
 /* stats */
@@ -15802,12 +15802,13 @@ html body .tp.tp3 #act:has(.token-tabs .tab.on[data-v=act]){margin-bottom:0!impo
 (function(){'use strict';
 if(window.__r83tok||typeof SChart==='undefined')return;window.__r83tok=1;
 const TF=[['Live','1s'],['1H','1m'],['4H','5m'],['1D','1h'],['ALL','1D']];
-const IC_CANDLE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v3M7 18v3M17 6v2M17 16v4"/><rect x="4.5" y="6" width="5" height="12" rx="1.2"/><rect x="14.5" y="8" width="5" height="8" rx="1.2"/></svg>';
+const IC_CANDLE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="7" width="5" height="9" rx="1.4"/><rect x="14" y="5" width="5" height="11" rx="1.4"/><rect x="6.9" y="3" width="1.3" height="17" rx=".65"/><rect x="15.9" y="2" width="1.3" height="19" rx=".65"/></svg>';
 const IC_LINE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 3 8-9"/><path d="M15 5h5v5"/></svg>';
-const IC_SET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>';
+const IC_SET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.6" fill="currentColor" stroke="none"/><circle cx="9" cy="16" r="2.6" fill="currentColor" stroke="none"/></svg>';
+const IC_FULL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2.6"/></svg>';
 const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const cp=v=>{if(v==null||!isFinite(v))return'—';const a=Math.abs(v);if(a>=1e9)return'$'+(v/1e9).toFixed(1).replace(/\.0$/,'')+'B';if(a>=1e6)return'$'+(v/1e6).toFixed(1).replace(/\.0$/,'')+'M';if(a>=1e3)return'$'+Math.round(v/1e3)+'K';return'$'+Math.round(v)};
-function tbHtml(){return '<div class="r83tf" role="group" aria-label="Chart range">'+TF.map(([l,v])=>'<button type="button" data-sc="tf" data-v="'+v+'" aria-pressed="false">'+l+'</button>').join('')+'</div><div class="r83ic"><button type="button" id="r83-type" data-sc="type" data-v="candle" aria-label="Switch to candlesticks" title="Switch chart type">'+IC_CANDLE+'</button><button type="button" id="r83-set" data-sc="settings" aria-label="Chart settings" title="Chart settings" aria-expanded="false">'+IC_SET+'</button></div>'}
+function tbHtml(){return '<div class="r83tf" role="group" aria-label="Chart range">'+TF.map(([l,v])=>'<button type="button" data-sc="tf" data-v="'+v+'" aria-pressed="false">'+l+'</button>').join('')+'</div><div class="r83ic"><button type="button" id="r83-type" data-sc="type" data-v="candle" aria-label="Switch to candlesticks" title="Switch chart type">'+IC_CANDLE+'</button><button type="button" id="r83-set" data-sc="settings" aria-label="Chart settings" title="Chart settings" aria-expanded="false">'+IC_SET+'</button><button type="button" id="r83-full" data-sc="full" aria-label="View full chart" title="View full chart">'+IC_FULL+'</button></div>'}
 function sync(){const tb=document.getElementById('r83-tb');if(!tb)return;
  tb.querySelectorAll('.r83tf button').forEach(b=>{const on=b.dataset.v===SChart.tf;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
  const t=document.getElementById('r83-type');if(t){const isC=SChart.type==='candle',tg=isC?'line':'candle';if(t.dataset.v!==tg){t.dataset.v=tg;t.innerHTML=isC?IC_LINE:IC_CANDLE;t.setAttribute('aria-label',isC?'Switch to line chart':'Switch to candlesticks')}}
