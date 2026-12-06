@@ -13228,8 +13228,8 @@ async function onClick(e){
   case 'phpct':phPct(Number(v));return;
   case 'phsend':phSend();return;
   case 'exk':{if(st.dstep!=='exch')return;const ad=CHAINS.sol.address()||'';if(ad)copyText(ad,b);
-   const L={bybit:['bybit://','https://www.bybit.com/'],coinbase:['coinbase://','https://www.coinbase.com/'],binance:['bnc://app.binance.com/','https://www.binance.com/']}[v];if(!L)return;
-   setTimeout(()=>{try{location.href=L[0]}catch(e){}},350);setTimeout(()=>{if(!document.hidden){try{window.open(L[1],'_blank')}catch(e){}}},2200);return}
+   const L={bybit:'https://www.bybit.com/',coinbase:'https://www.coinbase.com/',binance:'https://www.binance.com/'}[v];if(!L)return;
+   const an=document.createElement('a');an.href=L;an.target='_blank';an.rel='noopener';document.body.appendChild(an);an.click();an.remove();return}
   case 'hubgo':{if(st.view!=='deposit')return;if(v==='phantom'){st.net='sol';st.dstep='phantom';phReset();stopPoll();render();return}if(v==='exch'){st.net='sol';st.dstep='exch';st.exk=null;stopPoll();render();return}st.dstep='networks';stopPoll();st.dv=newDv();render();SaturnEVM.Cfg.load().then(()=>{if(root&&st.view==='deposit'&&st.dstep==='networks')render()});return}
   case 'dnets':{if(st.view!=='deposit')return;st.rcv=false;st.dstep='networks';stopPoll();st.dv=newDv();render();SaturnEVM.Cfg.load().then(()=>{if(root&&st.view==='deposit'&&st.dstep==='networks')render()});return}
   case 'dback':{if(st.view!=='deposit')return;if(st.dstep==='exch'&&st.exk){st.exk=null;render();return}if(st.dstep==='phantom'||st.dstep==='exch'){st.dstep='hub';render();return}if(st.dstep==='hub'||st.rcv||(st.dstep==='networks'&&!st.hub)){close();return}if(st.dstep==='networks'){st.dstep='hub';stopPoll();st.dv=newDv();render();return}st.dstep='networks';stopPoll();st.dv=newDv();render();SaturnEVM.Cfg.load().then(()=>{if(root&&st.view==='deposit'&&st.dstep==='networks')render()});return}
