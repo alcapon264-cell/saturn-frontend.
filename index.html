@@ -25617,4 +25617,16 @@ const upd=()=>{let on=false;try{on=!!document.getElementById('grid')&&!document.
 addEventListener('scroll',upd,{passive:true});document.addEventListener('scroll',upd,{passive:true,capture:true});addEventListener('hashchange',()=>setTimeout(upd,50));setInterval(upd,600);
 b.addEventListener('click',()=>{try{window.__satScrollTop?window.__satScrollTop(true):window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}})})();</script>
 <style id="fs-fix">html body .tp.tp3 #chart #sc.sc-full{background:#0a0908!important;z-index:2147483000!important;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important}</style>
+<style id="nw-cards">
+html body #ts-root .nw-l{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+html body #ts-root .nw-l .nw-row{flex-direction:row-reverse;justify-content:space-between;gap:12px;min-height:58px;padding:0 18px;background:#14141c;border:0;border-radius:20px;box-sizing:border-box;width:100%;appearance:none;-webkit-appearance:none;text-align:left;color:#f4f1ea;font:inherit}
+html body #ts-root .nw-l .nw-row .nw-c{order:2;flex:0 0 auto;display:flex}
+html body #ts-root .nw-l .nw-row .nw-b{order:1;flex:1;display:flex;align-items:center;border:0!important;padding:0;min-width:0}
+html body #ts-root .nw-l .nw-row .nw-b>svg{display:none}
+html body #ts-root .nw-l .nw-row .nw-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+html body #ts-root .nw-l .nw-row .nw-n{font-size:18px;font-weight:500}
+html body #ts-root .nw-l .nw-row .nw-k{font-size:12px;color:#7d7d88}
+html body #ts-root .nw-l .nw-row.off .nw-k{color:#c9a15a}
+html body #ts-root .nw-l .nw-row .nw-c .fd-coin,html body #ts-root .nw-l .nw-row .nw-c .nw-lg,html body #ts-root .nw-l .nw-row .nw-c img{width:34px;height:34px}
+</style>
 </body></html>
