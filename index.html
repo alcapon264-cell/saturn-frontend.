@@ -14914,7 +14914,7 @@ const TB0=window.tk3BarHtml;window.tk3BarHtml=function(t){if(!isEvm(t))return TB
  if(!w||!a||!isAddr(a)||!n)return TB0.apply(this,arguments);
  const g=window.tk3Gate(t);if(g.mode==='deposit')return TB0.apply(this,arguments);
  const tb=EVTOK.get(tokK(t.chain,a,t.id)),sellOk=!!(tb&&tb.w===w&&tb.st==='ok'&&tb.v>0n),buyOk=g.state==='ok';
- let note='';if(g.state==='checking')note='Checking your '+n.native+' balance…';else if(g.state==='unknown')note='Couldn’t read your balance on '+n.name+'. <button type="button" class="lk" data-mn="evbalretry">Retry</button>';
+ let note='';if(g.state==='checking')note='Checking your '+n.native+' balance…';else if(g.state==='unknown')note='Couldn’t read your balance on '+n.name+'. <button type="button" class="lk" data-mn="evbalretry">Retry</button>'+(()=>{const o=EVBAL.get(evKey(t.chain,a));return o&&o.why?'<br><small style="opacity:.6">'+esc(o.why)+'</small>':''})();
  else if(!sellOk)note=!tb||tb.st==='loading'?'Checking your '+esc(t.tick||'token')+' balance…':tb.st!=='ok'?'Couldn’t read your '+esc(t.tick||'token')+' balance. <button type="button" class="lk" data-mn="evbalretry">Retry</button>':'You don’t hold any '+esc(t.tick||'of this token')+' on '+esc(n.name)+', so Sell is off.';
  return `<div class="mbar-actions"><button type="button" class="btn pri" data-act="mbuy"${buyOk?'':' disabled aria-disabled="true"'}>Buy</button><button type="button" class="btn sell" data-act="possell"${sellOk?'':' disabled aria-disabled="true"'}>Sell</button></div>${note?`<p class="tk3-dn">${note}</p>`:''}`};
 async function readTokBal(chain,id,a){const h=await X.rpc(chain,'eth_call',[{to:id,data:'0x70a08231'+String(a).replace(/^0x/,'').toLowerCase().padStart(64,'0')},'latest']);
@@ -14932,7 +14932,7 @@ const L0=window.tk3Load;window.tk3Load=async function(force){const t=S.cur;if(!i
  const[nb,tb]=await Promise.allSettled([X.nativeBal(chain,a),readTokBal(chain,t.id,a)]);
  if(!cur())return;
  const keep=(old,res)=>{if(res.status==='fulfilled')return{w,v:res.value,st:'ok',at:Date.now()};
-  if(old&&old.w===w&&old.st==='ok'&&Date.now()-old.at<60000)return old;return{w,v:null,st:'error',at:Date.now()}};
+  if(old&&old.w===w&&old.st==='ok'&&Date.now()-old.at<60000)return old;return{w,v:null,st:'error',at:Date.now(),why:String(res.reason&&res.reason.message||res.reason||'').slice(0,90)}};
  EVBAL.set(k,keep(EVBAL.get(k),nb));EVTOK.set(tk,keep(EVTOK.get(tk),tb));
  tk3Paint()};
 const K0=window.tk3Kick;window.tk3Kick=function(){if(isEvm(S.cur)){setTimeout(()=>{window.tk3Load(true)},0);return''}return K0.apply(this,arguments)};
