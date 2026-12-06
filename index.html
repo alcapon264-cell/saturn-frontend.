@@ -15805,9 +15805,19 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* tabs: Activity | Holders | Pulse. 'act' = the existing live-trade activity list, 'h' = holders, 'pulse' = the existing Pulse/community body */
 /* About tab: description, links, Transactions (real buys/sells, 5m/1H/1D) and Details */
 const TXW=['h1','m5','h24'];let TXK=lsg('sat-tx-w')||'h1';
-function aboutNew(t){const e=window.esc||(x=>String(x)),k=['m5','h1','h24'].includes(TXK)?TXK:'h1',o=(t.txns&&t.txns[k])||{},b=Number(o.buys),sl=Number(o.sells),ok=o.buys!=null&&o.sells!=null&&Number.isFinite(b)&&Number.isFinite(sl),tot=b+sl;
+const ENR=new Map();
+function aboutEnrich(t){if(!t||!t.id||ENR.has(t.id))return;ENR.set(t.id,{st:'loading'});
+ const hasL=(Array.isArray(t.web)&&t.web.length)||(Array.isArray(t.soc)&&t.soc.length);
+ const jobs=[];
+ if(!hasL)jobs.push((async()=>{try{const d=await jget('/latest/dex/tokens/'+encodeURIComponent(t.id)),ps=(d&&Array.isArray(d.pairs)?d.pairs:[]).filter(p=>p&&p.info&&((p.info.websites||[]).length||(p.info.socials||[]).length));
+   ps.sort((a,b)=>((b.liquidity&&b.liquidity.usd)||0)-((a.liquidity&&a.liquidity.usd)||0));if(ps[0]){t.web=ps[0].info.websites||[];t.soc=ps[0].info.socials||[]}}catch(e){}})());
+ if(!t.desc)jobs.push((async()=>{try{const r=await fetch('https://saturn-perps-staging.onrender.com/v1/tok/meta?m='+encodeURIComponent(t.id),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'});
+   const j=r.ok?await r.json():null,m=j&&j.meta&&j.meta[t.id];if(m){if(m.description)t.desc=m.description;const L=[m.website,m.twitter,m.telegram,m.discord].filter(x=>typeof x==='string'&&/^https:\/\//i.test(x));
+    if(L.length&&!((t.web||[]).length||(t.soc||[]).length)){t.web=[];t.soc=L.map(u=>({type:/t\.me|telegram/i.test(u)?'telegram':/discord/i.test(u)?'discord':/twitter|x\.com/i.test(u)?'twitter':'website',url:u}))}}}catch(e){}})());
+ Promise.all(jobs).then(()=>{ENR.set(t.id,{st:'done'});if(S.cur&&S.cur.id===t.id&&S.sub==='info'){const b=document.querySelector('.token-tab-body');if(b&&b.querySelector('.ab'))b.innerHTML=aboutNew(t)}})}
+function aboutNew(t){aboutEnrich(t);const e=window.esc||(x=>String(x)),k=['m5','h1','h24'].includes(TXK)?TXK:'h1',o=(t.txns&&t.txns[k])||{},b=Number(o.buys),sl=Number(o.sells),ok=o.buys!=null&&o.sells!=null&&Number.isFinite(b)&&Number.isFinite(sl),tot=b+sl;
  const L=[];(Array.isArray(t.web)?t.web:[]).forEach(w=>{const u=w&&(w.url||w);if(typeof u==='string'&&/^https:\/\//i.test(u))L.push('<a class="ab-c" href="'+e(u)+'" target="_blank" rel="noopener noreferrer">'+e((w&&w.label)||'Website')+' ↗</a>')});
- (Array.isArray(t.soc)?t.soc:[]).forEach(w=>{if(w&&typeof w.url==='string'&&/^https:\/\//i.test(w.url))L.push('<a class="ab-c" href="'+e(w.url)+'" target="_blank" rel="noopener noreferrer">'+e(w.type?String(w.type).replace(/^./,c=>c.toUpperCase()):'Link')+' ↗</a>')});
+ (Array.isArray(t.soc)?t.soc:[]).forEach(w=>{if(w&&typeof w.url==='string'&&/^https:\/\//i.test(w.url))L.push('<a class="ab-c" href="'+e(w.url)+'" target="_blank" rel="noopener noreferrer">'+e(w.type==='twitter'?'𝕏 Twitter':w.type?String(w.type).replace(/^./,c=>c.toUpperCase()):'Link')+' ↗</a>')});
  const seg=['m5','5m','h1','1H','h24','1D'],tg='<div class="ab-seg">'+[['m5','5m'],['h1','1H'],['h24','1D']].map(([v,l])=>'<button type="button" data-ab="w" data-v="'+v+'" class="'+(k===v?'on':'')+'">'+l+'</button>').join('')+'</div>';
  const bar=(a,c)=>'<div class="ab-b"><i class="g" style="flex:'+Math.max(a,0)+'"></i><i class="d" style="flex:'+Math.max(c,0)+'"></i></div>';
  const vol=t.vols&&t.vols[k]!=null?Number(t.vols[k]):null;
