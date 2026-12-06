@@ -14666,7 +14666,7 @@ async function gtGet(p,o){o=o||{};const ttl=o.ttl==null?60000:o.ttl,c=GTX.cache.
    const ac=new AbortController(),to=setTimeout(()=>{ac.timedOut=true;ac.abort()},10000),fwd=()=>ac.abort();if(o.signal)o.signal.addEventListener('abort',fwd,{once:true});
    try{let r=null;
     /* Saturn's server answers first (shared cache, its own address); the public API directly only if the server can't */
-    if(/^\/networks\/[a-z0-9_-]+\/(pools|tokens)\/0x[0-9a-fA-F]{40}(\/(trades|pools))?(\?page=\d+)?$/.test(p)&&Date.now()>(GTX.beOff||0)){
+    if((/^\/networks\/[a-z0-9_-]+\/(pools|tokens)\/0x[0-9a-fA-F]{40}(\/(trades|pools))?(\?page=\d+)?$/.test(p)||/^\/networks\/[a-z0-9_-]+\/(trending_pools|new_pools|pools)(\?page=\d{1,2}(&sort=h24_volume_usd_desc)?)?$/.test(p))&&Date.now()>(GTX.beOff||0)){
      try{const rb=await fetch('https://saturn-perps-staging.onrender.com/v1/gt?p='+encodeURIComponent(p),{headers:{accept:'application/json'},referrerPolicy:'no-referrer',signal:ac.signal});
       if(rb.ok||rb.status===404)r=rb;else GTX.beOff=Date.now()+60000}catch(x){if(o.signal&&o.signal.aborted)throw x;GTX.beOff=Date.now()+60000}}
     if(!r)r=await fetch(GTAPI()+p,{headers:{accept:'application/json'},referrerPolicy:'no-referrer',signal:ac.signal});
