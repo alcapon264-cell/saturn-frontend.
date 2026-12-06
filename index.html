@@ -15879,6 +15879,7 @@ const hbH=w=>{let a=5381;for(let i=0;i<w.length;i++)a=((a<<5)+a+w.charCodeAt(i))
   else if(k===3)sh='<circle cx="25" cy="25" r="14" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="5"/><circle cx="25" cy="25" r="5" fill="'+fill+'"/>';
   else sh='<path d="M25 8l5 12 13 1-10 8 4 13-12-7-12 7 4-13-10-8 13-1z" fill="'+fill+'"/>';
   return '<svg class="hb-av" style="border-color:'+c+'99" viewBox="0 0 50 50"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl('+h1+',70%,62%)"/><stop offset="1" stop-color="hsl('+h2+',60%,34%)"/></linearGradient></defs><rect width="50" height="50" fill="url(#'+id+')"/>'+sh+'</svg>'};
+ const hbNm=w=>{let h=hbH(w);const C='BCDFGHJKLMNPRSTVWXZ',V='aeiou',c2='bdfgklmnprstvz',pick=(a,n)=>{const x=a[h%a.length];h=Math.floor(h/a.length)+n*7919;return x};return pick(C,1)+pick(V,2)+pick(c2,3)+pick(V,4)+(h%90+10)};
  const tier=(p,me)=>me?'#ffffff':p>=.5?'#9be28b':'#8f877a';
 const PNL={};let pnlBusy=false;
  function pnlLoad(t,rows){if(pnlBusy||!t||!t.id)return;const need=rows.slice(0,60).map(r=>r.owner).filter(w=>!(t.id+'|'+w in PNL));if(!need.length)return;pnlBusy=true;const mint=t.id,batch=need.slice(0,8);
@@ -15892,7 +15893,7 @@ const PNL={};let pnlBusy=false;
   if(!rec.rows.length)return '<div class="empty" style="padding:22px 10px">No holders found.</div>';
   const px=t.price>0?t.price:0,me=(()=>{try{return socMe()}catch(x){return''}})(),top=rec.rows.slice(0,HB.n);prof(top);pnlLoad(t,top);
   const hm=t.holders!=null?Number(t.holders):null,isF=w=>{try{return socIsFw(w)}catch(x){return false}},fm=HB.f==='fol',nF=rec.rows.filter(r=>isF(r.owner)).length;
-  const rowsH=(fm?rec.rows:top).map((r,i)=>[r,i]).filter(([r])=>!fm||isF(r.owner)).map(([r,i])=>{const p=rec.total>0n?Number(r.raw*1000000n/rec.total)/10000:0,mine=me&&r.owner===me,c=tier(p,mine),g=WP.get(r.owner),nm=g.displayName,val=px?Number(r.raw)/Math.pow(10,rec.decimals||0)*px:null,
+  const rowsH=(fm?rec.rows:top).map((r,i)=>[r,i]).filter(([r])=>!fm||isF(r.owner)).map(([r,i])=>{const p=rec.total>0n?Number(r.raw*1000000n/rec.total)/10000:0,mine=me&&r.owner===me,c=tier(p,mine),g=WP.get(r.owner),nm=g.isCustom?g.displayName:hbNm(r.owner),val=px?Number(r.raw)/Math.pow(10,rec.decimals||0)*px:null,
    vt=val==null?'—':val>=1e6?'$'+(val/1e6).toFixed(2)+'M':val>=1e3?'$'+(val/1e3).toFixed(1)+'K':'$'+val.toFixed(2),
    tag=mine?'YOU':'',
    av=g.hasAvatar?'<img class="hb-av" style="border-color:'+c+'99" src="'+e(g.avatar)+'" alt="">':'<img class="hb-av" data-ph="1" style="border-color:'+c+'55" src="'+e(WP.av(r.owner))+'" alt="">',
