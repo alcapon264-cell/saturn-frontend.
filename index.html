@@ -10432,7 +10432,7 @@ function edit(){const o=document.createElement('div');o.className='r18-ov';let p
  document.body.appendChild(o)}
 function rxBurst(){try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const b=document.querySelector('.rx-big');if(!b)return;const r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,cl=['#e8b24a','#f4efe6','#3fd49a','#b79fd4','#ff7a59'],h=document.createElement('div');h.className='rx-cfw';for(let i=0;i<36;i++){const e=document.createElement('i'),a=-Math.PI/2+(Math.random()-.5)*3,v=140+Math.random()*200;e.style.cssText='left:'+cx+'px;top:'+cy+'px;background:'+cl[i%5]+';--dx:'+Math.round(Math.cos(a)*v)+'px;--dy:'+Math.round(Math.sin(a)*v)+'px;--rt:'+Math.round(Math.random()*720-360)+'deg';h.appendChild(e)}document.body.appendChild(h);setTimeout(()=>h.remove(),1800)}catch(e){}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-r18]');if(!t||t.closest('.r18-ov'))return;const a=t.dataset.r18;
- if(a==='ci'&&!done()){D.ci.push(today());D.ci=[...new Set(D.ci)].sort();save();RXA.fx=1;route(true);setTimeout(rxBurst,60);setTimeout(()=>{RXA.fx=null},4500)}
+ if(a==='ci'&&!done()){D.ci.push(today());D.ci=[...new Set(D.ci)].sort();save();try{window.__champCheckin&&window.__champCheckin()}catch(e){}RXA.fx=1;route(true);setTimeout(rxBurst,60);setTimeout(()=>{RXA.fx=null},4500)}
  else if(a==='rwclaim'){if(!t.disabled)rwClaim(t.dataset.k)}
  else if(a==='rwreg'){if(!t.disabled){t.disabled=true;rwRegister(t.dataset.m)}}
  else if(a==='rwlink')rwLink();
@@ -25416,6 +25416,7 @@ const num=v=>typeof v==='number'&&isFinite(v)?v:null;
 const money=v=>{const n=num(v);if(n==null)return '—';const a=Math.abs(n);const f=a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(a>=1e5?0:1)+'K':a.toFixed(a>=100?0:2);return '$'+f.replace(/\.0+(?=[KMB]|$)/,'')};
 const signed=v=>{const n=num(v);if(n==null)return '—';return (n<0?'-':'+')+money(Math.abs(n))};
 const shortW=w=>w&&w.length>10?w.slice(0,4)+'…'+w.slice(-4):(w||'');
+const pname=w=>{try{return isW(w)&&typeof WP!=='undefined'&&WP.name?WP.name(w):''}catch(e){return ''}};
 const perOn=()=>ST.tab!=='streaks';
 function key(){return ST.tab+'|'+(perOn()?ST.per:'-')+'|'+me()}
 function head(){
@@ -25453,7 +25454,7 @@ function rowHtml(r,i){
  const c=cols(r),rk=num(r.rank)||i+1,col=rk===1?'#e6b45a':rk===2?'#c9c2b4':rk===3?'#a8703a':'';
  const tag=isW(r.wallet)?'a':'div',href=tag==='a'?' href="#/u/'+esc(r.wallet)+'" data-ch="row"':'';
  return '<'+tag+' class="ch-row"'+href+'><span class="ch-rk"'+(col?' style="color:'+col+'"':'')+'>'+rk+'</span>'+avatar(r)
-  +'<span class="ch-nm"><b>'+esc(r.name||r.handle||shortW(r.wallet)||'Unnamed')+'</b><i>'+c.sub+'</i></span>'
+  +'<span class="ch-nm"><b>'+esc(r.name||r.handle||pname(r.wallet)||shortW(r.wallet)||'Unnamed')+'</b><i>'+c.sub+'</i></span>'
   +'<span class="ch-pl">'+c.val+'<i>'+c.note+'</i></span></'+tag+'>';
 }
 function meHtml(d){
@@ -25498,6 +25499,15 @@ async function load(force){
  if(rec.st!=='err'||!(c&&c.st==='ok'))ST.cache[k]=rec;else rec=c;
  paintBody(rec);
 }
+/* r310 signed daily check-in: the wallet signs "Saturn check-in / wallet / UTC day"; the server counts consecutive days. Runs after the user taps Check in. */
+window.__champCheckin=async function(){
+ try{const w=me();if(!w||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(w))return;
+  const day=new Date().toISOString().slice(0,10),k='sat-champ-ci:'+w;let done='';try{done=localStorage.getItem(k)||''}catch(e){}
+  if(done===day)return;
+  const sig=await WalletService.signMessage(new TextEncoder().encode('Saturn check-in\nwallet: '+w+'\nday: '+day));
+  let bin='';sig.forEach(b=>{bin+=String.fromCharCode(b)});
+  const r=await fetch(API+'/v1/champions/checkin',{method:'POST',headers:{'content-type':'application/json'},referrerPolicy:'no-referrer',body:JSON.stringify({wallet:w,day,sig:btoa(bin),enc:'b64'})});
+  if(r.ok){try{localStorage.setItem(k,day)}catch(e){}ST.cache={}}}catch(e){}};
 window.ChampionsPage=function(){return head()};
 window.champMount=function(){paintChrome();load(false)};
 window.__champ={state:ST,load,rowHtml,cols,meHtml};
