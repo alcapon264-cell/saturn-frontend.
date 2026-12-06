@@ -15882,16 +15882,18 @@ const hbH=w=>{let a=5381;for(let i=0;i<w.length;i++)a=((a<<5)+a+w.charCodeAt(i))
  const hbNm=w=>{let h=hbH(w);const C='BCDFGHJKLMNPRSTVWXZ',V='aeiou',c2='bdfgklmnprstvz',pick=(a,n)=>{const x=a[h%a.length];h=Math.floor(h/a.length)+n*7919;return x};return pick(C,1)+pick(V,2)+pick(c2,3)+pick(V,4)+(h%90+10)};
  const tier=(p,me)=>me?'#ffffff':p>=.5?'#9be28b':'#8f877a';
 const PNL={},PFL=new Set();let pnlT=null,pnlN=0;
+ try{const o=JSON.parse(localStorage.getItem('sat-pnl1')||'{}'),n=Date.now();for(const k in o)if(n-o[k].t<30*60*1000&&!o[k].v.bad)PNL[k]=o[k].v}catch(x){}
+ let pnlSv=0;const pnlSave=()=>{clearTimeout(pnlSv);pnlSv=setTimeout(()=>{try{const o={},n=Date.now(),ks=Object.keys(PNL).filter(k=>!PNL[k].bad).slice(-400);ks.forEach(k=>{o[k]={t:PNL[k].t||n,v:PNL[k]}});localStorage.setItem('sat-pnl1',JSON.stringify(o))}catch(x){}},1500)};
  function pnlFetch(mint,batch){batch.forEach(w=>PFL.add(mint+'|'+w));pnlN++;
-  (async()=>{try{const r=await fetch('https://saturn-perps-staging.onrender.com/v1/tok/pnl?m='+encodeURIComponent(mint)+'&w='+batch.join(','),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'});const j=r.ok?await r.json():null;const got={};((j&&j.wallets)||[]).forEach(x=>{if(x&&x.w)got[x.w]=x});batch.forEach(w=>{PNL[mint+'|'+w]=got[w]&&got[w].ok?got[w]:{bad:1}})}catch(x){batch.forEach(w=>{PNL[mint+'|'+w]={bad:1}})}finally{batch.forEach(w=>PFL.delete(mint+'|'+w));pnlN--}try{window.hbRepaint()}catch(x){}})()}
+  (async()=>{try{const r=await fetch('https://saturn-perps-staging.onrender.com/v1/tok/pnl?m='+encodeURIComponent(mint)+'&w='+batch.join(','),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'});const j=r.ok?await r.json():null;const got={};((j&&j.wallets)||[]).forEach(x=>{if(x&&x.w)got[x.w]=x});batch.forEach(w=>{PNL[mint+'|'+w]=got[w]&&got[w].ok?Object.assign(got[w],{t:Date.now()}):{bad:1}});pnlSave()}catch(x){batch.forEach(w=>{PNL[mint+'|'+w]={bad:1}})}finally{batch.forEach(w=>PFL.delete(mint+'|'+w));pnlN--}try{window.hbRepaint()}catch(x){}})()}
  /* loads gain/loss for the rows on screen first (and just below), 3 requests at a time, so what you are looking at fills in quickly */
- function pnlLoad(t,rows){if(t&&t.id)pnlT=t;t=pnlT;if(!t||!t.id||pnlN>=3)return;const mint=t.id,root=document.getElementById('hb-root');let ws=[];
+ function pnlLoad(t,rows){if(t&&t.id)pnlT=t;t=pnlT;if(!t||!t.id||pnlN>=5)return;const mint=t.id,root=document.getElementById('hb-root');let ws=[];
   if(root){const vh=innerHeight;root.querySelectorAll('.hb-r[data-w]').forEach(el=>{const b=el.getBoundingClientRect();if(b.bottom>-300&&b.top<vh+700)ws.push(el.dataset.w)})}
   else ws=(rows||[]).slice(0,16).map(r=>r.owner);
   ws=ws.filter(w=>!(mint+'|'+w in PNL)&&!PFL.has(mint+'|'+w));if(!ws.length)return;
-  for(let k=0;k<ws.length&&pnlN<3;k+=8)pnlFetch(mint,ws.slice(k,k+8))}
+  for(let k=0;k<ws.length&&pnlN<5;k+=4)pnlFetch(mint,ws.slice(k,k+4))}
  window.hbPnl=()=>{try{pnlLoad()}catch(x){}};
- const pnlOf=(t,w,val)=>{const x=PNL[t.id+'|'+w];if(!x||x.bad||!x.exact||!SOLUSD||!(x.buySol>0)||val==null)return null;const usd=(x.sellSol-x.buySol)*SOLUSD+val,cost=x.buySol*SOLUSD;return{usd,pct:usd/cost*100}};
+ const pnlOf=(t,w,val)=>{const x=PNL[t.id+'|'+w];if(!x||x.bad||!x.exact||!SOLUSD||!(x.buySol>0)||val==null)return null;const usd=(x.sellSol-x.buySol)*SOLUSD+val,cost=x.buySol*SOLUSD;return{usd,pct:usd/cost*100,ap:!!x.partial}};
  function prof(rows){if(busy)return;const need=rows.slice(0,60).map(r=>r.owner).filter(w=>SATURN_WALLET_ADDR.test(w)&&!(w in SOC.rp));if(!need.length)return;busy=true;
   (async()=>{try{for(const w of need.slice(0,12)){try{await SocialData.profile(w)}catch(x){}}}finally{busy=false}try{window.hbRepaint()}catch(x){}})()}
  const hbInner=function(){const t=S.cur;if(!t)return'';const rec=BOARD_CACHE.get(t.id);
@@ -15906,7 +15908,7 @@ const PNL={},PFL=new Set();let pnlT=null,pnlN=0;
    av=g.hasAvatar?'<img class="hb-av" style="border-color:'+c+'99" src="'+e(g.avatar)+'" alt="">':'<img class="hb-av" data-ph="1" style="border-color:'+c+'55" src="'+e(WP.av(r.owner))+'" alt="">',
    fw=(()=>{try{return mine||!SATURN_WALLET_ADDR.test(r.owner)||isF(r.owner)?'':socFollowBtn(r.owner)}catch(x){return''}})();
    const pl=pnlOf(t,r.owner,val),up=pl&&pl.usd>=0,am=pl?Math.abs(pl.usd):0,at=am>=1e6?(am/1e6).toFixed(2)+'M':am>=1e3?(am/1e3).toFixed(1)+'K':am.toFixed(2),
-   chip=pl?'<div class="hb-pl '+(up?'up':'dn')+'"><em>'+(up?'\u25B2':'\u25BC')+'</em>'+(up?'+':'\u2212')+'$'+at+' <u>'+(up?'+':'\u2212')+Math.min(Math.abs(pl.pct),99999).toFixed(1)+'%</u></div>':'<div class="hb-pl no">'+(PNL[t.id+'|'+r.owner]?'no data':'\u2026')+'</div>';
+   chip=pl?'<div class="hb-pl '+(up?'up':'dn')+'"><em>'+(up?'\u25B2':'\u25BC')+'</em>'+(pl.ap?'~':'')+(up?'+':'\u2212')+'$'+at+' <u>'+(up?'+':'\u2212')+Math.min(Math.abs(pl.pct),99999).toFixed(1)+'%</u></div>':'<div class="hb-pl no">'+(PNL[t.id+'|'+r.owner]?'no data':'\u2026')+'</div>';
    return '<div class="hb-r" data-w="'+e(r.owner)+'">'+av+'<div class="hb-m"><div class="hb-n">'+e(nm)+(tag?'<span class="hb-t" style="color:'+c+';background:'+c+'22">'+tag+'</span>':'')+'</div><div class="hb-s">'+fw+'<i class="hb-sp">'+p.toFixed(2)+'%</i></div></div><div class="hb-v"><b>'+vt+'</b>'+chip+'</div></div>'}).join('');
   return '<div class="hb-f"><button type="button" data-hb="top" class="'+(fm?'':'on')+'">Top holders</button><button type="button" data-hb="fol" class="'+(fm?'on':'')+'">Following '+nF+'</button><span>'+(hm?hm.toLocaleString()+' holders':rec.rows.length+'+ holders')+'</span></div>'+(rowsH||'<div class="empty" style="padding:26px 10px">'+(fm?'None of the holders are in your following list yet.':'')+'</div>')+(!fm&&rec.rows.length>HB.n?'<button type="button" class="hb-mo" data-hb="more">Loading more holders · '+(rec.rows.length-HB.n).toLocaleString()+' left</button>':'')};
  window.HoldersBoardHtml=()=>'<div id="hb-root">'+hbInner()+'</div>';window.hbRepaint=()=>{const r=document.getElementById('hb-root');if(r&&S.sub==='h'){const h=hbInner();if(r.__h!==h){r.innerHTML=h;r.__h=h}}};
