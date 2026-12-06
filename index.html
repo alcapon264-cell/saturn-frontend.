@@ -9254,7 +9254,7 @@ document.addEventListener('click',async e=>{
  if(el&&uiAction(el.dataset.act,el,e))return;
  if(!el){const c=e.target.closest('[data-go]');if(c&&!e.target.closest('a,button'))location.hash='#/token/'+c.dataset.go;return}
  const a=el.dataset.act,v=el.dataset.v,id=el.dataset.id;
- if(a==='follow'){e.preventDefault();e.stopPropagation();follows=follows.includes(id)?follows.filter(x=>x!==id):[...follows,id];saveF();updFollowBadge();
+ if(a==='follow'){e.preventDefault();e.stopPropagation();follows=follows.includes(id)?follows.filter(x=>x!==id):[...follows,id];saveF();updFollowBadge();try{toast(follows.includes(id)?'Added to watchlist':'Removed from watchlist')}catch(x){}
   if($('#grid'))renderList();else{el.classList.toggle('on');el.textContent=follows.includes(id)?'★':'☆'}}
  else if(a==='tab'){S.tab=v;loadHome()}
  else if(a==='share'){e.preventDefault();e.stopPropagation();shareToken(id)}
@@ -11021,7 +11021,7 @@ const FOL=window.FOL={c:{},unk:{},q:[],busy:false,lastPull:0,sheet:null,opt:{},g
   const base=gone.length&&typeof gone[0].was==='boolean'?gone[0].was:now; // what the server last confirmed
   SOC.fw=desired?[...new Set([...SOC.fw,w])]:SOC.fw.filter(x=>x!==w);socSaveFw();this.gen++;SOC.f.st='idle';
   if(!this.cur&&desired===base){this.saveQ();this.refresh();return} // tapped back to what the server already has: nothing to send
-  const op={w,f:desired,from:me,was:base,d:desired===base?0:(desired?1:-1),ep:SID.epoch,sc:SID.scope()};this.q.push(op);this.saveQ();this.optAdd(w,op.d);this.refresh();await this.flush()},
+  const op={w,f:desired,from:me,was:base,d:desired===base?0:(desired?1:-1),ep:SID.epoch,sc:SID.scope()};this.q.push(op);this.saveQ();this.optAdd(w,op.d);this.refresh();try{const n=(window.SatSpace&&SatSpace.name&&SatSpace.name(w))||short(w);toast((desired?'Following ':'Unfollowed ')+n)}catch(x){}await this.flush()},
  async send(op){let r=null;const stale=()=>op.ep!==SID.epoch||(!!op.from&&op.from!==socMe());if(stale())return{ok:false,http:0,error:'identity_changed',stale:true};const patient=!!(typeof AuthService!=='undefined'&&(AuthService.user||PrivyWalletService.primary||PrivyWalletService.identity)); // a sign-in token can take a moment right after login; with no session there is nothing to wait for
   for(let i=0;i<(patient?3:1);i++){if(stale())return{ok:false,http:0,error:'identity_changed',stale:true};r=await SyncService._post('/api/follow-set',{wallet:op.w,follow:op.f,from:op.from||socMe()},true);if(stale())return{...(r||{}),stale:true};if(this.ok(r))return r;
    if(this.needsLink(r))break; // ownership refusal is not transient: go straight to the one-time link repair below
@@ -11266,7 +11266,7 @@ const SAlert=window.SAlert={key:()=>'sat-pa-'+(S.cur?S.cur.id:''),
   toast('Alert set');this.paint();this.mark()},
  mark(){const b=document.querySelector('#sc [data-sc="bell"]');if(b)b.classList.toggle('on',!!this.get())},
  check(t){if(UI.s.pal===false)return;const a=this.get();if(!a)return;const c=this.cur(t,a.metric);if(!(c>0))return;
-  if((a.dir==='up'&&c>=a.target)||(a.dir==='down'&&c<=a.target)){this.put(null);const m=`${t.tick||t.name} reached ${this.fmt(a.target,a.metric)}`;toast(m);try{if('Notification' in window&&Notification.permission==='granted')new Notification('Saturn alert',{body:m})}catch(e){}this.mark();const p=$('#sc-alert');if(p&&!p.hidden)this.paint()}}};
+  if((a.dir==='up'&&c>=a.target)||(a.dir==='down'&&c<=a.target)){this.put(null);const m=`${t.tick||t.name} reached ${this.fmt(a.target,a.metric)}`;try{notify({kind:'watch',title:(t.tick||t.name)+' hit your alert',sub:'Reached '+this.fmt(a.target,a.metric),btn:'View',ms:8000,go:()=>{location.hash='#/token/'+t.id}})}catch(x){toast(m)};try{if('Notification' in window&&Notification.permission==='granted')new Notification('Saturn alert',{body:m})}catch(e){}this.mark();const p=$('#sc-alert');if(p&&!p.hidden)this.paint()}}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sa]');if(!b)return;if(b.dataset.sa==='set')SAlert.set();else if(b.dataset.sa==='clear'){SAlert.put(null);SAlert.paint();SAlert.mark()}});
 /* live sync of the new header/overlay (cheap; runs with the chart's own header refresh) */
 const TH={tried:new Set(),hm:null,ps:0};
@@ -11525,8 +11525,8 @@ function consider(cfg,p,sig,mint){const e=record(cfg,p,sig,mint);if(!e)return;
  if(e.side==='sell'&&copiedRaw(cfg.copier,cfg.trader,mint)<=0n)return skip('Sell — you hold no tokens copied from this trader');
  const lr=limitReason(cfg,e);if(lr)return skip(lr);
  socEnsureTokens([mint]).then(()=>{ui.pill();ui.act()});
- if(cfg.exec==='auto'&&isPrivyWallet()){try{toast('Copy trade: '+nm(cfg.trader)+' '+(e.side==='buy'?'bought':'sold')+' — auto-approving with your Saturn Wallet')}catch(x){}ui.pill();autoRun(e.key);return}
- try{toast('Copy alert: '+nm(cfg.trader)+' '+(e.side==='buy'?'bought':'sold')+' — approve it from the “copy trade waiting” button')}catch(x){}ui.pill()}
+ if(cfg.exec==='auto'&&isPrivyWallet()){try{notify({kind:'copy',title:nm(cfg.trader)+' '+(e.side==='buy'?'bought':'sold'),sub:'Auto-approving with your Saturn Wallet'})}catch(x){}ui.pill();autoRun(e.key);return}
+ try{notify({kind:'copy',title:nm(cfg.trader)+' '+(e.side==='buy'?'bought':'sold'),sub:'Copy this trade?',btn:'Approve',ms:20000,go:()=>{const b=document.createElement('button');b.type='button';b.dataset.cp='activity';b.style.display='none';document.body.appendChild(b);b.click();b.remove()}})}catch(x){}ui.pill()}
 async function pollOne(cfg){
  const params=[cfg.trader,{limit:20,until:cfg.cursor}];
  const sigs=await solRpc('getSignaturesForAddress',params);if(!Array.isArray(sigs)||!sigs.length)return;
@@ -11604,7 +11604,7 @@ async function execute(key,opts){
   if(r.submitted)sig=r.signature;else sig=await solRpc('sendTransaction',[bytesToB64(r.signedTransaction),{encoding:'base64',skipPreflight:false,maxRetries:3}]);
   sigSeen=sig;patch(key,x=>{x.copySig=sig;x.status='submitted';x.outRaw=q.outAmount!=null?String(q.outAmount):'';x.inRaw=side==='sell'?amount:'';x.reason='Confirming…'});ui.act();
   await confirmSignature(sig);
-  patch(key,x=>{x.status='confirmed';x.reason=''});toast(AUTO?'Copy trade confirmed (auto-approved)':'Copy trade confirmed')
+  patch(key,x=>{x.status='confirmed';x.reason=''});window.__lastTradeAt=Date.now();toast(AUTO?'Copy trade confirmed (auto-approved)':'Copy trade confirmed')
  }catch(err){const raw=(err&&err.message)||err,m=decline(raw)?'You declined in your wallet. Nothing was sent.':tradeErrMessage(err);
   if(sigSeen){const onchainFail=err&&err.kind==='failed';patch(key,x=>{x.status=onchainFail?'failed':'submitted';x.reason=onchainFail?m:'Sent, not confirmed yet — checking…'});if(!onchainFail)setTimeout(()=>poll(),4000)}
   else patch(key,x=>{x.status='failed';x.reason=m;x.retry=true});
@@ -12486,7 +12486,7 @@ async function runTrade(token,side,amount,isSwap){
   if(!q0){const fs=!isPumpToken(token)?feeState(token,amount):null;fail(fs&&fs.err?fs.err:'Enter a valid amount first.');return}
   const r=await TradeService.trade(q0);
   if(r.ok){
-   st.done={sig:r.signature};toast('Trade confirmed: '+short(r.signature));if(side==='buy')BuySound.play();
+   st.done={sig:r.signature};window.__lastTradeAt=Date.now();try{notify({kind:'trade',title:(side==='buy'?'Bought ':'Sold ')+(token.tick||token.name||'token'),sub:'Trade confirmed · '+short(r.signature)})}catch(x){toast('Trade confirmed: '+short(r.signature))};if(side==='buy')BuySound.play();
    const ts=$q('#txstat');if(ts)ts.innerHTML=TxStatus();setMsg('','');
    if(r.signature&&w0){histRecord({wallet:w0,mint:token.id,tick:token.tick,name:token.name,side,spendIn:side==='buy'&&q0&&q0.amount!=null?String(q0.amount):null,sig:r.signature}).catch(()=>{});
     SyncService.report({type:'trade',side,wallet:w0,mint:token.id,sig:r.signature}).catch(()=>{})}
@@ -22415,7 +22415,7 @@ document.addEventListener('click',ev=>{const t=ev.target&&ev.target.closest&&ev.
  if(t.dataset.px==='mcat'){if(st.watch){st.watch=false;chips()}return}
  ev.preventDefault();
  if(t.dataset.px8==='watch'){st.watch=!st.watch;chips();const L=document.getElementById('px-mlist');if(L&&st.raw)apply(L,st.raw)}
- else if(t.dataset.px8==='star'){const s=t.dataset.sym;if(W.has(s))W.delete(s);else W.add(s);saveW();const on=W.has(s);t.textContent=on?'★':'☆';t.setAttribute('aria-pressed',on);t.setAttribute('aria-label',on?'Remove from watchlist':'Add to watchlist')}},true);
+ else if(t.dataset.px8==='star'){const s=t.dataset.sym;if(W.has(s))W.delete(s);else W.add(s);saveW();const on=W.has(s);t.textContent=on?'★':'☆';t.setAttribute('aria-pressed',on);t.setAttribute('aria-label',on?'Remove from watchlist':'Add to watchlist');try{toast(on?'Added to watchlist':'Removed from watchlist')}catch(x){}}},true);
 })();
 
 /* ===== r185 PERPS TRADE SCREEN (approved mockup): header with leverage badge, big sans price, the token page's chart look, a live trades
@@ -25549,4 +25549,46 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  try{navigator.clipboard.readText().then(x=>{x=(x||'').trim();if(x){i.value=x;i.dispatchEvent(new Event('input',{bubbles:true}))}i.focus()}).catch(()=>{i.focus()})}catch(x){i.focus()}},true);
 })();
 </script>
+<style id="nbar-css">html body #toast{display:none!important}
+#nbar{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147483000;display:flex;justify-content:center;padding:0 12px;pointer-events:none;transform:translateY(-130%);opacity:0;transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .26s ease}
+#nbar.on{transform:none;opacity:1}
+#nbar .nb{pointer-events:auto;width:100%;max-width:420px;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:18px;background:rgba(23,21,18,.94);border:1px solid #2c2822;box-shadow:0 8px 24px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#f3ede2;font:500 13px/1.3 Inter,-apple-system,system-ui,sans-serif;touch-action:pan-x}
+#nbar .nb-i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06)}
+#nbar .nb-t{flex:1;min-width:0}#nbar .nb-t b{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nbar .nb-t span{display:block;color:#8f877a;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nbar .nb-b{flex:none;border:0;background:linear-gradient(#d49a5c,#b97a3f);color:#1a1209;font:700 13px/1 Inter,-apple-system,system-ui,sans-serif;border-radius:12px;padding:10px 14px;cursor:pointer}
+#nbar .nb-x{flex:none;border:0;background:none;color:#8f877a;font-size:17px;padding:4px;cursor:pointer}</style>
+<script id="nbar-js">(function(){
+const P={ok:['#9be28b','M5 12.5l4.5 4.5L19 7.5'],err:['#f07a6c','M7 7l10 10M17 7L7 17'],trade:['#e6b45a','M8 5v13M8 5L4.5 8.5M8 5l3.5 3.5M16 19V6M16 19l-3.5-3.5M16 19l3.5-3.5'],copy:['#e6b45a','M9 9h10v10H9zM5 15V5h10'],money:['#9be28b','M12 3v18M16.5 8c-1-1.6-2.5-2.3-4.5-2.3-2.5 0-4 1.2-4 2.9 0 3.8 8.5 1.9 8.5 5.9 0 1.7-1.7 2.9-4.5 2.9-2.2 0-4-.7-5-2.3'],watch:['#e6b45a','M12 4a5 5 0 0 0-5 5v3l-2 3h14l-2-3V9a5 5 0 0 0-5-5zM10 19a2 2 0 0 0 4 0'],info:['#8f877a','M12 8v.01M12 11.5V17']};
+const q=[];let cur=null,tm=null,el=null;
+const ic=k=>{const a=P[k]||P.ok;return `<span class="nb-i" style="color:${a[0]}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${a[1]}"/></svg></span>`};
+const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function kindOf(m){if(/signed out|signed in/i.test(m))return'info';
+ if(/fail|error|couldn|could not|can.t|isn.t|unavailable|not enough|cancel|reject|declin|restricted|too big|larger than|invalid|enter a|not sent|nothing was|expired|deleted|another saturn trade|connect a wallet|connect the wallet/i.test(m))return'err';
+ if(/^copy (trade|alert)|copying|^skipped/i.test(m))return'copy';
+ if(/trade confirmed|bought|sold/i.test(m))return'trade';
+ if(/alert|watchlist|reached/i.test(m))return'watch';
+ if(/deposit|balance|withdraw/i.test(m))return'money';
+ return'ok'}
+function split(m){const i=m.search(/ — |: /);if(i>2&&i<42&&(m.length>38||/^(Copy |Skipped|Trade confirmed)/.test(m))){const r=m.slice(i).replace(/^( — |: )/,'');return[m.slice(0,i),r.charAt(0).toUpperCase()+r.slice(1)]}return[m,'']}
+function mk(){if(el)return el;el=document.createElement('div');el.id='nbar';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el);
+ el.addEventListener('click',e=>{const o=cur;if(!o)return;if(e.target.closest('.nb-x')){hide();return}if(e.target.closest('.nb-b')){hide();try{o.go&&o.go()}catch(x){}return}if(o.href&&!e.target.closest('button')){hide();location.hash=o.href}});
+ let y0=null;el.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});el.addEventListener('touchmove',e=>{if(y0!=null&&e.touches[0].clientY-y0<-24){y0=null;hide()}},{passive:true});return el}
+function show(o){cur=o;const e=mk();e.innerHTML=`<div class="nb">${ic(o.kind)}<span class="nb-t"><b>${esc(o.title)}</b>${o.sub?`<span>${esc(o.sub)}</span>`:''}</span>${o.btn?`<button type="button" class="nb-b">${esc(o.btn)}</button>`:''}${o.btn||o.sticky?'<button type="button" class="nb-x" aria-label="Dismiss">\u2715</button>':''}</div>`;
+ e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(tm);if(!o.sticky)tm=setTimeout(hide,o.ms||(o.sub||o.btn?5200:3200))}
+function hide(){clearTimeout(tm);if(el)el.classList.remove('on');cur=null;setTimeout(()=>{if(!cur&&q.length)show(q.shift())},300)}
+window.notify=function(o){o=Object.assign({kind:'ok'},o||{});if(!o.title)return;
+ const log=o.title+(o.sub?' \u2014 '+o.sub:'');let u={notif:true};try{u=UI.s;UI.note(log)}catch(e){}
+ if(u.notif===false)return;if(u.sound){try{UI.beep()}catch(e){}}
+ if(cur&&cur.title===o.title&&cur.sub===o.sub&&!o.sticky){clearTimeout(tm);if(!cur.sticky)tm=setTimeout(hide,cur.ms||3200);return}
+ if(cur&&(cur.sticky||o.sticky&&false)){if(q.length<4)q.push(o);return}
+ show(o)};
+window.toast=function(m){let s=m;try{s=scrubBrand(m)}catch(e){}s=String(s==null?'':s);const k=kindOf(s),p=split(s);notify({kind:k,title:p[0],sub:p[1],ms:p[1]?5200:3200})};
+/* deposit detector: a quiet SOL balance check; a rise that is not from your own sell/copy shows as "Deposit received" */
+let last=null,la='';
+async function chk(){try{const a=WalletService.address;if(!a||document.hidden)return;const r=await solRpc('getBalance',[a,{commitment:'confirmed'}]);const l=BigInt((r&&typeof r==='object'&&'value' in r)?r.value:r);if(a!==WalletService.address)return;
+ if(la===a&&last!=null&&l-last>=1000000n&&Date.now()-(window.__lastTradeAt||0)>180000){let t='';try{t='+'+fmtSol(l-last)+' SOL'}catch(e){}notify({kind:'money',title:'Deposit received',sub:t,ms:7000})}
+ last=l;la=a}catch(e){}}
+setInterval(chk,45000);setTimeout(chk,8000);
+})();</script>
 </body></html>
