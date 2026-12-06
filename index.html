@@ -25851,10 +25851,14 @@ function svg(i){i=((i%N)+N)%N;U=0;D='';const f=i%12,k=Math.floor(i/12),pi=(i*5+k
  const es=(i*7+k)%5,ms=(i*3+k*2)%5,ac=(i*5+k)%6,rg=ring(i+k,a);
  const bgm=bgsvg(i+k);
  const face=eyes(es,f,a)+mouth(ms,f),bd=body(f,c),ax=acc(ac,a,f);
- return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><filter id="sm"><feGaussianBlur stdDeviation="6"/></filter><filter id="bl"><feGaussianBlur stdDeviation="60"/></filter><filter id="bl2"><feGaussianBlur stdDeviation="16"/></filter><filter id="gl"><feGaussianBlur stdDeviation="12"/></filter>${D}</defs>${bgm}${rg.back}${bd}${face}${ax}${rg.front}</svg>`}
+ return `<svg data-sdp1="1" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><filter id="sm"><feGaussianBlur stdDeviation="6"/></filter><filter id="bl"><feGaussianBlur stdDeviation="60"/></filter><filter id="bl2"><feGaussianBlur stdDeviation="16"/></filter><filter id="gl"><feGaussianBlur stdDeviation="12"/></filter>${D}</defs>${bgm}${rg.back}${bd}${face}${ax}${rg.front}</svg>`}
 const uri=i=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(i));
 function jpeg(i,px){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{try{const s=px||256,c=document.createElement('canvas');c.width=c.height=s;c.getContext('2d').drawImage(im,0,0,s,s);res(c.toDataURL('image/jpeg',.85))}catch(e){rej(e)}};im.onerror=rej;im.src=uri(i)})}
 return{count:N,svg,uri,jpeg}})();
 
+
+/* every trader (and you) without a picture of their own gets one of these, picked from their wallet: replaces the old generated planet art */
+try{const H=q=>{let h=2166136261>>>0;for(let k=0;k<q.length;k++){h^=q.charCodeAt(k);h=Math.imul(h,16777619)>>>0}h^=h>>>15;h=Math.imul(h,2246822507)>>>0;h^=h>>>13;return h>>>0},UC=new Map(),S=window.SatSpace||{};
+ S.uri=seed=>{seed=String(seed||'');let u=UC.get(seed);if(u)return u;u=SatAv.uri(H(seed)%SatAv.count);UC.set(seed,u);if(UC.size>600)UC.delete(UC.keys().next().value);return u};window.SatSpace=S;SatAv.forWallet=S.uri}catch(e){}
 </script>
 </body></html>
