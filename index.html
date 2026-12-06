@@ -8691,7 +8691,7 @@ const WP=(function(){
  /* stage3: no generated per-wallet art any more. A trader-selected photo (registry JPEG) is the ONLY thing that looks like a picture; everyone else gets the same neutral silhouette, tagged data-ph. */
  const PH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#2b303b"/><circle cx="32" cy="25" r="11" fill="#6f7788"/><path d="M10 58c3-13 13-19 22-19s19 6 22 19a32 32 0 0 1-44 0z" fill="#6f7788"/></svg>');
  const av=w=>PH;
- const get=w=>{w=String(w||'');let me=false,P=null,rp=null;try{me=!!w&&w===socMe();P=me?R18.prof():null;rp=me?null:(SOC.rp[w]||null)}catch(e){}
+ const get=w=>{w=String(w||'');let me=false,P=null,rp=null;try{me=!!w&&w===socMe();P=me?R18.prof():null;rp=me?null:(w in SOC.rp?SOC.rp[w]:(PCACHE.get(w)||null))}catch(e){}
   const dn=me?(P&&P.name)||'':(rp&&rp.displayName)||'',un=me?(P&&P.user)||'':(rp&&rp.username)||'',custom=!!(dn||un),pic=me?(P&&P.avatar)||'':(rp&&rp.avatar)||'';
   return{wallet:w,displayName:dn||(un?'@'+un:def(w)),username:un,avatar:pic||PH,hasAvatar:!!pic,isCustom:custom}};
  try{addEventListener('pagehide',()=>{clearTimeout(tm);try{localStorage.setItem(KEY,JSON.stringify(reg))}catch(e){}})}catch(e){}
@@ -25859,6 +25859,6 @@ return{count:N,svg,uri,jpeg}})();
 
 /* every trader (and you) without a picture of their own gets one of these, picked from their wallet: replaces the old generated planet art */
 try{const H=q=>{let h=2166136261>>>0;for(let k=0;k<q.length;k++){h^=q.charCodeAt(k);h=Math.imul(h,16777619)>>>0}h^=h>>>15;h=Math.imul(h,2246822507)>>>0;h^=h>>>13;return h>>>0},UC=new Map(),S=window.SatSpace||{};
- S.uri=seed=>{seed=String(seed||'');let u=UC.get(seed);if(u)return u;u=SatAv.uri(H(seed)%SatAv.count);UC.set(seed,u);if(UC.size>600)UC.delete(UC.keys().next().value);return u};window.SatSpace=S;SatAv.forWallet=S.uri}catch(e){}
+ S.uri=seed=>{seed=String(seed||'');let u=UC.get(seed);if(u)return u;u=SatAv.uri(H(seed)%SatAv.count);UC.set(seed,u);if(UC.size>600)UC.delete(UC.keys().next().value);return u};S.name=w=>{w=String(w||'');return w.length>12?w.slice(0,4)+'\u2026'+w.slice(-4):(w||'Trader')};window.SatSpace=S;SatAv.forWallet=S.uri}catch(e){}
 </script>
 </body></html>
