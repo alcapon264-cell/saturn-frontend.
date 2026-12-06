@@ -15111,7 +15111,7 @@ TS.openEvmDeposit=function(k){return TS.openEvm(k,'',null,null,'deposit')};
 /* ---------- copy: real success only; toast + check icon; the address text is never replaced ---------- */
 const CK='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 let tT=0;
-function toastShow(msg,good){let el=document.getElementById('mn-toast');if(!el){el=document.createElement('div');el.id='mn-toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el)}
+function toastShow(msg,good){if(typeof window.toast==='function'&&window.notify){window.toast(msg);return} /* top notification bar */let el=document.getElementById('mn-toast');if(!el){el=document.createElement('div');el.id='mn-toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el)}
  el.className=good?'ok':'bad';el.innerHTML=(good?CK:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg>')+'<span></span>';el.lastChild.textContent=msg;
  void el.offsetWidth;el.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('show'),good?1800:3200)}
 window.SatCopy=async function(text,btn,label){text=String(text==null?'':text);let ok=false;
