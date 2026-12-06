@@ -12563,15 +12563,16 @@ const HUB_QR='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke
 
 /* ---------- Add funds: Phantom (connect + send) and Exchanges (withdraw steps) ---------- */
 const phProv=()=>{const p=window.phantom&&window.phantom.solana;return p&&p.isPhantom?p:(window.solana&&window.solana.isPhantom?window.solana:null)};
+const PH_MOB=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent||'');
 const phShort=a=>a?a.slice(0,4)+'…'+a.slice(-4):'';
 const phReset=()=>{st.ph={s:'idle',pk:null,bal:null,amt:'',err:'',sig:null}};
 const phLam=x=>{const m=String(x||'').match(/^(\d+)(?:\.(\d{0,9}))?$/);if(!m)return null;return BigInt(m[1])*1000000000n+BigInt((m[2]||'').padEnd(9,'0'))};
 function phantomHtml(){const p=st.ph||(st.ph={s:'idle',pk:null,bal:null,amt:'',err:'',sig:null}),prov=phProv(),me=CHAINS.sol.address()||'';
  const head=(sub)=>`<div class="nw phx"><div class="nw-hd"><button type="button" class="nw-bk" data-ts="dback" aria-label="Back">${FD_I.back}</button></div><h2 class="nw-h ph-h">Phantom</h2><p class="nw-s">${sub}</p>`;
- const to=`<div class="ph-card"><p class="ph-l">SENDS TO</p><div class="ph-r"><span class="ph-av sol">${nwLogo('sol',FD_SOLCOIN)}</span><span><b>Your Saturn Wallet</b><i>${E(phShort(me))} · Solana</i></span></div></div>`;
+ const to=`<div class="ph-card"><p class="ph-l">SENDS TO</p><div class="ph-r"><span class="phx-av sol">${nwLogo('sol',FD_SOLCOIN)}</span><span><b>Your Saturn Wallet</b><i>${E(phShort(me))} · Solana</i></span></div></div>`;
  if(p.s==='done')return head('Sent')+`<div class="ph-card"><p class="ph-ok"><b>${E(p.amt)} SOL sent.</b> It lands in your Saturn Wallet after Solana confirms it.</p>${p.sig?`<a class="ph-a" href="${SOLSCAN_TX(p.sig)}" target="_blank" rel="noopener noreferrer">View on Solscan ↗</a>`:''}</div><div class="ph-bar"><button type="button" class="ts-cta" data-ts="close">Done</button></div></div>`;
  if(!p.pk){const msg=p.err?`<p class="ph-e">${E(p.err)}</p>`:'';
-  return head('Send SOL from Phantom straight to your Saturn Wallet.')+`<div class="ph-card"><div class="ph-r"><span class="ph-av ph">${HUB_WL}</span><span><b>Phantom${prov?'<em class="hb-tag">Detected</em>':''}</b><i>${prov?'Not connected':'Phantom was not found in this browser'}</i></span></div></div>${to}${msg}<div class="ph-bar"><button type="button" class="ts-cta" data-ts="phconn"${prov&&p.s!=='connecting'?'':' disabled'}>${p.s==='connecting'?'Connecting…':'Connect Phantom'}</button></div></div>`}
+  return head('Send SOL from Phantom straight to your Saturn Wallet.')+`<div class="ph-card"><div class="ph-r"><span class="phx-av ph">${HUB_WL}</span><span><b>Phantom${prov?'<em class="hb-tag">Detected</em>':''}</b><i>${prov?'Not connected':(PH_MOB?'Not open in Phantom':'Phantom not found')}</i></span></div></div>${to}${!prov?`<p class="ph-hint" style="margin:0 4px 14px;line-height:1.45;color:#8a8a95;font-size:14px">${PH_MOB?'Open Saturn inside the Phantom app to connect it.':'Install the Phantom browser extension, then reload.'}</p>`:''}${msg}<div class="ph-bar"><button type="button" class="ts-cta" data-ts="${prov?'phconn':'phopen'}"${(prov&&p.s!=='connecting')||(!prov&&PH_MOB)?'':' disabled'}>${p.s==='connecting'?'Connecting…':(prov?'Connect Phantom':(PH_MOB?'Open in Phantom':'Phantom not found'))}</button></div></div>`}
  const lam=phLam(p.amt),bal=p.bal,ok=lam!=null&&lam>0n&&bal!=null&&lam<=bal-5000n;
  return head('Connected · '+E(phShort(p.pk)))+`<div class="ph-card ph-amt"><p class="ph-m">Amount to send</p><div class="ph-in"><input id="ph-amt" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${E(p.amt)}"><span>SOL</span></div><p class="ph-m">Phantom balance ${bal==null?'…':E(fmtRaw(bal,9,4))+' SOL'}</p><div class="ph-ch">${[25,50,75,100].map(x=>`<button type="button" data-ts="phpct" data-v="${x}">${x===100?'Max':x+'%'}</button>`).join('')}</div></div>
  <div class="ph-card"><div class="ph-kv"><span>Network fee</span><b>≈ 0.000005 SOL</b></div><div class="ph-kv"><span>To</span><b>Your Saturn Wallet</b></div></div>${p.err?`<p class="ph-e">${E(p.err)}</p>`:''}<div class="ph-bar"><button type="button" class="ts-cta" id="ph-go" data-ts="phsend"${ok&&p.s!=='sending'?'':' disabled'}>${p.s==='sending'?'Waiting for Phantom…':(lam&&lam>0n?'Send '+E(p.amt)+' SOL':'Send')}</button></div></div>`}
@@ -12667,6 +12668,7 @@ async function evmEnter(key){
 /* r106: Receive opens straight on the Solana address (the screen in the design). "Other networks" inside it still reaches the existing network list and every EVM flow. */
 function openReceive(){
  st.gate++;st.token=null;st.need=null;st.sw=null;st.evIntent=null;st.addr=WalletService.address;st.net='sol';st.view='deposit';st.dstep='address';st.rcv=true;st.dv=newDv();mount();render();stopPoll();startPoll();return true}
+function openPhantom(){openDeposit('sol');st.hub=true;st.dstep='phantom';phReset();stopPoll();render();return true}
 function openDeposit(){
  st.rcv=false;st.gate++;st.token=null;st.need=null;st.sw=null;st.evIntent=null;st.addr=WalletService.address;st.net='sol';st.view='deposit';st.hub=!(arguments[0]&&arguments[0]!=='hub');st.dstep=st.hub?'hub':'networks';st.dv=newDv();mount();render();stopPoll();
  SaturnEVM.Cfg.load().then(()=>{if(root&&st.view==='deposit'&&st.dstep==='networks')render()});return true}
@@ -13217,6 +13219,7 @@ async function onClick(e){
   case 'net':if(st.view!=='deposit')return;st.net=v;render();if(v==='sol')startPoll();else stopPoll();return;
   case 'dnet':{if(st.view!=='deposit'||(v!=='sol'&&!SaturnEVM.BY[v]))return;st.net=v;st.dstep='address';st.dv=newDv();render();if(v==='sol')startPoll();else{stopPoll();evmEnter(v)}return}
   case 'phconn':phConnect();return;
+  case 'phopen':{try{const u=new URL(location.href);u.searchParams.set('addfunds','phantom');location.href='https://phantom.app/ul/browse/'+encodeURIComponent(u.toString())+'?ref='+encodeURIComponent(location.origin)}catch(e){}return}
   case 'phpct':phPct(Number(v));return;
   case 'phsend':phSend();return;
   case 'exk':if(st.dstep!=='exch')return;st.exk=v;render();return;
@@ -13276,7 +13279,8 @@ function onToken(t){
  const qa=st.pending;st.pending=null;const tapped=Date.now()-st.lastTap<3500;st.lastTap=0;
  if(!tradable(t)||!((TS_AUTO_OPEN&&tapped)||qa!=null))return;
  open(t,'buy',{amount:qa,auto:true,quick:qa!=null&&Number(qa)>0})}
-window.TS={open,close,openDeposit,openReceive,openSwap,openEvm,onToken,setPending:a=>{st.pending=a},isOpen:()=>!!root,CHAINS,_state:st};
+window.TS={open,close,openDeposit,openPhantom,openReceive,openSwap,openEvm,onToken,setPending:a=>{st.pending=a},isOpen:()=>!!root,CHAINS,_state:st};
+try{const u=new URL(location.href);if(u.searchParams.get('addfunds')==='phantom'){let n=0;const t=setInterval(()=>{n++;if(WalletService.address&&window.TS){clearInterval(t);u.searchParams.delete('addfunds');history.replaceState(null,'',u.pathname+u.search+u.hash);TS.openPhantom()}else if(n>60)clearInterval(t)},300)}}catch(e){}
 window.openTradeSheet=(t,s)=>open(t,s,{});
 window.getNativeBalance=c=>(CHAINS[c||'sol']||CHAINS.sol).nativeBalance(true);
 window.openDeposit=openDeposit;window.openSwap=openSwap;
@@ -25725,9 +25729,10 @@ html body #ts-root .ph-l{margin:0 0 10px;font-size:12.5px;letter-spacing:.14em;f
 html body #ts-root .ph-r{display:flex;align-items:center;gap:14px}
 html body #ts-root .ph-r b{display:block;font-size:19px;font-weight:700;color:#fff}
 html body #ts-root .ph-r i{display:block;font-style:normal;font-size:14.5px;color:#8a8a94;margin-top:3px}
-html body #ts-root .ph-av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;overflow:hidden}
-html body #ts-root .ph-av.ph{background:#6b4fe0}html body #ts-root .ph-av.ph svg{stroke:#fff}html body #ts-root .ph-av.ph svg circle{fill:#fff}
-html body #ts-root .ph-av.sol{width:44px;height:44px;background:none}
+html body #ts-root .phx-av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0;flex:0 0 auto;overflow:hidden}
+html body #ts-root .phx-av svg{display:block;margin:auto}
+html body #ts-root .phx-av.ph{background:#6b4fe0}html body #ts-root .phx-av.ph svg{stroke:#fff}html body #ts-root .phx-av.ph svg circle{fill:#fff}
+html body #ts-root .phx-av.sol{width:44px;height:44px;background:none}
 html body #ts-root .ph-r em.hb-tag{font-style:normal;margin-left:10px;font-size:12px;font-weight:700;color:#3ddc84;background:#0e2a1a;border-radius:7px;padding:3px 8px;vertical-align:3px}
 html body #ts-root .ph-amt{padding:26px 20px;text-align:center}
 html body #ts-root .ph-m{margin:0;color:#8a8a94;font-size:14.5px}
