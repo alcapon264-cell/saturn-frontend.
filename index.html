@@ -10472,6 +10472,7 @@ function animTrend(oldEl,ne,t){const a=oldEl.__pts,b=dcSeries(t);ne.__pts=b;
  draw(a);const t0=performance.now();ne.__raf=requestAnimationFrame(function step(now){const p=Math.min(1,(now-t0)/520);
   if(p>=1){draw(b);ne.__raf=0;return}const e=ease(p);draw(a.map((x,i)=>({time:b[i].time,price:x.price+(b[i].price-x.price)*e})));ne.__raf=requestAnimationFrame(step)})}
 window.dcPatch=function(g,open,list){
+ try{const D=window.__dcStat=window.__dcStat||{kept:0,morph:0,soft:0,noEl:0,replaced:0,removed:0,miss:{}};D.calls=(D.calls||0)+1;const ln=((new Error()).stack||'').split('\n').slice(2,5).map(x=>{const m=/(?:^|@|\()[^\s()]*?:(\d+):(\d+)\)?$/.exec(x.trim());return m?m[1]+':'+m[2]:'?'}).join(' < ');D.by=D.by||{};D.by[ln]=(D.by[ln]||0)+1}catch(e){}
  const wrap=g.querySelector(':scope>.dcx-list');
  if(!wrap||open){g.innerHTML=open+DiscoverCardGrid(list);g.querySelectorAll('.dcx').forEach((el,i)=>{const t=list[i];if(t){el.dataset.sig=sigOf(t);el.__pts=dcSeries(t)}});return}
  const have=new Map([...wrap.children].map(e=>[e.dataset.go,e])),gk=t=>window.MCH&&MCH.isEvm(t)?MCH.path(t):t.id;let prev=null;
@@ -10480,7 +10481,7 @@ window.dcPatch=function(g,open,list){
   if(el&&el.dataset.sig===sig){ST.kept++;have.delete(gk(t))}
   else{const tmp=document.createElement('div');tmp.innerHTML=DiscoverCard(t).trim();const ne=tmp.firstElementChild;ne.dataset.sig=sig;ne.__pts=dcSeries(t);
    if(el&&window.tk2Morph&&tk2Morph(el,ne)){ST.morph++;el.dataset.sig=sig;el.__pts=ne.__pts;have.delete(gk(t))}else if(el&&window.tk2Soft&&el.tagName===ne.tagName&&el.dataset.go===ne.dataset.go&&el.dataset.go&&(()=>{try{return tk2Soft(el,ne)}catch(x){return false}})()){ST.soft++;el.dataset.sig=sig;el.__pts=ne.__pts;have.delete(gk(t))}else{
-   if(!el)ST.noEl++;else{ST.replaced++;const kk=(el.dataset.go||'').split('/')[0].slice(0,6)+(el.classList.contains('tk2')?'':' (not tk2)');ST.miss[kk]=(ST.miss[kk]||0)+1}
+   if(!el){ST.noEl++;if(!ST.ex)ST.ex={want:gk(t),have:[...have.keys()].slice(0,3),kids:wrap.children.length,list:list.length,first:(wrap.firstElementChild?wrap.firstElementChild.outerHTML:'').slice(0,140)}}else{ST.replaced++;const kk=(el.dataset.go||'').split('/')[0].slice(0,6)+(el.classList.contains('tk2')?'':' (not tk2)');ST.miss[kk]=(ST.miss[kk]||0)+1}
    if(el){if(el.__raf)cancelAnimationFrame(el.__raf);try{const oa=el.querySelector('.tk2-av'),na=ne.querySelector('.tk2-av'),oi=oa&&oa.querySelector('img'),ni=na&&na.querySelector('img');if(oa&&na&&((oi&&ni&&oi.getAttribute('src')===ni.getAttribute('src'))||(!oi&&!ni&&oa.innerHTML===na.innerHTML)))na.replaceWith(oa)}catch(x){}animTrend(el,ne,t);el.replaceWith(ne);have.delete(gk(t))}el=ne}}
   const ref=prev?prev.nextElementSibling:wrap.firstElementChild;if(el!==ref)wrap.insertBefore(el,ref);prev=el});
  have.forEach(e=>{window.__dcStat.removed++;e.remove()})};
@@ -26034,7 +26035,7 @@ try{const H=q=>{let h=2166136261>>>0;for(let k=0;k<q.length;k++){h^=q.charCodeAt
   const slow=FET.slice().sort((x,y)=>y.dur-x.dur).slice(0,5).map(f=>'   • '+f.dur+' ms  '+f.st+'  '+f.url).join('\n')||'   (none)';
   const last=LOG.slice(-25).map(x=>(x.t/1000).toFixed(1)+'s '+x.type.toUpperCase()+' '+x.d).join('\n');
   return 'SATURN DISCOVERY TEST\n'+new Date().toISOString()+'\nrunning for '+(ms()/1000).toFixed(0)+'s\n\n'+
-   'LIST ENGINE (counts since page load): '+(()=>{const d=window.__dcStat;return d?'kept '+d.kept+', updated in place '+(d.morph+d.soft)+', NEW row created '+d.noEl+', row REPLACED '+d.replaced+', row removed '+d.removed+(d.replaced?'\n   replaced rows by kind: '+Object.entries(d.miss).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]+' ×'+x[1]).join(', '):''):'(no data)'})()+'\n\n'+'ROWS FLASH (rebuilt with no tab switch): '+fl+'\n'+top('flash')+'\n\n'+'ROWS MOVED (order changed): '+LOG.filter(x=>x.type==='move').length+'\n'+top('move')+'\n\n'+'ROWS CHANGED BY TAB/SEARCH SWITCH (normal): '+LOG.filter(x=>x.type==='switch').length+'\n\n'+
+   'LIST ENGINE (counts since page load): '+(()=>{const d=window.__dcStat;return d?'dcPatch called '+(d.calls||0)+' times; callers: '+Object.entries(d.by||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]+' ×'+x[1]).join(' | ')+'\n   '+(d.ex?'first miss: want '+d.ex.want+'; have '+JSON.stringify(d.ex.have)+'; wrap kids '+d.ex.kids+'; list '+d.ex.list+'; first kid '+d.ex.first+'\n   ':'')+'kept '+d.kept+', updated in place '+(d.morph+d.soft)+', NEW row created '+d.noEl+', row REPLACED '+d.replaced+', row removed '+d.removed+(d.replaced?'\n   replaced rows by kind: '+Object.entries(d.miss).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]+' ×'+x[1]).join(', '):''):'(no data)'})()+'\n\n'+'ROWS FLASH (rebuilt with no tab switch): '+fl+'\n'+top('flash')+'\n\n'+'ROWS MOVED (order changed): '+LOG.filter(x=>x.type==='move').length+'\n'+top('move')+'\n\n'+'ROWS CHANGED BY TAB/SEARCH SWITCH (normal): '+LOG.filter(x=>x.type==='switch').length+'\n\n'+
    'ROWS DIM / FADE: '+dm+'\n'+top('dim')+'\n\n'+
    'LIST REWRITES: '+wr+'\n'+top('write')+'\n\n'+
    'ONE BY ONE:\n'+one+'\n\n'+'AVATARS:\n'+imgs+'\n\n'+'SLOWEST NETWORK CALLS:\n'+slow+'\n\n'+'LAST EVENTS:\n'+last}
