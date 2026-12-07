@@ -25983,4 +25983,60 @@ return{count:N,svg,uri,jpeg}})();
 try{const H=q=>{let h=2166136261>>>0;for(let k=0;k<q.length;k++){h^=q.charCodeAt(k);h=Math.imul(h,16777619)>>>0}h^=h>>>15;h=Math.imul(h,2246822507)>>>0;h^=h>>>13;return h>>>0},UC=new Map(),S=window.SatSpace||{};
  S.uri=seed=>{seed=String(seed||'');let u=UC.get(seed);if(u)return u;u=SatAv.uri(H(seed)%SatAv.count);UC.set(seed,u);if(UC.size>600)UC.delete(UC.keys().next().value);return u};S.name=w=>{w=String(w||'');return w.length>12?w.slice(0,4)+'\u2026'+w.slice(-4):(w||'Trader')};window.SatSpace=S;SatAv.forWallet=S.uri}catch(e){}
 </script>
+<script>
+/* ===== Holders doctor: records why holder profit/volume values load slowly (button "Test" on a token's Holders tab) ===== */
+(function(){
+ const T0=performance.now(),ms=()=>Math.round(performance.now()-T0);
+ const CALLS=[],ROWS=new Map(),EV=[];let openAt=null;
+ const ev=(t,d)=>{EV.push({t:ms(),type:t,d});if(EV.length>300)EV.shift()};
+ /* network: profit calls (full detail), holder-list RPC, profile lookups */
+ try{const of=window.fetch;window.fetch=function(u,o){const url=String(typeof u==='string'?u:(u&&u.url)||''),isP=/\/v1\/tok\/pnl\?/.test(url),isR=/\/api\/rpc/.test(url),isPr=/\/api\/profile-get/.test(url);
+  if(!(isP||isR||isPr)||!document.getElementById('hb-root'))return of.apply(this,arguments);
+  const t=performance.now(),at=ms();let body='';try{body=o&&typeof o.body==='string'?o.body:''}catch(e){}
+  const nW=isP?((/[?&]w=([^&]*)/.exec(url)||[])[1]||'').split(',').filter(Boolean).length:0,rpcM=isR&&/getProgramAccounts/.test(body)?'holder list (getProgramAccounts)':isR&&/getTokenAccountsByOwner|getTokenLargest/.test(body)?'balances':'';
+  const rec={at,kind:isP?'profit':isR?(rpcM||'rpc'):'profile',nW,dur:null,st:null,ok:0,bad:0,pend:0,exact:0,partial:0,empty:0};if(isR&&!rpcM){return of.apply(this,arguments)}CALLS.push(rec);
+  return of.apply(this,arguments).then(r=>{rec.dur=Math.round(performance.now()-t);rec.st=r.status;if(isP&&r.ok){r.clone().json().then(j=>{(j.wallets||[]).forEach(x=>{if(x&&x.ok){rec.ok++;if(x.exact)rec.exact++;if(x.partial)rec.partial++;if(x.empty)rec.empty++}else rec.bad++});rec.pend=(j.pending||[]).length}).catch(()=>{})}return r},e=>{rec.dur=Math.round(performance.now()-t);rec.st='fail';throw e})}}catch(e){}
+ /* rows: when did each holder's value go from "…" to a number / "no data" */
+ let obs=null,root=null;
+ function state(el){const p=el.querySelector('.hb-pl');if(!p)return'none';if(p.classList.contains('no'))return p.textContent.trim()==='…'?'loading':'nodata';return'value'}
+ function scan(){if(!root)return;root.querySelectorAll('.hb-r[data-w]').forEach(el=>{const w=el.dataset.w;let r=ROWS.get(w);if(!r){r={seen:ms(),state:'new',done:null};ROWS.set(w,r)}const s=state(el);if(s!==r.state){r.state=s;if((s==='value'||s==='nodata')&&r.done==null)r.done=ms()}})}
+ function tick(){const r=document.getElementById('hb-root');if(!r){if(root){root=null;if(obs){obs.disconnect();obs=null}}return}
+  if(r!==root){root=r;if(openAt==null)openAt=ms();if(obs)obs.disconnect();obs=new MutationObserver(()=>scan());obs.observe(r,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']})}scan()}
+ const med=a=>a.length?a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)]:0;
+ function report(){scan();const rows=[...ROWS.values()],t0=openAt==null?0:openAt,vis=rows.length,val=rows.filter(r=>r.state==='value'),nd=rows.filter(r=>r.state==='nodata'),ld=rows.filter(r=>r.state==='loading'||r.state==='new'),done=rows.filter(r=>r.done!=null).map(r=>r.done-r.seen);
+  const pc=CALLS.filter(c=>c.kind==='profit'),rc=CALLS.filter(c=>/holder list|balances/.test(c.kind)),pr=CALLS.filter(c=>c.kind==='profile');
+  const sum=a=>a.reduce((s,c)=>s+(c.dur||0),0);
+  const L=[];L.push('SATURN HOLDERS TEST',new Date().toISOString(),'tab open for '+Math.max(0,(ms()-t0)/1000).toFixed(0)+'s','');
+  L.push('HOLDER ROWS: '+vis+' seen   value shown: '+val.length+'   "no data": '+nd.length+'   still "…": '+ld.length);
+  L.push('   time until a row got its answer: median '+(done.length?(med(done)/1000).toFixed(1):'–')+'s, slowest '+(done.length?(Math.max(...done)/1000).toFixed(1):'–')+'s'+(done.length&&med(done)>8000?'  ← SLOW':''));
+  L.push('');
+  L.push('HOLDER LIST CALLS ('+rc.length+'):');rc.slice(0,4).forEach(c=>L.push('   • '+(c.dur==null?'running…':c.dur+' ms')+'  '+c.st+'  '+c.kind));if(!rc.length)L.push('   (none seen after the tab opened)');
+  L.push('');
+  L.push('PROFIT CALLS ('+pc.length+', total wait '+(sum(pc)/1000).toFixed(1)+'s):');
+  pc.slice(0,14).forEach(c=>L.push('   • +'+(c.at/1000).toFixed(1)+'s asked for '+c.nW+' wallets → '+(c.dur==null?'waiting…':c.dur+' ms  HTTP '+c.st)+(c.dur!=null?'  answered '+c.ok+', missing '+c.bad+', still working '+c.pend:'')));
+  const tot=pc.reduce((s,c)=>({ok:s.ok+c.ok,bad:s.bad+c.bad,ex:s.ex+c.exact,pa:s.pa+c.partial}),{ok:0,bad:0,ex:0,pa:0});
+  L.push('   answers so far: '+tot.ok+' ok ('+tot.ex+' exact, '+tot.pa+' partial history), '+tot.bad+' failed on the server');
+  const waits=pc.filter(c=>c.pend>0).length;L.push(waits?'   server is still working through wallets in the background ('+waits+' calls came back with a "still working" list)':'');
+  L.push('');
+  L.push('PROFILE LOOKUPS (names/avatars): '+pr.length+' calls, '+pr.filter(c=>c.st&&c.st!==200).length+' failed, slowest '+(pr.length?Math.max(...pr.map(c=>c.dur||0)):0)+' ms'+(pr.some(c=>c.st===500)?'  ← backend 500 (database quota)':''));
+  L.push('');
+  L.push('READING THIS:');
+  const slowest=pc.length?Math.max(...pc.map(c=>c.dur||0)):0;
+  if(pc.some(c=>c.st&&c.st!==200))L.push('   • some profit calls failed (not HTTP 200): the server or its RPC provider refused them');
+  if(tot.bad>tot.ok&&tot.bad>3)L.push('   • most wallets FAILED on the server: usually the Solana RPC provider is rate-limiting (each wallet needs ~35 RPC calls)');
+  if(waits&&done.length&&med(done)>8000)L.push('   • wallets are computed one by one on the server from the chain; that is the slow part, not the phone');
+  if(nd.length>val.length&&nd.length>3)L.push('   • many holders show "no data": the server could not read their trades (no matching SOL swap, or RPC failure)');
+  if(slowest>5000)L.push('   • a single profit call took '+(slowest/1000).toFixed(1)+'s');
+  if(L[L.length-1]==='READING THIS:')L.push('   (nothing stands out yet; keep the tab open another 30 s and test again)');
+  return L.join('\n')}
+ /* button + panel */
+ const css=document.createElement('style');css.textContent='.hd-b{position:fixed;right:14px;bottom:calc(var(--sat-mobile-nav-h,72px) + var(--sat-mobile-safe,0px) + 110px);z-index:61;height:34px;padding:0 13px;border-radius:17px;border:1px solid rgba(255,255,255,.16);background:rgba(28,28,30,.85);color:#e6b85c;font:700 12px/1 Inter,system-ui,sans-serif;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}.hd-p{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.78);display:flex;align-items:flex-end}.hd-s{width:100%;max-height:82vh;background:#121110;border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}.hd-s pre{margin:0;overflow:auto;flex:1;font:11.5px/1.45 ui-monospace,Menlo,monospace;color:#d8d2c4;white-space:pre-wrap;word-break:break-word}.hd-r{display:flex;gap:8px}.hd-r button{flex:1;height:42px;border-radius:12px;border:0;font:700 14px Inter,system-ui,sans-serif;background:#1d1b19;color:#fff}.hd-r button.p{background:#e6b85c;color:#1a1408}';document.head.appendChild(css);
+ let btn=null,pan=null;
+ function open(){if(pan)return;pan=document.createElement('div');pan.className='hd-p';pan.innerHTML='<div class="hd-s"><pre></pre><div class="hd-r"><button class="p" data-a="copy">Copy report</button><button data-a="reset">Restart</button><button data-a="x">Close</button></div></div>';document.body.appendChild(pan);const pre=pan.querySelector('pre');pre.textContent=report();
+  pan.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;if(e.target===pan||a==='x'){pan.remove();pan=null;return}
+   if(a==='reset'){CALLS.length=0;ROWS.clear();openAt=ms();pre.textContent='Restarted. Wait on the Holders tab about 30 seconds (scroll a little), then tap Test again.';return}
+   if(a==='copy'){const t=pre.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{e.target.textContent='Copied'},()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);e.target.textContent='Select + copy'})}})}
+ setInterval(()=>{tick();const on=!!document.getElementById('hb-root');if(on&&!btn){btn=document.createElement('button');btn.type='button';btn.className='hd-b';btn.textContent='Test';btn.addEventListener('click',open);document.body.appendChild(btn)}if(!on&&btn){btn.remove();btn=null}},700);
+})();
+</script>
 </body></html>
