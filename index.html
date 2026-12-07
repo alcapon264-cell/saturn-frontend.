@@ -23934,7 +23934,7 @@ function sheetShell(msg,err){closeSheet();const root=document.body,sh=document.c
  root.appendChild(sh);PX.sheetOpen=true}
 async function openSheet(){if(!PX._m||!tradable(PX._m))return;
  const L=PX._last,m=PX._m,d=PX.draft;if(!L||!m||PX.sheetOpen)return;const ex=canExecute();if(!ex.ok)return;
- const args={symbol:m.symbol,side:d.side,leverage:d.lev,asset:d.asset,marginUsd:L.margin,slippageBps:d.slip,tp:d.tp!==''?d.tp:null,sl:d.sl!==''?d.sl:null};
+ const args={symbol:m.symbol,side:d.side,leverage:d.lev,asset:d.asset,marginUsd:L.margin,slippageBps:d.slip,tp:d.tp!==''?d.tp:null,sl:d.sl!==''?d.sl:null,limit:d.limit>0?d.limit:null};d.limit=null;   /* a limit price chosen in the order book applies to this one review only */
  PX._act={fn:'prepareOrder',args,prov:venueOf(m)};await runPrepare('Preparing your transaction. Nothing is signed.')}
 async function openDecrease(args){if(PX.sheetOpen)return;const pv=venueOf({symbol:args.symbol,executable:!(window.SaturnHL&&window.SaturnHL.supports(args.symbol))});
  const es=execStatus(pv,{symbol:args.symbol});if(es.enabled!==true||(pv===PX.provider&&!canExecute().ok))return localDecreaseReview(args,pv);PX._act={fn:'prepareClose',args,prov:pv};await runPrepare('Getting a quote. Nothing is signed.')}
@@ -25253,24 +25253,31 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
       const L = lim(), maxL = Math.min(m.maxLeverage, L.maxLeverage || m.maxLeverage), lev = Number(args.leverage), margin = Number(args.marginUsd), isBuy = args.side === 'long';
       if (!(Number.isInteger(lev) && lev >= 1 && lev <= maxL)) throw E('Leverage must be 1-' + maxL + 'x for ' + key + '.', 'leverage');
       const mid = await midOf(m); if (!mid) throw E('No live Hyperliquid price for ' + key + ' right now.', 'price');
+      const LIM = args.limit != null && args.limit !== '' ? Number(args.limit) : null;   /* a resting limit order: waits at the chosen price instead of filling now */
+      if (LIM != null) {
+        if (!(LIM > 0)) throw E('Enter a valid limit price.', 'price');
+        if (isBuy ? !(LIM < mid) : !(LIM > mid)) throw E('A ' + (isBuy ? 'long' : 'short') + ' limit must sit ' + (isBuy ? 'below' : 'above') + ' the current price (' + mid + ') so it can wait. Use Long or Short for an instant order.', 'price');
+        if (Math.abs(LIM - mid) / mid > 0.2) throw E('A limit price must be within 20% of the market.', 'price');
+      }
+      const px0 = LIM != null ? wirePx(LIM, m.szDecimals) : mid;
       const slip = Math.min((args.slippageBps || 100) / 10000, (L.maxSlippageBps || 300) / 10000);
-      const sz = sizeFor(margin * lev, mid, m.szDecimals), notional = sz * mid;
+      const sz = sizeFor(margin * lev, px0, m.szDecimals), notional = sz * px0;
       if (!(sz > 0) || notional < MIN_NOTIONAL) throw E('Position size must be at least $' + MIN_NOTIONAL + ' after rounding to ' + m.szDecimals + ' decimals.', 'size');
       if (L.maxOrderUsd && notional > L.maxOrderUsd) throw E('Saturn limits each order to $' + L.maxOrderUsd + ' position size for now.', 'cap');
       const tp = args.tp != null && args.tp !== '' ? Number(args.tp) : null, sl = args.sl != null && args.sl !== '' ? Number(args.sl) : null;
-      if (tp != null && !(isBuy ? tp > mid : tp < mid)) throw E('Take profit must be ' + (isBuy ? 'above' : 'below') + ' the current price.', 'tpsl');
-      if (sl != null && !(isBuy ? sl < mid : sl > mid)) throw E('Stop loss must be ' + (isBuy ? 'below' : 'above') + ' the current price.', 'tpsl');
+      if (tp != null && !(isBuy ? tp > Math.max(px0, mid) : tp < Math.min(px0, mid))) throw E('Take profit must be ' + (isBuy ? 'above' : 'below') + ' the current price.', 'tpsl');
+      if (sl != null && !(isBuy ? sl < Math.min(px0, mid) : sl > Math.max(px0, mid))) throw E('Stop loss must be ' + (isBuy ? 'below' : 'above') + ' the current price.', 'tpsl');
       const [B, fees, ag] = await Promise.all([balance(a, key, true), info({ type: 'userFees', user: a }).catch(() => null), agentReady(a)]);
       if (B.pending.usd > 0) throw E(usd2(B.pending.usd) + ' you sent to Hyperliquid is still being credited. Try again in a minute; nothing was sent twice.', 'pending');
       const rate = (fees && f(fees.userCrossRate) != null ? f(fees.userCrossRate) : BASE_TAKER) * m.venue.feeMult, fee = notional * rate;
       const bld = builder(), satFee = bld ? satUsd(sz, mid) : 0, needFee = bld ? !(await feeApproved(a, bld).catch(() => false)) : false;
       const pl = plan(B, margin + fee + satFee); if (!pl.ok) throw E(pl.why, 'funds');
-      const liq = liqEstimate(args.side, mid, sz, margin, m.maxLeverage);
+      const liq = liqEstimate(args.side, px0, sz, margin, m.maxLeverage);
       return { kind: 'open', venue: m.venue.id, venueTag: m.venue.tag, venueLabel: m.venue.label, symbol: args.symbol, side: args.side, leverage: lev, asset: 'USDC', amount: margin, marginUsd: margin,
-        orderType: 'Market order', quote: { size: notional, sizeCoin: sz, base: base(m.coin), entry: mid, liquidation: liq, fees: { open: fee, impact: null, borrow: null }, total: fee },
-        tp, sl, tpsl: true, steps: pl.steps, needAgent: !ag, builder: bld, needFeeApproval: needFee, saturnFeeUsd: satFee, limitPx: slipPx(mid, isBuy, m.szDecimals, slip), slippageBps: Math.round(slip * 10000), cloid: cloid(), isCross: !m.onlyIsolated, m, user: a, wallet: solWallet(), builtAt: Date.now(),
+        orderType: LIM != null ? 'Limit order' : 'Market order', limit: LIM != null, quote: { size: notional, sizeCoin: sz, base: base(m.coin), entry: px0, liquidation: liq, fees: { open: fee, impact: null, borrow: null }, total: fee },
+        tp, sl, tpsl: true, steps: pl.steps, needAgent: !ag, builder: bld, needFeeApproval: needFee, saturnFeeUsd: satFee, limitPx: LIM != null ? px0 : slipPx(mid, isBuy, m.szDecimals, slip), slippageBps: Math.round(slip * 10000), cloid: cloid(), isCross: !m.onlyIsolated, m, user: a, wallet: solWallet(), builtAt: Date.now(),
         details: [['Venue', m.venue.label], ['Network', 'Hyperliquid mainnet'], ['Contract', m.coin + ' · asset ' + m.asset], ['Margin mode', m.onlyIsolated ? 'Isolated' : 'Cross'], ['Fee rate', (rate * 100).toFixed(4) + '% of size'],
-          ['Max slippage', (slip * 100).toFixed(1) + '% (worst price ' + '$' + slipPx(mid, isBuy, m.szDecimals, slip) + ')'], ...pl.steps.map(s => s.kind === 'deposit'
+          LIM != null ? ['Limit order', 'Waits on Hyperliquid at $' + px0 + ' until the price is reached. It stays open until it fills or you cancel it (Order book > Your orders). Market now: $' + mid + '.'] : ['Max slippage', (slip * 100).toFixed(1) + '% (worst price ' + '$' + slipPx(mid, isBuy, m.szDecimals, slip) + ')'], ...pl.steps.map(s => s.kind === 'deposit'
             ? ['Funding', usd2(s.amount) + ' USDC from your Saturn Wallet (Arbitrum One) to Hyperliquid. Arbitrum network fee in ETH; credited in about a minute.']
             : ['Funding', usd2(s.amount) + ' USDC from your Hyperliquid balance to Trade.xyz. No fee.']), ...(!ag ? [['Trading key', 'One-time approval of a Saturn trading key (trade-only: it can place and cancel trades but cannot withdraw; expires in ' + AGENT_DAYS + ' days; removed from this browser when you sign out or disconnect).']] : []),
           ...(needFee ? [['Saturn fee approval', 'One-time approval of Saturn\'s ' + FEE().percent + ' fee on Hyperliquid, signed by your Saturn Wallet. It allows exactly ' + FEE().percent + ', nothing more.']] : []),
@@ -25303,7 +25310,7 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
         status({ state: 'submitting' });
         const cur = (await this._positions(a)).find(x => x.coin === P.m.coin);
         if (!(cur && cur.levValue === P.leverage)) await l1(ag, a, { type: 'updateLeverage', asset: P.m.asset, isCross: P.isCross, leverage: P.leverage });
-        const isBuy = P.side === 'long', szd = P.m.szDecimals, wires = [S.orderWire({ asset: P.m.asset, isBuy, limitPx: P.limitPx, sz: P.quote.sizeCoin, reduceOnly: false, orderType: { limit: { tif: 'Ioc' } }, cloid: P.cloid })];
+        const isBuy = P.side === 'long', szd = P.m.szDecimals, wires = [S.orderWire({ asset: P.m.asset, isBuy, limitPx: P.limitPx, sz: P.quote.sizeCoin, reduceOnly: false, orderType: { limit: { tif: P.limit ? 'Gtc' : 'Ioc' } }, cloid: P.cloid })];
         if (P.tp != null) { const t = wirePx(P.tp, szd); wires.push(S.orderWire({ asset: P.m.asset, isBuy: !isBuy, limitPx: t, sz: P.quote.sizeCoin, reduceOnly: true, orderType: { trigger: { triggerPx: t, isMarket: true, tpsl: 'tp' } } })) }
         if (P.sl != null) { const t = wirePx(P.sl, szd); wires.push(S.orderWire({ asset: P.m.asset, isBuy: !isBuy, limitPx: t, sz: P.quote.sizeCoin, reduceOnly: true, orderType: { trigger: { triggerPx: t, isMarket: true, tpsl: 'sl' } } })) }
         let res; try { res = await l1(ag, a, withFee(S.orderAction(wires, wires.length > 1 ? 'normalTpsl' : 'na'), P.builder)) }
@@ -25312,10 +25319,22 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
         const st = res.exchange.response.data.statuses[0];
         if (st && st.error) return { ok: false, state: 'failed', message: errText(st.error) };
         if (st && st.filled) return { ok: true, state: 'done', message: 'Hyperliquid filled ' + st.filled.totalSz + ' ' + P.quote.base + ' at $' + st.filled.avgPx + '.' + (P.builder ? ' Saturn fee ' + usd2(satUsd(st.filled.totalSz, st.filled.avgPx)) + ' (' + FEE().percent + ' of the filled size).' : '') };
+        if (P.limit && st && st.resting) return { ok: true, state: 'done', message: 'Limit order placed at $' + P.limitPx + '. It waits on Hyperliquid until the price is reached. You can cancel it in the order book.' };
         return { ok: false, state: 'unknown', message: 'Hyperliquid did not report a fill. Check your position.' };
       } catch (e) { return { ok: false, state: e.code === 'unknown' ? 'unknown' : 'failed', message: (e && e.code === 4001) || /reject|denied/i.test(e && e.message || '') ? 'You declined. Nothing was sent.' : (e && e.message) || 'The order did not complete.' } }
       finally { LOCK = false; for (const k in BAL) delete BAL[k] }
     },
+    /* resting limit orders of this Saturn Wallet (not TP/SL triggers, not reduce-only) */
+    async openOrders(sym) { const a = await evmAddr(); if (!a) return []; const key = sym ? keyOf(sym) : null, out = [];
+      for (const dex of ['', 'xyz']) { let r; try { r = await info(dex ? { type: 'frontendOpenOrders', user: a, dex } : { type: 'frontendOpenOrders', user: a }) } catch (e) { continue }
+        for (const o of Array.isArray(r) ? r : []) { if (!o || o.isTrigger || o.reduceOnly) continue; const k = Object.keys(MK).find(x => MK[x].coins.includes(o.coin)); if (!k || (key && k !== key)) continue;
+          out.push({ oid: o.oid, coin: o.coin, symbol: k + '-PERP', side: o.side === 'B' ? 'long' : 'short', px: f(o.limitPx), sz: f(o.sz) }) } }
+      return out },
+    async cancelOrder(sym, oid) { const a = await evmAddr(); if (!a) throw E('Your Saturn Wallet has no EVM address yet.', 'no_evm'); const m = await discover(keyOf(sym), false); if (!m.ok) throw E(m.why, 'market');
+      const ag = await agentReady(a); if (!ag) throw E('Your Saturn trading key is not set up on this device, so this order cannot be cancelled from here.', 'agent');
+      const res = await l1(ag, a, { type: 'cancel', cancels: [{ a: m.asset, o: Number(oid) }] });
+      const st = res && res.exchange && res.exchange.response && res.exchange.response.data && res.exchange.response.data.statuses && res.exchange.response.data.statuses[0];
+      if (st && st.error) throw E(errText(st.error), 'cancel'); return true },
     async _resolve(a, c) { for (let i = 0; i < 4; i++) { await sleep(1500); try { const s = await info({ type: 'orderStatus', user: a, oid: c }); if (s && s.status === 'order') return s.order.status === 'filled' ? { ok: true, state: 'done', message: 'Hyperliquid confirmed the fill.' } : { ok: false, state: 'unknown', message: 'Order status: ' + s.order.status + '. Check your position.' } } catch (e) { } } return { ok: false, state: 'unknown', message: 'Hyperliquid did not confirm this order. Check your position before trying again.' } },
     async _positions(a) {
       const out = [];
