@@ -20952,6 +20952,9 @@ const T={range:'30d',open:true,filt:'all',px:new Map(),last:null};
 const su=()=>{try{const x=SOC.pf[curW()];if(x&&x.ex)return 1}catch(e){}return typeof SOLUSD==='number'&&SOLUSD>0?SOLUSD:null};   /* exchange profiles are already in USD */
 const tokOf=m=>{try{return X.tokOf(m)}catch(x){return null}};
 function nowSol(m){const lv=T.px.get(m);if(lv>0)return lv;const t=tokOf(m),u=su();return t&&t.price>0&&u?t.price/u:null}
+/* A holding's value counted in a wallet's balance / P&L: price x amount, but never more than the token's pool liquidity (nobody can sell more than the pool holds),
+   and not at all when the liquidity is unknown or under $1,000 (spam / unverified tokens priced at fantasy market caps). null = not counted. */
+function safeSol(m,amt){const ns=nowSol(m);if(!(ns>0)||!(amt>0))return null;const t=tokOf(m),u=su(),liq=t&&t.liq>0?t.liq:null;if(!liq||!u||liq<1000)return null;return Math.min(ns*amt,liq/u)}
 const fmtUsd=v=>{const a=Math.abs(v);return(v<0?'−':'+')+'$'+(a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e4?Math.round(a).toLocaleString('en-US'):a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))};
 const money=sol=>{const u=su();return u?fmtUsd(sol*u):(sol<0?'−':'+')+Math.abs(sol).toFixed(3)+' SOL'};
 const pctT=p=>(p<0?'−':'+')+Math.abs(p).toFixed(Math.abs(p)<10?1:Math.abs(p)<1000?1:0)+'%';
@@ -20991,7 +20994,7 @@ function model(w){const P=SOC.pf[w];if(!P||!Array.isArray(P.trades))return null;
   const mcAt=px=>mc!=null&&ns>0&&px>0?mc*(px/ns):null;
   const h=hm.has(r.mint)?hm.get(r.mint):holdKnown?0:null;
   const sk=w+'|'+r.mint+'|'+r.cy+'|'+r.eT+'|'+r.sT,isOpen=!r.fin&&!SHUT.has(sk)&&(h==null||h>=r.eT*0.02)&&r.sT<r.eT*0.98;if(!r.fin&&!isOpen&&r.sT>0&&h!=null&&h<r.eT*0.02)SHUT.add(sk);
-  if(isOpen){const q=h!=null?Math.min(h,r.eT):Math.max(0,r.eT-r.sT),cost=q*avg,val=ns>0?q*ns:null;
+  if(isOpen){const q=h!=null?Math.min(h,r.eT):Math.max(0,r.eT-r.sT),cost=q*avg,val=ns>0?safeSol(r.mint,q):null;
    open.push({k:'o'+r.mint,mint:r.mint,t,q,cost,avg,ns,pnl:val!=null?val-cost:null,pct:val!=null&&cost>0?(val/cost-1)*100:null,from:mcAt(avg),to:mc,at:r.tb||r.t0,unv:h==null})}
   else if(r.sT>0){const frac=Math.min(1,r.sT/r.eT),cs=r.eS*frac,real=r.sS-cs,fk=r.mint+'|'+r.cy+'|'+r.sS.toFixed(9)+'|'+r.eS.toFixed(9);
    let fz=FROZE.get(fk);if(!fz||(fz.from==null&&mc!=null)){fz={from:mcAt(avg),to:mcAt(r.sS/r.sT)};FROZE.set(fk,fz);if(FROZE.size>3000)FROZE.delete(FROZE.keys().next().value)}
@@ -20999,7 +21002,8 @@ function model(w){const P=SOC.pf[w];if(!P||!Array.isArray(P.trades))return null;
  /* r219: tokens the wallet holds on-chain but whose buy is older than the loaded history (or that came in by transfer) are open positions too.
     Shown with their live value; there is no buy price to compute profit from, so none is invented. Dust under $1 is left out. */
  if(holdKnown){const seen=new Set(open.map(o=>o.mint).concat(closed.map(c=>c.mint)));const u0=su();
-  for(const [m,q] of hm){if(seen.has(m)||!(q>0))continue;const t=tokOf(m),ns=nowSol(m);if(!(ns>0))continue;const v=q*ns;if(u0&&v*u0<1)continue;if(!u0&&v<0.005)continue;
+  for(const [m,q] of hm){if(seen.has(m)||!(q>0))continue;const t=tokOf(m),ns=nowSol(m);if(!(ns>0))continue;const v0=q*ns;if(u0&&v0*u0<1)continue;if(!u0&&v0<0.005)continue;const v=safeSol(m,q);
+   if(v==null){open.push({k:'h'+m,mint:m,t,q,cost:null,avg:null,ns,pnl:null,pct:null,hv:0,unvfy:1,from:null,to:t&&t.mc!=null?t.mc:null,at:null});continue}
    /* the server ledger (full on-chain history) may know the cost of this holding even though this phone's trade list does not: then it is a normal open position with profit */
    let lp=null;try{const LL=window.__satLedger&&window.__satLedger[w];lp=LL&&Array.isArray(LL.positions)?LL.positions.find(x=>x&&x.kind==='token'&&x.asset===m&&x.status==='open'&&x.unrealized!=null&&isFinite(x.unrealized)&&x.unrealizedPct!=null&&isFinite(x.unrealizedPct)):null}catch(x){lp=null}
    if(lp){open.push({k:'h'+m,mint:m,t,q,cost:lp.unrealized/(lp.unrealizedPct/100||1),avg:null,ns,pnl:lp.unrealized,pct:lp.unrealizedPct,from:null,to:t&&t.mc!=null?t.mc:null,at:lp.openedAt||null});continue}
@@ -21040,7 +21044,7 @@ function row(o,isOpen){if(o.ex){const c=o.pnl==null?'':o.pnl>=0?'g':'r',sq=o.cat
  const cm=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(v<1e7?2:1)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v);const path=o.from!=null&&o.to!=null?cm(o.from)+' → '+cm(o.to):isOpen&&o.avg>0?'in at '+prPx(o.avg)+' SOL':'';
  const kindL=isStk(o)?'Stock':'Token',sub=(isOpen?[o.unv?'balance not verified':kindL,path,o.at?'bought '+(ago(o.at)==='now'?'just now':ago(o.at)+' ago'):'']:[path||kindL,o.n>2?o.n+' trades':o.held!=null?'held '+spanTxt(o.held):'',o.at?'closed '+(ago(o.at)==='now'?'just now':ago(o.at)+' ago'):'']).filter(Boolean).join(' · ');const cls=o.pnl==null?'':o.pnl>=0?'g':'r';
  if(o.hv!=null&&o.pnl==null){const u2=su(),val=u2?'$'+(o.hv*u2).toLocaleString('en-US',{maximumFractionDigits:o.hv*u2<100?2:0}):o.hv.toFixed(3)+' SOL';
-  return `<a class="tr3-ro" href="#/token/${e(t?t.id:o.mint)}" data-k="${e(o.k)}" data-m="${e(o.mint)}"><span class="tr3-tk">${prAv(o.mint,t,42)}</span><span class="tr3-m"><b>${nm}</b><small>Holding${o.to!=null?' · MC '+e(cm(o.to)):''}</small></span><span class="tr3-x"><b>${e(val)}</b><small>value now</small></span></a>`}
+  return `<a class="tr3-ro" href="#/token/${e(t?t.id:o.mint)}" data-k="${e(o.k)}" data-m="${e(o.mint)}"><span class="tr3-tk">${prAv(o.mint,t,42)}</span><span class="tr3-m"><b>${nm}</b><small>Holding${o.to!=null?' · MC '+e(cm(o.to)):''}</small></span><span class="tr3-x"><b>${o.unvfy?'Unverified':e(val)}</b><small>${o.unvfy?'not counted':'value now'}</small></span></a>`}
  return `<a class="tr3-ro" href="#/token/${e(t?t.id:o.mint)}" data-k="${e(o.k)}"${isOpen?` data-m="${e(o.mint)}"`:''}><span class="tr3-tk">${prAv(o.mint,t,42)}</span><span class="tr3-m"><b>${nm}</b><small>${e(sub)}</small></span><span class="tr3-x"><b class="${cls}" data-v="${o.pnl==null?'':o.pnl}">${o.pnl==null?'—':e(money(o.pnl))}</b><small class="${cls}">${o.pct==null?(isOpen?'price loading':''):pctT(o.pct)}</small></span></a>`}
 /* r172 calm lists: the Open/Closed list keeps its rows and order while you look at it. Older positions found while history loads are added
    at the bottom; positions newer than what is on screen wait behind a "N new" button (an active trader closes a token every few seconds,
@@ -21077,14 +21081,14 @@ const P=SOC.pf[w];if(!P)return'';if(prHide(w,'b'))return'<div class="tr3-bal"><d
  const u=su();if(P.sol==null&&!P.se)return'<div class="tr3-bal"><div><small>Balance</small><div class="tr3-bv"><i class="tr3-skl"></i></div></div></div>';
  /* r220: the headline is only a total when every part of it was actually read. A failed SOL read is "unavailable" (never $0); token balances
     that are still loading or could not be read are said so, and held tokens without a price are counted, not silently dropped. */
- let tok=0,unp=0;for(const h of(P.hold||[])){const ns=nowSol(h.mint);if(ns>0)tok+=ns*h.amt;else unp++}
+ let tok=0,unp=0;for(const h of(P.hold||[])){const sv=safeSol(h.mint,h.amt);if(sv>0)tok+=sv;else unp++}
  const hOk=Array.isArray(P.hold)&&!P.he,hLoad=!Array.isArray(P.hold)&&!P.he;
  if(P.sol==null){const sb=['SOL balance unavailable'];if(hOk&&tok>0)sb.push((u?usd(tok*u):tok.toFixed(2)+' SOL')+' in tokens');
   return `<div class="tr3-bal"><div class="tr3-bl"><small>Balance</small><div class="tr3-bv n">Unavailable</div><div class="tr3-bs">${sb.map(e).join('<i>·</i>')}</div></div></div>`}
  const solV=P.sol,tot=u?(solV+(hOk?tok:0))*u:null;
  const big=tot!=null?(()=>{const s=tot.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),k=s.lastIndexOf('.');return'$'+s.slice(0,k)+'<em>'+s.slice(k)+'</em>'})():(solV+(hOk?tok:0)).toFixed(2)+' SOL';
  const sub=['◎ '+(P.sol>=100?P.sol.toFixed(1):P.sol.toFixed(2))+' SOL'];
- if(hLoad)sub.push('tokens loading…');else if(P.he)sub.push('token balances unavailable');else{if(tok>0&&u)sub.push(usd(tok*u)+' in tokens');else if(tok>0)sub.push(tok.toFixed(2)+' SOL in tokens');if(unp)sub.push(unp+' token'+(unp>1?'s':'')+' without a price');}
+ if(hLoad)sub.push('tokens loading…');else if(P.he)sub.push('token balances unavailable');else{if(tok>0&&u)sub.push(usd(tok*u)+' in tokens');else if(tok>0)sub.push(tok.toFixed(2)+' SOL in tokens');if(unp)sub.push(unp+' token'+(unp>1?'s':'')+' without a verified price');}
  const op=M&&M.open.length?(M.known?`<b class="${M.unreal>=0?'g':'r'}" data-tr3="op" data-v="${M.unreal}">${e(money(M.unreal))}</b><span class="lv">live</span>`:'<b class="n">—</b><span class="lv">loading</span>'):'<b class="n">—</b><span class="nl">no open trades</span>';
  return `<div class="tr3-bal"><div class="tr3-bl"><small>Balance</small><div class="tr3-bv">${big}</div><div class="tr3-bs">${sub.map(e).join('<i>·</i>')}</div></div>${prHide(w,'p')?'':`<div class="tr3-op"><small>Open P&amp;L</small>${op}</div>`}</div>`}
 function act(w){const P=SOC.pf[w];let last=0;if(P&&Array.isArray(P.trades))for(const x of P.trades)if(x.time>last)last=x.time;const pr=document.querySelector('.prf.tr3');if(pr)pr.classList.toggle('tr3-on',!!last&&Date.now()/1000-last<3600)}
