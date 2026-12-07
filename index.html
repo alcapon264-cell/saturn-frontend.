@@ -20190,7 +20190,10 @@ window.tk2Morph=function(el,ne){try{
  if(!el.classList.contains('tk2')||!ne.classList.contains('tk2')||el.dataset.go!==ne.dataset.go)return false;
  const q=(r,c)=>r.querySelector(c);
  for(const c of ['.tk2-nm','.tk2-av']){const a=q(el,c),b=q(ne,c);if(!a||!b)return false;
-  if(c==='.tk2-av'){const ai=a.querySelector('img'),bi=b.querySelector('img'),kb=bi?bi.getAttribute('src'):'txt:'+b.textContent,ka=a.dataset.avk||(ai?ai.getAttribute('src'):'txt:'+a.textContent);/* the avatar is swapped only when the picture itself changed (a picture that failed to load and fell back to a letter is not swapped again on every refresh) */if(ka!==kb){b.dataset.avk=kb;a.replaceWith(b)}}
+  if(c==='.tk2-av'){const ai=a.querySelector('img'),bi=b.querySelector('img'),kb=bi?bi.getAttribute('src'):'txt:'+b.textContent,ka=a.dataset.avk||(ai?ai.getAttribute('src'):'txt:'+a.textContent);/* the avatar is swapped only when the picture itself changed (a picture that failed to load and fell back to a letter is not swapped again on every refresh) */if(ka!==kb){a.dataset.avk=kb;/* never swap the avatar box: same picture slot -> change src in place (the old picture stays until the new one is ready); letter -> picture waits for the picture to load */
+    if(ai&&bi){ai.setAttribute('src',kb);const ss=bi.getAttribute('srcset');if(ss)ai.setAttribute('srcset',ss)}
+    else if(!ai&&bi){const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>{if(a.isConnected){b.dataset.avk=kb;a.replaceWith(b)}};im.onerror=()=>{};im.src=kb}
+    else{b.dataset.avk=kb;a.replaceWith(b)}}}
   else{const ta=a.querySelector('.tk2-tk'),tb=b.querySelector('.tk2-tk'),na=a.querySelector('.tk2-n'),nb=b.querySelector('.tk2-n');
    if(!ta||!tb||!na||!nb)return false;if(na.innerHTML!==nb.innerHTML){na.innerHTML=nb.innerHTML;el.classList.toggle('tk2-hot',ne.classList.contains('tk2-hot'))}if(ta.textContent!==tb.textContent)ta.textContent=tb.textContent;
    const ia=a.querySelector('.tk2-ic'),ib=b.querySelector('.tk2-ic');if(ia&&ib){if(ia.innerHTML!==ib.innerHTML)ia.innerHTML=ib.innerHTML}else if(!!ia!==!!ib)a.innerHTML=b.innerHTML}}
@@ -20215,7 +20218,7 @@ function animRows(g,before,same){const rows=[...g.querySelectorAll('.dcx.tk2')];
  for(const r of rows){const i=idx++,go=r.dataset.go,on=vis(r);
   const m0=r.dataset.tk2Mc0;delete r.dataset.tk2Mc0;
   if(m0!=null&&on){const t=TOK.get(go),to=t&&fin(t.mc)?Number(t.mc):null,from=Number(m0);
-   if(to!=null&&from>0){const up=to>from;r.classList.remove('tk2-fu','tk2-fd');void r.offsetWidth;r.classList.add(up?'tk2-fu':'tk2-fd');setTimeout(()=>r.classList.remove('tk2-fu','tk2-fd'),2400);
+   if(to!=null&&from>0&&Math.abs(to-from)/from>=0.01){const up=to>from;r.classList.remove('tk2-fu','tk2-fd');void r.offsetWidth;r.classList.add(up?'tk2-fu':'tk2-fd');setTimeout(()=>r.classList.remove('tk2-fu','tk2-fd'),2400);
     const b=r.querySelector('.tk2-mc b');if(b&&!rm)countMc(b,from,to);
     const mc=r.querySelector('.tk2-mc');if(mc&&!rm&&!mc.querySelector('.tk2-dl')){const p=document.createElement('span');p.className='tk2-dl '+(up?'u':'d');p.setAttribute('aria-hidden','true');p.textContent=(up?'▲ ':'▼ ')+money(Math.abs(to-from));mc.append(p);setTimeout(()=>p.remove(),3500)}}}
   if(r.dataset.tk2Tag){delete r.dataset.tk2Tag;if(on&&!rm){const tg=r.querySelector('.tk2-tag');if(tg)tg.classList.add('tk2-tpop')}}
