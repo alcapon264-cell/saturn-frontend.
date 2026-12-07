@@ -16108,6 +16108,12 @@ P+'.cm-act{display:flex;gap:16px;margin-top:8px}',
 P+'.cm-act button{background:none;border:0;padding:0;color:#8f877a;font:600 13px/1 inherit;cursor:pointer}',
 P+'.cm-act button:before{content:"\\21A9\\FE0E\\00a0"}',
 'html body .tp #act .token-tab-body.tb-pulse{padding-bottom:110px!important}',
+'html body .q2-td .cm-emo,html body .q2-td .cm-me,html body .q2-td .cm-file{display:none!important}',
+'html body .q2-td .r18-cin{left:20px!important;right:20px!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;padding:6px 6px 6px 20px!important;gap:0!important;border-radius:999px!important;background:#0f0d0b!important;border:1px solid #2a2724!important;box-shadow:0 0 0 10px #0a0908,0 -14px 22px 10px #0a0908!important}',
+'html body .q2-td .r18-cin input.in{height:40px!important;padding:0!important;border-radius:0!important;background:none!important;font-size:15px!important}',
+'html body .q2-td .cm-att{margin:0 10px 0 6px!important;color:#8f877a!important}',
+'html body .q2-td .r18-cin .cm-send,html body .q2-td .r18-cin:has(.in:placeholder-shown) .cm-send{width:40px!important;height:40px!important;background:#e1b863!important;color:#1a1408!important}',
+'html body .q2-td .q2-pan{padding-bottom:110px}',
 P+'.cm-emo,'+P+'.cm-me,'+P+'.cm-file{display:none!important}',
 P+'.r18-cin{position:fixed;left:20px;right:20px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:0;margin:0;box-shadow:0 0 0 10px #0a0908,0 -14px 22px 10px #0a0908;padding:6px 6px 6px 20px;border-radius:999px;background:#0f0d0b;border:1px solid #2a2724}',
 P+'.r18-cin .in{order:1;flex:1 1 auto;min-width:0;height:40px;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0;color:#f3ede2;font-size:15px}',
@@ -16115,7 +16121,7 @@ P+'.r18-cin .in::placeholder{color:#8f877a;opacity:1}',
 P+'.r18-cin .cm-att{order:2;flex:none;width:40px;height:40px;margin:0 10px 0 6px;border:0;background:none;color:#8f877a;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}',
 P+'.r18-cin .cm-send,'+P+'.r18-cin:has(.in:placeholder-shown) .cm-send{order:3;flex:none;width:40px;height:40px;margin:0;border:0;border-radius:50%;background:#e1b863;color:#1a1408;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}'
 ].join('\n');document.head.appendChild(st);
-const fix=()=>{document.querySelectorAll('.tb-pulse .r18-cin input.in').forEach(i=>{if(i.placeholder!=='Send a message…')i.placeholder='Send a message…'});
+const fix=()=>{document.querySelectorAll('.tb-pulse .r18-cin input.in,.q2-td .r18-cin input.in').forEach(i=>{if(i.placeholder!=='Send a message…')i.placeholder='Send a message…'});
  document.querySelectorAll('sup.tb-cnt[data-tbk]').forEach(c=>{try{const v=R18.n(c.dataset.tbk)||0;c.hidden=!(v>0);const t=v>=30?'30+':String(v);if(c.textContent!==t)c.textContent=t}catch(x){}})};
 setInterval(fix,700);})();
 
