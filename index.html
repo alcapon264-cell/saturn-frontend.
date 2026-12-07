@@ -10571,7 +10571,7 @@ window.prHead=function(w){const me=w===socMe();
  const cp=!me&&!(w in SOC.rp)?PCACHE.get(w):null; /* perf3: last registry answer for THIS account+wallet (<=24 h) is drawn immediately, then replaced by the fresh read */
  if(!me&&!cp&&SocialData.profilesOn()&&!(w in SOC.rp)&&!(SOC.rpErr&&SOC.rpErr[w]))return '<div class="pr-id" aria-busy="true"><div class="sk" style="width:72px;height:72px;border-radius:50%"></div><div class="pr-nm"><div class="sk" style="height:24px;width:150px;margin-bottom:10px"></div><div class="sk" style="height:12px;width:90px"></div></div></div>';
  const P=R18.prof(),rp=me?null:(SOC.rp[w]||cp||null),dn=me?P.name:rp&&rp.displayName,un=me?P.user:rp&&rp.username,
- nm=esc(dn||(un?'@'+un:WP.def(w))),hd=dn&&un?'@'+esc(un):(me?'You':'Trader'),bio=me?P.bio:rp&&rp.bio;
+ nm=esc(dn||(un?'@'+un:(me?WP.def(w):SatGen.name(w)))),hd=dn&&un?'@'+esc(un):(me?'You':(un?'Trader':'@'+SatGen.user(w))),bio=me?P.bio:rp&&rp.bio;
  const vf=!me&&rp&&rp.verified===true?'<span class="pr-vf" role="img" aria-label="Verified"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.5 1.6 2.9-.2 1.2 2.7 2.5 1.5-.5 2.9 1 2.7-1.9 2.2-.3 2.9-2.8.9L12 22.2l-2.6-1.9-2.8-.9-.3-2.9-1.9-2.2 1-2.7-.5-2.9 2.5-1.5 1.2-2.7 2.9.2z" fill="#fdbf3b"/><path d="M8 12.2l2.7 2.7L16.2 9.4" fill="none" stroke="#1a1204" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':'';
  return `<div class="pr-id">${socAv(w,72)}<div class="pr-nm"><h1><span class="pr-n">${nm}</span>${vf}${me?'':'<button type="button" class="pr-msg" data-msg="'+esc(w)+'" aria-label="Message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.2 3.3 2.9 10.4c-.6.2-.6 1 0 1.2l6.6 2.5 2.5 6.6c.2.6 1 .6 1.2 0L21.2 3.3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 14.1 21.2 3.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>'}</h1><div class="pr-hd">${hd}</div>${(!me&&(()=>{try{return SettingsSvc.isBlocked(w)}catch(e){return false}})())?'<div class="pr-blkd" role="status">Blocked · <button type="button" data-blk="toggle" data-w="'+esc(w)+'">Unblock</button></div>':''}${bio?`<p class="pr-bio">${esc(bio)}</p>`:''}</div></div>`};
 window.ProfilePage=function(w){SOC.ptab='calls';if(!SATURN_WALLET_ADDR.test(w))return Empty('search','Invalid wallet address','That isn’t a valid Solana wallet address.','<a class="btn pri" href="#/search">Search</a>');
@@ -11652,7 +11652,7 @@ function stop(trader){const c=CFG.get(trader);if(!c)return;c.enabled=false;c.upd
 /* ---------- UI ---------- */
 const ui={sheet:null,st:null,act(){if(this.actEl)this.renderAct()},
  mount(){try{youPaint()}catch(x){}const el=document.getElementById('cp-row');if(!el)return;const w=el.dataset.w,c=me(),prf=el.closest('.prf');
-  const P=SOC.pf[w],has=!!(P&&Array.isArray(P.trades)&&P.trades.length>0),cfg=c&&CFG.get(w,c),on=!!(cfg&&cfg.enabled),ok=SATURN_WALLET_ADDR.test(w)&&w!==c&&(has||on);
+  const P=SOC.pf[w],has=!!(P&&Array.isArray(P.trades)&&P.trades.length>0),cfg=c&&CFG.get(w,c),on=!!(cfg&&cfg.enabled),ok=SATURN_WALLET_ADDR.test(w)&&w!==c;
   const sig=[ok,on,c,typeof socIsFw==='function'&&socIsFw(w)].join('|');if(el.dataset.sg===sig)return;el.dataset.sg=sig;
   if(!ok){el.innerHTML='';prf&&prf.classList.remove('cp-on');return}
   el.innerHTML=`<div class="cp-row"><button type="button" class="cp-btn ${on?'on':''}" data-cp="open" data-w="${esc(w)}">${on?'<i></i> Copying · Manage':socCopyIco+' Copy trade'}</button>${socFollowBtn(w)}</div>`;prf&&prf.classList.add('cp-on')},
