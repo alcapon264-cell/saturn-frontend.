@@ -16085,10 +16085,39 @@ window.Activity=function(t){const sub=S.sub;let src;
  else if(sub==='h'){src=A0.call(this,t)}
  else{S.sub='info';try{src=A0.call(this,t)}finally{S.sub=sub}}
  const m=String(src).match(/^([\s\S]*?)<div class="tabs token-tabs"[^>]*>[\s\S]*?<\/div>(<div class="tw token-tab-body[^"]*">)([\s\S]*)<\/div>$/);if(!m)return src;
+ let pcnt='';try{const rk=window.MCH&&MCH.roomOf?MCH.roomOf(t):t.id,v=window.R18&&R18.n?R18.n(rk):0;pcnt='<sup class="tb-cnt" data-tbk="'+String(rk).replace(/[^\w-]/g,'')+'"'+(v>0?'':' hidden')+'>'+(v>=30?'30+':v)+'</sup>'}catch(x){}
  const on=sub==='h'||sub==='pulse'||sub==='info'?sub:'act',tabs=[['act','Activity'],['h','Holders'],['pulse','Pulse'],['info','About']];
  const body=on==='act'?(window.SatActivity?SatActivity.html(t):''):on==='info'?aboutNew(t):m[3],cls=on==='pulse'?'tw token-tab-body tb-pulse':'tw token-tab-body';
- return m[1].replace(/<div class="tab-stats[^"]*"[^>]*>[\s\S]*?<\/div>/,'<div class="tab-stats" id="tab-stats">'+tabStats(t)+'</div>')+'<div class="tabs token-tabs" role="tablist" aria-label="Token data">'+tabs.map(([k,l])=>'<button type="button" class="tab '+(on===k?'on':'')+'" data-act="sub" data-v="'+k+'" role="tab" aria-selected="'+(on===k)+'">'+l+'</button>').join('')+'</div><div class="'+cls+'">'+body+'</div>'};
+ return m[1].replace(/<div class="tab-stats[^"]*"[^>]*>[\s\S]*?<\/div>/,'<div class="tab-stats" id="tab-stats">'+tabStats(t)+'</div>')+'<div class="tabs token-tabs" role="tablist" aria-label="Token data">'+tabs.map(([k,l])=>'<button type="button" class="tab '+(on===k?'on':'')+'" data-act="sub" data-v="'+k+'" role="tab" aria-selected="'+(on===k)+'">'+l+(k==='pulse'?pcnt:'')+'</button>').join('')+'</div><div class="'+cls+'">'+body+'</div>'};
 })();
+(()=>{const st=document.createElement('style');const P='html body .tp .tb-pulse ';
+st.textContent=[
+'html body .tp .token-tabs .tab sup.tb-cnt{background:#e1b863;color:#1a1408;border-radius:8px;font-size:10px;padding:2px 6px;margin-left:6px;font-weight:800;vertical-align:top;position:relative;top:-3px}html body .tp .token-tabs .tab sup.tb-cnt[hidden]{display:none}',
+P+'.r18cm{display:block;margin:0;max-width:100%}',
+P+'.cm-list{display:block;max-height:none;overflow:visible;margin:0;padding:0}',
+P+'.cm-m{display:flex;gap:11px;align-items:flex-start;padding:14px 0;border-bottom:1px solid #181613}',
+P+'.cm-av{width:36px;height:36px;border-radius:50%;flex:none;overflow:hidden;display:block}',
+P+'.cm-av img,'+P+'.cm-av .r18-av{width:36px!important;height:36px!important;border-radius:50%;object-fit:cover;display:block}',
+P+'.cm-b{flex:1;min-width:0}',
+P+'.cm-h{display:flex;align-items:center;gap:8px;min-width:0}',
+P+'.cm-h b{font-size:14px;font-weight:700;color:#f3ede2;overflow:visible}',P+'.cm-h a{color:inherit;text-decoration:none}',
+P+'.cm-h time{color:#8f877a;font-size:12px;font-weight:500}',
+P+'.cm-h .r18-del{margin-left:auto;background:none;border:0;padding:0;color:#8f877a;font:600 12px/1 inherit;opacity:1;cursor:pointer;min-height:0}',
+P+'.cm-t{margin:4px 0 0;font-size:15px;line-height:1.4;color:#e9e2d6;overflow-wrap:anywhere}',
+P+'.cm-act{display:flex;gap:16px;margin-top:8px}',
+P+'.cm-act button{background:none;border:0;padding:0;color:#8f877a;font:600 13px/1 inherit;cursor:pointer}',
+P+'.cm-act button:before{content:"\\21A9\\FE0E\\00a0"}',
+P+'.cm-emo,'+P+'.cm-me,'+P+'.cm-file{display:none!important}',
+P+'.r18-cin{position:sticky;bottom:100px;z-index:3;display:flex;align-items:center;gap:0;margin:12px 0 8px;padding:6px 6px 6px 20px;border-radius:999px;background:#0f0d0b;border:1px solid #2a2724}',
+P+'.r18-cin .in{order:1;flex:1 1 auto;min-width:0;height:40px;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0;color:#f3ede2;font-size:15px}',
+P+'.r18-cin .in::placeholder{color:#8f877a;opacity:1}',
+P+'.r18-cin .cm-att{order:2;flex:none;width:40px;height:40px;margin:0 10px 0 6px;border:0;background:none;color:#8f877a;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}',
+P+'.r18-cin .cm-send,'+P+'.r18-cin:has(.in:placeholder-shown) .cm-send{order:3;flex:none;width:40px;height:40px;margin:0;border:0;border-radius:50%;background:#e1b863;color:#1a1408;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}'
+].join('\n');document.head.appendChild(st);
+const fix=()=>{document.querySelectorAll('.tb-pulse .r18-cin input.in').forEach(i=>{if(i.placeholder!=='Send a message…')i.placeholder='Send a message…'});
+ document.querySelectorAll('sup.tb-cnt[data-tbk]').forEach(c=>{try{const v=R18.n(c.dataset.tbk)||0;c.hidden=!(v>0);const t=v>=30?'30+':String(v);if(c.textContent!==t)c.textContent=t}catch(x){}})};
+setInterval(fix,700);})();
+
 </script>
 
 <script id="saturn-reactor">
