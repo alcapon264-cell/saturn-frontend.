@@ -19678,7 +19678,7 @@ function drawEvent(my){const e=P.e,b=q('#pm-body');if(!b||!e)return;const o=e.ou
  b.innerHTML=`<div class="pm-eh">${ico(e.image,e.title,'pm-ic xl')}<div><div class="pm-meta">${esc((e.category||'').toUpperCase())}${e.count>1?' · '+e.count+' markets':''}</div><h1 class="pm-h">${esc(e.title)}</h1><div class="pm-meta">${big(e.volume)} vol · Ends ${day(e.endDate)}</div></div></div>
   <div class="pm-big"><b>${pct(p)}</b><span>${single?'chance '+esc(yesL(o)):esc(o.groupTitle||o.question)}</span></div><div id="pm-chartbox" class="pm-chartbox"></div>${rangesHtml()}
   ${single?`<div class="pm-buys"><button type="button" class="pm-bup lg pm-pays" data-pm-buy="${esc(o.slug)}|yes" data-pm-tok="${esc(o.yes.token)}" data-pm-lbl="${esc(yesL(o))}">${bt(yesL(o),p)}</button><button type="button" class="pm-bdn lg pm-pays" data-pm-buy="${esc(o.slug)}|no" data-pm-tokn="${esc(o.yes.token)}" data-pm-lbl="${esc(noL(o))}">${bt(noL(o),n(p)?1-p:o.no.price)}</button></div>`
-  :`<div class="pm-olist">${e.outcomes.map((x,i)=>{const px=live(x.yes.token,x.yes.price);return `<div class="pm-orow${i===P.sel?' sel':''}" data-pm-sel="${i}"><span class="pm-ol">${esc(x.groupTitle||x.question)}<small>${big(x.volume)} vol</small></span><b class="pm-op">${pct(px)}</b><button type="button" class="pm-bup sm" data-pm-buy="${esc(x.slug)}|yes">Yes ${cents(px)}</button><button type="button" class="pm-bdn sm" data-pm-buy="${esc(x.slug)}|no">No ${cents(n(px)?1-px:x.no.price)}</button></div>`}).join('')}</div>`}
+  :`<div class="pm-olist${e.outcomes.length>4&&!(P.evAll||P.sel>=4)?' cut':''}" id="pm-ol">${e.outcomes.map((x,i)=>{const px=live(x.yes.token,x.yes.price);return `<div class="pm-orow${i===P.sel?' sel':''}" data-pm-sel="${i}"><span class="pm-ol">${esc(x.groupTitle||x.question)}<small>${big(x.volume)} vol</small></span><b class="pm-op">${pct(px)}</b><button type="button" class="pm-bup sm" data-pm-buy="${esc(x.slug)}|yes">Yes ${cents(px)}</button><button type="button" class="pm-bdn sm" data-pm-buy="${esc(x.slug)}|no">No ${cents(n(px)?1-px:x.no.price)}</button></div>`}).join('')}</div>${e.outcomes.length>4?`<button type="button" class="pm-showmore" data-pm-all>${P.evAll||P.sel>=4?'Show less':'Show more'}</button>`:''}`}
   ${evTabsHtml()}`;evPanel(e);
  loadChart(o.yes.token,my);wire(my)}
 
@@ -19711,7 +19711,7 @@ function evAboutRun(e){clearInterval(EVX.tm);const single=e.kind==='single';
 function evPanel(e){const pn=q('#udx-pn');if(!pn||!e)return;
  if(EVX.tab==='m'){clearInterval(EVX.tm);pn.innerHTML=(window.R18&&R18.cm)?R18.cm(udRoom(e.slug)):'<p class="pm-note">Messages aren’t available right now.</p>';evFix(pn);clearInterval(EVX.ct);EVX.ct=setInterval(evCnt,2000);if(EVX.mo)EVX.mo.disconnect();try{EVX.mo=new MutationObserver(()=>evFix(pn));EVX.mo.observe(pn,{childList:true,subtree:true})}catch(x){}return}
  if(EVX.mo){EVX.mo.disconnect();EVX.mo=null}clearInterval(EVX.ct);pn.innerHTML=evAboutHtml(e);evAboutRun(e);evCnt()}
-document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-ev-t],[data-ev-more]');if(!c)return;
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-pm-all]');if(a){const l=q('#pm-ol');if(l){const cut=l.classList.toggle('cut');P.evAll=!cut;a.textContent=cut?'Show more':'Show less'}return}const c=e.target.closest&&e.target.closest('[data-ev-t],[data-ev-more]');if(!c)return;
  if(c.dataset.evT){EVX.tab=c.dataset.evT;qa('[data-ev-t]').forEach(b=>b.classList.toggle('on',b.dataset.evT===EVX.tab));evPanel(P.e)}
  else{const r=q('#ev-rt');if(r){r.classList.toggle('open');c.textContent=r.classList.contains('open')?'Show less':'Show more'}}});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-ev-sl]'))EVX.amt=Math.max(1,Math.min(100,+t.value||10))});
@@ -19873,6 +19873,7 @@ window.addEventListener('hashchange',()=>{if(UDX.sh)udClose()});
 .udx-rg2 .udx-sw button{padding:7px 14px}
 `;document.head.appendChild(st)})();
 (()=>{const st=document.createElement('style');st.textContent=`
+.pm-olist.cut .pm-orow:nth-child(n+5){display:none}.pm-showmore{display:block;background:none;border:0;color:#f3ede2;font:600 16px/1 inherit;text-decoration:underline;text-underline-offset:3px;padding:16px 4px 6px;cursor:pointer}
 .ev-pb{height:6px;border-radius:3px;background:#26231f;margin-top:14px;overflow:hidden}.ev-pb i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#8a5a1d,#e1b863)}
 .ev-pl{display:flex;justify-content:space-between;color:#8f877a;font-size:12px;font-weight:700;margin-top:10px}
 .ev-or{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14.5px;font-weight:700}.ev-or .nm{width:104px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev-or .bar2{flex:1;height:10px;border-radius:5px;background:#26231f;overflow:hidden}.ev-or .bar2 i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#3d73d6,#7fb0ff);transition:width .4s}.ev-or b{width:44px;text-align:right}
