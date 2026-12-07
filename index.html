@@ -25527,7 +25527,8 @@ function paintChrome(){
 }
 function avatar(r){
  let inner='';
- const useImg=!r.saturn&&r.avatar&&/^https:\/\//.test(r.avatar);
+ let hasP=false;try{hasP=!!WP.get(r.wallet).hasAvatar}catch(e){}
+ const useImg=!hasP&&r.avatar&&/^https:\/\//.test(r.avatar);
  if(useImg)inner='<img src="'+esc(r.avatar)+'" alt="" referrerpolicy="no-referrer" loading="lazy">';
  try{if(!inner&&r.wallet&&typeof socAv==='function'&&isW(r.wallet))inner=socAv(r.wallet,44)}catch(e){}
  if(!inner&&r.avatar&&/^https:\/\//.test(r.avatar))inner='<img src="'+esc(r.avatar)+'" alt="" referrerpolicy="no-referrer">';
@@ -25553,7 +25554,8 @@ function tkIcons(r){
 function rowHtml(r,i){
  const c=cols(r),rk=num(r.rank)||i+1,col=rk===1?'#e6b45a':rk===2?'#c9c2b4':rk===3?'#a8703a':'';
  let fw='';try{if(isW(r.wallet)&&typeof socFollowBtn==='function'&&!/^0x/.test(r.wallet))fw=socFollowBtn(r.wallet)}catch(e){}
- const nm=r.saturn?(pname(r.wallet)||r.name||r.handle):(r.name||r.handle||pname(r.wallet));
+ let pn='';try{const g=WP.get(r.wallet);if(g&&g.isCustom)pn=g.displayName}catch(e){}
+ const nm=pn||r.name||r.handle||pname(r.wallet);
  return '<div class="ch-row"'+(isW(r.wallet)?' data-ch="row" data-w="'+esc(r.wallet)+'" style="cursor:pointer"':'')+'><span class="ch-rk"'+(col?' style="color:'+col+'"':'')+'>'+rk+'</span>'+avatar(r)
   +'<span class="ch-nm"><b>'+esc(nm||shortW(r.wallet)||'Unnamed')+(rk<=3&&ST.tab!=='streaks'?CROWN:'')+'</b>'+((!nm||nm===shortW(r.wallet))&&!r.handle&&c.sub===esc(shortW(r.wallet))?'':'<i>'+c.sub+'</i>')+(fw?'<span class="ch-fw">'+fw+'</span>':'')+'</span>'
   +'<span class="ch-pl">'+c.val+'<i>'+c.note+'</i>'+tkIcons(r)+'</span></div>';
@@ -25577,7 +25579,14 @@ function paintBody(rec){
  const d=rec.data,rows=d.rows||[];paintRs(d);mebox.innerHTML=meHtml(d);
  if(!rows.length){list.innerHTML='<div class="ch-empty"><b>No one is ranked yet</b>Check back after more trading on Saturn.</div>';return}
  const shown=rows.slice(0,ST.shown);
- list.innerHTML=shown.map(rowHtml).join('')+(rows.length>shown.length?'<div class="ch-sent" data-ch="sentinel" style="height:70px"></div>':'');watchMore();
+ list.innerHTML=shown.map(rowHtml).join('')+(rows.length>shown.length?'<div class="ch-sent" data-ch="sentinel" style="height:70px"></div>':'');watchMore();warmProf(shown);
+}
+/* Saturn users keep their Saturn name and picture: look each shown wallet up once, then redraw */
+ST.wp=ST.wp||new Set();let wpT=0;
+function warmProf(rows){
+ try{if(typeof SocialData==='undefined'||!SocialData.profilesOn||!SocialData.profilesOn())return;
+  let n=0;for(const r of rows){const w=r.wallet;if(!isW(w)||/^0x/.test(w)||ST.wp.has(w))continue;ST.wp.add(w);n++;
+   SocialData.profile(w).then(()=>{clearTimeout(wpT);wpT=setTimeout(()=>{const rec=ST.cache[key()];if(rec&&rec.st==='ok'&&document.getElementById('chlist'))paintBody(rec)},400)}).catch(()=>{})}}catch(e){}
 }
 let chIO=null;
 function watchMore(){
@@ -25608,7 +25617,7 @@ async function load(force){
  if(seq!==ST.seq)return;
  if(rec.st!=='err'||!(c&&c.st==='ok'))ST.cache[k]=rec;else rec=c;
  paintBody(rec);
- try{if(rec.st==='ok'&&ST.tab==='traders'&&(ST.rt[k]||0)<4&&(rec.data.rows||[]).length&&(rec.data.rows||[]).slice(0,20).filter(x=>x.tokens).length<Math.min(20,(rec.data.rows||[]).length)){ST.rt[k]=(ST.rt[k]||0)+1;setTimeout(()=>{if(key()===k)load(true)},6000)}}catch(e){}
+ try{if(rec.st==='ok'&&ST.tab==='traders'&&(ST.rt[k]||0)<10&&(rec.data.rows||[]).length&&(rec.data.rows||[]).slice(0,100).filter(x=>x.tokens).length<Math.min(100,(rec.data.rows||[]).length)){ST.rt[k]=(ST.rt[k]||0)+1;setTimeout(()=>{if(key()===k)load(true)},8000)}}catch(e){}
 }
 /* r310 signed daily check-in: the wallet signs "Saturn check-in / wallet / UTC day"; the server counts consecutive days. Runs after the user taps Check in. */
 window.__champCheckin=async function(){
