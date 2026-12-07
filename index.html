@@ -23443,7 +23443,8 @@ SChart.mount=function(t){const r=_m.apply(this,arguments);
 @media (max-width:370px){.px-mcats button{padding:0 8px;font-size:13.5px}}
 .px-mcats button.on{background:rgba(230,184,92,.13);color:var(--ac)}
 /* r120 genuine logos: an image served by Saturn's own logo cache, or a plain neutral disc. Never a letter, never another asset's logo. */
-.px-lg{display:inline-block;flex:none;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.07);vertical-align:middle}.px-lg img{display:block;width:100%;height:100%;object-fit:cover}
+.px-lg{display:inline-block;flex:none;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.07);vertical-align:middle}
+.px-mi{position:relative}.px-vb{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:#0b2a26;border:2px solid #0a0908;display:grid;place-items:center;overflow:hidden}.px-vb img{width:14px;height:14px;object-fit:contain;display:block}.px-lg img{display:block;width:100%;height:100%;object-fit:cover}
 .px-attr{margin:18px 0 4px;text-align:center;font-size:12px;color:var(--mu)}
 .px-vo4{margin:22px 0 6px;text-align:center}.px-vo4 b{display:block;font:600 15px var(--font);color:var(--tx)}.px-vo4 p{margin:6px 0 16px;font-size:13px;line-height:1.45;color:var(--mu)}
 .px-vo4 .px-cta3{width:100%;opacity:.55;cursor:not-allowed}.px-col3{color:var(--mu);font-weight:500}
@@ -23678,7 +23679,7 @@ const fmtVol=v=>v>=1e9?'$'+(v/1e9).toFixed(1)+'B':v>=1e6?'$'+(v/1e6).toFixed(1)+
 const mBase=m=>String(m.base||m.symbol.replace(/-PERP$/,''));
 function mRow(m){const c=m.change24h;
  const sub=num(m.volume24h)?h(fmtVol(m.volume24h))+' <i>vol</i>':h(m.name||'Perpetual');
- return `<a class="px-mrow px-mrow3" href="#/perps/trade/${encodeURIComponent(m.symbol)}" data-sym="${h(m.symbol)}"><span class="px-mi" aria-hidden="true">${symAv(m.symbol,44)}</span>
+ return `<a class="px-mrow px-mrow3" href="#/perps/trade/${encodeURIComponent(m.symbol)}" data-sym="${h(m.symbol)}"><span class="px-mi" aria-hidden="true">${symAv(m.symbol,44)}${m.provider==='hyperliquid'&&PICON.HYPE?`<i class="px-vb"><img src="${h(PICON.HYPE)}" alt="" width="16" height="16" loading="lazy" referrerpolicy="no-referrer"></i>`:''}</span>
  <span class="px-mn"><span class="px-mt"><b>${h(mBase(m))}</b>${hlLive(m)?'<em>Hyperliquid</em>':m.viewOnly===true||(m.executable!==true&&!m.noPrice)?'<em class="vo">View only</em>':num(m.maxLeverage)?`<em>${h(String(m.maxLeverage))}x</em>`:''}</span><small>${sub}${m.state==='stale'?' · <span class="px-vo3">Stale</span>':''}</small></span>
  <span class="px-mp">${num(m.price)?`<b>${h(pxTxt(m))}</b><small style="color:${num(c)?colFor(c):'var(--mu)'}">${num(c)?(c>=0?'+':'-')+Math.abs(c).toFixed(2)+'%':'—'}</small>`:'<b class="na0">—</b><small class="na">Price unavailable</small>'}</span></a>`}
 function mCats(all){return MCATS.filter(([k,,f])=>k==='all'||all.some(f))}
