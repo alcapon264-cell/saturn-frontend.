@@ -8665,7 +8665,7 @@ const SID=(()=>{const st={uid:null,wallet:null,epoch:0,subs:[]};
  SyncService._followListFresh=function(me){const b={wallet:me,kind:'following'};
   if(fresh&&fresh.k===keyOf(b)&&Date.now()-fresh.t<TTL)return Promise.resolve(cp(fresh.r));
   return this._post('/api/follow-list',b,false)}})();
-const socLoadFw=()=>{const k=SID.scope();if(!k)return[];try{return JSON.parse(localStorage.getItem('sat-fw:'+k)||'[]').filter(a=>typeof a==='string'&&MINT.test(a))}catch(e){return[]}};
+const socLoadFw=()=>{const k=SID.scope();if(!k)return[];try{return JSON.parse(localStorage.getItem('sat-fw:'+k)||'[]').filter(a=>typeof a==='string'&&SATURN_WALLET_ADDR.test(a))}catch(e){return[]}};
 try{SOC.rs=JSON.parse(localStorage.getItem('sat-rs')||'[]').filter(a=>typeof a==='string').slice(0,6)}catch(e){}
 const socSaveFw=()=>{const k=SID.scope();if(!k)return;try{localStorage.setItem('sat-fw:'+k,JSON.stringify(SOC.fw))}catch(e){}};
 const socSaveRs=()=>{try{localStorage.setItem('sat-rs',JSON.stringify(SOC.rs))}catch(e){}};
@@ -8969,7 +8969,8 @@ async function socLoad(force){if(S.view!=='social')return;const nav=S.nav,isG=SO
  const F2=T.F;if(F2&&F2.more==='idle'&&T.items.length<FEED.PAGE)feedMore(tab,true)}
 
 /* ---- Profile ---- */
-const socIsFw=w=>SOC.fw.includes(w);
+const FWN=w=>typeof w==='string'&&/^0x/i.test(w)?w.toLowerCase():w; // EVM follow targets (Polymarket, Hyperliquid) are stored lowercase
+const socIsFw=w=>SOC.fw.includes(FWN(w));
 function socFollowBtn(w){if(w===socMe())return'';const on=socIsFw(w);
  return `<button type="button" class="pu-fw ${on?'on':''}" data-soc="fw" data-w="${esc(w)}" aria-pressed="${on}">${on?'Following':'Follow'}</button>`}
 
@@ -11013,7 +11014,7 @@ const FOL=window.FOL={c:{},unk:{},q:[],busy:false,lastPull:0,sheet:null,opt:{},g
    if(typeof x==='string')a=x;
    else if(x&&typeof x==='object'){const hasRow=x.follower!=null||x.following!=null;
     if(kind==='followers')a=x.following===w?x.follower:(!hasRow?x.wallet:null);else a=x.follower===w?x.following:(!hasRow?x.wallet:null)}
-   if(typeof a==='string'&&MINT.test(a)&&a!==w&&!out.includes(a))out.push(a)}
+   a=FWN(a);if(typeof a==='string'&&SATURN_WALLET_ADDR.test(a)&&a!==FWN(w)&&!out.includes(a))out.push(a)}
   return out},
  /* dec = the +1/-1 of a follow request the server just confirmed: it is swapped for the server's own number. If that read fails nothing is guessed (r80.4). */
  async counts(w,dec){if(!SATURN_WALLET_ADDR.test(w))return false;const ep=SID.epoch;let p;
@@ -11028,7 +11029,7 @@ const FOL=window.FOL={c:{},unk:{},q:[],busy:false,lastPull:0,sheet:null,opt:{},g
   if(dec){this.optAdd(w,-dec);this.unk[w+'|followers']=true;const me=socMe();if(me&&me!==w)this.unk[me+'|following']=true;this.refresh()}
   return false},
  /* Optimistic while the request is pending; reconciled with the real result in flush()/fail(). Never blocks a tap. */
- async toggle(w){SID.check();if(!SATURN_WALLET_ADDR.test(w)||w===socMe())return;if(!SID.scope()){try{toast('Connect a wallet to follow traders. Nothing was changed.')}catch(e){}return}const me=socMe(),now=SOC.fw.includes(w),desired=!now;
+ async toggle(w){w=FWN(w);SID.check();if(!SATURN_WALLET_ADDR.test(w)||w===socMe())return;if(!SID.scope()){try{toast('Connect a wallet to follow traders. Nothing was changed.')}catch(e){}return}const me=socMe(),now=SOC.fw.includes(w),desired=!now;
   const gone=this.q.filter(x=>x.w===w&&x!==this.cur);gone.forEach(x=>this.optAdd(w,-(x.d||0)));this.q=this.q.filter(x=>x.w!==w||x===this.cur);
   const base=gone.length&&typeof gone[0].was==='boolean'?gone[0].was:now; // what the server last confirmed
   SOC.fw=desired?[...new Set([...SOC.fw,w])]:SOC.fw.filter(x=>x!==w);socSaveFw();this.gen++;SOC.f.st='idle';
