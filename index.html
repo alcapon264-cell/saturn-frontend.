@@ -14891,7 +14891,7 @@ function evRender(){const g=$('#grid');if(!g)return;const n=BY[MCH.net]||{name:'
  if(S.st==='error'){g.innerHTML=ErrBox(S.err);if(fn)fn.remove();return}
  if(S.st==='loading'&&!(MCH.net==='all'?S.items:S.items.filter(isEvm)).length){g.innerHTML=`<div class="discover-cards">${Array.from({length:6},()=>`<article class="discover-card loading-card"><div class="sk" style="width:46px;height:46px;border-radius:14px"></div><div class="sk" style="height:16px;width:48%;margin-top:14px"></div><div class="sk" style="height:48px;margin-top:12px"></div><div class="sk" style="height:34px;margin-top:12px"></div></article>`).join('')}</div>`;if(fn)fn.remove();return}
  const l=evList(ct);
- if(l.length)dcPatch(g,'',(window.INF&&INF.view(l,ct,evList))||l.slice(0,30));
+ if(l.length){if(!(window.__liveDrawsAll&&window.__liveDrawsAll()))dcPatch(g,'',(window.INF&&INF.view(l,ct,evList))||l.slice(0,30))}   /* the live list draws this grid right after (allNet): drawing a different list here first made every row flip between the two lists on every refresh */
  else g.innerHTML=`<div class="discover-empty"><b>${esc(ct==='launches'?'Token launches are Solana-only.':ct==='followed'?'Nothing followed on '+n.name+' yet.':'No '+n.name+' tokens in this list right now.')}</b><span>${esc(ct==='launches'?'Switch the network to Solana to see launches.':ct==='followed'?'Tokens you watch on '+n.name+' show up here.':'The market-data provider lists a limited set per network. Use Search to find any token by name, ticker or contract address.')}</span></div>`;
  if(!fn){fn=document.createElement('p');fn.id='mn-fn';fn.className='mu';fn.style.cssText='margin:14px 4px 0;font-size:12.5px;line-height:1.5';g.insertAdjacentElement('afterend',fn)}
  fn.textContent=/*r244 no footer note*/''+(MCH.net==='all'&&MCH.allFail&&MCH.allFail.length?' Couldn’t load: '+MCH.allFail.join(', ')+'.':'')}
@@ -20509,6 +20509,7 @@ function tick(){if(tab()!=='new'||!feedOn('new'))return;const g=document.getElem
  if(!L.length){const e=g.querySelector('.discover-empty');if(e&&!e.dataset.w201){e.dataset.w201='1';e.innerHTML='<b>Waiting for the next launch…</b><span>Tokens show up here the second they launch on Pump.fun, and leave after 1 minute.</span>'}}}
 /* with the network set to All networks (the default) the list was drawn by the multi-chain view, which never used the live list: the live
    list is drawn there too for New (and for Hot once it has tokens) */
+window.__liveDrawsAll=()=>{try{const ct=tab();if(!window.MCH||MCH.net!=='all'||!feedOn(ct)||!Array.isArray(F[ct].list))return false;if(ct==='hot'&&!F[ct].list.length)return false;return true}catch(e){return false}};
 function allNet(){try{const ct=tab();if(!window.MCH||MCH.net!=='all'||!feedOn(ct)||!Array.isArray(F[ct].list))return;const l=F[ct].list.slice(0,40);if(ct==='hot'&&!l.length)return;
  const g=document.getElementById('grid');if(!g)return;if(window.DF)try{DF.off()}catch(e){}
  if(l.length){if(!g.querySelector(':scope>.dcx-list'))g.innerHTML='';window.dcPatch(g,'',l)}
