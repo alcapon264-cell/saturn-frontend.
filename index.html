@@ -25485,7 +25485,7 @@ setInterval(tick,1500);setTimeout(tick,300);
 .ch-sk i{display:block;border-radius:99px;background:#1d1a15;animation:chpulse 1.2s ease-in-out infinite}
 @keyframes chpulse{50%{opacity:.45}}
 .ch-more{display:block;margin:14px auto 0;background:#12110e;border:1px solid var(--v2-ln,rgba(255,255,255,.08));color:var(--v2-tx,#f3ede2);font:600 14px/1 inherit;font-family:inherit;padding:12px 22px;border-radius:99px;cursor:pointer}
-.ch-fw{display:block;margin-top:5px}.ch-fw .pu-fw{height:26px!important;min-height:0!important;width:auto!important;min-width:0!important;border:0!important;border-radius:9px!important;padding:0 13px!important;font:700 12px/26px Inter,system-ui,sans-serif!important;background:#e9b95a!important;color:#1a1408!important}.ch-fw .pu-fw.on{background:#26211a!important;color:#e9b95a!important}.ch-top{position:fixed;right:18px;bottom:calc(var(--sat-mobile-nav-h,72px) + var(--sat-mobile-safe,0px) + 96px);width:46px;height:46px;border-radius:50%;border:0;background:rgba(40,36,30,.92);color:#f3ede2;display:none;align-items:center;justify-content:center;z-index:60}.ch-top.on{display:flex}.ch-top svg{width:20px;height:20px}
+.ch-sb{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:5px;margin-top:1px;min-width:0}.ch-nm i.ch-un{display:block;font-size:12px;color:#8f877a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.ch-fw{display:block;margin-top:0;flex:none}.ch-row{padding-top:4px;padding-bottom:4px}.ch-fw .pu-fw{height:26px!important;min-height:0!important;width:auto!important;min-width:0!important;border:0!important;border-radius:9px!important;padding:0 13px!important;font:700 12px/26px Inter,system-ui,sans-serif!important;background:#e9b95a!important;color:#1a1408!important}.ch-fw .pu-fw.on{background:#26211a!important;color:#e9b95a!important}.ch-top{position:fixed;right:18px;bottom:calc(var(--sat-mobile-nav-h,72px) + var(--sat-mobile-safe,0px) + 96px);width:46px;height:46px;border-radius:50%;border:0;background:rgba(40,36,30,.92);color:#f3ede2;display:none;align-items:center;justify-content:center;z-index:60}.ch-top.on{display:flex}.ch-top svg{width:20px;height:20px}
 .ch-tk{display:flex;justify-content:flex-end;align-items:center;margin-top:5px}.ch-tk img,.ch-tk b.c{width:22px;height:22px;border-radius:50%;object-fit:cover;border:0;margin-left:-7px;background:#26211a;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#e6b45a;font-style:normal}.ch-tk>*:first-child{margin-left:0}.ch-tk b.n{font:600 13px Inter,system-ui,sans-serif;color:#a39b8d;margin-left:6px;width:auto;height:auto;background:none;padding:0;border-radius:0}
 .ch-empty{text-align:center;padding:42px 18px;color:var(--v2-mu,#8f877a);font-size:14px;line-height:1.5}
 .ch-empty b{display:block;font-size:17px;color:var(--v2-tx,#f3ede2);margin-bottom:6px;font-weight:600}
@@ -25551,13 +25551,18 @@ function tkIcons(r){
  const sh=r.tokens.slice(0,3),tc=num(r.tokenCount);
  return '<span class="ch-tk">'+sh.map(t=>t.image&&/^https:\/\//.test(t.image)?'<img src="'+esc(t.image)+'" alt="'+esc(t.symbol||'')+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement(\'b\'),{className:\'c\',textContent:this.alt.slice(0,1)||\'?\'}))">':'<b class="c">'+esc((t.symbol||'?').slice(0,1))+'</b>').join('')+(tc!=null&&tc>0?'<b class="n">'+(tc>=99?'99':Math.round(tc))+'+</b>':'')+'</span>';
 }
+const ADJ=['Crimson','Neon','Velvet','Iron','Cobalt','Amber','Jade','Silent','Ruby','Lunar','Pixel','Cosmic','Solar','Frost','Golden','Misty','Rapid','Quiet','Bright','Stormy','Violet','Onyx','Coral','Hazel'],ANI=['Badger','Otter','Fox','Lark','Heron','Wolf','Falcon','Comet','Finch','Mantis','Forge','Orbit','Drift','Zenith','Reef','Atlas','Raven','Tiger','Panda','Lynx','Whale','Eagle','Gecko','Moth'];
+function wh(w){let h=2166136261>>>0;w=String(w||'');for(let k=0;k<w.length;k++){h^=w.charCodeAt(k);h=Math.imul(h,16777619)>>>0}h^=h>>>15;h=Math.imul(h,2246822507)>>>0;h^=h>>>13;return h>>>0}
+/* every trader gets a name and a @username from their wallet until they set their own (Saturn profile, or their pump.fun name) */
+function genName(w){const h=wh(w);return ADJ[h%ADJ.length]+' '+ANI[(h>>>8)%ANI.length]}
+function genUser(w){const h=wh(w),t=String(w||'');return (ADJ[h%ADJ.length]+ANI[(h>>>8)%ANI.length]).toLowerCase()+'_'+t.replace(/^0x/,'').slice(0,4).toLowerCase()}
 function rowHtml(r,i){
  const c=cols(r),rk=num(r.rank)||i+1,col=rk===1?'#e6b45a':rk===2?'#c9c2b4':rk===3?'#a8703a':'';
  let fw='';try{if(isW(r.wallet)&&typeof socFollowBtn==='function'&&!/^0x/.test(r.wallet))fw=socFollowBtn(r.wallet)}catch(e){}
- let pn='';try{const g=WP.get(r.wallet);if(g&&g.isCustom)pn=g.displayName}catch(e){}
- const nm=pn||r.name||r.handle||pname(r.wallet);
+ let pn='',pu='';try{const g=WP.get(r.wallet);if(g&&g.isCustom){pn=g.displayName;pu=g.username||''}}catch(e){}
+ const nm=pn||r.name||genName(r.wallet),un=String(pu||r.handle||genUser(r.wallet)).replace(/^@/,'');
  return '<div class="ch-row"'+(isW(r.wallet)?' data-ch="row" data-w="'+esc(r.wallet)+'" style="cursor:pointer"':'')+'><span class="ch-rk"'+(col?' style="color:'+col+'"':'')+'>'+rk+'</span>'+avatar(r)
-  +'<span class="ch-nm"><b>'+esc(nm||shortW(r.wallet)||'Unnamed')+(rk<=3&&ST.tab!=='streaks'?CROWN:'')+'</b>'+((!nm||nm===shortW(r.wallet))&&!r.handle&&c.sub===esc(shortW(r.wallet))?'':'<i>'+c.sub+'</i>')+(fw?'<span class="ch-fw">'+fw+'</span>':'')+'</span>'
+  +'<span class="ch-nm"><b>'+esc(nm)+(rk<=3&&ST.tab!=='streaks'?CROWN:'')+'</b><span class="ch-sb">'+(fw?'<span class="ch-fw">'+fw+'</span>':'')+'<i class="ch-un">@'+esc(un)+'</i></span></span>'
   +'<span class="ch-pl">'+c.val+'<i>'+c.note+'</i>'+tkIcons(r)+'</span></div>';
 }
 function meHtml(d){
