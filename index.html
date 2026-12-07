@@ -20879,6 +20879,14 @@ async function auto(w){if(auto.on&&auto.on===w)return;auto.on=w;try{for(let i=0;
 window.__satHistInfo=w=>{const h=H.get(w);return h?{miss:h.miss.length,err:h.err,read:h.read,done:h.done,lastErr:h.lastErr||null,r429:(window.SATURN_FTX&&SATURN_FTX.stats.r429)||0}:null};
 window.__satHistRetry=w=>{const h=H.get(w);if(!h)return;h.tries=0;h.err=0;retryMiss(w).then(()=>{if(h.read<CAP&&!h.done)return more(w,PG)}).catch(()=>{})};
 window.__satHistReady=w=>{try{const x=SOC.pf[w];if(x&&x.ex)return true;const L=SOC.last&&SOC.last[w];if(L&&Array.isArray(L.trades)&&L.trades.length&&Date.now()-L.at<86400000)return true /* last visit's stats and positions show at once; the chain history refreshes them */}catch(e){}return window.__satHistFull(w)};
+/* TEMPORARY diagnostic line (muted, bottom of a Solana profile): what the chain read and the server ledger are really doing for this wallet. Remove once history is confirmed working. */
+setInterval(()=>{try{const w=curW();let el=document.getElementById('sat-diag');const host=document.querySelector('.prf');if(!w||!host){if(el)el.remove();return}
+ const i=window.__satHistInfo&&window.__satHistInfo(w),L=window.__satLedger&&window.__satLedger[w],sy=L&&L.sync,P=SOC.pf[w];
+ const t=['chain: '+(i?('read '+i.read+' · skipped '+i.miss+' · errors '+i.err+' · done '+(i.done?'yes':'no')+' · 429s '+i.r429+(i.lastErr?' · last: '+i.lastErr:'')):'not started'),
+  'ledger: '+(L?((sy&&sy.state)||'?')+' · txs '+((sy&&sy.txCount)||0)+(sy&&sy.history?' · hist '+(sy.history.done?'done':'running')+' '+sy.history.txCount:'')+(sy&&sy.error?' · '+sy.error:'')+' · positions '+((L.positions||[]).length):'no answer yet'),
+  'trades loaded: '+((P&&P.trades&&P.trades.length)||0)].join('  |  ');
+ if(!el){el=document.createElement('div');el.id='sat-diag';el.style.cssText='margin:18px 16px 90px;font:11px/1.5 ui-monospace,monospace;color:#6f675c;word-break:break-word';host.appendChild(el)}
+ if(el.textContent!==t)el.textContent=t}catch(e){}},2000);
 window.__satHistFull=w=>{const h=H.get(w);if(!h)return false;if(Date.now()-(h.t0||0)>40000)return true;return(h.done||h.read>=AUTO||h.err>3)&&!h.busy&&(!h.miss.length||!!h.tries)};
 setInterval(()=>{const w=curW();if(!w||!document.querySelector('.prf.tr3'))return;const r=window.__satHistReady(w);if(r!==auto.rd){auto.rd=r;repaint()}
  const h=H.get(w);if(h&&!h.busy){const k=h.read+':'+h.miss.length+':'+(h.done?1:0);if(auto.kr!==k){auto.kr=k;try{socKeepLast(w)}catch(e){}}}},1000);
