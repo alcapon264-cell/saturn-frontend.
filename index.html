@@ -20195,7 +20195,7 @@ window.tk2Morph=function(el,ne){try{
  for(const c of ['.tk2-nm','.tk2-av']){const a=q(el,c),b=q(ne,c);if(!a||!b)return false;
   if(c==='.tk2-av'){const ai=a.querySelector('img'),bi=b.querySelector('img'),kb=bi?bi.getAttribute('src'):'txt:'+b.textContent,ka=a.dataset.avk||(ai?ai.getAttribute('src'):'txt:'+a.textContent);/* the avatar is swapped only when the picture itself changed (a picture that failed to load and fell back to a letter is not swapped again on every refresh) */if(ka!==kb){a.dataset.avk=kb;/* never swap the avatar box: same picture slot -> change src in place (the old picture stays until the new one is ready); letter -> picture waits for the picture to load */
     if(ai&&bi){ai.setAttribute('src',kb);const ss=bi.getAttribute('srcset');if(ss)ai.setAttribute('srcset',ss)}
-    else if(!ai&&bi){const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>{if(a.isConnected){b.dataset.avk=kb;a.replaceWith(b)}};im.onerror=()=>{};im.src=kb}
+    else if(!ai&&bi){const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>{if(a.isConnected){b.dataset.avk=kb;a.replaceWith(b);try{b.animate&&b.animate([{opacity:.35},{opacity:1}],{duration:220,easing:'ease-out'})}catch(e){}}};im.onerror=()=>{};im.src=kb}
     else{b.dataset.avk=kb;a.replaceWith(b)}}}
   else{const ta=a.querySelector('.tk2-tk'),tb=b.querySelector('.tk2-tk'),na=a.querySelector('.tk2-n'),nb=b.querySelector('.tk2-n');
    if(!ta||!tb||!na||!nb)return false;if(na.innerHTML!==nb.innerHTML){na.innerHTML=nb.innerHTML;el.classList.toggle('tk2-hot',ne.classList.contains('tk2-hot'))}if(ta.textContent!==tb.textContent)ta.textContent=tb.textContent;
