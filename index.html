@@ -19185,7 +19185,7 @@ body.px9t .px-st3r>div span{font:600 13px/1 Inter,system-ui,sans-serif;color:#8f
 body.px9-dk #app .px-of .px-seg3,body.px9-dk #app .px-of .px-lev3,body.px9-dk #app .px-of .px-l3,body.px9-dk #app .px-of .px-amt3,body.px9-dk #app .px-of #px9-sl,body.px9-dk #app .px-of #px9-qk,body.px9-dk #app .px-of .px-sum3,body.px9-dk #app .px-of #px-review,body.px9-dk #app .px-of #px-exnote{display:none!important}
 .px9-dock{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(11,10,9,0),#0b0a09 26%)}
 @media (min-width:720px){.px9-dock{left:50%;right:auto;width:720px;transform:translateX(-50%)}}
-.px9-note{font:600 12.5px/1.35 Inter,system-ui,sans-serif;color:#e8b95a;text-align:center;margin:0 4px 8px}
+.px9-note{font:600 12.5px/1.35 Inter,system-ui,sans-serif;color:#e8b95a;text-align:center;margin:0 4px 8px;background:#15120e;border-radius:14px;padding:9px 14px;box-shadow:0 0 0 6px #0a0908}
 .px9-ord{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-radius:18px;background:#16130f;margin-bottom:10px}
 .px9-am{flex:1;min-width:0;display:flex;align-items:baseline;gap:2px}.px9-am i{font:800 20px/1 Inter,system-ui,sans-serif;font-style:normal;color:#f1ebdf}
 .px9-am input{width:5.2ch;min-width:3ch;border:0;outline:0;background:none;color:#f1ebdf;font:800 20px/1 Inter,system-ui,sans-serif;padding:0}
@@ -23866,8 +23866,10 @@ async function show(p,a){
   const sym=arg||PX.draft.market;let m=r.markets.find(x=>x.symbol===sym);if(PX._m&&m&&PX._m.symbol!==m.symbol){PX._last=null;PX._depMsg=null;PX._m=null}if(!m&&arg){body().innerHTML=unavailable(arg+' has no live price right now','Saturn will not show another market in its place or a price it cannot verify. Try again shortly.','<a class="px-link" href="#/perps/markets">Back to markets</a>');return}if(!m)m=r.markets[0];if(PX.draft.market!==m.symbol){PX.draft.tp='';PX.draft.sl=''}   /* r129: TP/SL prices belong to one market and never carry over */
   PX.draft.market=m.symbol;
   if(isHlM(m)&&!demo()){m=await window.SaturnHL.provider.decorate(m);if(!live())return}   /* r129: Hyperliquid's own leverage limits for the shared form */
-  {const V=venueOf(m);PX.fund=(!demo()&&tradable(m)&&V&&V.accountInfo&&V.accountInfo.walletFunds&&curWallet()&&typeof V.funds==='function')?await V.funds(true,m).catch(()=>null):null;if(!live())return}
+  /* the balance read can take seconds (Hyperliquid answers slowly or rate-limits): draw the market first so it is tappable at once, then fill the balance in */
+  let fundP=null;{const V=venueOf(m);fundP=(!demo()&&tradable(m)&&V&&V.accountInfo&&V.accountInfo.walletFunds&&curWallet()&&typeof V.funds==='function')?V.funds(true,m).catch(()=>null):null;PX.fund=null}
   body().innerHTML=tradeHtml(m,ac);PX._m=m;PX._ac=ac;drawTrade(m,ac);
+  if(fundP){const sy=m.symbol,wl=curWallet();fundP.then(f=>{if(!live()||!PX._m||PX._m.symbol!==sy||curWallet()!==wl)return;PX.fund=f;try{drawTrade(PX._m,PX._ac)}catch(x){}})}
   if(PX._pendingReview&&PX._pendingReview.market===m.symbol&&PX._pendingReview.wallet===curWallet()){const pr=PX._pendingReview;PX._pendingReview=null;setTimeout(()=>{if(live())openReview(pr.note)},0)}else PX._pendingReview=null;
   const ch=q('#px-chart',a);if(ch&&num(m.price)){if(demo()){if(m.spark)ch.innerHTML=spark(m.spark,colFor(m.change24h||0),360,92)}else{try{if(window.SaturnPerps.__chart)window.SaturnPerps.__chart.mount(ch,m.symbol)}catch(e){}}}
   if(!demo()){const tag=(on)=>{const el=q('#px-live',a);if(!el)return;if(on){el.textContent=on==='STALE'?'Stale':'No price';el.className='px-live st'}else{const lc=liveChip(PX._m);el.textContent=lc[0];el.className='px-live '+lc[1]}};
