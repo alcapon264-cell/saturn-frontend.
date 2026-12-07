@@ -25486,6 +25486,7 @@ setInterval(tick,1500);setTimeout(tick,300);
 @keyframes chpulse{50%{opacity:.45}}
 .ch-more{display:block;margin:14px auto 0;background:#12110e;border:1px solid var(--v2-ln,rgba(255,255,255,.08));color:var(--v2-tx,#f3ede2);font:600 14px/1 inherit;font-family:inherit;padding:12px 22px;border-radius:99px;cursor:pointer}
 .ch-fw{display:block;margin-top:5px}.ch-fw .pu-fw{height:24px;border:0;border-radius:12px;padding:0 12px;font:600 12px/1 inherit;background:#222;color:#f3ede2}.ch-fw .pu-fw.on{background:rgba(230,180,90,.22);color:#e6b45a}.ch-top{position:fixed;right:18px;bottom:calc(var(--sat-mobile-nav-h,72px) + var(--sat-mobile-safe,0px) + 96px);width:46px;height:46px;border-radius:50%;border:0;background:rgba(40,36,30,.92);color:#f3ede2;display:none;align-items:center;justify-content:center;z-index:60}.ch-top.on{display:flex}.ch-top svg{width:20px;height:20px}
+.ch-tk{display:flex;justify-content:flex-end;margin-top:5px}.ch-tk img,.ch-tk b{width:18px;height:18px;border-radius:50%;object-fit:cover;border:2px solid #0b0a09;margin-left:-6px;background:#26211a;box-sizing:content-box}.ch-tk b{display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#e6b45a;font-style:normal}
 .ch-empty{text-align:center;padding:42px 18px;color:var(--v2-mu,#8f877a);font-size:14px;line-height:1.5}
 .ch-empty b{display:block;font-size:17px;color:var(--v2-tx,#f3ede2);margin-bottom:6px;font-weight:600}
 .ch-empty button{margin-top:14px}
@@ -25498,7 +25499,7 @@ const TABS=[['traders','Traders'],['creators','Creators'],['streaks','Streaks']]
 const PERS=[['24h','24h'],['7d','7d'],['30d','30d'],['all','All']];
 const SUB={traders:'Top traders on Saturn',creators:'Top token creators on Saturn',streaks:'Longest daily check-in streaks'};
 const FLAME='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2.3 1.2-3.8 2.4-5 .2 1.6 1 2.4 1.8 2.6C10 8 10.4 5 12 2z"/></svg>';
-const ST={tab:'traders',per:'30d',shown:10,cache:{},seq:0};
+const ST={tab:'traders',per:'30d',shown:10,cache:{},seq:0,rt:{}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const me=()=>{try{return (typeof WalletService!=='undefined'&&WalletService.address)||''}catch(e){return ''}};
 const isW=w=>typeof w==='string'&&/^(?:[1-9A-HJ-NP-Za-km-z]{32,44}|0x[0-9a-fA-F]{40})$/.test(w);
@@ -25542,13 +25543,17 @@ function cols(r){
  else{const d=num(r.value);val='<b class="ch-fl">'+FLAME+(d==null?'—':d+' day'+(d===1?'':'s'))+'</b>';note='streak'}
  return {sub:sub.join(' · '),val,note};
 }
+function tkIcons(r){
+ if(ST.tab!=='traders'||!Array.isArray(r.tokens)||!r.tokens.length)return '';
+ return '<span class="ch-tk">'+r.tokens.slice(0,3).map(t=>t.image&&/^https:\/\//.test(t.image)?'<img src="'+esc(t.image)+'" alt="'+esc(t.symbol||'')+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement(\'b\'),{textContent:this.alt.slice(0,1)||\'?\'}))">':'<b>'+esc((t.symbol||'?').slice(0,1))+'</b>').join('')+'</span>';
+}
 function rowHtml(r,i){
  const c=cols(r),rk=num(r.rank)||i+1,col=rk===1?'#e6b45a':rk===2?'#c9c2b4':rk===3?'#a8703a':'';
  let fw='';try{if(isW(r.wallet)&&typeof socFollowBtn==='function'&&!/^0x/.test(r.wallet))fw=socFollowBtn(r.wallet)}catch(e){}
  const nm=r.saturn?(pname(r.wallet)||r.name||r.handle):(r.name||r.handle||pname(r.wallet));
  return '<div class="ch-row"'+(isW(r.wallet)?' data-ch="row" data-w="'+esc(r.wallet)+'" style="cursor:pointer"':'')+'><span class="ch-rk"'+(col?' style="color:'+col+'"':'')+'>'+rk+'</span>'+avatar(r)
   +'<span class="ch-nm"><b>'+esc(nm||shortW(r.wallet)||'Unnamed')+'</b>'+((!nm||nm===shortW(r.wallet))&&!r.handle&&c.sub===esc(shortW(r.wallet))?'':'<i>'+c.sub+'</i>')+(fw?'<span class="ch-fw">'+fw+'</span>':'')+'</span>'
-  +'<span class="ch-pl">'+c.val+'<i>'+c.note+'</i></span></div>';
+  +'<span class="ch-pl">'+c.val+'<i>'+c.note+'</i>'+tkIcons(r)+'</span></div>';
 }
 function meHtml(d){
  const w=me();
@@ -25600,6 +25605,7 @@ async function load(force){
  if(seq!==ST.seq)return;
  if(rec.st!=='err'||!(c&&c.st==='ok'))ST.cache[k]=rec;else rec=c;
  paintBody(rec);
+ try{if(rec.st==='ok'&&ST.tab==='traders'&&!ST.rt[k]&&(rec.data.rows||[]).length&&!(rec.data.rows||[]).slice(0,3).some(x=>x.tokens)){ST.rt[k]=1;setTimeout(()=>{if(key()===k)load(true)},5000)}}catch(e){}
 }
 /* r310 signed daily check-in: the wallet signs "Saturn check-in / wallet / UTC day"; the server counts consecutive days. Runs after the user taps Check in. */
 window.__champCheckin=async function(){
