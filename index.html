@@ -23871,7 +23871,9 @@ async function show(p,a){
    return}
   const sym=arg||PX.draft.market;let m=r.markets.find(x=>x.symbol===sym);if(PX._m&&m&&PX._m.symbol!==m.symbol){PX._last=null;PX._depMsg=null;PX._m=null}if(!m&&arg){body().innerHTML=unavailable(arg+' has no live price right now','Saturn will not show another market in its place or a price it cannot verify. Try again shortly.','<a class="px-link" href="#/perps/markets">Back to markets</a>');return}if(!m)m=r.markets[0];if(PX.draft.market!==m.symbol){PX.draft.tp='';PX.draft.sl=''}   /* r129: TP/SL prices belong to one market and never carry over */
   PX.draft.market=m.symbol;
-  if(isHlM(m)&&!demo()){m=await window.SaturnHL.provider.decorate(m);if(!live())return}   /* r129: Hyperliquid's own leverage limits for the shared form */
+  if(isHlM(m)&&!demo()){   /* Hyperliquid's own limits can take seconds to read: wait at most 1.5 s, then draw the market and fill them in when they arrive */
+   const dp=window.SaturnHL.provider.decorate(m),d0=await Promise.race([dp,new Promise(z=>setTimeout(()=>z(null),1500))]);if(!live())return;
+   if(d0)m=d0;else{const sy=m.symbol;dp.then(dm=>{if(!dm||!live()||!PX._m||PX._m.symbol!==sy)return;PX._m=Object.assign({},PX._m,{maxLeverage:dm.maxLeverage,hl:dm.hl});try{drawTrade(PX._m,PX._ac)}catch(x){}}).catch(()=>{})}}   /* r129: Hyperliquid's own leverage limits for the shared form */
   /* the balance read can take seconds (Hyperliquid answers slowly or rate-limits): draw the market first so it is tappable at once, then fill the balance in */
   let fundP=null;{const V=venueOf(m);fundP=(!demo()&&tradable(m)&&V&&V.accountInfo&&V.accountInfo.walletFunds&&curWallet()&&typeof V.funds==='function')?V.funds(true,m).catch(()=>null):null;PX.fund=null}
   body().innerHTML=tradeHtml(m,ac);PX._m=m;PX._ac=ac;drawTrade(m,ac);
