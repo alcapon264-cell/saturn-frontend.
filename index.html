@@ -4539,7 +4539,7 @@ async function fetchNewTrades(t){
 async function parseSigBatch(sigs,t){ /* r85: bounded-parallel getTransaction (was strictly sequential: up to 12 round-trips in a row) */
  const list=sigs.filter(s=>s&&!s.err).slice(0,15),out=new Array(list.length);let i=0;
  const worker=async()=>{while(i<list.length){const k=i++,s=list[k];
-  let tx;try{tx=await solRpc('getTransaction',[s.signature,{encoding:'jsonParsed',maxSupportedTransactionVersion:0}])}catch(e){continue}
+  let tx;try{tx=await solRpc('getTransaction',[s.signature,{encoding:'jsonParsed',maxSupportedTransactionVersion:1}])}catch(e){continue}
   if(!tx)continue;
   const feePayer=keyOf(tx.transaction&&tx.transaction.message&&tx.transaction.message.accountKeys&&tx.transaction.message.accountKeys[0]);
   if(!feePayer)continue;
@@ -6224,7 +6224,7 @@ function histParseTx(tx,wallet,mint){
  const sum=a=>(a||[]).filter(b=>b.owner===wallet&&b.mint===mint).reduce((x,b)=>x+BigInt(b.uiTokenAmount.amount),0n);
  const td=sum(tx.meta.postTokenBalances)-sum(tx.meta.preTokenBalances);
  return{tokenDelta:td.toString(),solDelta:String(BigInt(tx.meta.postBalances[i])-BigInt(tx.meta.preBalances[i])),fee:String(tx.meta.fee),ts:tx.blockTime?tx.blockTime*1000:Date.now()}}
-async function histFetchTx(sig,tries){for(let n=0;n<tries;n++){try{const tx=await solRpc('getTransaction',[sig,{encoding:'jsonParsed',maxSupportedTransactionVersion:0,commitment:'confirmed'}]);if(tx)return tx}catch(e){}if(n<tries-1)await sleep(1500)}return null}
+async function histFetchTx(sig,tries){for(let n=0;n<tries;n++){try{const tx=await solRpc('getTransaction',[sig,{encoding:'jsonParsed',maxSupportedTransactionVersion:1,commitment:'confirmed'}]);if(tx)return tx}catch(e){}if(n<tries-1)await sleep(1500)}return null}
 // p: {wallet,mint,tick,name,side,spendIn,sig}. Called ONLY after the trade is confirmed successful. Returns 'recorded'|'pending'|'invalid'|'dup'.
 async function histRecord(p,tries=6){
  const tx=await histFetchTx(p.sig,tries);
@@ -8398,7 +8398,7 @@ SChart.backfillFollowed=async function(ws,gen){const t=this.cur();if(!t)return;l
   try{const a=await solRpc('getTokenAccountsByOwner',[w,{mint:t.id},{encoding:'jsonParsed'}]),atas=((a&&a.value)||[]).map(x=>x.pubkey).slice(0,2);
    for(const ata of atas){const sigs=await solRpc('getSignaturesForAddress',[ata,{limit:10}]);if(!Array.isArray(sigs))continue;
     for(const s of sigs){if(s.err||budget<=0||gen!==this.mountGen)continue;if(CanvasSChart.trades.has(s.signature))continue;budget--;
-     let tx=null;try{tx=await solRpc('getTransaction',[s.signature,{encoding:'jsonParsed',maxSupportedTransactionVersion:0}])}catch(e){}if(!tx)continue;
+     let tx=null;try{tx=await solRpc('getTransaction',[s.signature,{encoding:'jsonParsed',maxSupportedTransactionVersion:1}])}catch(e){}if(!tx)continue;
      const p=parseTradeFromTx(tx,t.id,w);if(p&&p.price&&p.time&&CanvasSChart.addTrade({sig:s.signature,side:p.side,time:p.time,sol:p.solAmt,tok:p.tokenAmt,priceUsd:p.price,wallet:w,src:'follow'})){this.sched();this.status(t)}}}
   }catch(e){}}};
 SChart.drawFollowed=function(g,set,E){const{toX,toY,m,x0,x1,y0,y1,tmin,tmax,stp,mob,used,hit,onCurve,fwS}=E,out=[];if(!fwS||!fwS.size)return out;
@@ -8725,7 +8725,7 @@ const FTX={cache:new Map(),inf:new Map(),act:0,max:6,q:[],pause:0,CAP:600,stats:
     /* Keep the concurrency slot until the underlying RPC actually settles. Promise.race alone
        only times out the waiter; it does not cancel fetch(), so freeing here would let retries
        exceed the real network concurrency cap. solRpc is deliberately left untouched. */
-    const req=Promise.resolve().then(()=>solRpc('getTransaction',[sig,{encoding:'jsonParsed',maxSupportedTransactionVersion:0}]));
+    const req=Promise.resolve().then(()=>solRpc('getTransaction',[sig,{encoding:'jsonParsed',maxSupportedTransactionVersion:1}]));
     let timer;const timeout=new Promise(resolve=>{timer=setTimeout(()=>resolve({timeout:true}),12000)});
     const outcome=await Promise.race([req.then(value=>({value}),error=>({error})),timeout]);clearTimeout(timer);
     if(outcome.timeout){heldUntilSettle=true;req.then(()=>this._free(),()=>this._free());err=new Error('timeout')}
@@ -11541,7 +11541,7 @@ async function pollOne(cfg){
  const sigs=await solRpc('getSignaturesForAddress',params);if(!Array.isArray(sigs)||!sigs.length)return;
  const ord=sigs.slice().reverse();let cursor=cfg.cursor;
  for(const s of ord){
-  if(!s.err){let tx=null;try{tx=await solRpc('getTransaction',[s.signature,{encoding:'jsonParsed',maxSupportedTransactionVersion:0}])}catch(x){}
+  if(!s.err){let tx=null;try{tx=await solRpc('getTransaction',[s.signature,{encoding:'jsonParsed',maxSupportedTransactionVersion:1}])}catch(x){}
    if(!tx||!tx.meta)break; // not indexed yet: stop here and retry from this point next poll (nothing is skipped)
    if(!tx.meta.err&&(!tx.blockTime||tx.blockTime*1000>=cfg.startedAt-5000)){
     const ms=new Set();[...(tx.meta.preTokenBalances||[]),...(tx.meta.postTokenBalances||[])].forEach(b=>{if(b.owner===cfg.trader&&b.mint!==SOLM)ms.add(b.mint)});
