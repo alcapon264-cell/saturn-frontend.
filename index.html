@@ -25565,7 +25565,16 @@ function paintBody(rec){
  const d=rec.data,rows=d.rows||[];paintRs(d);mebox.innerHTML=meHtml(d);
  if(!rows.length){list.innerHTML='<div class="ch-empty"><b>No one is ranked yet</b>Check back after more trading on Saturn.</div>';return}
  const shown=rows.slice(0,ST.shown);
- list.innerHTML=shown.map(rowHtml).join('')+(rows.length>shown.length?'<button type="button" class="ch-more" data-ch="more">Show more</button>':'');
+ list.innerHTML=shown.map(rowHtml).join('')+(rows.length>shown.length?'<div class="ch-sent" data-ch="sentinel" style="height:70px"></div>':'');watchMore();
+}
+let chIO=null;
+function watchMore(){
+ try{if(chIO){chIO.disconnect();chIO=null}
+  const el=document.querySelector('#chlist .ch-sent');if(!el)return;
+  const more=()=>{const c=ST.cache[key()];if(!c||c.st!=='ok')return;const n=(c.data.rows||[]).length;if(ST.shown>=n)return;ST.shown=Math.min(n,ST.shown+20);paintBody(c)};
+  if('IntersectionObserver' in window){chIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))more()},{rootMargin:'600px 0px'});chIO.observe(el)}
+  else{const f=()=>{const r=el.getBoundingClientRect();if(r.top<innerHeight+600){removeEventListener('scroll',f);more()}};addEventListener('scroll',f,{passive:true});f()}
+ }catch(e){}
 }
 function paintRs(d){
  const el=document.getElementById('chrs');if(!el)return;
@@ -25578,7 +25587,7 @@ async function load(force){
  paintBody(c&&c.st==='ok'?c:{st:'loading'});
  let rec;
  try{
-  const w=me(),url=API+'/v1/champions?kind='+ST.tab+'&period='+(perOn()?ST.per:'all')+'&limit=50'+(w?'&w='+encodeURIComponent(w):'');
+  const w=me(),url=API+'/v1/champions?kind='+ST.tab+'&period='+(perOn()?ST.per:'all')+'&limit=200'+(w?'&w='+encodeURIComponent(w):'');
   const r=await fetch(url,{headers:{accept:'application/json'},cache:'no-store',referrerPolicy:'no-referrer'});
   if(r.status===404||r.status===501)rec={st:'soon'};
   else if(!r.ok)rec={st:'err'};
