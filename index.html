@@ -20192,8 +20192,8 @@ window.tk2Morph=function(el,ne){try{
   if(a.className!==b.className)a.className=b.className;
   for(const at of [...b.attributes]){if(at.name==='class')continue;if(a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value)}
   if(!b.children.length){if(a.textContent!==b.textContent)a.textContent=b.textContent;return}
-  const ta=[...a.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('|'),tb=[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('|');if(ta!==tb){a.innerHTML=b.innerHTML;return}
-  for(let i=0;i<a.children.length;i++)soft(a.children[i],b.children[i])};
+  const an=[...a.childNodes],bn=[...b.childNodes];if(an.length!==bn.length||an.some((x,i)=>x.nodeType!==bn[i].nodeType)){a.innerHTML=b.innerHTML;return}
+  for(let i=0;i<an.length;i++){if(an[i].nodeType===3){if(an[i].nodeValue!==bn[i].nodeValue)an[i].nodeValue=bn[i].nodeValue}else if(an[i].nodeType===1)soft(an[i],bn[i])}};
  const sync=c=>{const a=q(el,c),b=q(ne,c);if(a&&b&&a.innerHTML!==b.innerHTML)soft(a,b)};
  const mA=q(el,'.tk2-mc b'),mB=q(ne,'.tk2-mc b');if(!mA||!mB)return false;
  mA.textContent=mB.textContent;
@@ -25984,21 +25984,22 @@ try{const H=q=>{let h=2166136261>>>0;for(let k=0;k<q.length;k++){h^=q.charCodeAt
  /* hooks: anything that rewrites list markup */
  try{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');if(d&&d.set){Object.defineProperty(Element.prototype,'innerHTML',{get:d.get,set:function(v){try{if(inGrid(this)||this.id==='grid'){const w=who();note(w);ev('write','innerHTML on '+(this.id?'#'+this.id:'.'+(this.className||this.tagName))+' ← '+w)}}catch(e){}return d.set.call(this,v)},configurable:true})}}catch(e){}
  try{const d=Object.getOwnPropertyDescriptor(Element.prototype,'outerHTML');if(d&&d.set){Object.defineProperty(Element.prototype,'outerHTML',{get:d.get,set:function(v){try{if(inGrid(this)){const w=who();note(w);ev('write','outerHTML ← '+w)}}catch(e){}return d.set.call(this,v)},configurable:true})}}catch(e){}
+ try{for(const nm of ['insertBefore','appendChild','replaceChild']){const o=Element.prototype[nm];Element.prototype[nm]=function(){try{if(inGrid(this)&&arguments[0]&&arguments[0].nodeType===1&&(arguments[0].matches&&arguments[0].matches('.dcx'))){const w=who();note(w);ev('write',nm+' of a row ← '+w)}}catch(e){}return o.apply(this,arguments)}}}catch(e){}
  try{const o=Element.prototype.replaceWith;Element.prototype.replaceWith=function(){try{if(inGrid(this)){const w=who();note(w);ev('write','replaceWith ← '+w)}}catch(e){}return o.apply(this,arguments)}}catch(e){}
  try{const o=Element.prototype.animate;Element.prototype.animate=function(k){try{if(inGrid(this)&&k){const a=Array.isArray(k)?k:[k];if(a.some(f=>f&&f.opacity!=null&&Number(f.opacity)<1)){ev('dim','animate() opacity '+JSON.stringify(a.map(f=>f.opacity))+' ← '+who())}}}catch(e){}return o.apply(this,arguments)}}catch(e){}
  /* network */
  const FET=[];try{const of=window.fetch;window.fetch=function(u,o){const t=performance.now(),url=String(typeof u==='string'?u:(u&&u.url)||'').replace(/\?.*$/,'').replace(/^https?:\/\//,'').slice(0,70);return of.apply(this,arguments).then(r=>{if(grid())FET.push({t:ms(),url,dur:Math.round(performance.now()-t),st:r.status});if(FET.length>200)FET.shift();return r},e=>{if(grid())FET.push({t:ms(),url,dur:Math.round(performance.now()-t),st:'fail'});throw e})}}catch(e){}
  /* DOM watcher */
- const seen=new Map(),born=new Map(),gone=new Map();let adds=[],obs=null,obsOn=null;
+ const seen=new Map(),born=new Map(),gone=new Map();let adds=[],obs=null,obsOn=null,lastSwitch=0;document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tabs .tab,.tk2-fl,[data-v],[data-net],.rf-tabs'))lastSwitch=performance.now()},true);document.addEventListener('input',()=>{lastSwitch=performance.now()},true);
  const keyOf=n=>{try{const r=n.nodeType===1?(n.matches&&n.matches('.dcx')?n:n.querySelector&&n.querySelector('.dcx')):null;return r?(r.dataset.go||r.getAttribute('href')||null):null}catch(e){return null}};
  function watch(){const g=grid();if(!g){if(obs){obs.disconnect();obs=null;obsOn=null}return}if(obsOn===g)return;if(obs)obs.disconnect();obsOn=g;seen.clear();
   g.querySelectorAll('.dcx').forEach(r=>{const k=r.dataset.go;if(k)seen.set(k,performance.now())});ev('open','Discovery list found with '+seen.size+' rows');
   obs=new MutationObserver(list=>{const now=performance.now();
    for(const m of list){
     if(m.type==='childList'){
-     m.removedNodes.forEach(n=>{const rows=n.nodeType===1?(n.matches&&n.matches('.dcx')?[n]:[...n.querySelectorAll('.dcx')]):[];rows.forEach(r=>{const k=r.dataset.go;if(k){gone.set(k,now);seen.delete(k)}})});
-     m.addedNodes.forEach(n=>{const rows=n.nodeType===1?(n.matches&&n.matches('.dcx')?[n]:[...n.querySelectorAll('.dcx')]):[];rows.forEach(r=>{const k=r.dataset.go;if(!k)return;const g0=gone.get(k);
-       if(g0!=null&&now-g0<2500){ev('flash','row '+k.slice(0,6)+'… was removed and rebuilt ('+Math.round(now-g0)+' ms) ← '+(performance.now()-lastWrite.at<250?lastWrite.who:'unknown writer'))}
+     m.removedNodes.forEach(n=>{const rows=n.nodeType===1?(n.matches&&n.matches('.dcx')?[n]:[...n.querySelectorAll('.dcx')]):[];rows.forEach(r=>{const k=r.dataset.go;if(k){gone.set(k,{t:now,n:r});seen.delete(k)}})});
+     m.addedNodes.forEach(n=>{const rows=n.nodeType===1?(n.matches&&n.matches('.dcx')?[n]:[...n.querySelectorAll('.dcx')]):[];rows.forEach(r=>{const k=r.dataset.go;if(!k)return;const g0=gone.get(k),sw=now-lastSwitch<2500,wr=performance.now()-lastWrite.at<250?lastWrite.who:'unknown writer';
+       if(g0!=null&&now-g0.t<2500){if(sw)ev('switch','row '+k.slice(0,6)+'… changed because you switched tab/search');else if(g0.n===r)ev('move','row '+k.slice(0,6)+'… moved to a new position ← '+wr);else ev('flash','row '+k.slice(0,6)+'… was removed and rebuilt ← '+wr)}
        else{adds.push(ms());ev('add','row '+k.slice(0,6)+'… appeared')}
        gone.delete(k);seen.set(k,now);born.set(k,now)})})}
     else if(m.type==='attributes'){const el=m.target;if(!el||el.nodeType!==1)continue;
@@ -26021,7 +26022,7 @@ try{const H=q=>{let h=2166136261>>>0;for(let k=0;k<q.length;k++){h^=q.charCodeAt
   const slow=FET.slice().sort((x,y)=>y.dur-x.dur).slice(0,5).map(f=>'   • '+f.dur+' ms  '+f.st+'  '+f.url).join('\n')||'   (none)';
   const last=LOG.slice(-25).map(x=>(x.t/1000).toFixed(1)+'s '+x.type.toUpperCase()+' '+x.d).join('\n');
   return 'SATURN DISCOVERY TEST\n'+new Date().toISOString()+'\nrunning for '+(ms()/1000).toFixed(0)+'s\n\n'+
-   'ROWS FLASH (removed + rebuilt): '+fl+'\n'+top('flash')+'\n\n'+
+   'ROWS FLASH (rebuilt with no tab switch): '+fl+'\n'+top('flash')+'\n\n'+'ROWS MOVED (order changed): '+LOG.filter(x=>x.type==='move').length+'\n'+top('move')+'\n\n'+'ROWS CHANGED BY TAB/SEARCH SWITCH (normal): '+LOG.filter(x=>x.type==='switch').length+'\n\n'+
    'ROWS DIM / FADE: '+dm+'\n'+top('dim')+'\n\n'+
    'LIST REWRITES: '+wr+'\n'+top('write')+'\n\n'+
    'ONE BY ONE:\n'+one+'\n\n'+'AVATARS:\n'+imgs+'\n\n'+'SLOWEST NETWORK CALLS:\n'+slow+'\n\n'+'LAST EVENTS:\n'+last}
