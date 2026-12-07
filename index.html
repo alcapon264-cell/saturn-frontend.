@@ -19714,7 +19714,7 @@ function udAboutHtml(u){const o=u.outcomes[0],src=u.resolutionSource,tot=Math.ma
   <div class="ua-row">${src?`<a class="ua-chip" href="${esc(src)}" target="_blank" rel="noopener noreferrer">${esc(src.replace(/^https?:\/\//,'').replace(/\/.*$/,'').slice(0,30))} ↗</a>`:'<span></span>'}<button type="button" class="ua-fr" data-ua-fr>Full rules ⌄</button></div>
   <div class="ua-rt" id="ua-rt" hidden>${esc(u.description||'Polymarket has not published rules text for this market.').replace(/\n+/g,'</p><p>').replace(/^/,'<p>')+'</p>'}</div></div>
  <div class="ua-mini3">${st('Volume',big(u.volume))}${st('Liquidity',big(u.liquidity))}${st('24h',big(u.volume24h))}</div>
- <button type="button" class="udx-ob" data-udx-open="1"><i>☰</i><span>Order book &amp; chart<small>Order book · Chart · Rules</small></span><em>›</em></button>`}
+`}
 function udAboutRun(u){clearInterval(UDX.tm);const o=u.outcomes[0],key=u.asset+'|'+u.windowStart;
  const tick=()=>{const hero=q('#ua-hero');if(!hero||!hero.isConnected){clearInterval(UDX.tm);return}
   const now=Date.now()/1000,tot=Math.max(1,u.windowEnd-u.windowStart),s=Math.max(0,Math.floor(u.windowEnd-now)),el=Math.min(tot,Math.max(0,now-u.windowStart)),cd=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
