@@ -22858,7 +22858,7 @@ const mOf=sym=>(PX._mall||[]).find(m=>m&&m.symbol===sym)||null;
 const pill=c=>num(c)?`<span class="stk-pl ${c>=0?'u':'d'}">${c>=0?'↑':'↓'} ${Math.abs(c).toFixed(2)}%</span>`:'<span class="stk-pl n">—</span>';
 /* one original row (Perps markup) -> the new row */
 /* small Hyperliquid badge: the app's own HYPE market logo, on every market that Hyperliquid prices */
-const hlb=m=>{const hy=mOf('HYPE-PERP'),src=hy&&typeof hy.icon==='string'?hy.icon:'';return m&&m.provider==='hyperliquid'&&src?`<u class="stk-vb"><img src="${e(src)}" alt="" width="14" height="14" loading="lazy" decoding="async" referrerpolicy="no-referrer"></u>`:''};
+let HLSRC='';const hlb=m=>{const src=HLSRC;return m&&(m.provider==='hyperliquid'||/^hyperliquid/.test(String(m.venue||'')))&&src?`<u class="stk-vb"><img src="${e(src)}" alt="" width="14" height="14" loading="lazy" decoding="async" referrerpolicy="no-referrer"></u>`:''};
 function conv(a){const sym=a.dataset.sym,m=mOf(sym),img=a.querySelector('.px-lg img'),base=(a.querySelector('.px-mt b')||{}).textContent||sym,pb=a.querySelector('.px-mp b');
  const name=m&&m.name?m.name:'Perpetual',stock=m&&m.category==='stock';
  const sub=e(name)+(stock?' · stock':'')+(m&&num(m.volume24h)?' <u>· '+e(fmtVol(m.volume24h))+' vol</u>':'');
@@ -22869,6 +22869,7 @@ function conv(a){const sym=a.dataset.sym,m=mOf(sym),img=a.querySelector('.px-lg 
 function apply(el,h){st.raw=h;
  const tpl=document.createElement('template');desc.set.call(tpl,h);const rows=[...tpl.content.querySelectorAll('a.px-mrow[data-sym]')];
  if(!rows.length){desc.set.call(el,h);status();return}
+ {const hy=rows.find(r=>r.dataset.sym==='HYPE-PERP'),hi=hy&&hy.querySelector('.px-lg img'),hs=hi&&hi.getAttribute('src');if(hs)HLSRC=hs}
  let want=rows.map(conv);if(st.watch)want=want.filter(n=>W.has(n.dataset.sym));
  if(!want.length){desc.set.call(el,`<div class="stk-em"><p>${st.watch?'No markets on your watchlist yet. Open a market and tap ☆ to add it.':'No markets in this category right now.'}</p></div>`);status();return}
  const have=new Map();[...el.querySelectorAll(':scope>a.px8[data-sym]')].forEach(r=>have.set(r.dataset.sym,r));
