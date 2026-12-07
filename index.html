@@ -25962,4 +25962,70 @@ return{count:N,svg,uri,jpeg}})();
 try{const H=q=>{let h=2166136261>>>0;for(let k=0;k<q.length;k++){h^=q.charCodeAt(k);h=Math.imul(h,16777619)>>>0}h^=h>>>15;h=Math.imul(h,2246822507)>>>0;h^=h>>>13;return h>>>0},UC=new Map(),S=window.SatSpace||{};
  S.uri=seed=>{seed=String(seed||'');let u=UC.get(seed);if(u)return u;u=SatAv.uri(H(seed)%SatAv.count);UC.set(seed,u);if(UC.size>600)UC.delete(UC.keys().next().value);return u};S.name=w=>{w=String(w||'');return w.length>12?w.slice(0,4)+'\u2026'+w.slice(-4):(w||'Trader')};window.SatSpace=S;SatAv.forWallet=S.uri}catch(e){}
 </script>
+<script>
+/* ===== Discovery doctor: records WHY the token list flashes, dims or fills in one by one, and shows a copyable report (button "Test" on the Discovery page) ===== */
+(function(){
+ const LOG=[],T0=performance.now(),MAXE=600;let seq=0;
+ const ms=()=>Math.round(performance.now()-T0);
+ function ev(type,d){LOG.push({t:ms(),type,d});if(LOG.length>MAXE)LOG.shift()}
+ const grid=()=>document.getElementById('grid');
+ const inGrid=n=>{try{const g=grid();return !!g&&(n===g||(n&&g.contains(n)))}catch(e){return false}};
+ /* where in the code a change came from: first stack frame that points into this page's own script */
+ function who(){try{const st=(new Error()).stack||'';const lines=st.split('\n').slice(2);for(const l of lines){if(/doctor|Discovery doctor/.test(l))continue;const m=/(?:at\s+)?(?:(\S+)\s+\()?[^\s()]*?(index\.html|\/)[^\s():]*:(\d+):(\d+)\)?/.exec(l);if(m){const sn=/^([^@\s]+)@/.exec(l.trim());const nm=(m[1]&&m[1]!=='at'?m[1]:(sn?sn[1]:''));return(nm?nm+' ':'')+'line '+m[3]+':'+m[4]}}return(lines[0]||'?').trim().slice(0,80)}catch(e){return'?'}}
+ let lastWrite={at:0,who:''};
+ const note=w=>{lastWrite={at:performance.now(),who:w}};
+ /* hooks: anything that rewrites list markup */
+ try{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');if(d&&d.set){Object.defineProperty(Element.prototype,'innerHTML',{get:d.get,set:function(v){try{if(inGrid(this)||this.id==='grid'){const w=who();note(w);ev('write','innerHTML on '+(this.id?'#'+this.id:'.'+(this.className||this.tagName))+' ← '+w)}}catch(e){}return d.set.call(this,v)},configurable:true})}}catch(e){}
+ try{const d=Object.getOwnPropertyDescriptor(Element.prototype,'outerHTML');if(d&&d.set){Object.defineProperty(Element.prototype,'outerHTML',{get:d.get,set:function(v){try{if(inGrid(this)){const w=who();note(w);ev('write','outerHTML ← '+w)}}catch(e){}return d.set.call(this,v)},configurable:true})}}catch(e){}
+ try{const o=Element.prototype.replaceWith;Element.prototype.replaceWith=function(){try{if(inGrid(this)){const w=who();note(w);ev('write','replaceWith ← '+w)}}catch(e){}return o.apply(this,arguments)}}catch(e){}
+ try{const o=Element.prototype.animate;Element.prototype.animate=function(k){try{if(inGrid(this)&&k){const a=Array.isArray(k)?k:[k];if(a.some(f=>f&&f.opacity!=null&&Number(f.opacity)<1)){ev('dim','animate() opacity '+JSON.stringify(a.map(f=>f.opacity))+' ← '+who())}}}catch(e){}return o.apply(this,arguments)}}catch(e){}
+ /* network */
+ const FET=[];try{const of=window.fetch;window.fetch=function(u,o){const t=performance.now(),url=String(typeof u==='string'?u:(u&&u.url)||'').replace(/\?.*$/,'').replace(/^https?:\/\//,'').slice(0,70);return of.apply(this,arguments).then(r=>{if(grid())FET.push({t:ms(),url,dur:Math.round(performance.now()-t),st:r.status});if(FET.length>200)FET.shift();return r},e=>{if(grid())FET.push({t:ms(),url,dur:Math.round(performance.now()-t),st:'fail'});throw e})}}catch(e){}
+ /* DOM watcher */
+ const seen=new Map(),born=new Map(),gone=new Map();let adds=[],obs=null,obsOn=null;
+ const keyOf=n=>{try{const r=n.nodeType===1?(n.matches&&n.matches('.dcx')?n:n.querySelector&&n.querySelector('.dcx')):null;return r?(r.dataset.go||r.getAttribute('href')||null):null}catch(e){return null}};
+ function watch(){const g=grid();if(!g){if(obs){obs.disconnect();obs=null;obsOn=null}return}if(obsOn===g)return;if(obs)obs.disconnect();obsOn=g;seen.clear();
+  g.querySelectorAll('.dcx').forEach(r=>{const k=r.dataset.go;if(k)seen.set(k,performance.now())});ev('open','Discovery list found with '+seen.size+' rows');
+  obs=new MutationObserver(list=>{const now=performance.now();
+   for(const m of list){
+    if(m.type==='childList'){
+     m.removedNodes.forEach(n=>{const rows=n.nodeType===1?(n.matches&&n.matches('.dcx')?[n]:[...n.querySelectorAll('.dcx')]):[];rows.forEach(r=>{const k=r.dataset.go;if(k){gone.set(k,now);seen.delete(k)}})});
+     m.addedNodes.forEach(n=>{const rows=n.nodeType===1?(n.matches&&n.matches('.dcx')?[n]:[...n.querySelectorAll('.dcx')]):[];rows.forEach(r=>{const k=r.dataset.go;if(!k)return;const g0=gone.get(k);
+       if(g0!=null&&now-g0<2500){ev('flash','row '+k.slice(0,6)+'… was removed and rebuilt ('+Math.round(now-g0)+' ms) ← '+(performance.now()-lastWrite.at<250?lastWrite.who:'unknown writer'))}
+       else{adds.push(ms());ev('add','row '+k.slice(0,6)+'… appeared')}
+       gone.delete(k);seen.set(k,now);born.set(k,now)})})}
+    else if(m.type==='attributes'){const el=m.target;if(!el||el.nodeType!==1)continue;
+     if(m.attributeName==='class'){const was=(m.oldValue||'').split(/\s+/),is=[...el.classList],add=is.filter(c=>!was.includes(c)),rem=was.filter(c=>c&&!is.includes(c));
+      const dimC=add.concat(rem).filter(c=>/dim|fade|stale|ld|load|skel|new|fu|fd|pend|busy|mute/i.test(c));
+      if(dimC.length){let op='';try{op=getComputedStyle(el).opacity}catch(e){}ev('dim','class '+(add.length?'+'+add.join(' +'):'')+(rem.length?' -'+rem.join(' -'):'')+' on '+(el.className.toString().split(' ')[0]||el.tagName)+(op&&op!=='1'?' (opacity '+op+')':''))}}
+     else if(m.attributeName==='style'){let op='';try{op=el.style.opacity}catch(e){}if(op!==''&&Number(op)<1)ev('dim','inline opacity '+op+' on '+(el.className.toString().split(' ')[0]||el.tagName)+' ← '+(performance.now()-lastWrite.at<250?lastWrite.who:'style change'))}}
+    else if(m.type==='characterData'){const p=m.target.parentElement;if(p&&p.closest('.dcx'))ev('text','text changed inside a row')}}
+  });
+  obs.observe(g,{childList:true,subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['class','style'],characterData:true})}
+ /* avatars popping in late = the "profile flash" */
+ const IMG=[];document.addEventListener('load',e=>{const i=e.target;if(i&&i.tagName==='IMG'&&inGrid(i)){const r=i.closest('.dcx'),k=r&&r.dataset.go,b=k&&born.get(k);if(b!=null){IMG.push(Math.round(performance.now()-b))}}},true);
+ document.addEventListener('error',e=>{const i=e.target;if(i&&i.tagName==='IMG'&&inGrid(i))ev('imgerr','avatar failed: '+String(i.currentSrc||i.src).slice(0,60))},true);
+ /* the report */
+ function top(type,n){const c={};LOG.filter(x=>x.type===type).forEach(x=>{const w=(x.d.split(' ← ')[1]||x.d.replace(/row \S+ /,'').slice(0,50));c[w]=(c[w]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n||4).map(([k,v])=>'   • '+v+'× '+k).join('\n')||'   (none seen)'}
+ function report(){const a=adds.slice(),fl=LOG.filter(x=>x.type==='flash').length,dm=LOG.filter(x=>x.type==='dim').length,wr=LOG.filter(x=>x.type==='write').length;
+  let one='   (no rows added yet)';if(a.length){const gaps=[];for(let i=1;i<a.length;i++)gaps.push(a[i]-a[i-1]);const bursts=1+gaps.filter(g=>g>120).length,span=a[a.length-1]-a[0];
+   one='   '+a.length+' rows appeared over '+span+' ms in '+bursts+' separate batch'+(bursts>1?'es':'')+(bursts>2||span>1500?'  ← FILLS IN ONE BY ONE':'  (looks fine)')+'\n   largest pause between batches: '+(gaps.length?Math.max(...gaps):0)+' ms'}
+  const imgs=IMG.length?'   '+IMG.length+' avatars loaded; median '+IMG.slice().sort((x,y)=>x-y)[Math.floor(IMG.length/2)]+' ms after their row appeared; slowest '+Math.max(...IMG)+' ms'+(IMG.filter(x=>x>400).length?'  ← '+IMG.filter(x=>x>400).length+' popped in late (looks like a flash)':''):'   (none measured)';
+  const slow=FET.slice().sort((x,y)=>y.dur-x.dur).slice(0,5).map(f=>'   • '+f.dur+' ms  '+f.st+'  '+f.url).join('\n')||'   (none)';
+  const last=LOG.slice(-25).map(x=>(x.t/1000).toFixed(1)+'s '+x.type.toUpperCase()+' '+x.d).join('\n');
+  return 'SATURN DISCOVERY TEST\n'+new Date().toISOString()+'\nrunning for '+(ms()/1000).toFixed(0)+'s\n\n'+
+   'ROWS FLASH (removed + rebuilt): '+fl+'\n'+top('flash')+'\n\n'+
+   'ROWS DIM / FADE: '+dm+'\n'+top('dim')+'\n\n'+
+   'LIST REWRITES: '+wr+'\n'+top('write')+'\n\n'+
+   'ONE BY ONE:\n'+one+'\n\n'+'AVATARS:\n'+imgs+'\n\n'+'SLOWEST NETWORK CALLS:\n'+slow+'\n\n'+'LAST EVENTS:\n'+last}
+ /* button + panel */
+ const css=document.createElement('style');css.textContent='.dd-b{position:fixed;left:14px;bottom:calc(var(--sat-mobile-nav-h,72px) + var(--sat-mobile-safe,0px) + 96px);z-index:61;height:34px;padding:0 13px;border-radius:17px;border:1px solid rgba(255,255,255,.16);background:rgba(28,28,30,.85);color:#e6b85c;font:700 12px/1 Inter,system-ui,sans-serif;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}.dd-p{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.78);display:flex;align-items:flex-end}.dd-s{width:100%;max-height:82vh;background:#121110;border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}.dd-s pre{margin:0;overflow:auto;flex:1;font:11.5px/1.45 ui-monospace,Menlo,monospace;color:#d8d2c4;white-space:pre-wrap;word-break:break-word}.dd-r{display:flex;gap:8px}.dd-r button{flex:1;height:42px;border-radius:12px;border:0;font:700 14px Inter,system-ui,sans-serif;background:#1d1b19;color:#fff}.dd-r button.p{background:#e6b85c;color:#1a1408}';document.head.appendChild(css);
+ let btn=null,pan=null;
+ function open(){if(pan)return;pan=document.createElement('div');pan.className='dd-p';pan.innerHTML='<div class="dd-s"><pre></pre><div class="dd-r"><button class="p" data-a="copy">Copy report</button><button data-a="reset">Restart test</button><button data-a="x">Close</button></div></div>';document.body.appendChild(pan);const pre=pan.querySelector('pre');pre.textContent=report();
+  pan.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;if(e.target===pan||a==='x'){pan.remove();pan=null;return}if(a==='reset'){LOG.length=0;adds.length=0;IMG.length=0;FET.length=0;pre.textContent='Restarted. Use Discovery for a minute (scroll, switch Hot/New, wait for live updates), then tap Test again.';return}
+   if(a==='copy'){const t=pre.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{e.target.textContent='Copied'},()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);e.target.textContent='Select + copy'})}})}
+ function tick(){watch();const on=!!grid();if(on&&!btn){btn=document.createElement('button');btn.type='button';btn.className='dd-b';btn.textContent='Test';btn.addEventListener('click',open);document.body.appendChild(btn)}if(!on&&btn){btn.remove();btn=null}}
+ setInterval(tick,700);window.__discoveryDoctor={report,log:LOG};
+})();
+</script>
 </body></html>
