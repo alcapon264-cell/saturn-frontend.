@@ -25495,9 +25495,9 @@ setInterval(tick,1500);setTimeout(tick,300);
 (function(){
 'use strict';
 const API='https://saturn-perps-staging.onrender.com';
-const TABS=[['traders','Traders'],['creators','Creators'],['streaks','Streaks']];
+const TABS=[['traders','Traders'],['perps','Perps'],['creators','Creators'],['streaks','Streaks']];
 const PERS=[['24h','24h'],['7d','7d'],['30d','30d'],['all','All']];
-const SUB={traders:'Top traders on Saturn',creators:'Top token creators on Saturn',streaks:'Longest daily check-in streaks'};
+const SUB={traders:'Top traders on Saturn',perps:'Top perps traders on Saturn',creators:'Top token creators on Saturn',streaks:'Longest daily check-in streaks'};
 const FLAME='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2.3 1.2-3.8 2.4-5 .2 1.6 1 2.4 1.8 2.6C10 8 10.4 5 12 2z"/></svg>';
 const ST={tab:'traders',per:'30d',shown:10,cache:{},seq:0,rt:{}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25538,7 +25538,7 @@ function cols(r){
  if(k==='creators'&&num(r.launches)!=null)sub.push(r.launches+' launch'+(r.launches===1?'':'es'));
  if(k==='streaks'&&num(r.level)!=null)sub.push('Level '+r.level);
  let val='',note='';
- if(k==='traders'){const n=num(r.value);val='<b class="'+(n!=null&&n<0?'ch-dn':'ch-up')+'">'+signed(n)+'</b>';note=''}
+ if(k==='traders'||k==='perps'){const n=num(r.value);val='<b class="'+(n!=null&&n<0?'ch-dn':'ch-up')+'">'+signed(n)+'</b>';note=''}
  else if(k==='creators'){val='<b class="ch-up">'+money(r.value)+'</b>';note='fees earned'}
  else{const d=num(r.value);val='<b class="ch-fl">'+FLAME+(d==null?'—':d+' day'+(d===1?'':'s'))+'</b>';note='streak'}
  return {sub:sub.join(' · '),val,note};
@@ -25561,7 +25561,7 @@ function meHtml(d){
  const m=d&&d.me;
  if(!m||num(m.rank)==null)return '<div class="ch-me"><span class="ch-av">'+(typeof socAv==='function'?socAv(w,44):'')+'</span><div class="x"><div class="l">Your rank</div><div class="v">Not ranked yet</div></div></div>';
  let right='';
- if(ST.tab==='traders')right='<div class="l" style="text-align:right">'+(ST.per==='all'?'Profit':ST.per+' profit')+'</div><div class="p '+(num(m.value)<0?'ch-dn':'ch-up')+'">'+signed(m.value)+'</div>';
+ if(ST.tab==='traders'||ST.tab==='perps')right='<div class="l" style="text-align:right">'+(ST.per==='all'?'Profit':ST.per+' profit')+'</div><div class="p '+(num(m.value)<0?'ch-dn':'ch-up')+'">'+signed(m.value)+'</div>';
  else if(ST.tab==='creators')right='<div class="l" style="text-align:right">Fees earned</div><div class="p ch-up">'+money(m.value)+'</div>';
  else right='<div class="l" style="text-align:right">Your streak</div><div class="p">'+(num(m.value)==null?'—':m.value+' day'+(m.value===1?'':'s'))+'</div>';
  return '<div class="ch-me"><span class="ch-av">'+(typeof socAv==='function'?socAv(w,44):'')+'</span><div class="x"><div class="l">'+(m.projected?'Projected rank':'Your rank')+'</div><div class="v">#'+m.rank+'</div></div><div>'+right+'</div></div>';
@@ -25569,7 +25569,7 @@ function meHtml(d){
 function paintBody(rec){
  const list=document.getElementById('chlist'),mebox=document.getElementById('chme');if(!list)return;
  if(!rec||rec.st==='loading'){mebox.innerHTML='';list.innerHTML=Array.from({length:6},()=>'<div class="ch-sk"><i style="width:24px;height:16px"></i><i style="width:44px;height:44px"></i><div style="flex:1"><i style="width:46%;height:12px;margin-bottom:8px"></i><i style="width:30%;height:9px"></i></div><i style="width:60px;height:14px"></i></div>').join('');paintRs(null);return}
- if(rec.st==='soon'){mebox.innerHTML='';paintRs(null);list.innerHTML='<div class="ch-empty"><b>Rankings are coming soon</b>Saturn will rank '+(ST.tab==='traders'?'traders by profit from confirmed trades':ST.tab==='creators'?'creators by the tokens they launch':'users by daily check-in streaks')+' here. Nothing is ranked yet.</div>';return}
+ if(rec.st==='soon'){mebox.innerHTML='';paintRs(null);list.innerHTML='<div class="ch-empty"><b>Rankings are coming soon</b>Saturn will rank '+(ST.tab==='perps'?'traders by perps profit':ST.tab==='traders'?'traders by profit from confirmed trades':ST.tab==='creators'?'creators by the tokens they launch':'users by daily check-in streaks')+' here. Nothing is ranked yet.</div>';return}
  if(rec.st==='err'){mebox.innerHTML='';paintRs(null);list.innerHTML='<div class="ch-empty"><b>Couldn’t load rankings</b>Check your connection and try again.<br><button type="button" class="ch-more" data-ch="retry">Try again</button></div>';return}
  const d=rec.data,rows=d.rows||[];paintRs(d);mebox.innerHTML=meHtml(d);
  if(!rows.length){list.innerHTML='<div class="ch-empty"><b>No one is ranked yet</b>Check back after more trading on Saturn.</div>';return}
