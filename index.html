@@ -10478,7 +10478,7 @@ window.dcPatch=function(g,open,list){
  list.forEach(t=>{const sig=sigOf(t);let el=have.get(gk(t));
   if(el&&el.dataset.sig===sig){have.delete(gk(t))}
   else{const tmp=document.createElement('div');tmp.innerHTML=DiscoverCard(t).trim();const ne=tmp.firstElementChild;ne.dataset.sig=sig;ne.__pts=dcSeries(t);
-   if(el&&window.tk2Morph&&tk2Morph(el,ne)){el.dataset.sig=sig;el.__pts=ne.__pts;have.delete(gk(t))}else{
+   if(el&&window.tk2Morph&&tk2Morph(el,ne)){el.dataset.sig=sig;el.__pts=ne.__pts;have.delete(gk(t))}else if(el&&window.tk2Soft&&el.tagName===ne.tagName&&el.dataset.go===ne.dataset.go&&el.dataset.go&&(()=>{try{return tk2Soft(el,ne)}catch(x){return false}})()){el.dataset.sig=sig;el.__pts=ne.__pts;have.delete(gk(t))}else{
    if(el){if(el.__raf)cancelAnimationFrame(el.__raf);try{const oa=el.querySelector('.tk2-av'),na=ne.querySelector('.tk2-av'),oi=oa&&oa.querySelector('img'),ni=na&&na.querySelector('img');if(oa&&na&&((oi&&ni&&oi.getAttribute('src')===ni.getAttribute('src'))||(!oi&&!ni&&oa.innerHTML===na.innerHTML)))na.replaceWith(oa)}catch(x){}animTrend(el,ne,t);el.replaceWith(ne);have.delete(gk(t))}el=ne}}
   const ref=prev?prev.nextElementSibling:wrap.firstElementChild;if(el!==ref)wrap.insertBefore(el,ref);prev=el});
  have.forEach(e=>e.remove())};
@@ -20179,6 +20179,13 @@ let CTX=null;
 const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>-40&&r.top<innerHeight+40};
 function countMc(b,from,to){const t0=performance.now(),D=1300;const step=n=>{if(!b.isConnected)return;const k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3);b.textContent=money(from+(to-from)*e);if(k<1)requestAnimationFrame(step);else b.textContent=money(to)};requestAnimationFrame(step)}
 /* r311 calm list: a row whose name, tag, avatar and links are unchanged is updated IN PLACE (numbers only), so avatars never reload and rows never rebuild */
+/* leaf-by-leaf in-place sync for ANY row type (token, polymarket, EVM...): only text/attributes that changed are touched, so a row is never destroyed and re-created for a number change */
+window.tk2Soft=function soft(a,b){if(a.tagName!==b.tagName){return false}
+ if(a.className!==b.className&&!(a.classList.contains('dcx')&&b.classList.contains('dcx')&&false))a.className=b.className;
+ for(const at of [...b.attributes]){if(at.name==='class')continue;if(at.name==='data-sig')continue;if(a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value)}
+ const an=[...a.childNodes],bn=[...b.childNodes];
+ if(an.length!==bn.length||an.some((x,i)=>x.nodeType!==bn[i].nodeType||(x.nodeType===1&&x.tagName!==bn[i].tagName))){if(a.classList&&a.classList.contains('dcx'))return false;a.innerHTML=b.innerHTML;return true}
+ for(let i=0;i<an.length;i++){if(an[i].nodeType===3){if(an[i].nodeValue!==bn[i].nodeValue)an[i].nodeValue=bn[i].nodeValue}else if(an[i].nodeType===1)soft(an[i],bn[i])}return true};
 window.tk2Morph=function(el,ne){try{
  if(!el.classList.contains('tk2')||!ne.classList.contains('tk2')||el.dataset.go!==ne.dataset.go)return false;
  const q=(r,c)=>r.querySelector(c);
