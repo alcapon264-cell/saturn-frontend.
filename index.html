@@ -11656,7 +11656,8 @@ const ui={sheet:null,st:null,act(){if(this.actEl)this.renderAct()},
   const P=SOC.pf[w],has=!!(P&&Array.isArray(P.trades)&&P.trades.length>0),cfg=c&&CFG.get(w,c),on=!!(cfg&&cfg.enabled),ok=SATURN_WALLET_ADDR.test(w)&&w!==c;
   const sig=[ok,on,c,typeof socIsFw==='function'&&socIsFw(w)].join('|');if(el.dataset.sg===sig)return;el.dataset.sg=sig;
   if(!ok){el.innerHTML='';prf&&prf.classList.remove('cp-on');return}
-  el.innerHTML=`<div class="cp-row"><button type="button" class="cp-btn ${on?'on':''}" data-cp="open" data-w="${esc(w)}">${on?'<i></i> Copying · Manage':socCopyIco+' Copy trade'}</button>${socFollowBtn(w)}</div>`;prf&&prf.classList.add('cp-on')},
+  const sol=MINT.test(w); // copy trading is Solana only; 0x traders (Polymarket, Hyperliquid) get Follow only
+  el.innerHTML=`<div class="cp-row">${sol?`<button type="button" class="cp-btn ${on?'on':''}" data-cp="open" data-w="${esc(w)}">${on?'<i></i> Copying · Manage':socCopyIco+' Copy trade'}</button>`:''}${socFollowBtn(w)}</div>`;prf&&prf.classList.add('cp-on')},
  pill(){let b=document.getElementById('cp-pill');if(!b){b=document.createElement('button');b.id='cp-pill';b.type='button';b.dataset.cp='activity';document.body.appendChild(b)}
   const n=me()?LED.mine().filter(e=>e.status==='pending'&&CFG.get(e.trader)&&CFG.get(e.trader).enabled).length:0;b.classList.toggle('on',n>0);b.textContent=n?n+' copy trade'+(n>1?'s':'')+' waiting':''},
  close(){if(this.sheet){this.sheet.remove();this.sheet=null;this.actEl=null;document.documentElement.style.overflow=''}},
