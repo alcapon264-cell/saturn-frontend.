@@ -19107,6 +19107,7 @@ html body .fs-c .mn-li{flex:none}
 .stk-av{position:relative;flex:none;width:46px;height:46px}
 .stk-av img,.stk-av i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;object-fit:cover;background:#2a2620;font:800 14px/1 Inter,system-ui,sans-serif;font-style:normal;color:#f1ebdf}
 .stk-av b{position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;border-radius:50%;border:3px solid #0b0a09;background:linear-gradient(135deg,#9945ff,#14f195)}
+.stk-av u.stk-vb{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#0b2a26;border:2px solid #0a0908;display:grid;place-items:center;overflow:hidden;text-decoration:none}.stk-av u.stk-vb img{width:14px!important;height:14px!important;border-radius:0;background:none;object-fit:contain}
 .stk-av em{position:absolute;left:-4px;top:-4px;width:18px;height:18px;border-radius:50%;background:#0b0a09;color:#e8b95a;font:900 11px/18px Inter,system-ui,sans-serif;text-align:center;font-style:normal}
 .stk-n{flex:1;min-width:0}.stk-n b{display:block;font:800 16px/1.1 Inter,system-ui,sans-serif;color:#f1ebdf;letter-spacing:.01em}
 .stk-n small{display:block;font:600 12.5px/1 Inter,system-ui,sans-serif;color:#8f887c;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -22856,12 +22857,14 @@ const fmtVol=v=>v>=1e9?'$'+(v/1e9).toFixed(1)+'B':v>=1e6?'$'+(v/1e6).toFixed(1)+
 const mOf=sym=>(PX._mall||[]).find(m=>m&&m.symbol===sym)||null;
 const pill=c=>num(c)?`<span class="stk-pl ${c>=0?'u':'d'}">${c>=0?'↑':'↓'} ${Math.abs(c).toFixed(2)}%</span>`:'<span class="stk-pl n">—</span>';
 /* one original row (Perps markup) -> the new row */
+/* small Hyperliquid badge: the app's own HYPE market logo, on every market that Hyperliquid prices */
+const hlb=m=>{const hy=mOf('HYPE-PERP'),src=hy&&typeof hy.icon==='string'?hy.icon:'';return m&&m.provider==='hyperliquid'&&src?`<u class="stk-vb"><img src="${e(src)}" alt="" width="14" height="14" loading="lazy" decoding="async" referrerpolicy="no-referrer"></u>`:''};
 function conv(a){const sym=a.dataset.sym,m=mOf(sym),img=a.querySelector('.px-lg img'),base=(a.querySelector('.px-mt b')||{}).textContent||sym,pb=a.querySelector('.px-mp b');
  const name=m&&m.name?m.name:'Perpetual',stock=m&&m.category==='stock';
  const sub=e(name)+(stock?' · stock':'')+(m&&num(m.volume24h)?' <u>· '+e(fmtVol(m.volume24h))+' vol</u>':'');
  const lev=m&&num(m.maxLeverage)?`<span class="px8-lv">${e(String(m.maxLeverage))}x</span>`:'';
  const n=document.createElement('a');n.className='px-mrow stk-r px8';n.href=a.getAttribute('href');n.dataset.sym=sym;
- n.innerHTML=`<span class="stk-av">${img?`<img src="${e(img.getAttribute('src'))}" alt="" width="46" height="46" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:'<i></i>'}${W.has(sym)?'<em aria-label="On your watchlist">★</em>':''}</span><span class="stk-n"><b>${e(base)}${lev}</b><small>${sub}</small></span><span class="stk-p"><b>${e(pb?pb.textContent:'—')}</b>${pill(m?m.change24h:null)}</span>`;
+ n.innerHTML=`<span class="stk-av">${img?`<img src="${e(img.getAttribute('src'))}" alt="" width="46" height="46" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:'<i></i>'}${W.has(sym)?'<em aria-label="On your watchlist">★</em>':''}${hlb(m)}</span><span class="stk-n"><b>${e(base)}${lev}</b><small>${sub}</small></span><span class="stk-p"><b>${e(pb?pb.textContent:'—')}</b>${pill(m?m.change24h:null)}</span>`;
  return n}
 function apply(el,h){st.raw=h;
  const tpl=document.createElement('template');desc.set.call(tpl,h);const rows=[...tpl.content.querySelectorAll('a.px-mrow[data-sym]')];
