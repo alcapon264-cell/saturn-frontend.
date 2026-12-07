@@ -25485,7 +25485,7 @@ setInterval(tick,1500);setTimeout(tick,300);
 .ch-sk i{display:block;border-radius:99px;background:#1d1a15;animation:chpulse 1.2s ease-in-out infinite}
 @keyframes chpulse{50%{opacity:.45}}
 .ch-more{display:block;margin:14px auto 0;background:#12110e;border:1px solid var(--v2-ln,rgba(255,255,255,.08));color:var(--v2-tx,#f3ede2);font:600 14px/1 inherit;font-family:inherit;padding:12px 22px;border-radius:99px;cursor:pointer}
-.ch-fw{display:block;margin-top:5px}.ch-fw .pu-fw{height:24px;border:0;border-radius:12px;padding:0 12px;font:600 12px/1 inherit;background:#222;color:#f3ede2}.ch-fw .pu-fw.on{background:rgba(230,180,90,.22);color:#e6b45a}.ch-top{position:fixed;right:18px;bottom:calc(var(--sat-mobile-nav-h,72px) + var(--sat-mobile-safe,0px) + 96px);width:46px;height:46px;border-radius:50%;border:0;background:rgba(40,36,30,.92);color:#f3ede2;display:none;align-items:center;justify-content:center;z-index:60}.ch-top.on{display:flex}.ch-top svg{width:20px;height:20px}
+.ch-fw{display:block;margin-top:4px}.ch-fw .pu-fw{height:20px!important;min-height:0!important;width:auto!important;min-width:0!important;border:0!important;border-radius:10px!important;padding:0 9px!important;font:600 11px/1 inherit!important;background:#222;color:#f3ede2}.ch-fw .pu-fw.on{background:rgba(230,180,90,.22);color:#e6b45a}.ch-top{position:fixed;right:18px;bottom:calc(var(--sat-mobile-nav-h,72px) + var(--sat-mobile-safe,0px) + 96px);width:46px;height:46px;border-radius:50%;border:0;background:rgba(40,36,30,.92);color:#f3ede2;display:none;align-items:center;justify-content:center;z-index:60}.ch-top.on{display:flex}.ch-top svg{width:20px;height:20px}
 .ch-tk{display:flex;justify-content:flex-end;margin-top:5px}.ch-tk img,.ch-tk b{width:18px;height:18px;border-radius:50%;object-fit:cover;border:2px solid #0b0a09;margin-left:-6px;background:#26211a;box-sizing:content-box}.ch-tk b{display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#e6b45a;font-style:normal}
 .ch-empty{text-align:center;padding:42px 18px;color:var(--v2-mu,#8f877a);font-size:14px;line-height:1.5}
 .ch-empty b{display:block;font-size:17px;color:var(--v2-tx,#f3ede2);margin-bottom:6px;font-weight:600}
@@ -25605,7 +25605,7 @@ async function load(force){
  if(seq!==ST.seq)return;
  if(rec.st!=='err'||!(c&&c.st==='ok'))ST.cache[k]=rec;else rec=c;
  paintBody(rec);
- try{if(rec.st==='ok'&&ST.tab==='traders'&&!ST.rt[k]&&(rec.data.rows||[]).length&&!(rec.data.rows||[]).slice(0,3).some(x=>x.tokens)){ST.rt[k]=1;setTimeout(()=>{if(key()===k)load(true)},5000)}}catch(e){}
+ try{if(rec.st==='ok'&&ST.tab==='traders'&&(ST.rt[k]||0)<4&&(rec.data.rows||[]).length&&(rec.data.rows||[]).slice(0,20).filter(x=>x.tokens).length<Math.min(20,(rec.data.rows||[]).length)){ST.rt[k]=(ST.rt[k]||0)+1;setTimeout(()=>{if(key()===k)load(true)},6000)}}catch(e){}
 }
 /* r310 signed daily check-in: the wallet signs "Saturn check-in / wallet / UTC day"; the server counts consecutive days. Runs after the user taps Check in. */
 window.__champCheckin=async function(){
