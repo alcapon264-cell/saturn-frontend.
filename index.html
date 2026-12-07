@@ -20952,9 +20952,19 @@ const T={range:'30d',open:true,filt:'all',px:new Map(),last:null};
 const su=()=>{try{const x=SOC.pf[curW()];if(x&&x.ex)return 1}catch(e){}return typeof SOLUSD==='number'&&SOLUSD>0?SOLUSD:null};   /* exchange profiles are already in USD */
 const tokOf=m=>{try{return X.tokOf(m)}catch(x){return null}};
 function nowSol(m){const lv=T.px.get(m);if(lv>0)return lv;const t=tokOf(m),u=su();return t&&t.price>0&&u?t.price/u:null}
-/* A holding's value counted in a wallet's balance / P&L: price x amount, but never more than the token's pool liquidity (nobody can sell more than the pool holds),
-   and not at all when the liquidity is unknown or under $1,000 (spam / unverified tokens priced at fantasy market caps). null = not counted. */
-function safeSol(m,amt){const ns=nowSol(m);if(!(ns>0)||!(amt>0))return null;const t=tokOf(m),u=su(),liq=t&&t.liq>0?t.liq:null;if(!liq||!u||liq<1000)return null;return Math.min(ns*amt,liq/u)}
+/* A holding's value counted in a wallet's balance / P&L comes from Jupiter's own price list (the same source the Jupiter app uses): a token Jupiter does not
+   price (spam / unverified / no real market) is NOT counted. If Jupiter cannot be reached, only tokens with >= $50,000 pool liquidity are counted, capped at that liquidity. null = not counted. */
+const JUPP=new Map(),JUPQ=new Set();let jupT=0;
+function jupWant(m){if(JUPP.has(m)||JUPQ.has(m)||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m))return;JUPQ.add(m);clearTimeout(jupT);jupT=setTimeout(jupRun,150)}
+async function jupRun(){const ms=[...JUPQ].slice(0,50);ms.forEach(m=>JUPQ.delete(m));if(!ms.length)return;
+ try{const r=await fetch('https://lite-api.jup.ag/price/v3?ids='+ms.join(','),{headers:{accept:'application/json'},referrerPolicy:'no-referrer',signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(8000):undefined});if(!r.ok)throw new Error('http');const j=await r.json();
+  ms.forEach(m=>{const x=j&&j[m];JUPP.set(m,x&&Number(x.usdPrice)>0?Number(x.usdPrice):0)})}catch(e){ms.forEach(m=>JUPP.set(m,-1))}   /* -1 = Jupiter unreachable */
+ if(JUPQ.size)jupT=setTimeout(jupRun,150);try{SNAP.k='';const w=curW();if(w)paint(w)}catch(e){}}
+function safeSol(m,amt){if(!(amt>0))return null;const u=su();if(!u)return null;const jp=JUPP.get(m);
+ if(jp===undefined){jupWant(m);return null}
+ if(jp>0)return jp/u*amt;
+ if(jp===0)return null;
+ const t=tokOf(m),liq=t&&t.liq>0?t.liq:null,ns=nowSol(m);if(!liq||liq<50000||!(ns>0))return null;return Math.min(ns*amt,liq/u)}
 const fmtUsd=v=>{const a=Math.abs(v);return(v<0?'−':'+')+'$'+(a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e4?Math.round(a).toLocaleString('en-US'):a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))};
 const money=sol=>{const u=su();return u?fmtUsd(sol*u):(sol<0?'−':'+')+Math.abs(sol).toFixed(3)+' SOL'};
 const pctT=p=>(p<0?'−':'+')+Math.abs(p).toFixed(Math.abs(p)<10?1:Math.abs(p)<1000?1:0)+'%';
