@@ -21000,6 +21000,9 @@ function model(w){const P=SOC.pf[w];if(!P||!Array.isArray(P.trades))return null;
     Shown with their live value; there is no buy price to compute profit from, so none is invented. Dust under $1 is left out. */
  if(holdKnown){const seen=new Set(open.map(o=>o.mint).concat(closed.map(c=>c.mint)));const u0=su();
   for(const [m,q] of hm){if(seen.has(m)||!(q>0))continue;const t=tokOf(m),ns=nowSol(m);if(!(ns>0))continue;const v=q*ns;if(u0&&v*u0<1)continue;if(!u0&&v<0.005)continue;
+   /* the server ledger (full on-chain history) may know the cost of this holding even though this phone's trade list does not: then it is a normal open position with profit */
+   let lp=null;try{const LL=window.__satLedger&&window.__satLedger[w];lp=LL&&Array.isArray(LL.positions)?LL.positions.find(x=>x&&x.kind==='token'&&x.asset===m&&x.status==='open'&&x.unrealized!=null&&isFinite(x.unrealized)&&x.unrealizedPct!=null&&isFinite(x.unrealizedPct)):null}catch(x){lp=null}
+   if(lp){open.push({k:'h'+m,mint:m,t,q,cost:lp.unrealized/(lp.unrealizedPct/100||1),avg:null,ns,pnl:lp.unrealized,pct:lp.unrealizedPct,from:null,to:t&&t.mc!=null?t.mc:null,at:lp.openedAt||null});continue}
    open.push({k:'h'+m,mint:m,t,q,cost:null,avg:null,ns,pnl:null,pct:null,hv:v,from:null,to:t&&t.mc!=null?t.mc:null,at:null})}}
  open.sort((a,b)=>(b.at||0)-(a.at||0));closed.sort((a,b)=>(b.at||0)-(a.at||0));
  const hs=cl.filter(r=>r.t0!=null&&r.t1!=null&&r.t1>=r.t0).map(r=>r.t1-r.t0).sort((a,b)=>a-b),med=hs.length?hs[Math.floor(hs.length/2)]:null;
