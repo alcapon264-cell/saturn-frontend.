@@ -20848,7 +20848,7 @@ function ledMerge(w){try{const L=window.__satLedger&&window.__satLedger[w];if(!L
  if(list.length&&merge(w,list)>0&&curW()===w)repaint()}catch(e){}}
 function ledgerKick(w){try{ledMerge(w);const t=Date.now();if(!w||LEDK[w]&&t-LEDK[w]<60000)return;LEDK[w]=t;
  fetch(API+'/v1/ledger/wallet?w='+encodeURIComponent(w),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok){(window.__satLedger=window.__satLedger||{})[w]=j;ledMerge(w);try{window.__ledgerRepaint&&window.__ledgerRepaint()}catch(e){}}}).catch(()=>{})}catch(e){}}window.__ledgerKick=ledgerKick;
-async function streamTrades(w){try{const r=await fetch(API+'/v1/tok/trader?w='+encodeURIComponent(w),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'});if(!r.ok)return[];const j=await r.json();
+async function streamTrades(w){try{const r=await fetch(API+'/v1/tok/trader?w='+encodeURIComponent(w),{headers:{accept:'application/json'},referrerPolicy:'no-referrer',signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(6000):undefined});if(!r.ok)return[];const j=await r.json();
  return((j&&j.trades)||[]).filter(x=>x&&B58.test(x.mint||'')&&(x.side==='buy'||x.side==='sell')&&typeof x.sig==='string').map(x=>{if(x.name||x.symbol)NM.set(x.mint,{name:String(x.name||'').slice(0,40),symbol:String(x.symbol||'').slice(0,16)});
   return{time:Number(x.at)||0,side:x.side,mint:x.mint,solAmt:Number(x.sol)>0?Number(x.sol):0,tokenAmt:Number(x.tok)>0?Number(x.tok):0,signature:x.sig,src:'stream'}})}catch(x){return[]}}
 function merge(w,list){const h=H.get(w),c=SOC.wt.get(w);if(!h||!c)return 0;const add=list.filter(x=>!h.keys.has(key(x)));add.forEach(x=>{h.keys.add(key(x));c.items.push(x)});
@@ -20863,7 +20863,8 @@ window.socWalletTrades=async function(w,force){const c=SOC.wt.get(w),h0=H.get(w)
  ledgerKick(w);
  const first=await Promise.race([st,sleep(1500).then(()=>0)]);
  if(first>0){pg.catch(()=>{});return items}
- try{await pg}catch(e){const n=await st;if(!n&&!items.length&&!h.srv)throw e}   /* r284 Saturn's own server answered (even with no trades): show the profile, not the error screen */
+ /* the profile opens as soon as Saturn's server has answered (even with no trades); the chain history keeps loading and merges in as it arrives (merge repaints) */
+ try{await Promise.race([pg,sleep(2500).then(()=>0)]);if(!h.srv&&!items.length)await pg}catch(e){const n=await st;if(!n&&!items.length&&!h.srv)throw e}   /* r284 Saturn's own server answered (even with no trades): show the profile, not the error screen */
  return items};
 async function more(w,lim){const h=H.get(w),c=SOC.wt.get(w);if(!h||!c||h.busy||h.done||h.read>=CAP)return false;h.busy=true;const L=lim||PG;
  try{const p=await page(w,h.before,L);h.err=0;h.before=p.last||h.before;h.read+=p.n;if(p.n<L||!p.last)h.done=true;h.miss.push(...p.miss);merge(w,p.out);return true}
