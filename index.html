@@ -23771,6 +23771,8 @@ function drawTrade(m,acct){
  if(d.margin!==''&&!(margin>0))errs.push('Enter an amount greater than zero.');
  /* insufficient collateral is NOT an error: tapping the action button opens Saturn's existing deposit screen (startEntry) */
  let needDep=false;const onchain=!demo()&&V&&V.accountInfo&&V.accountInfo.walletFunds&&w;
+ if(onchain&&!(PX.fund&&PX.fund.ok)&&!PX._fundBusy&&/^#\/perps\/trade/.test(location.hash)&&typeof V.funds==='function'){   /* no balance yet (or the last read failed): read it now and keep retrying every 4 s, showing the real reason */
+  PX._fundBusy=true;const sy=m.symbol,wl=w;V.funds(true,m).then(f=>{if(PX._m&&PX._m.symbol===sy&&curWallet()===wl)PX.fund=f}).catch(e=>{PX.fund={ok:false,message:(e&&e.message)||'Your balance could not be read right now.'}}).finally(()=>{PX._fundBusy=false;const ok=PX.fund&&PX.fund.ok;setTimeout(()=>{if(PX._m&&PX._m.symbol===sy&&/^#\/perps\/trade/.test(location.hash))try{drawTrade(PX._m,PX._ac)}catch(x){}},ok?0:4000)})}
  if(onchain){const F=PX.fund&&PX.fund.ok?PX.fund:null,r=fundRow();
   if(!F)errs.push((PX.fund&&PX.fund.message)||'Your wallet balances could not be read yet. Retry in a moment.');
   else if(!r)needDep=true;
