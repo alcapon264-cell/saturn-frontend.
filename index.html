@@ -18416,6 +18416,21 @@ html.sat-prf210 .prf.tr3 .tr3-lc{margin-left:-16px!important;margin-right:-16px!
 .prf.tr3 .tr3-lc{background-image:radial-gradient(circle,rgba(255,255,255,.13) 1px,transparent 1.4px);background-size:14px 14px}
 .prf.tr3 .tr3-dot{width:12px!important;height:12px!important;box-shadow:0 0 0 7px color-mix(in srgb,currentColor 18%,transparent),0 0 14px color-mix(in srgb,currentColor 55%,transparent)}
 .prf.tr3 .tr3-end{right:22px!important}
+/* live feel: pulsing end dot, glowing profit line, flashing row values, breathing trade stats */
+@keyframes tr3pulse{0%,100%{box-shadow:0 0 0 5px color-mix(in srgb,currentColor 16%,transparent),0 0 12px color-mix(in srgb,currentColor 50%,transparent)}50%{box-shadow:0 0 0 12px color-mix(in srgb,currentColor 4%,transparent),0 0 26px color-mix(in srgb,currentColor 85%,transparent)}}
+@keyframes tr3glow{0%,100%{filter:drop-shadow(0 0 2px rgba(79,208,138,.35))}50%{filter:drop-shadow(0 0 7px rgba(79,208,138,.85))}}
+@keyframes tr3flu{0%{text-shadow:0 0 0 transparent}30%{text-shadow:0 0 14px rgba(79,208,138,.95);transform:scale(1.06)}100%{text-shadow:0 0 0 transparent;transform:scale(1)}}
+@keyframes tr3fld{0%{text-shadow:0 0 0 transparent}30%{text-shadow:0 0 14px rgba(255,107,107,.95);transform:scale(1.06)}100%{text-shadow:0 0 0 transparent;transform:scale(1)}}
+@keyframes tr3breath{0%,100%{text-shadow:0 0 0 transparent}50%{text-shadow:0 0 12px currentColor}}
+@keyframes tr3dash{to{stroke-dashoffset:-60}}
+.prf.tr3 .tr3-dot{animation:tr3pulse 1.8s ease-in-out infinite!important}
+.prf.tr3 .tr3-lc svg path[stroke]{animation:tr3glow 2.4s ease-in-out infinite}
+.prf.tr3 .tr3-end{animation:tr3breath 1.8s ease-in-out infinite}
+.prf.tr3 .tr3-x b.tr3-fu{animation:tr3flu .9s ease-out;transform-origin:right center}
+.prf.tr3 .tr3-x b.tr3-fd{animation:tr3fld .9s ease-out;transform-origin:right center}
+.prf.tr3 .tr3-score b.g,.prf.tr3 .tr3-score b.r{animation:tr3breath 3s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.prf.tr3 .tr3-dot,.prf.tr3 .tr3-lc svg path[stroke],.prf.tr3 .tr3-end,.prf.tr3 .tr3-score b{animation:none!important}}
+
 
 /* r215 share card studio */
 #sc215{position:fixed;inset:0;z-index:3000;background:radial-gradient(120% 60% at 50% 0%,#1f170c,#0b0a09 60%);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);color:#f1ebe0;font-family:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif}
@@ -21145,6 +21160,18 @@ document.addEventListener('click',ev=>{const t=ev.target&&ev.target.closest&&ev.
  if(t.dataset.tr3r)T.range=t.dataset.tr3r;else if(t.dataset.tr3o){T.open=t.dataset.tr3o==='1';SNAP.k=''}else T.filt=t.dataset.tr3f;const w=curW();if(w)paint(w)});
 /* every profile repaint (data arrived, history page loaded, live trade) also repaints this view */
 const SPF=window.socPaintProfile;window.socPaintProfile=function(w){const r=SPF.apply(this,arguments);try{if(document.querySelector('.prf.tr3')){const pu=document.getElementById('pu-body');if(pu)pu.innerHTML='';paint(w)}}catch(x){}return r};
+/* live prices: Saturn's socket only ticks some tokens, so the open positions are re-priced every few seconds from the market feed; changed rows flash and the sentence, balance and chart end follow */
+let lpBusy=0;
+async function livePx(){if(lpBusy||document.hidden)return;const w=curW();if(!w||!document.querySelector('.prf.tr3'))return;const ms=(window.__tr3Mints?window.__tr3Mints():[]).filter(m=>/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m)).slice(0,30);if(!ms.length)return;lpBusy=1;
+ try{const r=await fetch('https://api.dexscreener.com/tokens/v1/solana/'+ms.join(','),{headers:{accept:'application/json'},referrerPolicy:'no-referrer',signal:AbortSignal.timeout?AbortSignal.timeout(6000):undefined});if(!r.ok)return;const a=await r.json();if(!Array.isArray(a))return;
+  const SOL1='So11111111111111111111111111111111111111112',best=new Map();
+  for(const q of a){const m=q.baseToken&&q.baseToken.address;if(!m||!q.quoteToken||q.quoteToken.address!==SOL1)continue;const px=Number(q.priceNative);if(!(px>0))continue;const l=Number(q.liquidity&&q.liquidity.usd)||0,b=best.get(m);if(!b||l>b.l)best.set(m,{px,l})}
+  let ch=0;best.forEach((v,m)=>{if(T.px.get(m)!==v.px){T.px.set(m,v.px);ch++}});if(!ch||curW()!==w)return;
+  const before=new Map([...document.querySelectorAll('.prf.tr3 .tr3-ro[data-k] .tr3-x b')].map(b=>[b.closest('.tr3-ro').dataset.k,Number(b.dataset.v)]));
+  paint(w);
+  document.querySelectorAll('.prf.tr3 .tr3-ro[data-k] .tr3-x b').forEach(b=>{const k=b.closest('.tr3-ro').dataset.k,o=before.get(k),n=Number(b.dataset.v);if(o!=null&&isFinite(o)&&isFinite(n)&&n!==o){b.classList.remove('tr3-fu','tr3-fd');void b.offsetWidth;b.classList.add(n>o?'tr3-fu':'tr3-fd')}})
+ }catch(e){}finally{lpBusy=0}}
+setInterval(livePx,4000);setTimeout(livePx,1500);
 /* a gentle refresh for prices without socket ticks (market list / GeckoTerminal) and the "ago" times */
 setInterval(()=>{const w=curW();if(w&&!document.hidden&&document.querySelector('.prf.tr3'))paint(w)},15000);
 })();
