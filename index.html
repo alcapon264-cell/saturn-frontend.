@@ -8852,7 +8852,7 @@ function feedVisible(F){let W=-1;F.src.forEach(s=>{if(!s.done&&s.oldest>W)W=s.ol
  if(W===Infinity)return[];
  return[...F.pool.values()].filter(x=>(x.time||0)>=W).sort((a,b)=>((b.time||0)-(a.time||0))||(feedKey(a)<feedKey(b)?-1:1))}
 async function feedSigs(s,before){const o={limit:FEED.LIM};if(before)o.before=before;
- const r=await solRpc('getSignaturesForAddress',[s.kind==='t'?s.ref.pair:s.ref,o]);if(!Array.isArray(r))throw new TradeErr('rpc','Activity is unavailable.');return r}
+ const r=await solRpc('getSignaturesForAddress',[s.kind==='t'?(s.ref.pair||s.ref.id):s.ref,o]);if(!Array.isArray(r))throw new TradeErr('rpc','Activity is unavailable.');return r}
 async function feedIngest(F,s,sigs,mode){
  const fail=s.fail||(s.fail=new Map()),fresh=sigs.filter(x=>x&&x.signature&&!x.err&&!s.known.has(x.signature)),
   again=[...fail.values()].filter(x=>!fresh.some(y=>y.signature===x.signature)),batch=fresh.concat(again);
@@ -8948,7 +8948,7 @@ async function socLoad(force){if(S.view!=='social')return;const nav=S.nav,isG=SO
  {const cc=force?null:FCACHE.read(isG);if(cc){T.items=cc.items;T.prov=true;T.cached=true}}
  socPaintFeed();if(T.cached)feedTok(nav,T.items);
  try{let srcs;
-  if(isG){if(!pool().length){try{await loadPool(false)}catch(e){}}srcs=pool().filter(t=>t.pair).slice(0,FEED.GSRC).map(t=>feedSrc('t',t.pair,t))}
+  if(isG){if(!pool().length){try{await loadPool(false)}catch(e){}}srcs=pool().filter(t=>t.pair||(t.id&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t.id))).slice(0,FEED.GSRC).map(t=>feedSrc('t',t.pair||t.id,t))}
   else srcs=SOC.fw.slice(0,FEED.FSRC).map(w=>feedSrc('w',w,w));
   const F=feedNew(srcs);if(T.lid!==lid)return;
   /* stage3: progressive first paint. Rows are painted as soon as >= FEED.FIRST (6) real trades exist from whichever sources answered first (provisional: sorted newest-first among what has arrived);
