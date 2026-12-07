@@ -19702,19 +19702,19 @@ function evAboutRun(e){clearInterval(EVX.tm);const single=e.kind==='single';
   if(n(end)){const left=end-now;q('#ev-cd').textContent=evDur(left);q('#ev-lv').innerHTML=left>0?'<i style="background:#7ddb8b;box-shadow:0 0 10px #7ddb8b;animation:none"></i>OPEN':'CLOSED';q('#ev-sub').textContent=left>0?'left until this market closes':'this market has closed';
    if(n(st)&&end>st){const f=Math.min(1,Math.max(0,(now-st)/(end-st)))*100;q('#ev-pf').style.width=f+'%';q('#ev-pp').textContent=Math.round(f)+'% of the way'}}else{q('#ev-cd').textContent='—';q('#ev-sub').textContent='no end date listed'}
   const od=q('#ev-od');if(od){const o0=e.outcomes[0],yp=live(o0.yes.token,o0.yes.price),rows=single?[[yesL(o0),yp],[noL(o0),n(yp)?1-yp:o0.no.price]]:e.outcomes.map(x=>[x.groupTitle||x.question,live(x.yes.token,x.yes.price)]).filter(r=>n(r[1])).sort((a,b)=>b[1]-a[1]).slice(0,3);
-   od.innerHTML=rows.map(r=>`<div class="ev-or"><span class="nm">${esc(String(r[0]).slice(0,40))}</span><span class="bar2"><i style="width:${n(r[1])?Math.max(2,Math.round(r[1]*100)):0}%"></i></span><b>${n(r[1])?Math.round(r[1]*100)+'%':'—'}</b></div>`).join('')||'<div style="color:#8f877a;font-size:13px;margin-top:12px">No live odds yet.</div>'}
+   const hh=rows.map(r=>`<div class="ev-or"><span class="nm">${esc(String(r[0]).slice(0,40))}</span><span class="bar2"><i style="width:${n(r[1])?Math.max(2,Math.round(r[1]*100)):0}%"></i></span><b>${n(r[1])?Math.round(r[1]*100)+'%':'—'}</b></div>`).join('')||'<div style="color:#8f877a;font-size:13px;margin-top:12px">No live odds yet.</div>';if(od._h!==hh){od._h=hh;od.innerHTML=hh}}
   const o=e.outcomes[P.sel]||e.outcomes[0],py=live(o.yes.token,o.yes.price),pn=n(py)?1-py:o.no.price,A=EVX.amt,yl=single?yesL(o):'Yes',nl=single?noL(o):'No';
   q('#ev-am').textContent='$'+A;const sl=q('[data-ev-sl]');if(sl){if(+sl.value!==A&&document.activeElement!==sl)sl.value=A;sl.style.setProperty('--p',((A-1)/99*100)+'%')}
   q('#ev-mx').textContent=(n(py)&&py>0?yl+' '+(1/py).toFixed(2)+'x':'')+(n(py)&&py>0&&n(pn)&&pn>0?' · ':'')+(n(pn)&&pn>0?nl+' '+(1/pn).toFixed(2)+'x':'');
   const w=(pr,a,b)=>{if(!(n(pr)&&pr>0)){q(a).textContent='—';q(b).innerHTML='&nbsp;';return}const t=A/pr;q(a).textContent=uaMoney(t);q(b).textContent='+'+uaMoney(t-A)};w(py,'#ev-wu','#ev-wu2');w(pn,'#ev-wd','#ev-wd2')};
- tick();EVX.tm=setInterval(tick,1000)}
+ EVX.tk=tick;tick();EVX.tm=setInterval(tick,1000)}
 function evPanel(e){const pn=q('#udx-pn');if(!pn||!e)return;
  if(EVX.tab==='m'){clearInterval(EVX.tm);pn.innerHTML=(window.R18&&R18.cm)?R18.cm(udRoom(e.slug)):'<p class="pm-note">Messages aren’t available right now.</p>';evFix(pn);clearInterval(EVX.ct);EVX.ct=setInterval(evCnt,2000);if(EVX.mo)EVX.mo.disconnect();try{EVX.mo=new MutationObserver(()=>evFix(pn));EVX.mo.observe(pn,{childList:true,subtree:true})}catch(x){}return}
  if(EVX.mo){EVX.mo.disconnect();EVX.mo=null}clearInterval(EVX.ct);pn.innerHTML=evAboutHtml(e);evAboutRun(e);evCnt()}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-pm-all]');if(a){const l=q('#pm-ol');if(l){const cut=l.classList.toggle('cut');P.evAll=!cut;a.textContent=cut?'Show more':'Show less'}return}const c=e.target.closest&&e.target.closest('[data-ev-t],[data-ev-more]');if(!c)return;
  if(c.dataset.evT){EVX.tab=c.dataset.evT;qa('[data-ev-t]').forEach(b=>b.classList.toggle('on',b.dataset.evT===EVX.tab));evPanel(P.e)}
  else{const r=q('#ev-rt');if(r){r.classList.toggle('open');c.textContent=r.classList.contains('open')?'Show less':'Show more'}}});
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-ev-sl]'))EVX.amt=Math.max(1,Math.min(100,+t.value||10))});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-ev-sl]')){EVX.amt=Math.max(1,Math.min(100,+t.value||10));if(EVX.tk)EVX.tk()}});
 /* ---------- Up/Down page bottom: Messages | About, and the Order book sheet (Rules / Order book / Chart) ----------
    Messages = Saturn's shared community room for this market (same system as token pages; room id is a hash of the market slug).
    About = Polymarket's own volume / liquidity and the window timeline. The sheet reads Polymarket's live order book and price history. */
@@ -19776,7 +19776,7 @@ function udAboutRun(u){clearInterval(UDX.tm);const o=u.outcomes[0],key=u.asset+'
   const w=(pr,e1,e2)=>{if(pr==null){q(e1).textContent='—';q(e2).innerHTML='&nbsp;';return}const t=A/pr;q(e1).textContent=uaMoney(t);q(e2).textContent='+'+uaMoney(t-A)};w(pu,'#ua-wu','#ua-wu2');w(pd,'#ua-wd','#ua-wd2');
   /* sticky mini bar */
   
- };tick();UDX.tm=setInterval(tick,500)}
+ };UDX.tk=tick;tick();UDX.tm=setInterval(tick,500)}
 function udPanel(u){const pn=q('#udx-pn');if(!pn||!u)return;const o=u.outcomes[0];
  if(UDX.tab==='m'){pn.innerHTML=(window.R18&&R18.cm)?R18.cm(udRoom(o.slug||u.slug||u.asset+u.interval+u.windowStart)):'<p class="pm-note">Messages aren’t available right now.</p>';udFix(pn);clearInterval(UDX.ct);UDX.ct=setInterval(udCnt,2000);if(UDX.mo)UDX.mo.disconnect();try{UDX.mo=new MutationObserver(()=>udFix(pn));UDX.mo.observe(pn,{childList:true,subtree:true})}catch(e){}return}
  if(UDX.mo){UDX.mo.disconnect();UDX.mo=null}
@@ -19827,7 +19827,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  else if(t.dataset.udxRange){S.range=t.dataset.udxRange;udLoad()}});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-udx-spend]')){UDX.st.spend=+t.value;const B=UDX.st.book;let sum='Drag to preview a buy';if(UDX.st.spend>0&&B){let left=UDX.st.spend,sh=0;for(const l of B.asks){const c=l.p*l.s;if(left>=c){sh+=l.s;left-=c}else{sh+=left/l.p;left=0;break}}sum=sh>0?'$'+UDX.st.spend+' buys ≈ '+sh.toFixed(sh<10?2:0)+' shares':'No asks to fill'}const el=q('[data-udx-sum]');if(el)el.textContent=sum}});
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-ua-amt],[data-ua-fr]');if(!c)return;if(c.dataset.uaAmt){UDX.amt=+c.dataset.uaAmt;const sl=q('[data-ua-sl]');if(sl)sl.value=UDX.amt}else{const r=q('#ua-rt');if(r){r.hidden=!r.hidden;c.textContent=r.hidden?'Full rules ⌄':'Hide ⌃'}}});
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-ua-sl]'))UDX.amt=Math.max(1,Math.min(100,+t.value||10))});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-ua-sl]')){UDX.amt=Math.max(1,Math.min(100,+t.value||10));if(UDX.tk)UDX.tk()}});
 (()=>{let act=null;const upd=(w,cx)=>{const pts=JSON.parse(w.dataset.pts),t0=+w.dataset.t0,span=+w.dataset.sp,r=w.getBoundingClientRect(),f=Math.min(1,Math.max(0,((cx-r.left)/r.width*354-6)/300)),tt=t0+f*span;let bi=0,bd=1e12;pts.forEach((p,i)=>{const dd=Math.abs(p[0]-tt);if(dd<bd){bd=dd;bi=i}});const p=pts[bi],x=6+(p[0]-t0)/span*300,Y=v=>330-v*322;
  const vl=w.querySelector('.udx-vl'),vu=w.querySelector('.udx-vu'),vd=w.querySelector('.udx-vd'),tip=w.querySelector('.udx-tip');vl.setAttribute('x1',x);vl.setAttribute('x2',x);vu.setAttribute('cx',x);vu.setAttribute('cy',Y(p[1]));vd.setAttribute('cx',x);vd.setAttribute('cy',Y(1-p[1]));w.classList.add('on');
  tip.innerHTML='<b>'+esc(new Date(p[0]*1000).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}))+'</b>Up '+Math.round(p[1]*100)+'% · Down '+Math.round((1-p[1])*100)+'%';tip.style.left=Math.min(Math.max(x/354*r.width-48,0),r.width-150)+'px';
@@ -19874,6 +19874,7 @@ window.addEventListener('hashchange',()=>{if(UDX.sh)udClose()});
 `;document.head.appendChild(st)})();
 (()=>{const st=document.createElement('style');st.textContent=`
 .pm-olist.cut .pm-orow:nth-child(n+5){display:none}.pm-showmore{display:block;background:none;border:0;color:#f3ede2;font:600 16px/1 inherit;text-decoration:underline;text-underline-offset:3px;padding:16px 4px 6px;cursor:pointer}
+.ua-slw,.ua-slw input{touch-action:none}
 .ev-pb{height:6px;border-radius:3px;background:#26231f;margin-top:14px;overflow:hidden}.ev-pb i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#8a5a1d,#e1b863)}
 .ev-pl{display:flex;justify-content:space-between;color:#8f877a;font-size:12px;font-weight:700;margin-top:10px}
 .ev-or{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14.5px;font-weight:700}.ev-or .nm{width:104px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev-or .bar2{flex:1;height:10px;border-radius:5px;background:#26231f;overflow:hidden}.ev-or .bar2 i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#3d73d6,#7fb0ff);transition:width .4s}.ev-or b{width:44px;text-align:right}
