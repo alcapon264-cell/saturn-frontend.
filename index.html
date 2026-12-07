@@ -20183,11 +20183,18 @@ window.tk2Morph=function(el,ne){try{
  if(!el.classList.contains('tk2')||!ne.classList.contains('tk2')||el.dataset.go!==ne.dataset.go)return false;
  const q=(r,c)=>r.querySelector(c);
  for(const c of ['.tk2-nm','.tk2-av']){const a=q(el,c),b=q(ne,c);if(!a||!b)return false;
-  if(c==='.tk2-av'){const ai=a.querySelector('img'),bi=b.querySelector('img');if(ai&&bi?ai.getAttribute('src')!==bi.getAttribute('src'):(!ai&&bi)?true:a.innerHTML!==b.innerHTML){a.replaceWith(b)}}
+  if(c==='.tk2-av'){const ai=a.querySelector('img'),bi=b.querySelector('img'),kb=bi?bi.getAttribute('src'):'txt:'+b.textContent,ka=a.dataset.avk||(ai?ai.getAttribute('src'):'txt:'+a.textContent);/* the avatar is swapped only when the picture itself changed (a picture that failed to load and fell back to a letter is not swapped again on every refresh) */if(ka!==kb){b.dataset.avk=kb;a.replaceWith(b)}}
   else{const ta=a.querySelector('.tk2-tk'),tb=b.querySelector('.tk2-tk'),na=a.querySelector('.tk2-n'),nb=b.querySelector('.tk2-n');
    if(!ta||!tb||!na||!nb)return false;if(na.innerHTML!==nb.innerHTML){na.innerHTML=nb.innerHTML;el.classList.toggle('tk2-hot',ne.classList.contains('tk2-hot'))}if(ta.textContent!==tb.textContent)ta.textContent=tb.textContent;
    const ia=a.querySelector('.tk2-ic'),ib=b.querySelector('.tk2-ic');if(ia&&ib){if(ia.innerHTML!==ib.innerHTML)ia.innerHTML=ib.innerHTML}else if(!!ia!==!!ib)a.innerHTML=b.innerHTML}}
- const sync=c=>{const a=q(el,c),b=q(ne,c);if(a&&b&&a.innerHTML!==b.innerHTML){a.innerHTML=b.innerHTML}};
+ /* soft sync: only the leaf text/class that really changed is touched, so buttons (star), badges and the tag are never destroyed and re-created on every refresh (that was the flash) */
+ const soft=(a,b)=>{if(a.tagName!==b.tagName||a.children.length!==b.children.length){a.innerHTML=b.innerHTML;return}
+  if(a.className!==b.className)a.className=b.className;
+  for(const at of [...b.attributes]){if(at.name==='class')continue;if(a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value)}
+  if(!b.children.length){if(a.textContent!==b.textContent)a.textContent=b.textContent;return}
+  const ta=[...a.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('|'),tb=[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('|');if(ta!==tb){a.innerHTML=b.innerHTML;return}
+  for(let i=0;i<a.children.length;i++)soft(a.children[i],b.children[i])};
+ const sync=c=>{const a=q(el,c),b=q(ne,c);if(a&&b&&a.innerHTML!==b.innerHTML)soft(a,b)};
  const mA=q(el,'.tk2-mc b'),mB=q(ne,'.tk2-mc b');if(!mA||!mB)return false;
  mA.textContent=mB.textContent;
  const cA=q(el,'.tk2-ch'),cB=q(ne,'.tk2-ch');if(cA&&cB){cA.className=cB.className;cA.textContent=cB.textContent}
