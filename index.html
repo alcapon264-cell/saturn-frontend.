@@ -21000,8 +21000,10 @@ function exModel(w,P){const u=su(),sol=v=>v==null||!isFinite(v)||!u?null:v/u,now
  return{A,open,closed,c30:cl,tr30:trades,pos30:trades||cl.length,cover:false,oldest,unreal:upn!=null&&u?upn/u:0,known:upn!=null&&!!u,P,ex:1,exReal:real!=null&&u?real/u:null,exWr:closes>0?Math.round(wins/closes*100):null,exBal:balOk?bal:null,exBalPos:balPos}}
 function model(w){const P=SOC.pf[w];if(!P||!Array.isArray(P.trades))return null;if(P.ex)return exModel(w,P);const now=Date.now()/1000,open=[],closed=[],cl=[];
  const hm=new Map((P.hold||[]).map(h=>[h.mint,h.amt])),holdKnown=Array.isArray(P.hold)&&!P.he;
- for(const r of agg(P.trades)){if(!(r.eT>0))continue;const t=tokOf(r.mint),ns=nowSol(r.mint),mc=t&&t.mc!=null?t.mc:null,avg=r.eS/r.eT;
-  const mcAt=px=>mc!=null&&ns>0&&px>0?mc*(px/ns):null;
+ for(const r of agg(P.trades)){if(!(r.eT>0))continue;const t=tokOf(r.mint),ns=nowSol(r.mint),avg=r.eS/r.eT;
+  /* market cap scaled to Jupiter's price; a token Jupiter does not price shows no market cap */
+  const mc=(()=>{const m0=t&&t.mc!=null?t.mc:null;if(m0==null)return null;const jp=JUPP.get(r.mint),u1=su();if(jp===undefined){jupWant(r.mint);return m0}if(jp===0)return null;if(jp>0&&u1&&ns>0)return m0*(jp/u1)/ns;return m0})();
+  const jq=JUPP.get(r.mint),nr=jq>0&&su()?jq/su():ns,mcAt=px=>mc!=null&&nr>0&&px>0?mc*(px/nr):null;
   const h=hm.has(r.mint)?hm.get(r.mint):holdKnown?0:null;
   const sk=w+'|'+r.mint+'|'+r.cy+'|'+r.eT+'|'+r.sT,isOpen=!r.fin&&!SHUT.has(sk)&&(h==null||h>=r.eT*0.02)&&r.sT<r.eT*0.98;if(!r.fin&&!isOpen&&r.sT>0&&h!=null&&h<r.eT*0.02)SHUT.add(sk);
   if(isOpen){const q=h!=null?Math.min(h,r.eT):Math.max(0,r.eT-r.sT),cost=q*avg,val=ns>0?safeSol(r.mint,q):null;
