@@ -22071,7 +22071,8 @@ function pl0(x){
  return null}
 function ini(w,nm){const n=String(nm||w||'?').replace(/[^A-Za-z0-9]/g,'');return(n.slice(0,2)||'?').toLowerCase()}
 function hue(w){let h=2166136261;for(const c of String(w||''))h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0)%360}
-function avH(w,sz,nm0){let h='';try{h=w&&(window.SatDP||!/^0x/.test(w))?socAv(w,sz):''}catch(x){}if(h&&(!/data-ph="1"/.test(h)||/sdp1/.test(h)))return h;const nm=nm0||(w?WP.name(w):'');return`<span class="q2-ini" style="width:${sz}px;height:${sz}px;background:hsl(${hue(w)},62%,74%)">${e(ini(w,nm))}</span>`}
+function pnm(w){try{const g=WP.get(w);return g&&g.isCustom?g.displayName:SatGen.name(w)}catch(x){return WP.name(w)}}
+function avH(w,sz,nm0){let h='';try{h=w&&(window.SatDP||!/^0x/.test(w))?socAv(w,sz):''}catch(x){}if(h&&(!/data-ph="1"/.test(h)||/sdp1/.test(h)))return h;return`<img class="q2-pla" alt="" src="${SatAv.forWallet(String(w||nm0||'?'))}" style="width:${sz}px;height:${sz}px;border-radius:50%;display:block">`}
 const mile=P=>P&&P.kind==='unrealized'&&!P.act&&!P.stale&&P.pct>=100?(P.pct>=900?'10x':P.pct>=400?'5x':P.pct>=200?'3x':'2x'):'';
 
 /* ---- filters (persisted on this device) ---- */
@@ -22123,7 +22124,7 @@ function pnHtml(x,P,k){
  return`<div class="q2-pn"><div class="q2-pnr"><div><b class="q2-pnb">${kU(P.value)}</b><span class="q2-pns">${x.kind?(real?'Closed for':'Worth now'):real?'Sold for':'Worth now'}</span></div><div class="q2-pnd ${c}"><b>${e(sUp(P.usd))}</b><span>${P.pct!=null?(up?'▲ ':'▼ ')+Math.abs(P.pct).toFixed(Math.abs(P.pct)>=1000?0:1)+'%':''}</span></div></div><div class="q2-pnf"><span>${f1[0]}<b>${f1[1]}</b></span><span>${f2[0]}<b>${f2[1]}</b></span></div><button type="button" class="q2-pnsh" data-q2pl="${k}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share</button></div>`}
 /* ---- other markets (perps / stocks / predictions) ---- */
 const fpx=v=>!(v>0)?'—':'$'+(v>=1000?Math.round(v).toLocaleString('en-US'):v>=1?v.toFixed(2):v.toPrecision(4).replace(/0+$/,''));
-const actName=x=>x.name||WP.name(x.who);
+const actName=x=>x.name||pnm(x.who);
 function actBadge(x){
  if(x.kind==='predict'){const o=String(x.sym||''),c=/^yes$/i.test(o)?'b':/^no$/i.test(o)?'s':'o';return`<span class="q2-vb">${x.side==='buy'?'bought':'sold'}</span><i class="q2-bd ${c}">${e(o.slice(0,18))}</i>`}
  if(x.kind==='perp'){const a=x.act||'',m=/^(Open|Add|Reduce|Close) (Long|Short)$/.exec(a),fl=/^(Long|Short) > (Long|Short)$/.exec(a);
@@ -22144,7 +22145,7 @@ function actRow(x){const k=e(x.signature),nm=e(actName(x)),P=pl(x);let cn=0;try{
  <span class="q2-l2">${actL2(x)}</span>
  <span class="q2-r">${pnlHtml(x,P,k)}</span></article>`}
 window.socItem=function(tr){TR.set(tr.signature,tr);if(tr.kind)return actRow(tr);try{P2.tokOf(tr.mint)}catch(x){}
- const k=e(tr.signature),T=tkOf(tr.mint),tk=e(T.tick||short(tr.mint)),nm=tr.wallet?e(WP.name(tr.wallet)):'Trader',P=pl(tr);
+ const k=e(tr.signature),T=tkOf(tr.mint),tk=e(T.tick||short(tr.mint)),nm=tr.wallet?e(pnm(tr.wallet)):'Trader',P=pl(tr);
  let cn=0;try{cn=R18.n(tr.signature)||0}catch(x){}
  const av=avH(tr.wallet,36),ti=(()=>{try{return prAv(tr.mint,T.t,30)}catch(x){return''}})();
  const u=usdOf(tr),mc=tr.ms?"":mcS(tr.mcAt||tr.mcIn);
@@ -22178,7 +22179,7 @@ function collect(){const add=x=>{const w=String(x&&(x.wallet||x.who)||'');if(!w|
  const ks=Object.keys(seen);if(ks.length>600)ks.sort((a,b)=>seen[a].t-seen[b].t).slice(0,ks.length-600).forEach(k=>delete seen[k]);
  try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}}
 function match(q){collect();const ql=String(q||'').trim().toLowerCase();if(ql.length<2)return[];const out=[];
- for(const w in seen){if(!okW(w))continue;let nm='';try{nm=seen[w].n||WP.name(w)}catch(e){}if(nm&&nm.toLowerCase().includes(ql)){out.push({wallet:w,username:'',displayName:nm,bio:'',avatar:''});if(out.length>=8)break}}return out}
+ for(const w in seen){if(!okW(w))continue;let nm='';try{nm=seen[w].n||pnm(w)}catch(e){}if(nm&&nm.toLowerCase().includes(ql)){out.push({wallet:w,username:'',displayName:nm,bio:'',avatar:''});if(out.length>=8)break}}return out}
 setInterval(collect,20000);
 try{const S0=SocialData.searchProfiles;SocialData.searchProfiles=async function(q){let r;try{r=await S0.call(this,q)}catch(e){r={st:'unavailable'}}
  const loc=match(q);if(!loc.length)return r;const base=r&&r.st==='ok'&&Array.isArray(r.items)?r.items:[],have=new Set(base.map(p=>p.wallet));return{st:'ok',items:base.concat(loc.filter(p=>!have.has(p.wallet)))}}}catch(e){}
@@ -22265,7 +22266,7 @@ function satArt(up){if(SATART[up?1:0])return SATART[up?1:0];
 const SSTARS=[[90,40,1.6,.8],[260,610,1.4,.6],[410,60,1.2,.7],[560,330,1.6,.5],[690,150,1.4,.9],[960,330,1.5,.7],[770,430,1.3,.6],[620,640,1.5,.8],[930,90,1.2,.5],[480,520,1.2,.6],[700,60,1.1,.7],[880,610,1.3,.5],[150,660,1.2,.5],[330,330,1.1,.4],[980,560,1.2,.6],[640,260,1.1,.5]];
 async function drawCard(x,P,cv,S){/*r260 trader-pass: space card, realistic Saturn, animated*/const W=1000,H=700,m=cv.getContext('2d');cv.width=W*2;cv.height=H*2;
  const bs=document.createElement('canvas');bs.width=W*2;bs.height=H*2;const c=bs.getContext('2d');c.setTransform(2,0,0,2,0,0);
- const nm=x.kind?actName(x):x.wallet?WP.name(x.wallet):'Trader',up=P.usd>=0,INK='#f6ecd6',GOLD='#c9a468',SUB='#a98c58',F='Inter,Roboto,system-ui,sans-serif',fp=v=>x.kind==='predict'?Math.round(v*100)+'¢':fpx(v),
+ const nm=x.kind?actName(x):x.wallet?pnm(x.wallet):'Trader',up=P.usd>=0,INK='#f6ecd6',GOLD='#c9a468',SUB='#a98c58',F='Inter,Roboto,system-ui,sans-serif',fp=v=>x.kind==='predict'?Math.round(v*100)+'¢':fpx(v),
   GC=up?'#7ff0b5':'#ff8a6b',GG=up?'rgba(79,208,138,.35)':'rgba(255,107,107,.3)';
  const rr=(k,x0,y0,w,h,r)=>{k.beginPath();k.moveTo(x0+r,y0);k.arcTo(x0+w,y0,x0+w,y0+h,r);k.arcTo(x0+w,y0+h,x0,y0+h,r);k.arcTo(x0,y0+h,x0,y0,r);k.arcTo(x0,y0,x0+w,y0,r);k.closePath()};
  const sp=(t,x0,y0,ls)=>{try{c.letterSpacing=ls+'px'}catch(z){}c.fillText(t,x0,y0);try{c.letterSpacing='0px'}catch(z){}};
@@ -22326,7 +22327,7 @@ async function copy(){try{if(!navigator.clipboard||typeof ClipboardItem==='undef
 
 /* ================= Trade discussion screen ================= */
 let td=null;
-function tdHtml(x){if(x.kind)return tdAct(x);const T=tkOf(x.mint),P=pl(x),nm=x.wallet?WP.name(x.wallet):'Trader',u=usdOf(x),mc=x.ms?"":mcS(x.mcAt||x.mcIn),k=e(x.signature);
+function tdHtml(x){if(x.kind)return tdAct(x);const T=tkOf(x.mint),P=pl(x),nm=x.wallet?pnm(x.wallet):'Trader',u=usdOf(x),mc=x.ms?"":mcS(x.mcAt||x.mcIn),k=e(x.signature);
  const av=avH(x.wallet,36),ti=(()=>{try{return prAv(x.mint,T.t,30)}catch(z){return''}})();
  return `<div class="q2-tdh"><button type="button" class="q2-back" data-q2="tdx" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><h2>Trade</h2></div>
  <div class="q2-tds">
@@ -25551,11 +25552,7 @@ function tkIcons(r){
  const sh=r.tokens.slice(0,3),tc=num(r.tokenCount);
  return '<span class="ch-tk">'+sh.map(t=>t.image&&/^https:\/\//.test(t.image)?'<img src="'+esc(t.image)+'" alt="'+esc(t.symbol||'')+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement(\'b\'),{className:\'c\',textContent:this.alt.slice(0,1)||\'?\'}))">':'<b class="c">'+esc((t.symbol||'?').slice(0,1))+'</b>').join('')+(tc!=null&&tc>0?'<b class="n">'+(tc>=99?'99':Math.round(tc))+'+</b>':'')+'</span>';
 }
-const ADJ=['Crimson','Neon','Velvet','Iron','Cobalt','Amber','Jade','Silent','Ruby','Lunar','Pixel','Cosmic','Solar','Frost','Golden','Misty','Rapid','Quiet','Bright','Stormy','Violet','Onyx','Coral','Hazel'],ANI=['Badger','Otter','Fox','Lark','Heron','Wolf','Falcon','Comet','Finch','Mantis','Forge','Orbit','Drift','Zenith','Reef','Atlas','Raven','Tiger','Panda','Lynx','Whale','Eagle','Gecko','Moth'];
-function wh(w){let h=2166136261>>>0;w=String(w||'');for(let k=0;k<w.length;k++){h^=w.charCodeAt(k);h=Math.imul(h,16777619)>>>0}h^=h>>>15;h=Math.imul(h,2246822507)>>>0;h^=h>>>13;return h>>>0}
-/* every trader gets a name and a @username from their wallet until they set their own (Saturn profile, or their pump.fun name) */
-function genName(w){const h=wh(w);return ADJ[h%ADJ.length]+' '+ANI[(h>>>8)%ANI.length]}
-function genUser(w){const h=wh(w);return (ADJ[h%ADJ.length]+ANI[(h>>>8)%ANI.length]).toLowerCase()}
+const genName=w=>SatGen.name(w),genUser=w=>SatGen.user(w);
 function rowHtml(r,i){
  const c=cols(r),rk=num(r.rank)||i+1,col=rk===1?'#e6b45a':rk===2?'#c9c2b4':rk===3?'#a8703a':'';
  let fw='';try{if(isW(r.wallet)&&typeof socFollowBtn==='function'&&!/^0x/.test(r.wallet))fw=socFollowBtn(r.wallet)}catch(e){}
@@ -26026,6 +26023,10 @@ return{count:N,svg,uri,jpeg}})();
 
 
 /* every trader (and you) without a picture of their own gets one of these, picked from their wallet: replaces the old generated planet art */
+/* names and usernames for wallets that have not set their own: same wallet, same name, everywhere */
+window.SatGen=(()=>{const ADJ=['Crimson','Neon','Velvet','Iron','Cobalt','Amber','Jade','Silent','Ruby','Lunar','Pixel','Cosmic','Solar','Frost','Golden','Misty','Rapid','Quiet','Bright','Stormy','Violet','Onyx','Coral','Hazel'],ANI=['Badger','Otter','Fox','Lark','Heron','Wolf','Falcon','Comet','Finch','Mantis','Forge','Orbit','Drift','Zenith','Reef','Atlas','Raven','Tiger','Panda','Lynx','Whale','Eagle','Gecko','Moth'];
+ const wh=w=>{let h=2166136261>>>0;w=String(w||'');for(let k=0;k<w.length;k++){h^=w.charCodeAt(k);h=Math.imul(h,16777619)>>>0}h^=h>>>15;h=Math.imul(h,2246822507)>>>0;h^=h>>>13;return h>>>0};
+ return{name:w=>{const h=wh(w);return ADJ[h%ADJ.length]+' '+ANI[(h>>>8)%ANI.length]},user:w=>{const h=wh(w);return (ADJ[h%ADJ.length]+ANI[(h>>>8)%ANI.length]).toLowerCase()}}})();
 try{const H=q=>{let h=2166136261>>>0;for(let k=0;k<q.length;k++){h^=q.charCodeAt(k);h=Math.imul(h,16777619)>>>0}h^=h>>>15;h=Math.imul(h,2246822507)>>>0;h^=h>>>13;return h>>>0},UC=new Map(),S=window.SatSpace||{};
  S.uri=seed=>{seed=String(seed||'');let u=UC.get(seed);if(u)return u;u=SatAv.uri(H(seed)%SatAv.count);UC.set(seed,u);if(UC.size>600)UC.delete(UC.keys().next().value);return u};S.name=w=>{w=String(w||'');return w.length>12?w.slice(0,4)+'\u2026'+w.slice(-4):(w||'Trader')};window.SatSpace=S;SatAv.forWallet=S.uri}catch(e){}
 </script>
