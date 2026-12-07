@@ -19722,7 +19722,7 @@ const UDX={tab:'m',sh:null,st:{tab:'r',tok:'up',grp:1,range:'1d',spend:0,book:nu
 const udRoom=slug=>{const AL='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';let h=2166136261;const t='pm:'+slug;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}let o='';for(let i=0;i<44;i++){h=(Math.imul(h,1103515245)+12345)>>>0;o+=AL[(h>>>8)%58]}return o};
 const udTime=s=>new Date(s*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
 function udTabsHtml(u){return `<div class="udx-tabs" role="tablist"><button type="button" role="tab" data-udx-t="m" class="${UDX.tab==='m'?'on':''}">Messages<sup id="udx-cnt" hidden></sup></button><button type="button" role="tab" data-udx-t="a" class="${UDX.tab==='a'?'on':''}">About</button></div><div id="udx-pn"></div>`}
-function udCnt(){const c=q('#udx-cnt'),u=P.udCur;if(!c||!u||!window.R18||!R18.n)return;try{const o=u.outcomes[0],k=udRoom(o.slug||u.slug||u.asset+u.interval+u.windowStart),v=R18.n(k);c.hidden=!(v>0);c.textContent=v>=30?'30+':String(v)}catch(e){}}
+function udCnt(){const c=q('#udx-cnt'),u=P.udCur;if(!c||!u||!window.R18||!R18.n)return;try{const o=u.outcomes[0],k=udRoom('ud:'+u.asset+':'+u.interval),v=R18.n(k);c.hidden=!(v>0);c.textContent=v>=30?'30+':String(v)}catch(e){}}
 function udFix(pn){udCnt();const i=pn.querySelector('.r18-cin input.in');if(i&&i.placeholder!=='Send a message…')i.placeholder='Send a message…';pn.querySelectorAll('.cm-empty p').forEach(x=>{if(/this token/.test(x.textContent))x.textContent=x.textContent.replace('this token','this market')})}
 
 /* ---------- About tab (cool design): countdown hero, live gauge vs target, price line, odds, win calculator, round steps ---------- */
@@ -19778,7 +19778,7 @@ function udAboutRun(u){clearInterval(UDX.tm);const o=u.outcomes[0],key=u.asset+'
   
  };UDX.tk=tick;tick();UDX.tm=setInterval(tick,500)}
 function udPanel(u){const pn=q('#udx-pn');if(!pn||!u)return;const o=u.outcomes[0];
- if(UDX.tab==='m'){pn.innerHTML=(window.R18&&R18.cm)?R18.cm(udRoom(o.slug||u.slug||u.asset+u.interval+u.windowStart)):'<p class="pm-note">Messages aren’t available right now.</p>';udFix(pn);clearInterval(UDX.ct);UDX.ct=setInterval(udCnt,2000);if(UDX.mo)UDX.mo.disconnect();try{UDX.mo=new MutationObserver(()=>udFix(pn));UDX.mo.observe(pn,{childList:true,subtree:true})}catch(e){}return}
+ if(UDX.tab==='m'){pn.innerHTML=(window.R18&&R18.cm)?R18.cm(udRoom('ud:'+u.asset+':'+u.interval)):'<p class="pm-note">Messages aren’t available right now.</p>';udFix(pn);clearInterval(UDX.ct);UDX.ct=setInterval(udCnt,2000);if(UDX.mo)UDX.mo.disconnect();try{UDX.mo=new MutationObserver(()=>udFix(pn));UDX.mo.observe(pn,{childList:true,subtree:true})}catch(e){}return}
  if(UDX.mo){UDX.mo.disconnect();UDX.mo=null}
 UDX.amt=UDX.amt||10;pn.innerHTML=udAboutHtml(u);udAboutRun(u)}
 const udBuckets=(lv,g)=>{const m=new Map();lv.forEach(l=>{const k=Math.round(l.p*100/g)*g;const e=m.get(k)||{p:k/100,s:0,v:0};e.s+=l.s;e.v+=l.s*l.p;m.set(k,e)});return [...m.values()]};
