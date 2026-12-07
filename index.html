@@ -25617,7 +25617,7 @@ async function load(force){
  if(seq!==ST.seq)return;
  if(rec.st!=='err'||!(c&&c.st==='ok'))ST.cache[k]=rec;else rec=c;
  paintBody(rec);
- try{if(rec.st==='ok'&&ST.tab==='traders'&&(ST.rt[k]||0)<10&&(rec.data.rows||[]).length&&(rec.data.rows||[]).slice(0,100).filter(x=>x.tokens).length<Math.min(100,(rec.data.rows||[]).length)){ST.rt[k]=(ST.rt[k]||0)+1;setTimeout(()=>{if(key()===k)load(true)},8000)}}catch(e){}
+ try{if(rec.st==='ok'&&ST.tab==='traders'&&(ST.rt[k]||0)<14&&(rec.data.rows||[]).length&&(rec.data.rows||[]).slice(0,100).filter(x=>x.tokens).length<Math.min(100,(rec.data.rows||[]).length)){ST.rt[k]=(ST.rt[k]||0)+1;setTimeout(()=>{if(key()===k)load(true)},4000)}}catch(e){}
 }
 /* r310 signed daily check-in: the wallet signs "Saturn check-in / wallet / UTC day"; the server counts consecutive days. Runs after the user taps Check in. */
 window.__champCheckin=async function(){
