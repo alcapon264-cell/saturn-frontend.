@@ -21995,7 +21995,7 @@ const KA={perp:'perps',stock:'stocks',predict:'predict'};
 function pass(x){if(x.kind){if(FL.a!=='all'&&FL.a!==KA[x.kind])return false;const cl=!!(x.dir&&/^Close/.test(x.dir));return cl?!!FL.cl:!!FL.tr}
  if(FL.a!=='all'&&FL.a!=='token')return false;if(P2.keep&&!P2.keep(x))return false;
  if(!x.ms){const u=usdOf(x);if(!(u>=500))return false;   /* r240 policy: an ordinary buy or sell is meaningful only from $500 */
-  const P=pl(x);if(!(P&&P.usd!=null&&isFinite(P.usd)&&!P.stale))return false}   /* and it shows its P&L: no figure, no row */
+  }   /* a trade shows even when its P&L is not known yet (the figure stays blank, never invented) */
  if(x.side==='sell')return!!FL.cl;   /* r226: a real sell is shown even when its cost basis is unknown (PnL stays blank, never invented) */
  if(FL.tr)return true;return!!(FL.ms&&mile(pl(x)))}
 
