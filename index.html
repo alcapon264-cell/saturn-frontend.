@@ -21020,7 +21020,7 @@ function model(w){const P=SOC.pf[w];if(!P||!Array.isArray(P.trades))return null;
   const mcAt=px=>mc!=null&&ns>0&&px>0?mc*(px/ns):null;
   const h=hm.has(r.mint)?hm.get(r.mint):holdKnown?0:null;
   const sk=w+'|'+r.mint+'|'+r.cy+'|'+r.eT+'|'+r.sT,isOpen=!r.fin&&!SHUT.has(sk)&&(h==null||h>=r.eT*0.02)&&r.sT<r.eT*0.98;if(!r.fin&&!isOpen&&r.sT>0&&h!=null&&h<r.eT*0.02)SHUT.add(sk);
-  if(isOpen){const q=h!=null?Math.min(h,r.eT):Math.max(0,r.eT-r.sT),cost=q*avg,val=ns>0?ns*q:null;
+  if(isOpen){const q=h!=null?Math.min(h,r.eT):Math.max(0,r.eT-r.sT),cost=q*avg,val=ns>0?ns*q:(()=>{const jp=JUPP.get(r.mint),u1=su();if(jp===undefined)jupWant(r.mint);return jp>0&&u1?jp/u1*q:null})();
    open.push({k:'o'+r.mint,mint:r.mint,t,q,cost,avg,ns,pnl:val!=null?val-cost:null,pct:val!=null&&cost>0?(val/cost-1)*100:null,from:mcAt(avg),to:mc,at:r.tb||r.t0,unv:h==null})}
   else if(r.sT>0){const frac=Math.min(1,r.sT/r.eT),cs=r.eS*frac,real=r.sS-cs,fk=r.mint+'|'+r.cy+'|'+r.sS.toFixed(9)+'|'+r.eS.toFixed(9);
    let fz=FROZE.get(fk);if(!fz||(fz.from==null&&mc!=null)){fz={from:mcAt(avg),to:mcAt(r.sS/r.sT)};FROZE.set(fk,fz);if(FROZE.size>3000)FROZE.delete(FROZE.keys().next().value)}
@@ -21165,7 +21165,7 @@ let lpBusy=0;
 async function livePx(){if(lpBusy||document.hidden)return;const w=curW();if(!w||!document.querySelector('.prf.tr3'))return;const ms=(window.__tr3Mints?window.__tr3Mints():[]).filter(m=>/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m)).slice(0,30);if(!ms.length)return;lpBusy=1;
  try{const r=await fetch('https://api.dexscreener.com/tokens/v1/solana/'+ms.join(','),{headers:{accept:'application/json'},referrerPolicy:'no-referrer',signal:AbortSignal.timeout?AbortSignal.timeout(6000):undefined});if(!r.ok)return;const a=await r.json();if(!Array.isArray(a))return;
   const SOL1='So11111111111111111111111111111111111111112',best=new Map();
-  for(const q of a){const m=q.baseToken&&q.baseToken.address;if(!m||!q.quoteToken||q.quoteToken.address!==SOL1)continue;const px=Number(q.priceNative);if(!(px>0))continue;const l=Number(q.liquidity&&q.liquidity.usd)||0,b=best.get(m);if(!b||l>b.l)best.set(m,{px,l})}
+  for(const q of a){const m=q.baseToken&&q.baseToken.address;if(!m)continue;const u2=su();let px=q.quoteToken&&q.quoteToken.address===SOL1?Number(q.priceNative):(u2>0?Number(q.priceUsd)/u2:0);if(!(px>0))continue;const l=Number(q.liquidity&&q.liquidity.usd)||0,b=best.get(m);if(!b||l>b.l)best.set(m,{px,l})}
   let ch=0;best.forEach((v,m)=>{if(T.px.get(m)!==v.px){T.px.set(m,v.px);ch++}});if(!ch||curW()!==w)return;
   const before=new Map([...document.querySelectorAll('.prf.tr3 .tr3-ro[data-k] .tr3-x b')].map(b=>[b.closest('.tr3-ro').dataset.k,Number(b.dataset.v)]));
   paint(w);
