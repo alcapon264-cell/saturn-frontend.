@@ -25456,29 +25456,29 @@ setInterval(tick,1500);setTimeout(tick,300);
 <style id="champ-css">
 .ch{padding:2px 4px 24px}
 .ch-t{font-family:var(--v2-serif,Georgia,serif);font-weight:400;font-size:38px;line-height:1.1;margin:8px 0 0;color:var(--v2-tx,#f3ede2)}
-.ch-s{margin:4px 0 14px;font-size:14px;color:var(--v2-mu,#8f877a)}
+.ch-s{display:none}
 .ch-tabs{display:flex;gap:24px;border-bottom:1px solid var(--v2-ln,rgba(255,255,255,.08));position:relative}
 .ch-tabs button{background:none;border:0;padding:10px 0;font:600 16px/1.2 inherit;font-family:inherit;color:var(--v2-mu,#8f877a);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .ch-tabs button.on{color:var(--v2-tx,#f3ede2);border-bottom-color:var(--v2-gold,#e6b45a)}
 .ch-pr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 8px;min-height:56px}
-.ch-seg{display:flex;gap:4px;background:#12110e;border:1px solid var(--v2-ln,rgba(255,255,255,.08));border-radius:99px;padding:3px}
-.ch-seg button{background:none;border:0;color:var(--v2-mu,#8f877a);font:600 13px/1 inherit;font-family:inherit;padding:7px 12px;border-radius:99px;cursor:pointer}
-.ch-seg button.on{background:#2a241d;color:var(--v2-tx,#f3ede2)}
+.ch-seg{display:flex;gap:6px;background:none;border:0;padding:0}
+.ch-seg button{background:none;border:0;color:var(--v2-mu,#8f877a);font:600 13px/1 inherit;font-family:inherit;padding:8px 13px;border-radius:99px;cursor:pointer}
+.ch-seg button.on{background:#f3ede2;color:#0b0a09}
 .ch-rs{font-size:13px;color:var(--v2-mu,#8f877a)}
-.ch-me{display:flex;align-items:center;gap:12px;background:#12110e;border:1px solid rgba(230,180,90,.45);border-radius:20px;padding:12px 16px;margin:6px 0}
+.ch-me{display:flex;align-items:center;gap:12px;background:#14110c;border:0;border-radius:16px;padding:13px 14px;margin:4px 0 8px}.ch-me .ch-av{position:relative;overflow:visible}.ch-me .you{position:absolute;left:5px;bottom:-5px;background:#e9b95a;color:#1a1408;font:700 8px/1 Inter,system-ui,sans-serif;padding:2px 5px;border-radius:6px}
 .ch-me .l{font-size:12px;color:var(--v2-mu,#8f877a)}
 .ch-me .v{font-size:18px;font-weight:600;color:var(--v2-gold,#e6b45a)}
 .ch-me .p{font-size:17px;font-weight:600;text-align:right}
 .ch-me .x{flex:1;min-width:0}
 .ch-av{width:44px;height:44px;border-radius:50%;flex:none;overflow:hidden;background:transparent;border:0;display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--v2-mu,#8f877a)}.ch-av .r18-av,.ch-av img{border-radius:50%;background:transparent}
 .ch-av img{width:100%;height:100%;object-fit:cover;display:block}
-.ch-row{display:flex;align-items:center;gap:13px;padding:13px 2px;border-bottom:1px solid rgba(255,255,255,.06);text-decoration:none;color:inherit}
-.ch-rk{width:24px;font-family:var(--v2-serif,Georgia,serif);font-size:22px;color:var(--v2-mu,#8f877a);flex:none}
+.ch-row{display:flex;align-items:center;gap:12px;padding:0 2px;min-height:66px;border:0;text-decoration:none;color:inherit}.ch-row .ch-av{width:50px;height:50px}.ch-row .ch-av img{width:100%!important;height:100%!important}
+.ch-rk{width:18px;text-align:center;font:600 15px Inter,system-ui,sans-serif;color:var(--v2-mu,#8f877a);flex:none}
 .ch-nm{flex:1;min-width:0}
 .ch-nm b{display:block;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch-nm i,.ch-pl i{font-style:normal;font-size:12px;color:var(--v2-mu,#8f877a);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch-pl{text-align:right;flex:none;max-width:44%}
-.ch-pl b{display:block;font-size:16px;font-weight:600}
+.ch-pl b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em}.ch-nm b{display:flex!important;align-items:center;gap:6px;font-size:16.5px!important}.ch-nm b svg{flex:none}
 .ch-up{color:var(--v2-up,#9be28b)}.ch-dn{color:var(--v2-dn,#f07a6c)}
 .ch-pl b.ch-fl{display:flex;align-items:center;gap:5px;justify-content:flex-end;color:var(--v2-gold,#e6b45a)}
 .ch-sk{height:70px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:13px}
@@ -25486,7 +25486,7 @@ setInterval(tick,1500);setTimeout(tick,300);
 @keyframes chpulse{50%{opacity:.45}}
 .ch-more{display:block;margin:14px auto 0;background:#12110e;border:1px solid var(--v2-ln,rgba(255,255,255,.08));color:var(--v2-tx,#f3ede2);font:600 14px/1 inherit;font-family:inherit;padding:12px 22px;border-radius:99px;cursor:pointer}
 .ch-fw{display:block;margin-top:5px}.ch-fw .pu-fw{height:26px!important;min-height:0!important;width:auto!important;min-width:0!important;border:0!important;border-radius:9px!important;padding:0 13px!important;font:700 12px/26px Inter,system-ui,sans-serif!important;background:#e9b95a!important;color:#1a1408!important}.ch-fw .pu-fw.on{background:#26211a!important;color:#e9b95a!important}.ch-top{position:fixed;right:18px;bottom:calc(var(--sat-mobile-nav-h,72px) + var(--sat-mobile-safe,0px) + 96px);width:46px;height:46px;border-radius:50%;border:0;background:rgba(40,36,30,.92);color:#f3ede2;display:none;align-items:center;justify-content:center;z-index:60}.ch-top.on{display:flex}.ch-top svg{width:20px;height:20px}
-.ch-tk{display:flex;justify-content:flex-end;margin-top:5px}.ch-tk img,.ch-tk b{width:20px;height:20px;border-radius:50%;object-fit:cover;border:0;margin-left:-5px;background:#26211a}.ch-tk .n{width:auto;height:18px;padding:0 6px;margin-left:5px;border-radius:9px;background:#26211a;color:#a39b8d;font-size:10.5px;font-weight:600}.ch-tk b{display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#e6b45a;font-style:normal}
+.ch-tk{display:flex;justify-content:flex-end;align-items:center;margin-top:5px}.ch-tk img,.ch-tk b.c{width:22px;height:22px;border-radius:50%;object-fit:cover;border:0;margin-left:-7px;background:#26211a;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#e6b45a;font-style:normal}.ch-tk>*:first-child{margin-left:0}.ch-tk b.n{font:600 13px Inter,system-ui,sans-serif;color:#a39b8d;margin-left:6px;width:auto;height:auto;background:none;padding:0;border-radius:0}
 .ch-empty{text-align:center;padding:42px 18px;color:var(--v2-mu,#8f877a);font-size:14px;line-height:1.5}
 .ch-empty b{display:block;font-size:17px;color:var(--v2-tx,#f3ede2);margin-bottom:6px;font-weight:600}
 .ch-empty button{margin-top:14px}
@@ -25506,6 +25506,8 @@ const isW=w=>typeof w==='string'&&/^(?:[1-9A-HJ-NP-Za-km-z]{32,44}|0x[0-9a-fA-F]
 const num=v=>typeof v==='number'&&isFinite(v)?v:null;
 const money=v=>{const n=num(v);if(n==null)return '—';const a=Math.abs(n);const f=a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(a>=1e5?0:1)+'K':a.toFixed(a>=100?0:2);return '$'+f.replace(/\.0+(?=[KMB]|$)/,'')};
 const signed=v=>{const n=num(v);if(n==null)return '—';return (n<0?'-':'+')+money(Math.abs(n))};
+const cents=v=>{const n=num(v);if(n==null)return '—';return (n<0?'-':'+')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
+const CROWN='<svg width="15" height="12" viewBox="0 0 24 18" fill="none" stroke="#e9b95a" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 15h18l1-10-5 4-5-7-5 7-5-4z"/></svg>';
 const shortW=w=>w&&w.length>10?w.slice(0,4)+'…'+w.slice(-4):(w||'');
 const pname=w=>{try{return isW(w)&&typeof WP!=='undefined'&&WP.name?WP.name(w):''}catch(e){return ''}};
 const perOn=()=>ST.tab!=='streaks';
@@ -25534,37 +25536,38 @@ function avatar(r){
 }
 function cols(r){
  const k=ST.tab,sub=[];
- if(r.handle)sub.push('@'+esc(String(r.handle).replace(/^@/,'')));else if(r.wallet)sub.push(esc(shortW(r.wallet)));
+ if(r.handle)sub.push('@'+esc(String(r.handle).replace(/^@/,'')));
  if(k==='creators'&&num(r.launches)!=null)sub.push(r.launches+' launch'+(r.launches===1?'':'es'));
  if(k==='streaks'&&num(r.level)!=null)sub.push('Level '+r.level);
  let val='',note='';
- if(k==='traders'||k==='perps'){const n=num(r.value);val='<b class="'+(n!=null&&n<0?'ch-dn':'ch-up')+'">'+signed(n)+'</b>';note=''}
+ if(k==='traders'||k==='perps'){const n=num(r.value);val='<b class="'+(n!=null&&n<0?'ch-dn':'ch-up')+'">'+cents(n)+'</b>';note=''}
  else if(k==='creators'){val='<b class="ch-up">'+money(r.value)+'</b>';note='fees earned'}
  else{const d=num(r.value);val='<b class="ch-fl">'+FLAME+(d==null?'—':d+' day'+(d===1?'':'s'))+'</b>';note='streak'}
  return {sub:sub.join(' · '),val,note};
 }
 function tkIcons(r){
  if(ST.tab!=='traders'||!Array.isArray(r.tokens)||!r.tokens.length)return '';
- return '<span class="ch-tk">'+r.tokens.slice(0,3).map(t=>t.image&&/^https:\/\//.test(t.image)?'<img src="'+esc(t.image)+'" alt="'+esc(t.symbol||'')+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement(\'b\'),{textContent:this.alt.slice(0,1)||\'?\'}))">':'<b>'+esc((t.symbol||'?').slice(0,1))+'</b>').join('')+(num(r.tokenCount)>Math.min(3,r.tokens.length)?'<b class="n">+'+(r.tokenCount-Math.min(3,r.tokens.length))+'</b>':'')+'</span>';
+ const sh=r.tokens.slice(0,3),tc=num(r.tokenCount);
+ return '<span class="ch-tk">'+sh.map(t=>t.image&&/^https:\/\//.test(t.image)?'<img src="'+esc(t.image)+'" alt="'+esc(t.symbol||'')+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement(\'b\'),{className:\'c\',textContent:this.alt.slice(0,1)||\'?\'}))">':'<b class="c">'+esc((t.symbol||'?').slice(0,1))+'</b>').join('')+(tc!=null&&tc>0?'<b class="n">'+(tc>=99?'99':Math.round(tc))+'+</b>':'')+'</span>';
 }
 function rowHtml(r,i){
  const c=cols(r),rk=num(r.rank)||i+1,col=rk===1?'#e6b45a':rk===2?'#c9c2b4':rk===3?'#a8703a':'';
  let fw='';try{if(isW(r.wallet)&&typeof socFollowBtn==='function'&&!/^0x/.test(r.wallet))fw=socFollowBtn(r.wallet)}catch(e){}
  const nm=r.saturn?(pname(r.wallet)||r.name||r.handle):(r.name||r.handle||pname(r.wallet));
  return '<div class="ch-row"'+(isW(r.wallet)?' data-ch="row" data-w="'+esc(r.wallet)+'" style="cursor:pointer"':'')+'><span class="ch-rk"'+(col?' style="color:'+col+'"':'')+'>'+rk+'</span>'+avatar(r)
-  +'<span class="ch-nm"><b>'+esc(nm||shortW(r.wallet)||'Unnamed')+'</b>'+((!nm||nm===shortW(r.wallet))&&!r.handle&&c.sub===esc(shortW(r.wallet))?'':'<i>'+c.sub+'</i>')+(fw?'<span class="ch-fw">'+fw+'</span>':'')+'</span>'
+  +'<span class="ch-nm"><b>'+esc(nm||shortW(r.wallet)||'Unnamed')+(rk<=3&&ST.tab!=='streaks'?CROWN:'')+'</b>'+((!nm||nm===shortW(r.wallet))&&!r.handle&&c.sub===esc(shortW(r.wallet))?'':'<i>'+c.sub+'</i>')+(fw?'<span class="ch-fw">'+fw+'</span>':'')+'</span>'
   +'<span class="ch-pl">'+c.val+'<i>'+c.note+'</i>'+tkIcons(r)+'</span></div>';
 }
 function meHtml(d){
  const w=me();
  if(!w)return '<div class="ch-me"><div class="x"><div class="l">Your rank</div><div class="v" style="font-size:15px;color:var(--v2-mu,#8f877a)">Connect a wallet to see where you stand</div></div></div>';
  const m=d&&d.me;
- if(!m||num(m.rank)==null)return '<div class="ch-me"><span class="ch-av">'+(typeof socAv==='function'?socAv(w,44):'')+'</span><div class="x"><div class="l">Your rank</div><div class="v">Not ranked yet</div></div></div>';
+ if(!m||num(m.rank)==null)return '<div class="ch-me"><span class="ch-av">'+(typeof socAv==='function'?socAv(w,44):'')+'<i class="you">You</i></span><div class="x"><div class="l">Your rank</div><div class="v">Not ranked yet</div></div></div>';
  let right='';
- if(ST.tab==='traders'||ST.tab==='perps')right='<div class="l" style="text-align:right">'+(ST.per==='all'?'Profit':ST.per+' profit')+'</div><div class="p '+(num(m.value)<0?'ch-dn':'ch-up')+'">'+signed(m.value)+'</div>';
+ if(ST.tab==='traders'||ST.tab==='perps')right='<div class="l" style="text-align:right">Profit (USD)</div><div class="p '+(num(m.value)<0?'ch-dn':'ch-up')+'">'+cents(m.value)+'</div>';
  else if(ST.tab==='creators')right='<div class="l" style="text-align:right">Fees earned</div><div class="p ch-up">'+money(m.value)+'</div>';
  else right='<div class="l" style="text-align:right">Your streak</div><div class="p">'+(num(m.value)==null?'—':m.value+' day'+(m.value===1?'':'s'))+'</div>';
- return '<div class="ch-me"><span class="ch-av">'+(typeof socAv==='function'?socAv(w,44):'')+'</span><div class="x"><div class="l">'+(m.projected?'Projected rank':'Your rank')+'</div><div class="v">#'+m.rank+'</div></div><div>'+right+'</div></div>';
+ return '<div class="ch-me"><span class="ch-av">'+(typeof socAv==='function'?socAv(w,44):'')+'<i class="you">You</i></span><div class="x"><div class="l">'+(m.projected?'Projected rank':'Your rank')+'</div><div class="v">#'+m.rank+'</div></div><div>'+right+'</div></div>';
 }
 function paintBody(rec){
  const list=document.getElementById('chlist'),mebox=document.getElementById('chme');if(!list)return;
