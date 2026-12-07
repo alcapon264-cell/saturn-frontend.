@@ -19842,7 +19842,7 @@ async function showUD(a,asset,iv,my){a.innerHTML=`<div class="pxr pm" data-pm-ro
  let u;try{u=await getUD(asset,iv)}catch(x){if(my===P.gen)q('#pm-body').innerHTML=x.status===404?'<div class="pm-empty"><h2>No open window</h2><p>Polymarket hasn’t listed the next '+esc(asset.toUpperCase())+' '+esc(iv)+' window yet.</p></div>':failBox(why(x));return}
  if(my!==P.gen)return;P.udCur=u;const o=u.outcomes[0];if(LC)LC.stop();
  q('#pm-body').innerHTML=`<div class="pm-ivs">${['5m','15m'].map(x=>`<a href="#/predict/ud/${asset}/${x}" class="${x===iv?'on':''}">${x==='15m'?'15 min':'5 min'}</a>`).join('')}</div>${udCard(u).replace('pm-hero pm-ud','pm-hero pm-ud pm-udfull')}
-  <p class="pm-note">Resolves ${esc(yesL(o))} if the ${esc(asset.toUpperCase())} price at the end of the window is at or above the price at the start (full rules are under Order book). Live price: Hyperliquid, updated every second; Polymarket resolves with its own source (Chainlink).</p>${udTabsHtml(u)}`;udPanel(u);
+  ${udTabsHtml(u)}`;udPanel(u);
  const box=q('.pm-udfull .pm-udc');if(box)LC=tradeFeed(box,u);subscribe([o.yes.token,o.no&&o.no.token].filter(Boolean));
  wire(my)}
 /* ---------- r143.5 token-page left-side activity column on the (unchanged) Up/Down chart ----------
