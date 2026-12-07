@@ -16008,8 +16008,8 @@ const hbH=w=>{let a=5381;for(let i=0;i<w.length;i++)a=((a<<5)+a+w.charCodeAt(i))
  const hbNm=w=>{let h=hbH(w);const C='BCDFGHJKLMNPRSTVWXZ',V='aeiou',c2='bdfgklmnprstvz',pick=(a,n)=>{const x=a[h%a.length];h=Math.floor(h/a.length)+n*7919;return x};return pick(C,1)+pick(V,2)+pick(c2,3)+pick(V,4)+(h%90+10)};
  const tier=(p,me)=>me?'#ffffff':p>=.5?'#9be28b':'#8f877a';
 const PNL={},PFL=new Set();let pnlT=null,pnlN=0;
- try{const o=JSON.parse(localStorage.getItem('sat-pnl1')||'{}'),n=Date.now();for(const k in o)if(n-o[k].t<30*60*1000&&!o[k].v.bad)PNL[k]=o[k].v}catch(x){}
- let pnlSv=0;const pnlSave=()=>{clearTimeout(pnlSv);pnlSv=setTimeout(()=>{try{const o={},n=Date.now(),ks=Object.keys(PNL).filter(k=>!PNL[k].bad).slice(-400);ks.forEach(k=>{o[k]={t:PNL[k].t||n,v:PNL[k]}});localStorage.setItem('sat-pnl1',JSON.stringify(o))}catch(x){}},1500)};
+ try{const o=JSON.parse(localStorage.getItem('sat-pnl2')||'{}'),n=Date.now();for(const k in o)if(n-o[k].t<30*60*1000&&!o[k].v.bad)PNL[k]=o[k].v}catch(x){}
+ let pnlSv=0;const pnlSave=()=>{clearTimeout(pnlSv);pnlSv=setTimeout(()=>{try{const o={},n=Date.now(),ks=Object.keys(PNL).filter(k=>!PNL[k].bad).slice(-400);ks.forEach(k=>{o[k]={t:PNL[k].t||n,v:PNL[k]}});localStorage.setItem('sat-pnl2',JSON.stringify(o))}catch(x){}},1500)};
  let pnlBusyAt=0,pnlLast=0;
  /* One request carries the on-screen wallets first, then the next ones down the list (up to 48). The server answers at once with what it
     already has plus a 'pending' list and keeps working in the background, so we simply ask again every ~1.5 s while anything is pending. */
@@ -16022,7 +16022,7 @@ const PNL={},PFL=new Set();let pnlT=null,pnlN=0;
   (async()=>{try{const r=await fetch('https://saturn-perps-staging.onrender.com/v1/tok/pnl?m='+encodeURIComponent(mint)+'&w='+ws.join(','),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'});const j=r.ok?await r.json():null;
    if(!j){ws.forEach(w=>{PNL[mint+'|'+w]={bad:1}});}else{const pend=new Set(j.pending||[]);(j.wallets||[]).forEach(x=>{if(x&&x.w)PNL[mint+'|'+x.w]=x.ok?Object.assign(x,{t:Date.now()}):{bad:1}});ws.forEach(w=>{if(!(mint+'|'+w in PNL)&&!pend.has(w))PNL[mint+'|'+w]={bad:1}});pnlSave()}}catch(x){ws.forEach(w=>{PNL[mint+'|'+w]={bad:1}})}finally{pnlN=0}try{window.hbRepaint()}catch(x){}})()}
  window.hbPnl=()=>{try{pnlLoad()}catch(x){}};
- const pnlOf=(t,w,val)=>{const x=PNL[t.id+'|'+w];if(!x||x.bad||!SOLUSD||!(x.buySol>0)||val==null)return null;const usd=(x.sellSol-x.buySol)*SOLUSD+val,cost=x.buySol*SOLUSD;return{usd,pct:usd/cost*100,ap:!!x.partial||!x.exact}};
+ const pnlOf=(t,w,val)=>{const x=PNL[t.id+'|'+w];if(x&&x.api&&!x.bad){return x.costUsd>0?{usd:x.pnlUsd,pct:x.pnlUsd/x.costUsd*100,ap:false}:null}if(!x||x.bad||!SOLUSD||!(x.buySol>0)||val==null)return null;const usd=(x.sellSol-x.buySol)*SOLUSD+val,cost=x.buySol*SOLUSD;return{usd,pct:usd/cost*100,ap:!!x.partial||!x.exact}};
  function prof(rows){if(busy)return;const need=rows.slice(0,60).map(r=>r.owner).filter(w=>SATURN_WALLET_ADDR.test(w)&&!(w in SOC.rp));if(!need.length)return;busy=true;
   (async()=>{try{for(const w of need.slice(0,12)){try{await SocialData.profile(w)}catch(x){}}}finally{busy=false}try{window.hbRepaint()}catch(x){}})()}
  const hbInner=function(){const t=S.cur;if(!t)return'';const rec=BOARD_CACHE.get(t.id);
