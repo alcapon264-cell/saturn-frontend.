@@ -16022,7 +16022,7 @@ const PNL={},PFL=new Set();let pnlT=null,pnlN=0;
   (async()=>{try{const r=await fetch('https://saturn-perps-staging.onrender.com/v1/tok/pnl?m='+encodeURIComponent(mint)+'&w='+ws.join(','),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'});const j=r.ok?await r.json():null;
    if(!j){ws.forEach(w=>{PNL[mint+'|'+w]={bad:1}});}else{const pend=new Set(j.pending||[]);(j.wallets||[]).forEach(x=>{if(x&&x.w)PNL[mint+'|'+x.w]=x.ok?Object.assign(x,{t:Date.now()}):{bad:1}});ws.forEach(w=>{if(!(mint+'|'+w in PNL)&&!pend.has(w))PNL[mint+'|'+w]={bad:1}});pnlSave()}}catch(x){ws.forEach(w=>{PNL[mint+'|'+w]={bad:1}})}finally{pnlN=0}try{window.hbRepaint()}catch(x){}})()}
  window.hbPnl=()=>{try{pnlLoad()}catch(x){}};
- const pnlOf=(t,w,val)=>{const x=PNL[t.id+'|'+w];if(!x||x.bad||!x.exact||!SOLUSD||!(x.buySol>0)||val==null)return null;const usd=(x.sellSol-x.buySol)*SOLUSD+val,cost=x.buySol*SOLUSD;return{usd,pct:usd/cost*100,ap:!!x.partial}};
+ const pnlOf=(t,w,val)=>{const x=PNL[t.id+'|'+w];if(!x||x.bad||!SOLUSD||!(x.buySol>0)||val==null)return null;const usd=(x.sellSol-x.buySol)*SOLUSD+val,cost=x.buySol*SOLUSD;return{usd,pct:usd/cost*100,ap:!!x.partial||!x.exact}};
  function prof(rows){if(busy)return;const need=rows.slice(0,60).map(r=>r.owner).filter(w=>SATURN_WALLET_ADDR.test(w)&&!(w in SOC.rp));if(!need.length)return;busy=true;
   (async()=>{try{for(const w of need.slice(0,12)){try{await SocialData.profile(w)}catch(x){}}}finally{busy=false}try{window.hbRepaint()}catch(x){}})()}
  const hbInner=function(){const t=S.cur;if(!t)return'';const rec=BOARD_CACHE.get(t.id);
