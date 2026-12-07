@@ -22178,8 +22178,9 @@ function collect(){const add=x=>{const w=String(x&&(x.wallet||x.who)||'');if(!w|
  try{for(const x of TR.values())add(x);for(const x of ACT.values())add(x)}catch(e){}
  const ks=Object.keys(seen);if(ks.length>600)ks.sort((a,b)=>seen[a].t-seen[b].t).slice(0,ks.length-600).forEach(k=>delete seen[k]);
  try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}}
-function match(q){collect();const ql=String(q||'').trim().toLowerCase();if(ql.length<2)return[];const out=[];
- for(const w in seen){if(!okW(w))continue;let nm='';try{nm=seen[w].n||pnm(w)}catch(e){}if(nm&&nm.toLowerCase().includes(ql)){out.push({wallet:w,username:'',displayName:nm,bio:'',avatar:''});if(out.length>=8)break}}return out}
+window.SatSeenAdd=function(list){try{for(const x of list||[]){const w=String(x&&x.wallet||'');if(w&&okW(w)&&!seen[w])seen[w]={t:Date.now(),n:String(x.name||'').slice(0,40)}}const ks=Object.keys(seen);if(ks.length>600)ks.sort((a,b)=>seen[a].t-seen[b].t).slice(0,ks.length-600).forEach(k=>delete seen[k]);localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}};
+function match(q){collect();const ql=String(q||'').trim().toLowerCase().replace(/^@/,'');if(ql.length<2)return[];const qn=ql.replace(/\s+/g,'');const out=[];
+ for(const w in seen){if(!okW(w))continue;let nm='',gu='';try{nm=seen[w].n||pnm(w);gu=SatGen.user(w)}catch(e){}const hay=[nm,pnm(w),gu].map(v=>String(v||'').toLowerCase());if(hay.some(v=>v.includes(ql)||v.replace(/\s+/g,'').includes(qn))){out.push({wallet:w,username:gu,displayName:nm,bio:'',avatar:''});if(out.length>=8)break}}return out}
 setInterval(collect,20000);
 try{const S0=SocialData.searchProfiles;SocialData.searchProfiles=async function(q){let r;try{r=await S0.call(this,q)}catch(e){r={st:'unavailable'}}
  const loc=match(q);if(!loc.length)return r;const base=r&&r.st==='ok'&&Array.isArray(r.items)?r.items:[],have=new Set(base.map(p=>p.wallet));return{st:'ok',items:base.concat(loc.filter(p=>!have.has(p.wallet)))}}}catch(e){}
@@ -25581,7 +25582,7 @@ function paintBody(rec){
  const d=rec.data,rows=d.rows||[];paintRs(d);mebox.innerHTML=meHtml(d);
  if(!rows.length){list.innerHTML='<div class="ch-empty"><b>No one is ranked yet</b>Check back after more trading on Saturn.</div>';return}
  const shown=rows.slice(0,ST.shown);
- list.innerHTML=shown.map(rowHtml).join('')+(rows.length>shown.length?'<div class="ch-sent" data-ch="sentinel" style="height:70px"></div>':'');watchMore();warmProf(shown);
+ list.innerHTML=shown.map(rowHtml).join('')+(rows.length>shown.length?'<div class="ch-sent" data-ch="sentinel" style="height:70px"></div>':'');watchMore();warmProf(shown);try{if(window.SatSeenAdd)SatSeenAdd(rows)}catch(e){}
 }
 /* Saturn users keep their Saturn name and picture: look each shown wallet up once, then redraw */
 ST.wp=ST.wp||new Set();let wpT=0;
