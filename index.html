@@ -20842,7 +20842,7 @@ async function page(w,before,limit){const sigs=await solRpc('getSignaturesForAdd
 /* r275 server position ledger: asking for a wallet queues its full on-chain history on the server (Helius, server side). The answer is kept in
    window.__satLedger[w] (positions rebuilt FIFO from real transactions, with sync status). Screens switch to it only after it has been checked against live wallets. */
 const LEDK={};function ledgerKick(w){try{const t=Date.now();if(!w||LEDK[w]&&t-LEDK[w]<60000)return;LEDK[w]=t;
- fetch(API+'/v1/ledger/wallet?w='+encodeURIComponent(w),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok){(window.__satLedger=window.__satLedger||{})[w]=j}}).catch(()=>{})}catch(e){}}
+ fetch(API+'/v1/ledger/wallet?w='+encodeURIComponent(w),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok){(window.__satLedger=window.__satLedger||{})[w]=j;try{window.__ledgerRepaint&&window.__ledgerRepaint()}catch(e){}}}).catch(()=>{})}catch(e){}}window.__ledgerKick=ledgerKick;
 async function streamTrades(w){try{const r=await fetch(API+'/v1/tok/trader?w='+encodeURIComponent(w),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'});if(!r.ok)return[];const j=await r.json();
  return((j&&j.trades)||[]).filter(x=>x&&B58.test(x.mint||'')&&(x.side==='buy'||x.side==='sell')&&typeof x.sig==='string').map(x=>{if(x.name||x.symbol)NM.set(x.mint,{name:String(x.name||'').slice(0,40),symbol:String(x.symbol||'').slice(0,16)});
   return{time:Number(x.at)||0,side:x.side,mint:x.mint,solAmt:Number(x.sol)>0?Number(x.sol):0,tokenAmt:Number(x.tok)>0?Number(x.tok):0,signature:x.sig,src:'stream'}})}catch(x){return[]}}
@@ -21967,6 +21967,18 @@ const usdOf=x=>x.usdAmt>0?x.usdAmt:(x.solAmt>0&&SU()?x.solAmt*SU():null);
 
 /* ---- P&L of one feed item (honest: null when unknown) ---- */
 function pl(x){
+ const r0=pl0(x);if(r0||!x||x.kind||x.ms)return r0;return plLed(x)}
+/* server ledger (full on-chain history of the trader's wallet): fills in the P&L when this phone has not seen the matching buy. Asked at most 25 wallets a minute. */
+const LQ={n:0,t:0};
+function plLed(x){const w=x.wallet,m=x.mint;if(!w||!m)return null;const L=window.__satLedger&&window.__satLedger[w];
+ if(!L){const t=Date.now();if(t-LQ.t>60000){LQ.t=t;LQ.n=0}if(LQ.n<25&&window.__ledgerKick){LQ.n++;window.__ledgerKick(w)}return null}
+ const su=SU();if(!su||!Array.isArray(L.positions))return null;const ps=L.positions.filter(p=>p&&p.kind==='token'&&p.asset===m);if(!ps.length)return null;
+ if(x.side==='sell'){const p=ps.filter(q=>q.realizedCostBasis>0&&isFinite(q.realized)).sort((a,b)=>(b.closedAt||b.openedAt||0)-(a.closedAt||a.openedAt||0))[0];if(!p)return null;
+  const cost=p.realizedCostBasis*su,usd=p.realized*su;return{kind:'realized',pct:p.realizedPct!=null&&isFinite(p.realizedPct)?p.realizedPct:(cost>0?usd/cost*100:null),usd,cost,value:cost+usd,stale:false,at:Date.now(),partial:false}}
+ const p=ps.find(q=>q.status==='open'&&q.unrealized!=null&&isFinite(q.unrealized));if(!p)return null;const usd=p.unrealized*su,pct=p.unrealizedPct!=null&&isFinite(p.unrealizedPct)?p.unrealizedPct:null;
+ return{kind:'unrealized',pct,usd,cost:pct?usd/(pct/100):null,value:null,stale:false,at:Date.now()}}
+window.__ledgerRepaint=(()=>{let t=0;return()=>{clearTimeout(t);t=setTimeout(()=>{try{if(S.view==='social'&&window.socPaintFeed)window.socPaintFeed()}catch(e){}},800)}})();
+function pl0(x){
  if(!x)return null;
  if(x.ms)return{kind:x.ms.k,usd:x.ms.usd,pct:x.ms.pct,cost:x.ms.cost,value:x.ms.cost+x.ms.usd,stale:false,at:x.time*1000,pms:1};   /* r229: milestone PnL comes from the server's position engine */
  if(x.kind){const q=x.pnl;if(!q||q.usd==null||!isFinite(q.usd))return null;const age=Date.now()-(x.got||0);
