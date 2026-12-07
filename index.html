@@ -25485,6 +25485,7 @@ setInterval(tick,1500);setTimeout(tick,300);
 .ch-sk i{display:block;border-radius:99px;background:#1d1a15;animation:chpulse 1.2s ease-in-out infinite}
 @keyframes chpulse{50%{opacity:.45}}
 .ch-more{display:block;margin:14px auto 0;background:#12110e;border:1px solid var(--v2-ln,rgba(255,255,255,.08));color:var(--v2-tx,#f3ede2);font:600 14px/1 inherit;font-family:inherit;padding:12px 22px;border-radius:99px;cursor:pointer}
+.ch-fw{display:block;margin-top:5px}.ch-fw .pu-fw{height:24px;border:0;border-radius:12px;padding:0 12px;font:600 12px/1 inherit;background:#222;color:#f3ede2}.ch-fw .pu-fw.on{background:rgba(230,180,90,.22);color:#e6b45a}.ch-top{position:fixed;right:18px;bottom:calc(var(--sat-mobile-nav-h,72px) + var(--sat-mobile-safe,0px) + 96px);width:46px;height:46px;border-radius:50%;border:0;background:rgba(40,36,30,.92);color:#f3ede2;display:none;align-items:center;justify-content:center;z-index:60}.ch-top.on{display:flex}.ch-top svg{width:20px;height:20px}
 .ch-empty{text-align:center;padding:42px 18px;color:var(--v2-mu,#8f877a);font-size:14px;line-height:1.5}
 .ch-empty b{display:block;font-size:17px;color:var(--v2-tx,#f3ede2);margin-bottom:6px;font-weight:600}
 .ch-empty button{margin-top:14px}
@@ -25523,7 +25524,9 @@ function paintChrome(){
 }
 function avatar(r){
  let inner='';
- try{if(r.wallet&&typeof socAv==='function'&&isW(r.wallet))inner=socAv(r.wallet,44)}catch(e){}
+ const useImg=!r.saturn&&r.avatar&&/^https:\/\//.test(r.avatar);
+ if(useImg)inner='<img src="'+esc(r.avatar)+'" alt="" referrerpolicy="no-referrer" loading="lazy">';
+ try{if(!inner&&r.wallet&&typeof socAv==='function'&&isW(r.wallet))inner=socAv(r.wallet,44)}catch(e){}
  if(!inner&&r.avatar&&/^https:\/\//.test(r.avatar))inner='<img src="'+esc(r.avatar)+'" alt="" referrerpolicy="no-referrer">';
  if(!inner)inner=esc(((r.name||r.handle||r.wallet||'?')+'').trim().charAt(0).toUpperCase());
  return '<span class="ch-av">'+inner+'</span>';
@@ -25541,10 +25544,11 @@ function cols(r){
 }
 function rowHtml(r,i){
  const c=cols(r),rk=num(r.rank)||i+1,col=rk===1?'#e6b45a':rk===2?'#c9c2b4':rk===3?'#a8703a':'';
- const tag=isW(r.wallet)?'a':'div',href=tag==='a'?' href="#/u/'+esc(r.wallet)+'" data-ch="row"':'';
- return '<'+tag+' class="ch-row"'+href+'><span class="ch-rk"'+(col?' style="color:'+col+'"':'')+'>'+rk+'</span>'+avatar(r)
-  +'<span class="ch-nm"><b>'+esc(r.name||r.handle||pname(r.wallet)||shortW(r.wallet)||'Unnamed')+'</b><i>'+c.sub+'</i></span>'
-  +'<span class="ch-pl">'+c.val+'<i>'+c.note+'</i></span></'+tag+'>';
+ let fw='';try{if(isW(r.wallet)&&typeof socFollowBtn==='function'&&!/^0x/.test(r.wallet))fw=socFollowBtn(r.wallet)}catch(e){}
+ const nm=r.saturn?(pname(r.wallet)||r.name||r.handle):(r.name||r.handle||pname(r.wallet));
+ return '<div class="ch-row"'+(isW(r.wallet)?' data-ch="row" data-w="'+esc(r.wallet)+'" style="cursor:pointer"':'')+'><span class="ch-rk"'+(col?' style="color:'+col+'"':'')+'>'+rk+'</span>'+avatar(r)
+  +'<span class="ch-nm"><b>'+esc(nm||shortW(r.wallet)||'Unnamed')+'</b>'+((!nm||nm===shortW(r.wallet))&&!r.handle&&c.sub===esc(shortW(r.wallet))?'':'<i>'+c.sub+'</i>')+(fw?'<span class="ch-fw">'+fw+'</span>':'')+'</span>'
+  +'<span class="ch-pl">'+c.val+'<i>'+c.note+'</i></span></div>';
 }
 function meHtml(d){
  const w=me();
@@ -25555,7 +25559,7 @@ function meHtml(d){
  if(ST.tab==='traders')right='<div class="l" style="text-align:right">'+(ST.per==='all'?'Profit':ST.per+' profit')+'</div><div class="p '+(num(m.value)<0?'ch-dn':'ch-up')+'">'+signed(m.value)+'</div>';
  else if(ST.tab==='creators')right='<div class="l" style="text-align:right">Fees earned</div><div class="p ch-up">'+money(m.value)+'</div>';
  else right='<div class="l" style="text-align:right">Your streak</div><div class="p">'+(num(m.value)==null?'—':m.value+' day'+(m.value===1?'':'s'))+'</div>';
- return '<div class="ch-me"><span class="ch-av">'+(typeof socAv==='function'?socAv(w,44):'')+'</span><div class="x"><div class="l">Your rank</div><div class="v">#'+m.rank+'</div></div><div>'+right+'</div></div>';
+ return '<div class="ch-me"><span class="ch-av">'+(typeof socAv==='function'?socAv(w,44):'')+'</span><div class="x"><div class="l">'+(m.projected?'Projected rank':'Your rank')+'</div><div class="v">#'+m.rank+'</div></div><div>'+right+'</div></div>';
 }
 function paintBody(rec){
  const list=document.getElementById('chlist'),mebox=document.getElementById('chme');if(!list)return;
@@ -25616,8 +25620,13 @@ document.addEventListener('click',function(e){
  else if(a==='per'){if(ST.per!==t.dataset.v){ST.per=t.dataset.v;ST.shown=10;paintChrome();load(false)}}
  else if(a==='more'){ST.shown+=10;const c=ST.cache[key()];if(c)paintBody(c)}
  else if(a==='retry'){load(true)}
- else if(a==='row'){window.CHFROM=1}
+ else if(a==='row'){if(e.target.closest&&e.target.closest('[data-soc]'))return;window.CHFROM=1;if(t.dataset.w)location.hash='#/u/'+t.dataset.w}
 });
+(function(){let b=null;const need=()=>!!document.getElementById('ch');
+ function sync(){if(!need()){if(b)b.classList.remove('on');return}
+  if(!b){b=document.createElement('button');b.type='button';b.className='ch-top';b.setAttribute('aria-label','Back to top');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';b.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));document.body.appendChild(b)}
+  b.classList.toggle('on',(window.pageYOffset||document.documentElement.scrollTop||0)>500)}
+ addEventListener('scroll',sync,{passive:true});setInterval(sync,700)})();
 try{if(/^#\/champions(\/|\?|$)/.test(location.hash)&&typeof route==='function')route(true)}catch(e){}
 })();
 </script>
