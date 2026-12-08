@@ -22547,7 +22547,7 @@ async function actPoll(){if(window.__pq||actBusy||S.view!=='social'||document.hi
  for(const a of j.items){
   const it=actIt(a,got);if(!it){if(a&&(a.kind==='perp'||a.kind==='stock')&&!a.act&&typeof a.id==='string'&&/^0x[0-9a-fA-F]{64}$/.test(a.hash||'')&&/^0x[0-9a-fA-F]{40}$/.test(a.who||'')&&/^[A-Za-z0-9:._-]{1,32}$/.test(a.coin||'')&&a.usd>0&&a.at>0&&!ENDONE.has(a.id)&&!ENQ.has(a.id)&&ENQ.size<80&&!ACT.has('x'+a.id.replace(/[^A-Za-z0-9_]/g,'').slice(0,90)))ENQ.set(a.id,a);continue}const sig=it.signature,o=ACT.get(sig);
   if(!o)fresh++;ACT.set(sig,it);if(o){const tr=TR.get(sig);if(tr)TR.set(sig,it)}actSince=Math.max(actSince,a.at)}
- const cut=Date.now()/1000-24*3600;for(const [k,v] of ACT)if(v.time<cut)ACT.delete(k);while(ACT.size>1500)ACT.delete(ACT.keys().next().value);
+ const cut=Date.now()/1000-30*86400;for(const [k,v] of ACT)if(v.time<cut)ACT.delete(k);while(ACT.size>6000)ACT.delete(ACT.keys().next().value);
  actAt=got;if(fresh&&(window.__pCalm?window.__pCalm():(window.scrollY||0)<=8)&&!td){const el=document.getElementById('soc-feed');if(el)el._tag=null;try{socPaintFeed()}catch(z){}}
 }catch(z){}finally{actBusy=false}}
 /* r247 the P&L of perp / stock / prediction rows moves: every 4 s the server's freshly priced figures replace the old ones (they were only fetched once, so they froze) */
@@ -22557,11 +22557,39 @@ let pnBusy=false;setInterval(async()=>{if(pnBusy||S.view!=='social'||document.hi
   if(!it.pnl&&o.pnl){it.pnl=o.pnl;it.got=o.got}ACT.set(sig,it);if(TR.get(sig))TR.set(sig,it)}
 }catch(z){}finally{pnBusy=false}},4000);
 function pAct(a){const it=actIt(a,Date.now());if(!it)return;const o=ACT.get(it.signature);ACT.set(it.signature,it);if(o){if(TR.get(it.signature))TR.set(it.signature,it);return}
- actSince=Math.max(actSince,Number(a.at)||0);const cut=Date.now()/1000-24*3600;for(const [k,v] of ACT)if(v.time<cut)ACT.delete(k);while(ACT.size>1500)ACT.delete(ACT.keys().next().value);
+ actSince=Math.max(actSince,Number(a.at)||0);const cut=Date.now()/1000-30*86400;for(const [k,v] of ACT)if(v.time<cut)ACT.delete(k);while(ACT.size>6000)ACT.delete(ACT.keys().next().value);
  ACTD=1;actFlush()}
 let ACTD=0;function actFlush(){if(!ACTD||S.view!=='social')return;if((window.__pCalm?window.__pCalm():(window.scrollY||0)<=8)&&!td){ACTD=0;const el=document.getElementById('soc-feed');if(el)el._tag=null;try{socPaintFeed()}catch(z){}}}
 setInterval(actFlush,2000);   /* r230: a published post joins the feed only when the feed is at the top and calm, so a batch never moves what the person is reading */
 try{window.__p2T.pAct=pAct;window.__p2T.ACT=ACT}catch(z){}
+
+/* r249 ENDLESS SCROLL: near the bottom of Everyone, older rows come from Saturn's saved history (/v1/pulse/history), page after page, like FOMO */
+const HIST={busy:false,end:false,before:0,fail:0,n:0};
+function histEl(){let m=document.getElementById('hist-ld');const f=document.getElementById('soc-feed');if(!f)return null;if(!m){m=document.createElement('div');m.id='hist-ld';m.style.cssText='display:flex;justify-content:center;padding:18px 0 90px;color:var(--mu);font-size:13px';f.after(m)}return m}
+const HB=/^[1-9A-HJ-NP-Za-km-z]{32,90}$/;
+function histTok(j){if(!j||typeof j.sig!=='string'||!HB.test(j.sig)||typeof j.mint!=='string'||!HB.test(j.mint)||(j.side!=='buy'&&j.side!=='sell'))return null;
+ const sol=Number(j.sol),tok=Number(j.tok),su=typeof SOLUSD==='number'&&SOLUSD>0?SOLUSD:null;if(j.name||j.symbol)P2.NM.set(j.mint,{name:j.name||'',symbol:j.symbol||''});
+ const it={srv:true,pE:Number(j.p)>0?Number(j.p):0,signature:j.sig,mint:j.mint,side:j.side,solAmt:sol>0?sol:0,tokenAmt:tok>0?tok:0,usdAmt:sol>0&&su?sol*su:0,time:Number(j.at)>0?Math.floor(Number(j.at)):0,wallet:typeof j.w==='string'&&HB.test(j.w)?j.w:null,live:false};
+ if(!it.time)return null;const mu=Number(j.mcUsd);if(mu>0){if(j.side==='buy')it.mcIn=mu;it.mcAt=mu}
+ if(j.side==='buy'&&it.wallet&&!P2.BUY.has(it.wallet+'|'+it.mint))P2.BUY.set(it.wallet+'|'+it.mint,it);if(j.side==='sell'&&it.wallet)P2.SOLD.add(it.wallet+'|'+it.mint);return it}
+async function histMore(){if(HIST.busy||HIST.end||S.view!=='social'||SOC.tab!=='global'||document.hidden)return;const T=SOC.g;if(!T||T.st!=='ok')return;HIST.busy=true;const ld=histEl();if(ld)ld.innerHTML='<div class="soc-more-l" role="status"><i></i>Loading older activity…</div>';
+ try{let b=HIST.before;if(!b){let m=Infinity;for(const x of (T.items||[]))if(x.time&&x.time<m)m=x.time;for(const x of ACT.values())if(x.time&&x.time<m)m=x.time;b=isFinite(m)?m*1000:Date.now()}
+  const r=await fetch(PAPI+'/v1/pulse/history?limit=150&before='+Math.floor(b),{headers:{accept:'application/json'},cache:'no-store'});if(!r.ok)throw new Error('h'+r.status);const j=await r.json();if(!j||!Array.isArray(j.items))throw new Error('bad');
+  const got=Date.now(),have=new Set((T.items||[]).map(x=>x.signature));let add=0,oldest=b;
+  for(const a of j.items){if(!a)continue;const at=Number(a.at);if(a.kind==='perp'||a.kind==='stock'||a.kind==='predict'){const it=actIt(a,got);if(it){if(!ACT.has(it.signature)){ACT.set(it.signature,it);add++}}else if(a.kind!=='predict'&&!a.act)continue;if(at>0)oldest=Math.min(oldest,at<1e12?at*1000:at)}
+   else if(a.type==='trade'){const it=histTok(a);if(it){if(!have.has(it.signature)){have.add(it.signature);T.items.push(it);add++}oldest=Math.min(oldest,it.time*1000)}}}
+  T.items.sort((x,y)=>(y.time||0)-(x.time||0));
+  if(!j.items.length||oldest>=b){HIST.end=true;HIST.fail=0}else{HIST.before=oldest;HIST.fail=0;HIST.n+=add}
+  if(j.items.length<20)HIST.end=true;
+  const el=document.getElementById('soc-feed');if(el&&add){try{socPaintFeed()}catch(z){}}
+  if(ld)ld.innerHTML=HIST.end?'<div class="soc-end">You reached the start of what Saturn has saved.</div>':'<div class="soc-more-s" aria-hidden="true"></div>'}
+ catch(z){HIST.fail++;window.__histErr=String(z&&z.message||z);const ld2=histEl();if(ld2)ld2.innerHTML='<button type="button" class="btn" id="hist-retry">Load older activity</button>'}
+ finally{HIST.busy=false}
+ try{const f=document.documentElement;if(!HIST.end&&!HIST.fail&&(window.scrollY||0)+innerHeight>f.scrollHeight-1500)setTimeout(histMore,300)}catch(z){}}
+addEventListener('scroll',()=>{try{if(HIST.busy||HIST.end||S.view!=='social'||SOC.tab!=='global')return;const f=document.documentElement;if((window.scrollY||0)+innerHeight>f.scrollHeight-1800)histMore()}catch(z){}},{passive:true});
+document.addEventListener('click',ev=>{if(ev.target&&ev.target.id==='hist-retry'){HIST.fail=0;histMore()}});
+addEventListener('hashchange',()=>{HIST.end=false;HIST.before=0;HIST.fail=0;const m=document.getElementById('hist-ld');if(m)m.remove()});
+setInterval(()=>{try{if(S.view==='social'&&SOC.tab==='global'&&!HIST.end&&!HIST.busy&&!HIST.fail){const f=document.documentElement;if(f.scrollHeight<=innerHeight+1500&&SOC.g&&SOC.g.st==='ok'&&(SOC.g.items||[]).length>8)histMore()}}catch(z){}},3000);
 setInterval(actPoll,15000);addEventListener('hashchange',()=>setTimeout(actPoll,600));setTimeout(actPoll,1500);
 /* ---- live: the P&L on visible rows follows the price; stale prices go blank ---- */
 setInterval(()=>{if(S.view!=='social'||document.hidden)return;document.querySelectorAll('#soc-feed .q2r[data-p2]').forEach(r=>{const tr=TR.get(r.dataset.p2);if(!tr)return;const P=pl(tr),b=r.querySelector('.q2-r');if(!b)return;
