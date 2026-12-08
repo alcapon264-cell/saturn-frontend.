@@ -26717,7 +26717,8 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
  const sU=n=>(n<0?'−':'+')+kU(n);
  const fp=v=>!(v>0)?'—':v>=1000?'$'+Math.round(v).toLocaleString('en-US'):v>=1?'$'+v.toFixed(2):'$'+v.toPrecision(3);
  const su=()=>typeof SOLUSD==='number'&&isFinite(SOLUSD)&&SOLUSD>0?SOLUSD:0;
- function close(){if(!el)return;clearInterval(el._tm);clearInterval(el._tl);clearTimeout(el._ra);['_wa','_wb'].forEach(k=>{const w=el[k];el[k]=null;if(w){try{w.onclose=w.onmessage=w.onerror=null;w.close()}catch(z){}}});const a=el,b=ov;el=ov=null;cur=null;a.classList.remove('on');b.classList.remove('on');document.documentElement.classList.remove('tsx-lock');setTimeout(()=>{a.remove();b.remove()},260)}
+ window.__tsxBlk=0;addEventListener('click',ev=>{if(Date.now()<window.__tsxBlk){ev.preventDefault();ev.stopImmediatePropagation()}},true);   /* r251: the tap that closes the sheet must not also open the row (comments) underneath */
+ function close(){if(!el)return;window.__tsxBlk=Date.now()+500;clearInterval(el._tm);clearInterval(el._tl);clearTimeout(el._ra);['_wa','_wb'].forEach(k=>{const w=el[k];el[k]=null;if(w){try{w.onclose=w.onmessage=w.onerror=null;w.close()}catch(z){}}});const a=el,b=ov;el=ov=null;cur=null;a.classList.remove('on');b.classList.remove('on');document.documentElement.classList.remove('tsx-lock');setTimeout(()=>{a.remove();b.remove()},260)}
  function holding(tr,P,sym){
   const kind=tr.kind||'token';let pill='',sub='',tiles=[],head='HIS HOLDING';
   const pv=P&&P.usd!=null&&isFinite(P.usd)?P.usd:null,pc=P&&P.pct!=null&&isFinite(P.pct)?P.pct:null;
