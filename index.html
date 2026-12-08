@@ -22572,7 +22572,7 @@ function histTok(j){if(!j||typeof j.sig!=='string'||!HB.test(j.sig)||typeof j.mi
  const it={srv:true,pE:Number(j.p)>0?Number(j.p):0,signature:j.sig,mint:j.mint,side:j.side,solAmt:sol>0?sol:0,tokenAmt:tok>0?tok:0,usdAmt:sol>0&&su?sol*su:0,time:Number(j.at)>0?Math.floor(Number(j.at)):0,wallet:typeof j.w==='string'&&HB.test(j.w)?j.w:null,live:false};
  if(!it.time)return null;const mu=Number(j.mcUsd);if(mu>0){if(j.side==='buy')it.mcIn=mu;it.mcAt=mu}
  if(j.side==='buy'&&it.wallet&&!P2.BUY.has(it.wallet+'|'+it.mint))P2.BUY.set(it.wallet+'|'+it.mint,it);if(j.side==='sell'&&it.wallet)P2.SOLD.add(it.wallet+'|'+it.mint);return it}
-async function histMore(){if(HIST.busy||HIST.end||S.view!=='social'||SOC.tab!=='global'||document.hidden)return;const T=SOC.g;if(!T||T.st!=='ok')return;HIST.busy=true;const ld=histEl();if(ld)ld.innerHTML='<div class="soc-more-l" role="status"><i></i>Loading older activity…</div>';
+async function histMore(){if(HIST.end&&Date.now()-(HIST.endAt||0)>20000){HIST.end=false;HIST.before=0}if(HIST.busy||HIST.end||S.view!=='social'||SOC.tab!=='global'||document.hidden)return;const T=SOC.g;if(!T||T.st!=='ok')return;HIST.busy=true;const ld=histEl();if(ld)ld.innerHTML='<div class="soc-more-l" role="status"><i></i>Loading older activity…</div>';
  try{let b=HIST.before;if(!b){let m=Infinity;for(const x of (T.items||[]))if(x.time&&x.time<m)m=x.time;for(const x of ACT.values())if(x.time&&x.time<m)m=x.time;b=isFinite(m)?m*1000:Date.now()}
   const r=await fetch(PAPI+'/v1/pulse/history?limit=150&before='+Math.floor(b),{headers:{accept:'application/json'},cache:'no-store'});if(!r.ok)throw new Error('h'+r.status);const j=await r.json();if(!j||!Array.isArray(j.items))throw new Error('bad');
   const got=Date.now(),have=new Set((T.items||[]).map(x=>x.signature));let add=0,oldest=b;
@@ -22580,13 +22580,13 @@ async function histMore(){if(HIST.busy||HIST.end||S.view!=='social'||SOC.tab!=='
    else if(a.type==='trade'){const it=histTok(a);if(it){if(!have.has(it.signature)){have.add(it.signature);T.items.push(it);add++}oldest=Math.min(oldest,it.time*1000)}}}
   T.items.sort((x,y)=>(y.time||0)-(x.time||0));
   if(!j.items.length||oldest>=b){HIST.end=true;HIST.fail=0}else{HIST.before=oldest;HIST.fail=0;HIST.n+=add}
-  if(j.items.length<20)HIST.end=true;
+  if(j.items.length<20)HIST.end=true;if(HIST.end)HIST.endAt=Date.now();
   const el=document.getElementById('soc-feed');if(el&&add){try{socPaintFeed()}catch(z){}}
-  if(ld)ld.innerHTML=HIST.end?'<div class="soc-end">You reached the start of what Saturn has saved.</div>':'<div class="soc-more-s" aria-hidden="true"></div>'}
+  if(ld)ld.innerHTML=HIST.end?'<div class="soc-end">Older activity is still being saved — pull up again in a moment.</div>':'<div class="soc-more-s" aria-hidden="true"></div>'}
  catch(z){HIST.fail++;window.__histErr=String(z&&z.message||z);const ld2=histEl();if(ld2)ld2.innerHTML='<button type="button" class="btn" id="hist-retry">Load older activity</button>'}
  finally{HIST.busy=false}
  try{const f=document.documentElement;if(!HIST.end&&!HIST.fail&&(window.scrollY||0)+innerHeight>f.scrollHeight-1500)setTimeout(histMore,300)}catch(z){}}
-addEventListener('scroll',()=>{try{if(HIST.busy||HIST.end||S.view!=='social'||SOC.tab!=='global')return;const f=document.documentElement;if((window.scrollY||0)+innerHeight>f.scrollHeight-1800)histMore()}catch(z){}},{passive:true});
+addEventListener('scroll',()=>{try{if(HIST.busy||(HIST.end&&Date.now()-(HIST.endAt||0)<20000)||S.view!=='social'||SOC.tab!=='global')return;const f=document.documentElement;if((window.scrollY||0)+innerHeight>f.scrollHeight-1800)histMore()}catch(z){}},{passive:true});
 document.addEventListener('click',ev=>{if(ev.target&&ev.target.id==='hist-retry'){HIST.fail=0;histMore()}});
 addEventListener('hashchange',()=>{HIST.end=false;HIST.before=0;HIST.fail=0;const m=document.getElementById('hist-ld');if(m)m.remove()});
 setInterval(()=>{try{if(S.view==='social'&&SOC.tab==='global'&&!HIST.end&&!HIST.busy&&!HIST.fail){const f=document.documentElement;if(f.scrollHeight<=innerHeight+1500&&SOC.g&&SOC.g.st==='ok'&&(SOC.g.items||[]).length>8)histMore()}}catch(z){}},3000);
