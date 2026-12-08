@@ -26587,4 +26587,135 @@ html body .tp #posp .pos-tr,html body .tp #posp .p3-tr{margin:10px 4px 0}
  document.addEventListener('keydown',function(e){const t=e.target;if((e.key==='Enter'||e.key===' ')&&ok(t)&&t.classList.contains('ts-sl')){e.preventDefault();go(t)}},true);
 })();
 </script>
+<style id="r234-tsx">
+/* r234: tap a trader in Pulse -> sheet with a short chart and what he holds (as designed in the Pulse video) */
+.tsx-ov{position:fixed;inset:0;z-index:100010;background:rgba(0,0,0,.6);opacity:0;transition:opacity .2s}
+.tsx-sh{position:fixed;left:0;right:0;bottom:0;z-index:100011;max-height:94vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#06050f;border-radius:30px 30px 0 0;border-top:1px solid #15142a;padding:0 20px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .26s cubic-bezier(.2,.8,.2,1);color:#f2ede2;font-family:Inter,-apple-system,system-ui,sans-serif}
+.tsx-ov.on{opacity:1}.tsx-sh.on{transform:none}
+.tsx-gr{display:block;width:54px;height:6px;border-radius:3px;background:#3a362f;margin:12px auto 0;border:0;padding:0}
+.tsx-hd{display:flex;align-items:center;gap:12px;margin-top:18px}
+.tsx-av{width:56px;height:56px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:#1a1a2a;font-weight:700}
+.tsx-av>*{width:100%!important;height:100%!important}
+.tsx-hd>div{min-width:0}.tsx-hd b{display:block;font-size:26px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tsx-hd small{display:block;margin-top:3px;font-size:14px;color:#9b9486;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tsx-sh .tsx-fw{margin-left:auto;flex:none;height:auto!important;min-height:0!important;padding:13px 26px!important;border-radius:14px!important;border:0!important;background:linear-gradient(135deg,#a8742a,#7d5119)!important;color:#fff!important;font-size:18px!important;font-weight:800!important;box-shadow:0 6px 16px rgba(125,81,25,.45)}
+.tsx-sh .tsx-fw.on{background:#1b1a28!important;box-shadow:none;color:#cfc8ba!important}
+.tsx-ch{margin:18px -20px 0;padding:0}
+.tsx-ct{display:flex;justify-content:space-between;align-items:flex-end;padding:0 20px}
+.tsx-ct small{display:block;font-size:14px;letter-spacing:1.5px;color:#8d867a;font-weight:800}
+.tsx-ct b{display:block;font-size:38px;font-weight:800;margin-top:4px;letter-spacing:-.5px}
+.tsx-ct>span{font-size:20px;font-weight:800;color:#6fd68f}.tsx-ct>span.d{color:#ff6b78}.tsx-tfl{color:inherit}
+.tsx-sv{display:block;width:100%;height:auto;margin-top:6px}
+.tsx-tf{display:flex;align-items:center;gap:6px;padding:0 20px;margin-top:2px}
+.tsx-tf button{appearance:none;border:0;background:none;color:#8d867a;font:800 16px Inter,system-ui,sans-serif;padding:8px 14px;border-radius:12px}
+.tsx-tf button.on{background:#1a1424;color:#e5b157}
+.tsx-ic{margin-left:auto;display:flex;gap:22px;align-items:center}
+.tsx-ic button{appearance:none;border:0;background:none;padding:2px;display:grid;place-items:center}
+.tsx-ic svg{width:26px;height:26px}
+.tsx-ms{padding:34px 20px;text-align:center;color:#8d867a;font-size:15px}
+.tsx-ho{margin-top:16px;border:2px solid #3a2d14;border-radius:24px;background:#06050f;overflow:hidden}
+.tsx-hi{padding:18px 20px 4px}
+.tsx-hi .k{font-size:14px;letter-spacing:1.5px;color:#8d867a;font-weight:800}
+.tsx-hi h3{font:400 38px Georgia,serif;margin:8px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tsx-pl{font:800 15px Inter,system-ui,sans-serif;padding:6px 12px;border-radius:9px;background:rgba(74,222,159,.14);color:#4ade9f}.tsx-pl.s{background:rgba(255,107,120,.14);color:#ff8a94}.tsx-pl.n{background:rgba(229,177,87,.14);color:#e5b157}
+.tsx-g{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px;padding:16px 0 18px}
+.tsx-g small{display:block;font-size:16px;color:#8d867a;font-weight:600}.tsx-g b{display:block;margin-top:4px;font-size:26px;font-weight:800}
+.tsx-g .u{color:#6fd68f}.tsx-g .d{color:#ff6b78}.tsx-g em{display:block;font-style:normal;font-size:15px;font-weight:700;margin-top:2px}
+.tsx-shr{appearance:none;width:100%;border:0;border-top:1px solid #1c1b2e;background:#100f1c;height:62px;display:flex;align-items:center;justify-content:center;gap:10px;color:#f2ede2;font:800 20px Inter,system-ui,sans-serif}
+.tsx-shr svg{width:24px;height:24px}
+.tsx-cta{appearance:none;display:grid;place-items:center;width:100%;margin-top:16px;height:70px;border:0;border-radius:24px;background:linear-gradient(135deg,#f6cf82,#e0a23a);color:#1a1306;font:800 23px Inter,system-ui,sans-serif;text-decoration:none}
+html.tsx-lock,html.tsx-lock body{overflow:hidden}
+</style>
+<script>
+/* r234: Pulse trader sheet. Every figure comes from the row that was tapped, Saturn's own P&L engine and Saturn's candle history; a missing figure shows "—" and no chart is drawn without real candles. */
+(function(){'use strict';
+ const $=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const CAPI='https://saturn-perps-staging.onrender.com/v1/tok/candles';
+ const TF={'1H':[60,3600],'1D':[300,86400],'1W':[3600,604800],'1M':[3600,2592000]};
+ let el=null,ov=null,cur=null;
+ const ago=t=>{const s=Math.max(0,Math.floor(Date.now()/1000-t));return s<60?s+'s ago':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'};
+ const kU=n=>{n=Math.abs(n);return n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e4?'$'+(n/1e3).toFixed(1)+'K':n>=1e3?'$'+(n/1e3).toFixed(2)+'K':'$'+n.toFixed(2)};
+ const sU=n=>(n<0?'−':'+')+kU(n);
+ const fp=v=>!(v>0)?'—':v>=1000?'$'+Math.round(v).toLocaleString('en-US'):v>=1?'$'+v.toFixed(2):'$'+v.toPrecision(3);
+ const su=()=>typeof SOLUSD==='number'&&isFinite(SOLUSD)&&SOLUSD>0?SOLUSD:0;
+ function close(){if(!el)return;const a=el,b=ov;el=ov=null;cur=null;a.classList.remove('on');b.classList.remove('on');document.documentElement.classList.remove('tsx-lock');setTimeout(()=>{a.remove();b.remove()},260)}
+ function holding(tr,P,sym){
+  const kind=tr.kind||'token';let pill='',tiles=[],head='HIS HOLDING';
+  const pv=P&&P.usd!=null&&isFinite(P.usd)?P.usd:null,pc=P&&P.pct!=null&&isFinite(P.pct)?P.pct:null;
+  const plTxt=pv==null?'—':sU(pv),plPc=pv!=null&&pc!=null?(pc>=0?'▲ ':'▼ ')+Math.abs(pc).toFixed(1)+'%':'',plc=pv==null?'':pv>=0?'u':'d';
+  if(kind==='perp'){const a=String(tr.act||tr.dir||''),sh=/Short/.test(a);pill=`<span class="tsx-pl ${sh?'s':''}">${tr.lev?tr.lev+'x ':''}${sh?'Short':'Long'}</span>`;
+   if(/^Close/.test(a))head='HIS CLOSED TRADE';
+   tiles=[['Size',tr.usd>0?kU(tr.usd):'—',''],['P&L',plTxt,plc],['Entry',tr.px>0?fp(tr.px):'—',''],['Now',tr.pnl&&tr.pnl.now>0?fp(tr.pnl.now):'—','']]}
+  else if(kind==='stock'||kind==='predict'){pill=`<span class="tsx-pl n">${kind==='stock'?'Stock':'Prediction'}</span>`;
+   tiles=[['Size',tr.usd>0?kU(tr.usd):'—',''],['P&L',plTxt,plc],['Entry',tr.px>0?(kind==='predict'?Math.round(tr.px*100)+'¢':fp(tr.px)):'—',''],['Now',tr.pnl&&tr.pnl.now>0?(kind==='predict'?Math.round(tr.pnl.now*100)+'¢':fp(tr.pnl.now)):'—','']]}
+  else{const T=window.__p2T||{},sold=P&&P.kind==='realized'||tr.side==='sell';if(sold)head='HIS CLOSED TRADE';pill=`<span class="tsx-pl ${sold?'n':''}">${sold?'Sold':'Holding'}</span>`;
+   let ep=null;try{const pe=T.entryOf&&T.entryOf(tr);if(pe>0&&su())ep=pe*su()}catch(z){}
+   tiles=[[sold?'Received':'Value',P&&P.value!=null&&isFinite(P.value)?kU(P.value):'—',''],['P&L',plTxt,plc],['Invested',P&&P.cost!=null&&isFinite(P.cost)?kU(P.cost):'—',''],['Avg entry',ep?fp(ep):'—','']]}
+  return `<div class="tsx-ho"><div class="tsx-hi"><div class="k">${head}</div><h3>${E(sym)} ${pill}</h3><div class="tsx-g">${tiles.map(t=>`<div><small>${t[0]}</small><b class="${t[2]}">${E(t[1])}${t[0]==='P&L'&&plPc?`<em>${plPc}</em>`:''}</b></div>`).join('')}</div></div>
+  <button type="button" class="tsx-shr" data-q2pl="${E(tr.signature)}"><svg viewBox="0 0 24 24" fill="none" stroke="#e5b157" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>Share</button></div>`}
+ const ICN='<svg viewBox="0 0 24 24" fill="none" stroke="#cfc8ba" stroke-width="2.4" stroke-linecap="round"><path d="M7 3v4M7 17v4M17 6v3M17 15v4"/><rect x="4.5" y="7" width="5" height="10" rx="1.2" fill="#cfc8ba"/><rect x="14.5" y="9" width="5" height="6" rx="1.2" fill="#cfc8ba"/></svg>',
+  ISL='<svg viewBox="0 0 24 24" fill="none" stroke="#cfc8ba" stroke-width="2.4" stroke-linecap="round"><path d="M3 8h9M17 8h4M3 16h4M12 16h9"/><circle cx="14.5" cy="8" r="2.4"/><circle cx="9.5" cy="16" r="2.4"/></svg>',
+  IEX='<svg viewBox="0 0 24 24" fill="none" stroke="#cfc8ba" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/></svg>';
+ async function loadChart(tr,tf){const box=el&&el.querySelector('.tsx-cv');if(!box)return;const my=box._my=(box._my||0)+1;box.innerHTML='<div class="tsx-ms">Loading chart…</div>';
+  const mint=tr.mint;if(!mint||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)||!su()){box.innerHTML='<div class="tsx-ms">Chart unavailable right now.</div>';return}
+  const [step,span]=TF[tf]||TF['1D'];let cs=null;const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),6000);
+  try{const r=await fetch(CAPI+'?mint='+encodeURIComponent(mint)+'&tf='+step,{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.ok&&Array.isArray(j.candles))cs=j.candles}}catch(z){}finally{clearTimeout(to)}
+  if(box._my!==my||!el)return;const now=Date.now()/1000;
+  cs=cs&&cs.filter(a=>Array.isArray(a)&&a[0]>=now-span&&a[4]>0&&isFinite(a[4])).sort((a,b)=>a[0]-b[0]);
+  if(!cs||cs.length<3){box.innerHTML='<div class="tsx-ms">Not enough chart data yet.</div>';return}
+  const mx=el._st||{type:'line',mk:true};draw(box,tr,cs,tf,mx)}
+ function draw(box,tr,cs,tf,st){const u=su(),W=590,H=236,PW=508,top=12,bot=26,n=cs.length,X=i=>6+i/(n-1)*(PW-34);
+  const hi=cs.map(a=>(st.type==='candle'?a[2]:a[4])*u),lo=cs.map(a=>(st.type==='candle'?a[3]:a[4])*u);let mn=Math.min(...lo),mxv=Math.max(...hi);const pad=(mxv-mn||mxv*.01)*.08;mn-=pad;mxv+=pad;
+  const Y=v=>top+(H-top-bot)*(1-(v-mn)/((mxv-mn)||1)),last=cs[n-1][4]*u,first=cs[0][4]*u,up=last>=first,col=up?'#6fd68f':'#ff6b78',mono='font-family="JetBrains Mono,ui-monospace,monospace"';
+  let h='';[.2,.5,.8].forEach(f=>{const v=mn+(mxv-mn)*f;h+=`<line x1="0" x2="${PW+4}" y1="${Y(v)}" y2="${Y(v)}" stroke="#14131f"/><text x="${PW+10}" y="${Y(v)+5}" fill="#8d867a" font-size="15" font-weight="600" ${mono}>${fp(v)}</text>`});
+  h+=`<line x1="${PW+4}" x2="${PW+4}" y1="${top-6}" y2="${H-bot+2}" stroke="#2a2723"/>`;
+  const t0=cs[0][0],t1=cs[n-1][0],fmtT=t=>{const d=new Date(t*1000);return tf==='1H'||tf==='1D'?d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+  h+=`<text x="${X(Math.floor(n/2))}" y="${H-4}" fill="#8d867a" font-size="14" text-anchor="middle" ${mono}>${fmtT(cs[Math.floor(n/2)][0])}</text>`;
+  const lx=X(n-1),ly=Y(last);
+  if(st.type==='candle'){const w=Math.max(2,Math.min(12,(PW-34)/n*.62));cs.forEach((a,i)=>{const o=a[1]*u,c=a[4]*u,hh=a[2]*u,l=a[3]*u,c2=c>=o?'#6fd68f':'#ff6b78',x=X(i);h+=`<line x1="${x}" x2="${x}" y1="${Y(hh)}" y2="${Y(l)}" stroke="${c2}" stroke-width="2"/><rect x="${x-w/2}" y="${Math.min(Y(o),Y(c))}" width="${w}" height="${Math.max(2,Math.abs(Y(o)-Y(c)))}" fill="${c2}"/>`})}
+  else{const pts=cs.map((a,i)=>X(i).toFixed(1)+','+Y(a[4]*u).toFixed(1));
+   h+=`<defs><linearGradient id="tsxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".30"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><polygon points="${pts.join(' ')} ${lx.toFixed(1)},${H-bot} ${X(0)},${H-bot}" fill="url(#tsxg)"/><polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="4.2" stroke-linejoin="miter"/>`}
+  h+=`<line x1="0" x2="${PW-2}" y1="${ly}" y2="${ly}" stroke="${col}" stroke-dasharray="7 6" stroke-width="2.2" opacity=".9"/>`;
+  if(st.mk){const TR=window.__p2TR,mine=TR?[...TR.values()].filter(x=>!x.kind&&x.mint===tr.mint&&x.wallet&&x.wallet===tr.wallet&&x.time>=t0&&x.time<=t1+3600):[];
+   mine.slice(0,12).forEach(x=>{let bi=0,bd=1e18;cs.forEach((a,i)=>{const d=Math.abs(a[0]-x.time);if(d<bd){bd=d;bi=i}});const b=x.side==='buy';h+=`<circle cx="${X(bi)}" cy="${Y(cs[bi][4]*u)}" r="14" fill="${b?'#6fd68f':'#ff6b78'}" stroke="#06050f" stroke-width="3"/><text x="${X(bi)}" y="${Y(cs[bi][4]*u)+6}" fill="#08140c" font-size="16" font-weight="900" text-anchor="middle" font-family="Inter,system-ui">${b?'B':'S'}</text>`})}
+  h+=`<circle cx="${lx}" cy="${ly}" r="19" fill="${col}" fill-opacity=".10" stroke="${col}" stroke-opacity=".28"/><circle cx="${lx}" cy="${ly}" r="8" fill="#06050f" stroke="${col}" stroke-width="4.5"/>`;
+  h+=`<rect x="${PW-2}" y="${ly-17}" width="82" height="34" rx="10" fill="${col}"/><text x="${PW+39}" y="${ly+6}" fill="#08140c" font-size="17" font-weight="900" text-anchor="middle" font-family="Inter,system-ui">${fp(last)}</text>`;
+  box.innerHTML=`<svg class="tsx-sv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Price chart">${h}</svg>`;
+  const chg=first>0?(last/first-1)*100:null,ph=el.querySelector('.tsx-px'),pc=el.querySelector('.tsx-pc');if(ph)ph.textContent=fp(last);if(pc&&chg!=null){pc.textContent=(chg>=0?'+':'')+chg.toFixed(1)+'%';pc.className='tsx-pc'+(chg<0?' d':'')}}
+ function open(row,tr){close();const w=String(tr.kind?tr.who:tr.wallet||''),sig=tr.signature,kind=tr.kind||'token';
+  const nm=(row.querySelector('.q2-nm')||{}).textContent||'Trader',av=(row.querySelector('.q2-av')||{}).innerHTML||'',sym=((row.querySelector('.q2-l2 b')||{}).textContent||'').trim()||(kind==='token'?'Token':'Market');
+  const a=String(tr.act||''),verb=kind==='perp'&&a?(/^Open/.test(a)?'opened':/^Close/.test(a)?'closed':/^Add/.test(a)?'added':/^Reduce/.test(a)?'reduced':'flipped')+(tr.lev?' '+tr.lev+'x':'')+(/Short/.test(a)?' Short':/Long/.test(a)?' Long':''):(tr.side==='buy'?'bought':'sold')+' '+sym;
+  let P=null;try{P=window.__satQ2&&window.__satQ2.pl?window.__satQ2.pl(tr):null}catch(z){}
+  const okW=typeof SATURN_WALLET_ADDR!=='undefined'&&SATURN_WALLET_ADDR.test(w)&&w!==(typeof socMe==='function'?socMe():''),on=okW&&typeof SOC!=='undefined'&&SOC.fw.includes(w);
+  const hasChart=kind==='token'&&tr.mint;
+  ov=document.createElement('div');ov.className='tsx-ov';el=document.createElement('div');el.className='tsx-sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',nm+' trade');cur=tr;
+  el.innerHTML=`<button type="button" class="tsx-gr" data-tsx="x" aria-label="Close"></button>
+  <div class="tsx-hd"><span class="tsx-av">${av||E(nm.slice(0,2))}</span><div><b>${E(nm)}</b><small>${E(verb)} · ${E(ago(tr.time))}</small></div>${okW?`<button type="button" class="pu-fw tsx-fw ${on?'on':''}" data-soc="fw" data-w="${E(w)}" aria-pressed="${on}">${on?'Following':'Follow'}</button>`:''}</div>
+  ${hasChart?`<div class="tsx-ch"><div class="tsx-ct"><div><small>${E(sym)} · <span class="tsx-tfl">1D</span></small><b class="tsx-px">—</b></div><span class="tsx-pc"></span></div><div class="tsx-cv"></div>
+   <div class="tsx-tf">${Object.keys(TF).map(k=>`<button type="button" data-tsx="tf" data-v="${k}" class="${k==='1D'?'on':''}">${k}</button>`).join('')}<span class="tsx-ic"><button type="button" data-tsx="ct" aria-label="Candles or line">${ICN}</button><button type="button" data-tsx="mk" aria-label="Show or hide his trades">${ISL}</button><button type="button" data-tsx="ex" aria-label="Open token page">${IEX}</button></span></div></div>`:''}
+  ${holding(tr,P,sym)}
+  ${hasChart?`<a class="tsx-cta" href="#/token/${E(tr.mint)}" data-tsx="x">Trade ${E(sym)}</a>`:`<button type="button" class="tsx-cta" data-tsx="td">Trade ${E(sym)}</button>`}`;
+  document.body.append(ov,el);document.documentElement.classList.add('tsx-lock');requestAnimationFrame(()=>{ov.classList.add('on');el.classList.add('on')});
+  el._st={type:'line',mk:true};if(hasChart)loadChart(tr,'1D')}
+ document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;
+  if(el&&el.contains(t)||ov&&t===ov){const b=t.closest('[data-tsx]');
+   if(t===ov){close();return}
+   if(!b){if(t.closest('[data-q2pl]'))setTimeout(close,0);return}const k=b.dataset.tsx;
+   if(k==='x'){if(b.tagName!=='A')ev.preventDefault();close();return}
+   if(k==='tf'){el.querySelectorAll('[data-tsx=tf]').forEach(x=>x.classList.toggle('on',x===b));const l=el.querySelector('.tsx-tfl');if(l)l.textContent=b.dataset.v;loadChart(cur,b.dataset.v);return}
+   if(k==='ct'){el._st.type=el._st.type==='line'?'candle':'line';loadChart(cur,(el.querySelector('[data-tsx=tf].on')||{dataset:{v:'1D'}}).dataset.v);return}
+   if(k==='mk'){el._st.mk=!el._st.mk;loadChart(cur,(el.querySelector('[data-tsx=tf].on')||{dataset:{v:'1D'}}).dataset.v);return}
+   if(k==='ex'){const m=cur&&cur.mint;close();if(m)location.hash='#/token/'+m;return}
+   if(k==='td'){const s=cur&&cur.signature;close();try{window.__satQ2.openTd(s)}catch(z){}return}
+   return}
+  if(typeof S==='undefined'||S.view!=='social')return;
+  const r=t.closest('#soc-feed .p2r[data-p2]');if(!r||t.closest('a,button,input,textarea'))return;
+  const tr=window.__p2TR&&window.__p2TR.get(r.dataset.p2);if(!tr)return;
+  ev.preventDefault();ev.stopImmediatePropagation();open(r,tr)},true);
+ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&el){ev.stopPropagation();close();return}
+  if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.closest&&typeof S!=='undefined'&&S.view==='social'){const r=ev.target.closest('#soc-feed .p2r[data-p2]');if(!r||el)return;const tr=window.__p2TR&&window.__p2TR.get(r.dataset.p2);if(!tr)return;ev.preventDefault();ev.stopImmediatePropagation();open(r,tr)}},true);
+ addEventListener('hashchange',close);
+ window.__satTsx={open,close};
+})();
+</script>
+
 </body></html>
