@@ -17339,6 +17339,27 @@ html body .wdp.wv .wv-net .wv-nm b{font-size:14px;font-weight:700}html body .wdp
 html body .wdp.wv .wv-net u{font-size:16px;margin-left:2px}
 html body .wdp.wv>.wv-card:not(.wv-to){border-radius:26px 26px 0 0;margin-bottom:0;background:#121218;border-color:#23232e;padding:14px 18px}
 html body .wdp.wv>.wv-card.wv-to{border-radius:0 0 26px 26px;margin-top:-1px;margin-bottom:18px;background:#121218;border-color:#23232e;padding:14px 18px}
+/* r276 Withdraw matches the approved picture exactly */
+html body .wdp.wv>.wdp-nw{display:flex;align-items:center;justify-content:space-between;gap:10px}
+html body .wdp.wv .wv-net .wv-nm{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+html body .wdp.wv .wv-net .wv-nm em{display:inline;font:700 14px Inter,system-ui,sans-serif;color:#f4efe6}
+html body .wdp.wv .wv-net .wv-nm em::before{content:"\00b7\00a0"}
+html body .wdp.wv>.wdp-nw>.wv-av{margin:0;max-width:none;color:#8d86a0;font:600 13px/1.2 Inter,system-ui,sans-serif;white-space:nowrap}
+html body .wdp.wv>.wv-card:not(.wv-to){display:flex;align-items:center;gap:0;padding:16px 18px}
+html body .wdp.wv>.wv-card:not(.wv-to)>.wv-lb{margin:0;width:60px;flex:none}
+html body .wdp.wv>.wv-card:not(.wv-to) .wv-fr{flex:1;min-width:0}
+html body .wdp.wv>.wv-card:not(.wv-to) .wv-coin{width:36px!important;height:36px!important}
+html body .wdp.wv>.wv-card:not(.wv-to) .wv-nm b{font-size:16px}
+html body .wdp.wv>.wv-card.wv-to{display:flex;flex-wrap:wrap;align-items:center;padding:14px 18px}
+html body .wdp.wv>.wv-card.wv-to>.wv-lb{margin:0;width:60px;flex:none}
+html body .wdp.wv>.wv-card.wv-to>.wv-adr{flex:1;min-width:0}
+html body .wdp.wv>.wv-card.wv-to>:not(.wv-lb):not(.wv-adr){flex:0 0 100%}
+html body .wdp.wv .wv-ai{font:600 16px Inter,system-ui,sans-serif}
+html body .wdp.wv .wv-ai::placeholder{color:#7c7688;font-weight:600}
+html body .wdp.wv .wv-ai,html body .wdp.wv #wx-to{font-family:Inter,system-ui,sans-serif!important;font-size:16px!important;font-weight:600!important}
+html body .wdp.wv .wv-net{flex:0 0 auto!important;max-width:none!important}
+html body .wdp.wv .wv-net .wv-nm,html body .wdp.wv .wv-net .wv-nm b,html body .wdp.wv .wv-net .wv-nm em{display:inline!important;white-space:nowrap}
+html body .wdp.wv>.wdp-nw>.wv-av{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right;font-size:12.5px}html body .wdp.wv>.wdp-nw{min-width:0;max-width:100%;box-sizing:border-box}html body .wdp.wv .wv-net .wv-nm em::before{margin-left:4px}html body .wdp.wv .wv-net{min-width:0}html body .wdp.wv .wv-adr{min-width:0;max-width:100%}html body .wdp.wv .wv-ai{min-width:0;width:100%;flex:1}
 html body .wdp.wv .wdp-rcs{justify-content:flex-start;gap:8px;width:100%;flex-wrap:wrap}
 html body .wdp.wv .wdp-rc{width:auto;min-width:0;flex-direction:row;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:#1a150d;color:#cfc6b6;font:600 13px Inter,system-ui,sans-serif}
 html body .wdp.wv .wdp-rc i{width:26px;height:26px;max-width:26px;font:700 13px Inter,system-ui,sans-serif}html body .wdp.wv .wdp-rc.on{box-shadow:0 0 0 1.5px #e8b95a}html body .wdp.wv .wdp-newb i{font:400 18px/1 Inter,system-ui,sans-serif;border-width:1px}
@@ -27053,6 +27074,12 @@ const pre=()=>{const i=document.getElementById('wx-to');
 const R0=wxReview;wxReview=async function(){if(!pre())return;return R0.apply(this,arguments)};
 try{const V0=wdReviewEvm;wdReviewEvm=async function(){if(!pre())return;return V0.apply(this,arguments)}}catch(e){}
 })();
+
+/* r276 move the balance beside the network pill and shorten texts (runs after each Withdraw form paint) */
+(function(){if(window.__satWS)return;window.__satWS=1;const F0=wdForm;wdForm=function(){const r=F0.apply(this,arguments);try{const m=arguments[0],nw=m.querySelector('.wdp.wv>.wdp-nw'),av=m.querySelector('#wdp-av');
+ if(nw&&av&&av.parentNode!==nw)nw.appendChild(av);
+ const em=m.querySelector('.wv-net .wv-nm em');if(em){em.textContent=em.textContent.replace(/^Fast · fee under \$0\.01$/,'fee < $0.01')}
+ const ai=m.querySelector('#wx-to');if(ai&&ai.type!=='hidden'&&ai.placeholder==='Paste wallet address')ai.placeholder='@username or address'}catch(e){}return r}})();
 /* r263 publish my EVM address once so other traders' Send sheets can list the EVM networks */
 (function(){let n=0,done=false;const t=setInterval(async()=>{if(done||++n>120){clearInterval(t);return}try{
  if(typeof socMe!=='function'||typeof SocialData==='undefined'||!SocialData.profilesOn()||typeof AuthService==='undefined'||!AuthService.user)return;
