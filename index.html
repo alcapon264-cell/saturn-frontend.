@@ -22460,7 +22460,7 @@ window.socItem=function(tr){TR.set(tr.signature,tr);if(tr.kind)return actRow(tr)
 const PF=window.socPaintFeed;window.socPaintFeed=function(){const T=SOC.tab==='global'?SOC.g:SOC.f,all=T&&T.items;SOC.filt='bigall';
  if(!T||!Array.isArray(all))return PF.apply(this,arguments);
  const merged=SOC.tab==='global'&&ACT.size?all.concat([...ACT.values()]).sort((a,b)=>(b.time||0)-(a.time||0)):all;
- const seen=new Set(),uniq=merged.filter(pass).filter(x=>{const w=x.kind?x.who:x.wallet;if(!w)return true;if(seen.has(w))return false;seen.add(w);return true});
+ const lastAt=new Map();let kn=0;const uniq=merged.filter(pass).filter(x=>{const w=x.kind?x.who:x.wallet;if(!w){kn++;return true}const i=lastAt.get(w);if(i!=null&&kn-i<14)return false;lastAt.set(w,kn);kn++;return true});   /* r248 a trader can come back after 14 other rows, so the feed keeps going */
  /* r242 a mixed feed: tokens, perps, stocks and predictions take turns (each keeps its own newest-first order), so no one market fills the screen */
  const bk={token:[],perp:[],stock:[],predict:[]};for(const x of uniq)(bk[x.kind||'token']||bk.token).push(x);
  const fl=[];{const ks=['token','perp','stock','predict'].filter(k=>bk[k].length);let more=true;while(more){more=false;for(const k of ks){const v=bk[k].shift();if(v){fl.push(v);more=true}}}}
@@ -22506,6 +22506,8 @@ function actIt(a,got){if(!a||typeof a.id!=='string'||!['perp','stock','predict']
  return it}
 const PAPI='https://saturn-perps-staging.onrender.com',ACT=new Map();let actSince=0,actBusy=false,actAt=0;
 /* r246 PERPS / STOCKS CONFIRMED ON THIS PHONE: Hyperliquid limits requests per IP and Saturn's server IP is limited, so most big perp / stock trades never got their verified action (Open Long, Close Short ...) and never reached Pulse. This phone now asks Hyperliquid itself (public, read-only, its own IP) for the fills of the trader's minute, works the action out from the signed position before/after (same rule as the server, never from Buy/Sell) and adds the row. A row that cannot be verified is dropped, never guessed. */
+try{const raw=JSON.parse(localStorage.getItem('sat_act_hist')||'[]'),cut0=Date.now()/1000-24*3600;if(Array.isArray(raw))for(const it of raw)if(it&&typeof it.signature==='string'&&it.time>cut0&&['perp','stock','predict'].includes(it.kind)&&!ACT.has(it.signature))ACT.set(it.signature,it)}catch(z){}   /* r248 what Pulse showed before comes back after a reload, so there is always something older to scroll to */
+setInterval(()=>{try{if(document.hidden||!ACT.size)return;const a=[...ACT.values()].sort((x,y)=>y.time-x.time).slice(0,500);localStorage.setItem('sat_act_hist',JSON.stringify(a))}catch(z){}},15000);
 const ENQ=new Map(),ENDONE=new Set();let enBusy=false,enCool=0;
 function enClassify(fills){const n=v=>{if(v==null||v==='')return null;const x=Number(v);return Number.isFinite(x)?x:null};if(!Array.isArray(fills)||!fills.length)return null;
  const fs=fills.map(f=>({side:f&&f.side,sz:n(f&&f.sz),px:n(f&&f.px),start:n(f&&f.startPosition),dir:typeof(f&&f.dir)==='string'?f.dir:'',pnl:n(f&&f.closedPnl),fee:n(f&&f.fee)||0,tid:n(f&&f.tid),time:n(f&&f.time)}));
@@ -22545,7 +22547,7 @@ async function actPoll(){if(window.__pq||actBusy||S.view!=='social'||document.hi
  for(const a of j.items){
   const it=actIt(a,got);if(!it){if(a&&(a.kind==='perp'||a.kind==='stock')&&!a.act&&typeof a.id==='string'&&/^0x[0-9a-fA-F]{64}$/.test(a.hash||'')&&/^0x[0-9a-fA-F]{40}$/.test(a.who||'')&&/^[A-Za-z0-9:._-]{1,32}$/.test(a.coin||'')&&a.usd>0&&a.at>0&&!ENDONE.has(a.id)&&!ENQ.has(a.id)&&ENQ.size<80&&!ACT.has('x'+a.id.replace(/[^A-Za-z0-9_]/g,'').slice(0,90)))ENQ.set(a.id,a);continue}const sig=it.signature,o=ACT.get(sig);
   if(!o)fresh++;ACT.set(sig,it);if(o){const tr=TR.get(sig);if(tr)TR.set(sig,it)}actSince=Math.max(actSince,a.at)}
- const cut=Date.now()/1000-6*3600;for(const [k,v] of ACT)if(v.time<cut)ACT.delete(k);while(ACT.size>400)ACT.delete(ACT.keys().next().value);
+ const cut=Date.now()/1000-24*3600;for(const [k,v] of ACT)if(v.time<cut)ACT.delete(k);while(ACT.size>1500)ACT.delete(ACT.keys().next().value);
  actAt=got;if(fresh&&(window.__pCalm?window.__pCalm():(window.scrollY||0)<=8)&&!td){const el=document.getElementById('soc-feed');if(el)el._tag=null;try{socPaintFeed()}catch(z){}}
 }catch(z){}finally{actBusy=false}}
 /* r247 the P&L of perp / stock / prediction rows moves: every 4 s the server's freshly priced figures replace the old ones (they were only fetched once, so they froze) */
@@ -22555,7 +22557,7 @@ let pnBusy=false;setInterval(async()=>{if(pnBusy||S.view!=='social'||document.hi
   if(!it.pnl&&o.pnl){it.pnl=o.pnl;it.got=o.got}ACT.set(sig,it);if(TR.get(sig))TR.set(sig,it)}
 }catch(z){}finally{pnBusy=false}},4000);
 function pAct(a){const it=actIt(a,Date.now());if(!it)return;const o=ACT.get(it.signature);ACT.set(it.signature,it);if(o){if(TR.get(it.signature))TR.set(it.signature,it);return}
- actSince=Math.max(actSince,Number(a.at)||0);const cut=Date.now()/1000-6*3600;for(const [k,v] of ACT)if(v.time<cut)ACT.delete(k);while(ACT.size>400)ACT.delete(ACT.keys().next().value);
+ actSince=Math.max(actSince,Number(a.at)||0);const cut=Date.now()/1000-24*3600;for(const [k,v] of ACT)if(v.time<cut)ACT.delete(k);while(ACT.size>1500)ACT.delete(ACT.keys().next().value);
  ACTD=1;actFlush()}
 let ACTD=0;function actFlush(){if(!ACTD||S.view!=='social')return;if((window.__pCalm?window.__pCalm():(window.scrollY||0)<=8)&&!td){ACTD=0;const el=document.getElementById('soc-feed');if(el)el._tag=null;try{socPaintFeed()}catch(z){}}}
 setInterval(actFlush,2000);   /* r230: a published post joins the feed only when the feed is at the top and calm, so a batch never moves what the person is reading */
