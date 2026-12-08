@@ -23481,6 +23481,7 @@ html[data-px-nonav] nav.rn{display:none!important}
 html[data-px-nonav] .pxr{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 /* ===== r119: Positions status line ===== */
 .px-pst{margin:12px 0 0;font-size:12.5px;color:var(--mu)}.px-pst.ok{color:var(--g)}
+.px-tpb{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}.px-tpc{padding:5px 10px;border-radius:10px;font:600 13px var(--font)}.px-tpc.g{background:rgba(77,208,140,.14);color:var(--g)}.px-tpc.r{background:rgba(255,107,120,.14);color:var(--r)}   /* r232 */
 .px-pcard{margin-top:14px}
 /* ===== r129 ONE Trade + ONE Review component for every venue (design references: Trade screen, "Review long" sheet). No borders. ===== */
 .px-of .px-l3 b{font:600 12.5px/1 var(--font);letter-spacing:.22em;text-transform:uppercase;color:#a49d8f}
@@ -23854,7 +23855,7 @@ function positionsHtml(r){
   return `<div class="px-pcard"><div class="px-ph2">${symAv(p.symbol,36)}<div><b>${h(p.symbol)}</b><small><span class="${p.side==='long'?'px-g':'px-r'}">${p.side==='long'?'Long':'Short'}</span> · ${h(String(+(+p.leverage).toFixed(2)))}x</small></div>${pnl==null?'<em class="px-mu" title="Not verified">P&L —</em>':`<em style="color:${colFor(pnl)}">${h((pnl>=0?'+':'-')+fmtUsd(Math.abs(pnl)))}</em>`}</div>
   <div class="px-g3"><div><span>Size</span>${h(fmtUsd(p.size,0))}</div><div><span>Collateral</span>${num(p.collateral)?h(fmtUsd(p.collateral,0)):'—'}</div><div><span>Entry</span>${h(px(p.entry))}</div><div><span>Mark</span>${h(px(p.mark))}</div><div><span>Liquidation</span><b style="color:${col};font-weight:500">${liq!=null?h(px(liq)):'Not verified'}</b></div><div><span>Distance</span>${dist!=null?dist.toFixed(0)+'%':'—'}</div></div>
   <p class="px-pst ${a.chainVerified?'ok':''}">${a.chainVerified?'Open · verified on-chain':'Open · not verified on-chain'}</p>
-  ${canMg?`<button type="button" class="px-link" data-px="manage" data-i="${i}" aria-expanded="false">Manage ›</button><div class="px-pan" id="px-mg-${i}" hidden></div>`:''}</div>`}).join('')}${opsBlock(r)}`}
+  ${canMg&&/^hyperliquid/.test(p.venue||'')?`<div class="px-tpb" id="px-tpb-${i}"><button type="button" class="px-link" data-px="xtpsl" data-i="${i}">TP / SL ›</button></div>`:''}${canMg?`<button type="button" class="px-link" data-px="manage" data-i="${i}" aria-expanded="false">Manage ›</button><div class="px-pan" id="px-mg-${i}" hidden></div>`:''}</div>`}).join('')}${opsBlock(r)}`}
 /* ---------- r119 global navigation ----------
    The app's main bottom navigation (Discover · Pulse · You · Search) is hidden while the ACTIVE ROUTE is Perps Trade or Perps Positions,
    and shown again for every other route. It is re-evaluated from location.hash on every route change (hashchange, back/forward, refresh,
@@ -23917,7 +23918,7 @@ async function show(p,a){
   if(PX.provider&&typeof PX.provider.onUpdate==='function'&&!demo())PX.offWal=PX.provider.onUpdate(ev=>{if(ev&&ev.kind==='wallet'&&live()){if('wallet' in ev&&!PX._busy)closeSheet();clearAccountUi('wallet');body().innerHTML=skel();show(p,a)}});
   const r=await getAccount();if(!live()||r.state==='stale')return;
   if(curWallet()&&!demo()&&PX.provider&&PX.provider.accountInfo&&PX.provider.accountInfo.walletFunds){try{r.fund=typeof PX.provider.funds==='function'?await PX.provider.funds():null;r.ops=typeof PX.provider.operations==='function'?PX.provider.operations():[]}catch(e){}if(!live())return}
-  body().innerHTML=positionsHtml(r);PX._ac=r}
+  body().innerHTML=positionsHtml(r);PX._ac=r;paintTpslBadges()}
 }
 
 /* ---------- order flow: explicit confirmation, no simulated success ---------- */
@@ -23954,8 +23955,33 @@ async function openSheet(){if(!PX._m||!tradable(PX._m))return;
  const L=PX._last,m=PX._m,d=PX.draft;if(!L||!m||PX.sheetOpen)return;const ex=canExecute();if(!ex.ok)return;
  const args={symbol:m.symbol,side:d.side,leverage:d.lev,asset:d.asset,marginUsd:L.margin,slippageBps:d.slip,tp:d.tp!==''?d.tp:null,sl:d.sl!==''?d.sl:null,limit:d.limit>0?d.limit:null};d.limit=null;   /* a limit price chosen in the order book applies to this one review only */
  PX._act={fn:'prepareOrder',args,prov:venueOf(m)};await runPrepare('Preparing your transaction. Nothing is signed.')}
+function paintTpslBadges(){const H=window.SaturnHL&&window.SaturnHL.provider;if(!H||typeof H.tpslOf!=='function')return;const l=PX._plist||[];
+ l.forEach(async(p,i)=>{if(!/^hyperliquid/.test(p.venue||''))return;const el=document.getElementById('px-tpb-'+i);if(!el)return;let c;try{c=await H.tpslOf(p.symbol)}catch(x){return}const e2=document.getElementById('px-tpb-'+i);if(!e2)return;
+  const pp=v=>fmtUsd(v,v>=1000?0:2),b=(c.tp!=null?`<span class="px-tpc g">TP ${h(pp(c.tp))}</span>`:'')+(c.sl!=null?`<span class="px-tpc r">SL ${h(pp(c.sl))}</span>`:'');
+  e2.innerHTML=b+`<button type="button" class="px-link" data-px="xtpsl" data-i="${i}">${c.tp!=null||c.sl!=null?'Edit TP / SL ›':'TP / SL ›'}</button>`})}
 async function openDecrease(args){if(PX.sheetOpen)return;const pv=venueOf({symbol:args.symbol,executable:!(window.SaturnHL&&window.SaturnHL.supports(args.symbol))});
  const es=execStatus(pv,{symbol:args.symbol});if(es.enabled!==true||(pv===PX.provider&&!canExecute().ok))return localDecreaseReview(args,pv);PX._act={fn:'prepareClose',args,prov:pv};await runPrepare('Getting a quote. Nothing is signed.')}
+/* r232 TP/SL on an open position (Hyperliquid): editor -> review (slide to confirm) -> signed trigger orders */
+async function openTpslEditor(i){if(PX.sheetOpen)return;const p=(PX._plist||[])[+i];if(!p||!/^hyperliquid/.test(p.venue||'')||!canReview().ok||demo())return;
+ const H=window.SaturnHL&&window.SaturnHL.provider;if(!H||typeof H.tpslOf!=='function')return;let cur={tp:null,sl:null};try{cur=await H.tpslOf(p.symbol)}catch(x){}
+ const L=p.side==='long',sh=document.createElement('div');sh.id='px-sheet-w';PX.sheetOpen=true;PX._tpe={i:+i,mark:p.mark,side:p.side};
+ const f2=v=>v==null?'':String(+(+v).toPrecision(6)),ch=(k,arr)=>arr.map(n=>`<button type="button" data-px="tpchip" data-k="${k}" data-v="${n}">${n>0?'+':''}${n}%</button>`).join('');
+ sh.innerHTML=`<div class="px-bd" data-px="close"></div><div class="px-sheet px-rv4" role="dialog" aria-modal="true" aria-labelledby="px-sh-t"><div class="px-grab" aria-hidden="true"></div>
+ <div class="px-rvh"><div><h2 id="px-sh-t" class="px-serif">Take profit / Stop loss</h2><p>${h(p.symbol)} · ${L?'Long':'Short'} · Entry ${h(pxf(p.entry))} · Now ${h(pxf(p.mark))}</p></div></div>
+ <div class="px-k">Take profit price</div><div class="px-mg"><span class="px-cur" aria-hidden="true">$</span><input id="px-tp-in" type="text" inputmode="decimal" autocomplete="off" aria-label="Take profit price" placeholder="Not set" value="${h(f2(cur.tp))}"></div>
+ <div class="px-chips">${ch('tp',L?[10,25,50,100]:[-10,-25,-50])}</div>
+ <div class="px-k">Stop loss price</div><div class="px-mg"><span class="px-cur" aria-hidden="true">$</span><input id="px-sl-in" type="text" inputmode="decimal" autocomplete="off" aria-label="Stop loss price" placeholder="Not set" value="${h(f2(cur.sl))}"></div>
+ <div class="px-chips">${ch('sl',L?[-5,-10,-15]:[5,10,15])}</div>
+ <p class="px-note" style="margin-top:12px">Closes your whole position at the market price when the trigger is reached. Clear a box to remove it.</p>
+ <div id="px-tpe-err" class="px-err" aria-live="polite"></div>
+ <button type="button" class="px-btn px-gold" data-px="tpgo" style="margin-top:14px">Review</button>
+ <button type="button" class="px-edit" data-px="close">Cancel</button></div>`;
+ document.body.appendChild(sh)}
+function tpChip(t){const e=PX._tpe;if(!e)return;const k=t.dataset.k,v=+t.dataset.v,px=e.mark*(1+v/100),inp=document.getElementById(k==='tp'?'px-tp-in':'px-sl-in');if(inp)inp.value=String(+px.toPrecision(5))}
+async function tpGo(){const e=PX._tpe,p=e&&(PX._plist||[])[e.i];if(!p)return;const rd=id=>{const x=document.getElementById(id);return x?String(x.value).replace(/[$,\s]/g,''):''},tp=rd('px-tp-in'),sl=rd('px-sl-in'),er=document.getElementById('px-tpe-err');
+ if((tp&&!(+tp>0))||(sl&&!(+sl>0))){if(er)er.textContent='Enter prices as plain numbers.';return}
+ const H=window.SaturnHL&&window.SaturnHL.provider;closeSheet(true);
+ PX._act={fn:'prepareTpsl',args:{symbol:p.symbol,side:p.side,tp:tp?+tp:null,sl:sl?+sl:null},prov:H};await runPrepare('Checking your TP/SL. Nothing is signed.')}
 async function runPrepare(msg){
  const act=PX._act;PX._prep=null;PX._final=false;PX._busy=false;sheetShell(msg,false);const my=PX._seq=(PX._seq||0)+1;
  let P;try{P=await (act.prov||PX.provider)[act.fn](act.args)}catch(e){if(my!==PX._seq||!PX.sheetOpen)return;sheetShell((e&&e.message)||'Could not prepare this transaction. Nothing was sent.',true);return}
@@ -24055,6 +24081,8 @@ function rvOpen(o){const base=String(o.symbol||'').replace(/-PERP$/,''),coin=num
  const risk='You can lose your entire '+fmtUsd(o.margin,0)+' collateral.'+(o.liq>0?' The position is liquidated if '+base+' '+(o.side==='long'?'falls':'rises')+' to '+rvPx(o.liq)+'.':'');
  return{title:'Review '+o.side,sub:o.symbol+' · '+o.lev+'x · '+(o.orderType||'Market order'),tag:o.tag,side:o.side,rows,details:[...(o.details||[]),...(o.sf?[satDet(o.sf)]:[])],risk,note:o.note}}
 function rvFromPrepared(P,pv){const q=P.quote||{},f=v=>v==null?'—':fmtUsd(v,2),tag=rvTag(pv,P.symbol);
+ if(P.kind==='tpsl'){const cp=k=>P[k]!=null?rvPx(P[k]):(P.cur&&P.cur[k]!=null?'Remove':'—');
+  return{title:'Review TP / SL',sub:P.symbol+' · '+(P.side==='long'?'Long':'Short'),tag,side:P.side,rows:[['Take profit',cp('tp')],['Stop loss',cp('sl')],['Position',(P.side==='long'?'Long ':'Short ')+fmtUsd(P.position.size,0)],['Current price',rvPx(P.mid)]],details:P.details||[],risk:'When the price reaches a trigger, your whole position is closed at the market price. The final price can differ from the trigger.',edit:'Cancel'}}
  if(P.kind==='open'){const fees=['open','impact','borrow'].map(k=>q.fees&&q.fees[k]).filter(num).reduce((a,b)=>a+b,0);
   const det=pv!==PX.provider&&Array.isArray(P.details)?P.details:[['Transaction',(P.existing?'Add to ':'Open ')+(P.side==='long'?'Long':'Short')+' position'],['Opening fee',f(q.fees&&q.fees.open)],['Price impact',f(q.fees&&q.fees.impact)],['Borrow fee accrued',f(q.fees&&q.fees.borrow)],
    ['Network fee (est.)',fmtSol(P.meta&&P.meta.fee)],['Refundable account rent',P.meta&&P.meta.rent!=null?fmtSol(P.meta.rent):'—'],['Max slippage',(P.slippageBps!=null?P.slippageBps/100:2)+'%'],['Destination','Saturn Perps program (on-chain)'],['Wallet',short(P.wallet)]];
@@ -24073,7 +24101,7 @@ function renderSharedSheet(R,ex,prepared){{const o=q('#px-sheet-w');if(o)o.remov
  ${R.risk?`<p class="px-rvrisk">${h(R.risk)}</p>`:''}
  ${off?`<div class="px-xoff" role="alert"><b>${h(off)}</b>${rs.length?`<details class="px-xwhy"><summary>Why</summary><ul>${rs.map(x=>`<li>${h(x)}</li>`).join('')}</ul></details>`:''}</div>`:''}
  <div id="px-sh-msg" class="px-note" aria-live="polite"></div><div id="px-ttl" class="px-note px-c"></div>
- ${off?`<button type="button" class="px-btn px-cfm ${R.side==='short'?'short':'long'}" id="px-confirm" disabled aria-disabled="true">Confirm and sign</button>`:`<button type="button" class="px-btn px-cfm px-sl ${R.side==='short'||/^Review (close|collateral)/.test(R.title||'')?'short':'long'}" id="px-confirm" data-sl="1" aria-label="Slide to confirm, or press Enter"><span class="px-slf"></span><span class="px-slk" aria-hidden="true">&#8250;</span><span class="px-slt">${/^Review close/.test(R.title||'')?'Slide to Close':/^Review collateral/.test(R.title||'')?'Slide to Remove':R.side==='short'?'Slide to Short':'Slide to Long'}</span></button>`}
+ ${off?`<button type="button" class="px-btn px-cfm ${R.side==='short'?'short':'long'}" id="px-confirm" disabled aria-disabled="true">Confirm and sign</button>`:`<button type="button" class="px-btn px-cfm px-sl ${(R.side==='short'&&!/^Review TP/.test(R.title||''))||/^Review (close|collateral)/.test(R.title||'')?'short':'long'}" id="px-confirm" data-sl="1" aria-label="Slide to confirm, or press Enter"><span class="px-slf"></span><span class="px-slk" aria-hidden="true">&#8250;</span><span class="px-slt">${/^Review TP/.test(R.title||'')?'Slide to Confirm':/^Review close/.test(R.title||'')?'Slide to Close':/^Review collateral/.test(R.title||'')?'Slide to Remove':R.side==='short'?'Slide to Short':'Slide to Long'}</span></button>`}
  <button type="button" class="px-edit" id="px-cancel" data-px="close">${h(R.edit||'Edit order')}</button>
  <p class="px-note px-c px-rvfoot">Nothing is placed until you sign in your wallet</p></div>`;
  document.body.appendChild(sh);PX.sheetOpen=true;if(!prepared)PX._prep=null;try{q('#px-cancel',sh).focus()}catch(e){}}
@@ -24106,6 +24134,9 @@ function onClick(e){const t=e.target.closest('[data-px]');if(!t||!t.closest('#ap
  else if(k==='xrefresh'){if(PX._act)runPrepare('Preparing a fresh quote. Nothing is signed.')}
  else if(k==='xdone'){closeSheet(true);if(location.hash!=='#/perps/positions')location.hash='#/perps/positions';else route(true)}
  else if(k==='recv'){PX._recv=t.dataset.v;qa('[data-px=recv]',t.closest('.px-pan')).forEach(b=>{const on=b.dataset.v===PX._recv;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+ else if(k==='xtpsl'){openTpslEditor(t.dataset.i)}
+ else if(k==='tpchip'){tpChip(t)}
+ else if(k==='tpgo'){tpGo()}
  else if(k==='xclose'||k==='xpart'||k==='xrem'){const p=(PX._plist||[])[+t.dataset.i];if(!p||!canReview().ok||demo())return;const recv=PX._recv||'USDC';
   if(k==='xclose')openDecrease({symbol:p.symbol,side:p.side,mode:'close',receive:recv});
   else if(k==='xpart')openDecrease({symbol:p.symbol,side:p.side,mode:'partial',fraction:+t.dataset.f,receive:recv});
@@ -25380,6 +25411,47 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
         details: [['Venue', m.venue.label], ['Order', 'Reduce-only market order, max 1% slippage'], ['Released collateral', 'Stays in your available balance for Perps. Withdraw from You.'],
           ...(needFee ? [['Saturn fee approval', 'One-time approval of Saturn\'s ' + FEE().percent + ' fee on Hyperliquid, signed by your Saturn Wallet.']] : [])] };
     },
+    /* r232 TP/SL on a position that is already open: Hyperliquid "positionTpsl" reduce-only market triggers that close the whole position. Replace = place the new trigger first, then cancel the old one, so the position is never left unprotected. */
+    async tpslOf(sym) { const a = await evmAddr(), out = { tp: null, sl: null, orders: [] }; if (!a) return out; const key = keyOf(sym);
+      for (const dex of ['', 'xyz']) { let r; try { r = await info(dex ? { type: 'frontendOpenOrders', user: a, dex } : { type: 'frontendOpenOrders', user: a }) } catch (e) { continue }
+        for (const o of Array.isArray(r) ? r : []) { if (!o || !o.isTrigger || !o.reduceOnly) continue; const k = Object.keys(MK).find(x => MK[x].coins.includes(o.coin)); if (!k || k !== key) continue;
+          const ot = String(o.orderType || ''), kind = /take profit/i.test(ot) ? 'tp' : /stop/i.test(ot) ? 'sl' : null; if (!kind) continue; const px = f(o.triggerPx); if (!(px > 0)) continue;
+          out.orders.push({ oid: o.oid, kind, px }); if (out[kind] == null) out[kind] = px } }
+      return out },
+    async prepareTpsl(args) {
+      const a = await evmAddr(); if (!a) throw E('Your Saturn Wallet has no EVM address yet.', 'no_evm');
+      const p = (await this._positions(a)).find(x => x.symbol === args.symbol && x.side === args.side); if (!p) throw E('No open ' + args.symbol + ' position on Hyperliquid.', 'none');
+      const m = await discover(keyOf(args.symbol), true); if (!m.ok) throw E(m.why, 'market'); const mid = await midOf(m); if (!mid) throw E('No live price right now.', 'price');
+      const L = p.side === 'long', num2 = v => (v === null || v === undefined || v === '') ? null : Number(v), tp = num2(args.tp), sl = num2(args.sl);
+      if ((tp !== null && !(tp > 0)) || (sl !== null && !(sl > 0))) throw E('Enter prices as plain numbers.', 'bad');
+      if (tp !== null && !(L ? tp > mid : tp < mid)) throw E('Take profit must be ' + (L ? 'above' : 'below') + ' the current price ($' + wirePx(mid, m.szDecimals) + ').', 'tp');
+      if (sl !== null && !(L ? sl < mid : sl > mid)) throw E('Stop loss must be ' + (L ? 'below' : 'above') + ' the current price ($' + wirePx(mid, m.szDecimals) + ').', 'sl');
+      if (sl !== null && p.liquidation > 0 && (L ? sl <= p.liquidation : sl >= p.liquidation)) throw E('Stop loss must be on the safe side of your liquidation price ($' + wirePx(p.liquidation, m.szDecimals) + ').', 'sl');
+      const cur = await this.tpslOf(args.symbol); if (tp === null && sl === null && !cur.orders.length) throw E('Enter a take-profit or a stop-loss price.', 'empty');
+      await config(); const bld = builder(), needFee = bld ? !(await feeApproved(a, bld).catch(() => false)) : false;
+      return { kind: 'tpsl', venue: m.venue.id, venueTag: m.venue.tag, symbol: args.symbol, side: p.side, m, user: a, tp, sl, mid, cur, position: { size: p.size, collateral: p.collateral, entry: p.entry }, wallet: solWallet(), builtAt: Date.now(), builder: bld, needFeeApproval: needFee,
+        details: [['Venue', m.venue.label], ['Order', 'Reduce-only market triggers that close the whole position'], ['Existing TP/SL', 'Changed ones are replaced; cleared ones are cancelled'],
+          ...(needFee ? [['Saturn fee approval', 'One-time approval of Saturn\'s ' + FEE().percent + ' fee on Hyperliquid, signed by your Saturn Wallet.']] : [])] };
+    },
+    async _placeTpsl(P, status) {
+      const a = P.user, ag = await agentReady(a); if (!ag) throw E('Approve the Saturn trading key by placing an order first.', 'agent');
+      await config(true); if (!sameB(P.builder, builder())) return { ok: false, state: 'failed', message: 'Saturn\'s fee settings changed. Nothing was changed. Review again.' };
+      if (P.builder && !(await feeApproved(a, P.builder))) { status({ state: 'signing', message: 'Approving Saturn\'s ' + FEE().percent + ' fee (one time)…' }); await approveFee(a, P.builder) }
+      status({ state: 'submitting' });
+      const cur = await this.tpslOf(P.symbol), szd = P.m.szDecimals, isBuy = P.side === 'short', want = [];
+      for (const k of ['tp', 'sl']) { const v = P[k]; if (v !== null && (cur[k] == null || Math.abs(cur[k] - wirePx(v, szd)) > 1e-9)) want.push(k) }
+      const del = cur.orders.filter(o => P[o.kind] === null || want.includes(o.kind));
+      if (!want.length && !del.length) return { ok: true, state: 'done', message: 'Nothing to change. Your TP/SL is already set like this.' };
+      if (want.length) {
+        const wires = want.map(k => { const t = wirePx(P[k], szd); return S.orderWire({ asset: P.m.asset, isBuy, limitPx: t, sz: 0, reduceOnly: true, orderType: { trigger: { triggerPx: t, isMarket: true, tpsl: k } } }) });
+        const res = await l1(ag, a, withFee(S.orderAction(wires, 'positionTpsl'), P.builder));
+        const sts = (res.exchange && res.exchange.response && res.exchange.response.data && res.exchange.response.data.statuses) || [];
+        const bad = sts.find(x => x && x.error); if (bad) return { ok: false, state: 'failed', message: errText(bad.error) + ' Nothing was changed.' };
+        if (sts.length < wires.length) return { ok: false, state: 'unknown', message: 'Hyperliquid did not confirm every trigger. Check your position before trying again.' };
+      }
+      let failed = 0; for (const o of del) { try { await l1(ag, a, { type: 'cancel', cancels: [{ a: P.m.asset, o: Number(o.oid) }] }) } catch (e) { failed++ } }
+      return { ok: true, state: 'done', message: (want.length ? 'Your TP/SL is set on Hyperliquid.' : 'Your TP/SL was removed.') + (failed ? ' ' + failed + ' old trigger order' + (failed > 1 ? 's' : '') + ' could not be cancelled. Check your open orders.' : '') };
+    },
     async _placeClose(P, status) {
       const a = P.user, ag = await agentReady(a); if (!ag) throw E('Approve the Saturn trading key by placing an order first.', 'agent');
       await config(true); if (!sameB(P.builder, builder())) return { ok: false, state: 'failed', message: 'Saturn\'s fee settings changed. Nothing was closed. Review again.' };
@@ -25398,6 +25470,9 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
     if (P && P.kind === 'close') { const ex = provider.executionStatus({ symbol: P.symbol }); if (!ex.enabled) return { ok: false, state: 'failed', message: ex.reasons[0] };
       if (LOCK) return { ok: false, state: 'failed', message: 'Another order is in progress.' }; LOCK = true;
       try { return await provider._placeClose(P, status) } catch (e) { return { ok: false, state: e.code === 'unknown' ? 'unknown' : 'failed', message: e.message } } finally { LOCK = false; for (const k in BAL) delete BAL[k] } }
+    if (P && P.kind === 'tpsl') { const ex = provider.executionStatus({ symbol: P.symbol }); if (!ex.enabled) return { ok: false, state: 'failed', message: ex.reasons[0] };
+      if (LOCK) return { ok: false, state: 'failed', message: 'Another order is in progress.' }; LOCK = true;
+      try { return await provider._placeTpsl(P, status) } catch (e) { return { ok: false, state: e.code === 'unknown' ? 'unknown' : 'failed', message: e.message } } finally { LOCK = false } }
     return _open(P, status);
   };
   if (HL_EXEC_ENABLED) config().then(() => { try { if (/^#\/perps/.test(location.hash) && typeof window.route === 'function') window.route(true) } catch (e) { } });
