@@ -26674,6 +26674,7 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
 .tsx-tk{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:1.2px;color:#948d9e}
 .tsx-tk i{font-style:normal;padding:3px 8px;border-radius:7px;background:rgba(229,177,87,.12);color:#e5b157;letter-spacing:.6px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tsx-lv{width:7px;height:7px;border-radius:50%;background:#4a4658;display:inline-block}.tsx-lv.on{background:#6fd68f;box-shadow:0 0 0 0 rgba(111,214,143,.6);animation:tsxlv 1.6s infinite}@keyframes tsxlv{70%{box-shadow:0 0 0 7px rgba(111,214,143,0)}100%{box-shadow:0 0 0 0 rgba(111,214,143,0)}}
+.tsx-pm .tsx-px::after{content:' chance';font-size:15px;font-weight:700;letter-spacing:0;color:#8d86a0;margin-left:8px}
 .tsx-px{display:block;font-size:34px;font-weight:800;letter-spacing:-1px;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.1}
 .tsx-chg{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-bottom:5px}
 .tsx-pc{padding:5px 10px;border-radius:999px;background:rgba(111,214,143,.14);color:#6fd68f;font-weight:800;font-size:13px}
@@ -26715,7 +26716,7 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
  const ago=t=>{const s=Math.max(0,Math.floor(Date.now()/1000-t));return s<60?s+'s ago':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'};
  const kU=n=>{n=Math.abs(n);return n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e4?'$'+(n/1e3).toFixed(1)+'K':n>=1e3?'$'+(n/1e3).toFixed(2)+'K':'$'+n.toFixed(2)};
  const sU=n=>(n<0?'−':'+')+kU(n);
- const fp=v=>!(v>0)?'—':v>=1000?'$'+Math.round(v).toLocaleString('en-US'):v>=1?'$'+v.toFixed(2):'$'+v.toPrecision(3);
+ let PMODE=false;const fp=v=>PMODE?(!(v>=0)?'—':v<0.01?'<1%':Math.round(v*100)+'%'):!(v>0)?'—':v>=1000?'$'+Math.round(v).toLocaleString('en-US'):v>=1?'$'+v.toFixed(2):'$'+v.toPrecision(3);
  const su=()=>typeof SOLUSD==='number'&&isFinite(SOLUSD)&&SOLUSD>0?SOLUSD:0;
  window.__tsxBlk=0;addEventListener('click',ev=>{if(Date.now()<window.__tsxBlk){ev.preventDefault();ev.stopImmediatePropagation()}},true);   /* r251: the tap that closes the sheet must not also open the row (comments) underneath */
  function close(){if(!el)return;window.__tsxBlk=Date.now()+500;clearInterval(el._tm);clearInterval(el._tl);clearTimeout(el._ra);['_wa','_wb'].forEach(k=>{const w=el[k];el[k]=null;if(w){try{w.onclose=w.onmessage=w.onerror=null;w.close()}catch(z){}}});const a=el,b=ov;el=ov=null;cur=null;a.classList.remove('on');b.classList.remove('on');document.documentElement.classList.remove('tsx-lock');setTimeout(()=>{a.remove();b.remove()},260)}
@@ -26728,7 +26729,7 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
    const pn=tr.pnl,posU=pn&&pn.szi!=null&&pn.now>0?Math.abs(pn.szi)*pn.now:null;
    tiles=[['Size',posU>0?kU(posU):tr.usd>0?kU(tr.usd):'—'],['Entry',pn&&pn.entry>0?fp(pn.entry):tr.px>0?fp(tr.px):'—'],pn&&pn.liq>0?['Liq. price',fp(pn.liq)]:['Now',pn&&pn.now>0?fp(pn.now):'—']]}
   else if(kind==='stock'||kind==='predict'){pill=`<span class="tsx-pl n">${kind==='stock'?'Stock':'Prediction'}</span>`;sub=kind==='stock'?'Stock':'Prediction';
-   tiles=[['Size',tr.usd>0?kU(tr.usd):'—'],['Entry',tr.px>0?(kind==='predict'?Math.round(tr.px*100)+'¢':fp(tr.px)):'—'],['Now',tr.pnl&&tr.pnl.now>0?(kind==='predict'?Math.round(tr.pnl.now*100)+'¢':fp(tr.pnl.now)):'—']]}
+   tiles=[['Size',tr.usd>0?kU(tr.usd):'—'],['Entry',tr.px>0?(kind==='predict'?Math.round(tr.px*100)+'%':fp(tr.px)):'—'],['Now',tr.pnl&&tr.pnl.now>0?(kind==='predict'?Math.round(tr.pnl.now*100)+'%':fp(tr.pnl.now)):'—']]}
   else{const T=window.__p2T||{},sold=P&&P.kind==='realized'||tr.side==='sell';if(sold)head='HIS CLOSED TRADE';pill=`<span class="tsx-pl ${sold?'n':''}">${sold?'Sold':'Holding'}</span>`;sub='Token';
    let ep=null;try{const pe=T.entryOf&&T.entryOf(tr);if(pe>0&&su())ep=pe*su()}catch(z){}
    /* r256: when the profit is not known yet, show the facts this trade itself carries (what it moved and the price it was done at) instead of dashes and a wrong entry */
@@ -26755,6 +26756,10 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
      for(const st of [step,60,300,3600]){if(cs&&cs.length>=3)break;
       const r=await fetch(CAPI+'?mint='+encodeURIComponent(mint)+'&tf='+st,{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});
       if(r.ok){const j=await r.json();if(j&&j.ok&&Array.isArray(j.candles)){const all=j.candles.filter(a=>Array.isArray(a)&&a[4]>0&&isFinite(a[4])).sort((a,b)=>a[0]-b[0]).map(a=>[a[0],a[1]*k,a[2]*k,a[3]*k,a[4]*k]);cs=all.filter(a=>a[0]>=now-span);if(cs.length<3&&all.length>=3)cs=all.slice(-Math.min(all.length,80))}}}}}
+   else if(kind==='predict'){const tk=String(tr.token||'');if(!/^\d{6,90}$/.test(tk))throw 0;   /* r257: the market's own price history from Polymarket (the chance of this outcome, 0 to 1) */
+    const PI={'1H':['1h',1],'6H':['6h',2],'1D':['1d',5],'1W':['1w',30],'1M':['1m',180],'ALL':['max',720]}[tf]||['1d',5];
+    const r=await fetch('https://clob.polymarket.com/prices-history?market='+encodeURIComponent(tk)+'&interval='+PI[0]+'&fidelity='+PI[1],{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});
+    if(r.ok){const j=await r.json(),H=j&&j.history;if(Array.isArray(H)){const g=H.map(a=>[+a.t,+a.p,+a.p,+a.p,+a.p]).filter(a=>a[0]>0&&a[4]>=0&&a[4]<=1&&isFinite(a[4])).sort((a,b)=>a[0]-b[0]);if(g.length>=3)cs=g}}}
    else{const hc=hlCoin(tr),HI={'1H':['1m',3600],'1D':['15m',86400],'1W':['1h',604800],'1M':['4h',2592000]}[tf]||['15m',86400];
     if(hc){try{const r0=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'candleSnapshot',req:{coin:hc,interval:HI[0],startTime:Math.floor((now-HI[1])*1000),endTime:Date.now()}}),signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});
       if(r0.ok){const L=await r0.json();if(Array.isArray(L)){const g=L.map(c=>[Math.floor(+c.t/1000),+c.o,+c.h,+c.l,+c.c]).filter(a=>a[0]>0&&a[4]>0&&a[1]>0&&a[2]>0&&a[3]>0).sort((a,b)=>a[0]-b[0]);if(g.length>=3)cs=g}}}catch(z){}}
@@ -26772,7 +26777,7 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
   try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),4000);try{const r=await fetch('https://api.dexscreener.com/latest/dex/tokens/'+encodeURIComponent(tr.mint),{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});if(r.ok){const j=await r.json(),L=((j&&j.pairs)||[]).filter(x=>x&&x.chainId==='solana'&&+x.priceUsd>0).sort((a,b)=>((b.liquidity&&b.liquidity.usd)||0)-((a.liquidity&&a.liquidity.usd)||0));if(L[0])return +L[0].priceUsd}}finally{clearTimeout(to)}}catch(z){}
   try{const t=typeof socTok==='function'?socTok(tr.mint):null;if(t&&t.price>0)return t.price}catch(z){}return 0}
  const hlCoin=tr=>{const k=tr.kind;if(k!=='perp'&&k!=='stock')return'';const c=String(tr.coin||'');if(/^[A-Za-z0-9:._-]{1,32}$/.test(c))return c;const y=String(tr.sym||'');return/^[A-Za-z0-9._-]{1,20}$/.test(y)?(k==='stock'?'xyz:'+y:y):''};
- const BS={'1H':60,'1D':900,'1W':3600,'1M':14400};
+ const BS={'1H':60,'6H':300,'1D':900,'1W':3600,'1M':14400,'ALL':86400};
  function applyPx(px){const my=el;if(!my||!(px>0)||!isFinite(px))return;const box=my.querySelector('.tsx-cv'),d=box&&box._d;if(!d){if(my._px===px)return;my._px=px;const ph=my.querySelector('.tsx-px');if(ph)ph.textContent=fp(px);const lv=my.querySelector('.tsx-lv');if(lv)lv.classList.add('on');liveHold(my,my._tr,px);return}
   if(my._px===px&&box._lv)return;my._px=px;d.pend=px;if(my._ra)return;
   my._ra=setTimeout(()=>{my._ra=0;if(el!==my)return;const b2=my.querySelector('.tsx-cv'),d2=b2&&b2._d,v=d2&&d2.pend;if(!d2||!(v>0)||b2._scr)return;
@@ -26825,10 +26830,10 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
   let lo0=q(.02),hi0=q(.98);const ent=tr.kind&&tr.px>0?tr.px:0;if(ent){lo0=Math.min(lo0,ent);hi0=Math.max(hi0,ent)}
   const last=cs[n-1][4]*u,first=cs[0][4]*u;lo0=Math.min(lo0,last);hi0=Math.max(hi0,last);
   let mn=lo0,mxv=hi0;const pad=(mxv-mn||mxv*.01)*.16;mn-=pad;mxv+=pad;
-  const Y=v=>top+(H-top-bot)*(1-(v-mn)/((mxv-mn)||1)),cy=v=>Math.max(top-2,Math.min(H-bot+2,Y(v))),Pv=y=>mn+(1-(y-top)/(H-top-bot))*(mxv-mn),up=last>=first,col=up?'#6fd68f':'#ff7d89',mono='font-family="JetBrains Mono,ui-monospace,monospace"';
+  const Y=v=>top+(H-top-bot)*(1-(v-mn)/((mxv-mn)||1)),cy=v=>Math.max(top-2,Math.min(H-bot+2,Y(v))),Pv=y=>mn+(1-(y-top)/(H-top-bot))*(mxv-mn),up=last>=first,col=PMODE?'#4c8dff':up?'#6fd68f':'#ff7d89',mono='font-family="JetBrains Mono,ui-monospace,monospace"';
   let h=`<defs><linearGradient id="tsxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".30"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient><clipPath id="tsxc"><rect x="0" y="0" width="${PW}" height="${H-bot+4}"/></clipPath><filter id="tsxf" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="4"/></filter></defs>`;
   [.25,.5,.75].forEach(f=>{const y=top+(H-top-bot)*f;h+=`<line x1="0" x2="${PW}" y1="${y}" y2="${y}" stroke="#171626" stroke-dasharray="2 5"/><text x="${PW+8}" y="${y+4}" fill="#6f6a7e" font-size="10.5" font-weight="600" ${mono}>${fp(Pv(y))}</text>`});
-  const t0=cs[0][0],t1=cs[n-1][0],fmtT=t=>{const d=new Date(t*1000);return tf==='1H'||tf==='1D'?d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+  const t0=cs[0][0],t1=cs[n-1][0],fmtT=t=>{const d=new Date(t*1000);return tf==='1H'||tf==='6H'||tf==='1D'?d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
   h+=`<text x="${X(Math.floor(n/2))}" y="${H-4}" fill="#6f6a7e" font-size="10.5" text-anchor="middle" ${mono}>${fmtT(cs[Math.floor(n/2)][0])}</text>`;
   const lx=X(n-1),ly=cy(last);h+='<g clip-path="url(#tsxc)">';
   if(st.type==='candle'){const w=Math.max(2,Math.min(8,(PW-24)/n*.62));cs.forEach((a,i)=>{const o=a[1]*u,c=a[4]*u,hh=a[2]*u,l=a[3]*u,c2=c>=o?'#6fd68f':'#ff7d89',x=X(i);h+=`<line x1="${x}" x2="${x}" y1="${Y(hh)}" y2="${Y(l)}" stroke="${c2}" stroke-width="1.2"/><rect x="${x-w/2}" y="${Math.min(Y(o),Y(c))}" width="${w}" height="${Math.max(1.5,Math.abs(Y(o)-Y(c)))}" rx="1" fill="${c2}"/>`})}
@@ -26850,20 +26855,20 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
   svg.addEventListener('pointerdown',ev=>{box._scr=1;try{svg.setPointerCapture(ev.pointerId)}catch(z){}mv(ev)});svg.addEventListener('pointermove',ev=>{if(box._scr||ev.pointerType==='mouse')mv(ev)});svg.addEventListener('pointerup',()=>{box._scr=0;ed()});svg.addEventListener('pointercancel',()=>{box._scr=0;ed()});svg.addEventListener('pointerleave',()=>{if(!box._scr)ed()});
   const chg=first>0?(last/first-1)*100:null,ph=el.querySelector('.tsx-px'),pc=el.querySelector('.tsx-pc'),pa=el.querySelector('.tsx-pa');if(ph)ph.textContent=fp(last);
   if(pc&&chg!=null){pc.textContent=(chg>=0?'▲ ':'▼ ')+Math.abs(chg).toFixed(1)+'%';pc.className='tsx-pc'+(chg<0?' d':'')}
-  if(pa&&first>0){const df=last-first;pa.textContent=(df>=0?'+':'−')+fp(Math.abs(df))+' '+({'1H':'past hour','1D':'today','1W':'this week','1M':'this month'}[tf]||'')}}
+  if(pa&&first>0){const df=last-first;pa.textContent=(df>=0?'+':'−')+fp(Math.abs(df))+' '+({'1H':'past hour','6H':'past 6 hours','1D':'today','1W':'this week','1M':'this month','ALL':'all time'}[tf]||'')}}
  function open(row,tr){close();const w=String(tr.kind?tr.who:tr.wallet||''),sig=tr.signature,kind=tr.kind||'token';
   const nm=(row.querySelector('.q2-nm')||{}).textContent||'Trader',av=(row.querySelector('.q2-av')||{}).innerHTML||'',sym=((row.querySelector('.q2-l2 b')||{}).textContent||'').trim()||(kind==='token'?'Token':'Market');
   const a=String(tr.dir||tr.act||''),sh=/Short/.test(a);
   const verb=kind==='perp'&&a?(/^Open/.test(a)?'opened':/^Close/.test(a)?'closed':/^Add/.test(a)?'added':/^Reduce/.test(a)?'reduced':'flipped')+` <u class="${sh?'s':''}">${tr.lev?tr.lev+'x ':''}${sh?'Short':/Long/.test(a)?'Long':''}</u>`:(tr.side==='buy'?'bought':'sold')+' '+E(sym);
   let P=null;try{P=window.__satQ2&&window.__satQ2.pl?window.__satQ2.pl(tr):null}catch(z){}
   const okW=typeof SATURN_WALLET_ADDR!=='undefined'&&SATURN_WALLET_ADDR.test(w)&&w!==(typeof socMe==='function'?socMe():''),on=okW&&typeof SOC!=='undefined'&&SOC.fw.includes(w);
-  const hasChart=kind==='token'?!!tr.mint:!!(tr.sym||tr.ticker||tr.coin);
+  const hasChart=kind==='token'?!!tr.mint:kind==='predict'?!!tr.token:!!(tr.sym||tr.ticker||tr.coin);PMODE=kind==='predict';
   const cta=kind==='token'&&tr.mint?`<a class="tsx-cta" href="#/token/${E(tr.mint)}" data-tsx="x">Trade ${E(sym)}</a>`:`<button type="button" class="tsx-cta" data-tsx="td">Trade ${E(sym)}</button>`;
-  ov=document.createElement('div');ov.className='tsx-ov';el=document.createElement('div');el.className='tsx-sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',nm+' trade');cur=tr;
+  ov=document.createElement('div');ov.className='tsx-ov';el=document.createElement('div');el.className='tsx-sh'+(kind==='predict'?' tsx-pm':'');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',nm+' trade');cur=tr;
   el.innerHTML=`<button type="button" class="tsx-gr" data-tsx="x" aria-label="Close"></button>
   <div class="tsx-hd"><span class="tsx-av"><span>${av||E(nm.slice(0,2))}</span></span><div><b>${E(nm)}</b><small>${verb}<s></s>${E(ago(tr.time))}</small></div>${okW?`<button type="button" class="pu-fw tsx-fw ${on?'on':''}" data-soc="fw" data-w="${E(w)}" aria-pressed="${on}">${on?'Following':'Follow'}</button>`:''}</div>
   ${hasChart?`<div class="tsx-pr"><div><div class="tsx-tk"><i>${E(sym)}</i><span class="tsx-tfl">1D</span><em class="tsx-lv" title="Live"></em></div><span class="tsx-px">—</span></div><div class="tsx-chg"><span class="tsx-pc"></span><span class="tsx-pa"></span></div></div><div class="tsx-cv"></div>
-   <div class="tsx-ctl"><div class="tsx-seg">${Object.keys(TF).map(k=>`<button type="button" data-tsx="tf" data-v="${k}" class="${k==='1D'?'on':''}">${k}</button>`).join('')}</div><span class="tsx-ic"><button type="button" data-tsx="ct" aria-label="Candles or line">${ICN}</button><button type="button" data-tsx="mk" aria-label="Show or hide his trades">${ISL}</button><button type="button" data-tsx="ex" aria-label="Open token page">${IEX}</button></span></div>`:''}
+   <div class="tsx-ctl"><div class="tsx-seg">${(kind==='predict'?['1H','6H','1D','1W','1M','ALL']:Object.keys(TF)).map(k=>`<button type="button" data-tsx="tf" data-v="${k}" class="${k==='1D'?'on':''}">${k}</button>`).join('')}</div><span class="tsx-ic"><button type="button" data-tsx="ct" aria-label="Candles or line">${ICN}</button><button type="button" data-tsx="mk" aria-label="Show or hide his trades">${ISL}</button><button type="button" data-tsx="ex" aria-label="Open token page">${IEX}</button></span></div>`:''}
   ${holding(tr,P,sym).replace('%%CTA%%',cta)}`;
   el._P=P;el._tr=tr;document.body.append(ov,el);document.documentElement.classList.add('tsx-lock');requestAnimationFrame(()=>{ov.classList.add('on');el.classList.add('on')});
   {const sh=el,o=ov;let y0=null,dy=0,drag=false;
