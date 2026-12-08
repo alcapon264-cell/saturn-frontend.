@@ -26629,7 +26629,7 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
 /* r234: Pulse trader sheet. Every figure comes from the row that was tapped, Saturn's own P&L engine and Saturn's candle history; a missing figure shows "—" and no chart is drawn without real candles. */
 (function(){'use strict';
  const $=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const CAPI='https://saturn-perps-staging.onrender.com/v1/tok/candles';
+ const CAPI='https://saturn-perps-staging.onrender.com/v1/tok/candles',PAPIX='https://saturn-perps-staging.onrender.com';
  const TF={'1H':[60,3600],'1D':[300,86400],'1W':[3600,604800],'1M':[3600,2592000]};
  let el=null,ov=null,cur=null;
  const ago=t=>{const s=Math.max(0,Math.floor(Date.now()/1000-t));return s<60?s+'s ago':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'};
@@ -26642,7 +26642,7 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
   const kind=tr.kind||'token';let pill='',tiles=[],head='HIS HOLDING';
   const pv=P&&P.usd!=null&&isFinite(P.usd)?P.usd:null,pc=P&&P.pct!=null&&isFinite(P.pct)?P.pct:null;
   const plTxt=pv==null?'—':sU(pv),plPc=pv!=null&&pc!=null?(pc>=0?'▲ ':'▼ ')+Math.abs(pc).toFixed(1)+'%':'',plc=pv==null?'':pv>=0?'u':'d';
-  if(kind==='perp'){const a=String(tr.act||tr.dir||''),sh=/Short/.test(a);pill=`<span class="tsx-pl ${sh?'s':''}">${tr.lev?tr.lev+'x ':''}${sh?'Short':'Long'}</span>`;
+  if(kind==='perp'){const a=String(tr.dir||tr.act||''),sh=/Short/.test(a);pill=`<span class="tsx-pl ${sh?'s':''}">${tr.lev?tr.lev+'x ':''}${sh?'Short':'Long'}</span>`;
    if(/^Close/.test(a))head='HIS CLOSED TRADE';
    tiles=[['Size',tr.usd>0?kU(tr.usd):'—',''],['P&L',plTxt,plc],['Entry',tr.px>0?fp(tr.px):'—',''],['Now',tr.pnl&&tr.pnl.now>0?fp(tr.pnl.now):'—','']]}
   else if(kind==='stock'||kind==='predict'){pill=`<span class="tsx-pl n">${kind==='stock'?'Stock':'Prediction'}</span>`;
@@ -26656,14 +26656,20 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
   ISL='<svg viewBox="0 0 24 24" fill="none" stroke="#cfc8ba" stroke-width="2.4" stroke-linecap="round"><path d="M3 8h9M17 8h4M3 16h4M12 16h9"/><circle cx="14.5" cy="8" r="2.4"/><circle cx="9.5" cy="16" r="2.4"/></svg>',
   IEX='<svg viewBox="0 0 24 24" fill="none" stroke="#cfc8ba" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/></svg>';
  async function loadChart(tr,tf){const box=el&&el.querySelector('.tsx-cv');if(!box)return;const my=box._my=(box._my||0)+1;box.innerHTML='<div class="tsx-ms">Loading chart…</div>';
-  const mint=tr.mint;if(!mint||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)||!su()){box.innerHTML='<div class="tsx-ms">Chart unavailable right now.</div>';return}
-  const [step,span]=TF[tf]||TF['1D'];let cs=null;const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),6000);
-  try{const r=await fetch(CAPI+'?mint='+encodeURIComponent(mint)+'&tf='+step,{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.ok&&Array.isArray(j.candles))cs=j.candles}}catch(z){}finally{clearTimeout(to)}
-  if(box._my!==my||!el)return;const now=Date.now()/1000;
-  cs=cs&&cs.filter(a=>Array.isArray(a)&&a[0]>=now-span&&a[4]>0&&isFinite(a[4])).sort((a,b)=>a[0]-b[0]);
-  if(!cs||cs.length<3){box.innerHTML='<div class="tsx-ms">Not enough chart data yet.</div>';return}
-  const mx=el._st||{type:'line',mk:true};draw(box,tr,cs,tf,mx)}
- function draw(box,tr,cs,tf,st){const u=su(),W=590,H=236,PW=508,top=12,bot=26,n=cs.length,X=i=>6+i/(n-1)*(PW-34);
+  const kind=tr.kind||'token',now=Date.now()/1000;let cs=null,u=1;
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),7000);
+  try{
+   if(kind==='token'){const mint=tr.mint;if(!mint||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)||!su())throw 0;u=su();const [step,span]=TF[tf]||TF['1D'];
+    const r=await fetch(CAPI+'?mint='+encodeURIComponent(mint)+'&tf='+step,{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});
+    if(r.ok){const j=await r.json();if(j&&j.ok&&Array.isArray(j.candles))cs=j.candles.filter(a=>Array.isArray(a)&&a[0]>=now-span&&a[4]>0&&isFinite(a[4])).sort((a,b)=>a[0]-b[0])}}
+   else{const mk=String(tr.sym||tr.ticker||tr.coin||'').toUpperCase();if(!/^[A-Z0-9._:-]{1,20}$/.test(mk))throw 0;const q={'1H':['1m',60],'1D':['15m',96],'1W':['1h',168],'1M':['4h',180]}[tf]||['15m',96];
+    const r=await fetch(PAPIX+'/v1/perps/candles?market='+encodeURIComponent(mk)+'&tf='+q[0]+'&limit='+q[1]+'&includeForming=1',{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});
+    if(r.ok){const j=await r.json();if(j&&Array.isArray(j.candles))cs=j.candles.filter(c=>c&&c.c>0&&c.o>0&&c.h>0&&c.l>0&&isFinite(c.c)&&c.t>0).sort((a,b)=>a.t-b.t).map(c=>[c.t,c.o,c.h,c.l,c.c])}}
+  }catch(z){}finally{clearTimeout(to)}
+  if(box._my!==my||!el)return;
+  if(!cs||cs.length<3){box.innerHTML='<div class="tsx-ms">'+(kind==='token'?'Not enough chart data yet.':'No chart for this market yet.')+'</div>';return}
+  draw(box,tr,cs,tf,el._st||{type:'line',mk:true},u)}
+ function draw(box,tr,cs,tf,st,u){u=u||1;const W=590,H=236,PW=508,top=12,bot=26,n=cs.length,X=i=>6+i/(n-1)*(PW-34);
   const hi=cs.map(a=>(st.type==='candle'?a[2]:a[4])*u),lo=cs.map(a=>(st.type==='candle'?a[3]:a[4])*u);let mn=Math.min(...lo),mxv=Math.max(...hi);const pad=(mxv-mn||mxv*.01)*.08;mn-=pad;mxv+=pad;
   const Y=v=>top+(H-top-bot)*(1-(v-mn)/((mxv-mn)||1)),last=cs[n-1][4]*u,first=cs[0][4]*u,up=last>=first,col=up?'#6fd68f':'#ff6b78',mono='font-family="JetBrains Mono,ui-monospace,monospace"';
   let h='';[.2,.5,.8].forEach(f=>{const v=mn+(mxv-mn)*f;h+=`<line x1="0" x2="${PW+4}" y1="${Y(v)}" y2="${Y(v)}" stroke="#14131f"/><text x="${PW+10}" y="${Y(v)+5}" fill="#8d867a" font-size="15" font-weight="600" ${mono}>${fp(v)}</text>`});
@@ -26675,6 +26681,9 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
   else{const pts=cs.map((a,i)=>X(i).toFixed(1)+','+Y(a[4]*u).toFixed(1));
    h+=`<defs><linearGradient id="tsxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".30"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><polygon points="${pts.join(' ')} ${lx.toFixed(1)},${H-bot} ${X(0)},${H-bot}" fill="url(#tsxg)"/><polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="4.2" stroke-linejoin="miter"/>`}
   h+=`<line x1="0" x2="${PW-2}" y1="${ly}" y2="${ly}" stroke="${col}" stroke-dasharray="7 6" stroke-width="2.2" opacity=".9"/>`;
+  if(st.mk&&tr.kind&&tr.px>0){const ey=Y(tr.px);if(ey>=top-2&&ey<=H-bot+2){let bi=0,bd=1e18;cs.forEach((a,i)=>{const d=Math.abs(a[0]-tr.time);if(d<bd){bd=d;bi=i}});const b=!/^Close|^Reduce/.test(String(tr.dir||tr.act||''))&&tr.side!=='sell';
+   h+=`<line x1="0" x2="${PW+4}" y1="${ey}" y2="${ey}" stroke="#e5b157" stroke-dasharray="8 7" stroke-width="2.4"/><text x="8" y="${ey-9}" fill="#e5b157" font-size="17" font-weight="700" font-family="Inter,system-ui">His entry ${fp(tr.px)}</text>`;
+   if(tr.time>=cs[0][0]-60)h+=`<circle cx="${X(bi)}" cy="${ey}" r="14" fill="${b?'#6fd68f':'#ff6b78'}" stroke="#06050f" stroke-width="3"/><text x="${X(bi)}" y="${ey+6}" fill="#08140c" font-size="16" font-weight="900" text-anchor="middle" font-family="Inter,system-ui">${b?'B':'S'}</text>`}}
   if(st.mk){const TR=window.__p2TR,mine=TR?[...TR.values()].filter(x=>!x.kind&&x.mint===tr.mint&&x.wallet&&x.wallet===tr.wallet&&x.time>=t0&&x.time<=t1+3600):[];
    mine.slice(0,12).forEach(x=>{let bi=0,bd=1e18;cs.forEach((a,i)=>{const d=Math.abs(a[0]-x.time);if(d<bd){bd=d;bi=i}});const b=x.side==='buy';h+=`<circle cx="${X(bi)}" cy="${Y(cs[bi][4]*u)}" r="14" fill="${b?'#6fd68f':'#ff6b78'}" stroke="#06050f" stroke-width="3"/><text x="${X(bi)}" y="${Y(cs[bi][4]*u)+6}" fill="#08140c" font-size="16" font-weight="900" text-anchor="middle" font-family="Inter,system-ui">${b?'B':'S'}</text>`})}
   h+=`<circle cx="${lx}" cy="${ly}" r="19" fill="${col}" fill-opacity=".10" stroke="${col}" stroke-opacity=".28"/><circle cx="${lx}" cy="${ly}" r="8" fill="#06050f" stroke="${col}" stroke-width="4.5"/>`;
@@ -26683,17 +26692,17 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
   const chg=first>0?(last/first-1)*100:null,ph=el.querySelector('.tsx-px'),pc=el.querySelector('.tsx-pc');if(ph)ph.textContent=fp(last);if(pc&&chg!=null){pc.textContent=(chg>=0?'+':'')+chg.toFixed(1)+'%';pc.className='tsx-pc'+(chg<0?' d':'')}}
  function open(row,tr){close();const w=String(tr.kind?tr.who:tr.wallet||''),sig=tr.signature,kind=tr.kind||'token';
   const nm=(row.querySelector('.q2-nm')||{}).textContent||'Trader',av=(row.querySelector('.q2-av')||{}).innerHTML||'',sym=((row.querySelector('.q2-l2 b')||{}).textContent||'').trim()||(kind==='token'?'Token':'Market');
-  const a=String(tr.act||''),verb=kind==='perp'&&a?(/^Open/.test(a)?'opened':/^Close/.test(a)?'closed':/^Add/.test(a)?'added':/^Reduce/.test(a)?'reduced':'flipped')+(tr.lev?' '+tr.lev+'x':'')+(/Short/.test(a)?' Short':/Long/.test(a)?' Long':''):(tr.side==='buy'?'bought':'sold')+' '+sym;
+  const a=String(tr.dir||tr.act||''),verb=kind==='perp'&&a?(/^Open/.test(a)?'opened':/^Close/.test(a)?'closed':/^Add/.test(a)?'added':/^Reduce/.test(a)?'reduced':'flipped')+(tr.lev?' '+tr.lev+'x':'')+(/Short/.test(a)?' Short':/Long/.test(a)?' Long':''):(tr.side==='buy'?'bought':'sold')+' '+sym;
   let P=null;try{P=window.__satQ2&&window.__satQ2.pl?window.__satQ2.pl(tr):null}catch(z){}
   const okW=typeof SATURN_WALLET_ADDR!=='undefined'&&SATURN_WALLET_ADDR.test(w)&&w!==(typeof socMe==='function'?socMe():''),on=okW&&typeof SOC!=='undefined'&&SOC.fw.includes(w);
-  const hasChart=kind==='token'&&tr.mint;
+  const hasChart=kind==='token'?!!tr.mint:!!(tr.sym||tr.ticker||tr.coin);
   ov=document.createElement('div');ov.className='tsx-ov';el=document.createElement('div');el.className='tsx-sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',nm+' trade');cur=tr;
   el.innerHTML=`<button type="button" class="tsx-gr" data-tsx="x" aria-label="Close"></button>
   <div class="tsx-hd"><span class="tsx-av">${av||E(nm.slice(0,2))}</span><div><b>${E(nm)}</b><small>${E(verb)} · ${E(ago(tr.time))}</small></div>${okW?`<button type="button" class="pu-fw tsx-fw ${on?'on':''}" data-soc="fw" data-w="${E(w)}" aria-pressed="${on}">${on?'Following':'Follow'}</button>`:''}</div>
   ${hasChart?`<div class="tsx-ch"><div class="tsx-ct"><div><small>${E(sym)} · <span class="tsx-tfl">1D</span></small><b class="tsx-px">—</b></div><span class="tsx-pc"></span></div><div class="tsx-cv"></div>
    <div class="tsx-tf">${Object.keys(TF).map(k=>`<button type="button" data-tsx="tf" data-v="${k}" class="${k==='1D'?'on':''}">${k}</button>`).join('')}<span class="tsx-ic"><button type="button" data-tsx="ct" aria-label="Candles or line">${ICN}</button><button type="button" data-tsx="mk" aria-label="Show or hide his trades">${ISL}</button><button type="button" data-tsx="ex" aria-label="Open token page">${IEX}</button></span></div></div>`:''}
   ${holding(tr,P,sym)}
-  ${hasChart?`<a class="tsx-cta" href="#/token/${E(tr.mint)}" data-tsx="x">Trade ${E(sym)}</a>`:`<button type="button" class="tsx-cta" data-tsx="td">Trade ${E(sym)}</button>`}`;
+  ${kind==='token'&&tr.mint?`<a class="tsx-cta" href="#/token/${E(tr.mint)}" data-tsx="x">Trade ${E(sym)}</a>`:`<button type="button" class="tsx-cta" data-tsx="td">Trade ${E(sym)}</button>`}`;
   document.body.append(ov,el);document.documentElement.classList.add('tsx-lock');requestAnimationFrame(()=>{ov.classList.add('on');el.classList.add('on')});
   el._st={type:'line',mk:true};if(hasChart)loadChart(tr,'1D')}
  document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;
