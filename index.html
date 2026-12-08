@@ -26653,7 +26653,7 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
  const sU=n=>(n<0?'−':'+')+kU(n);
  const fp=v=>!(v>0)?'—':v>=1000?'$'+Math.round(v).toLocaleString('en-US'):v>=1?'$'+v.toFixed(2):'$'+v.toPrecision(3);
  const su=()=>typeof SOLUSD==='number'&&isFinite(SOLUSD)&&SOLUSD>0?SOLUSD:0;
- function close(){if(!el)return;clearInterval(el._tm);clearInterval(el._tl);const a=el,b=ov;el=ov=null;cur=null;a.classList.remove('on');b.classList.remove('on');document.documentElement.classList.remove('tsx-lock');setTimeout(()=>{a.remove();b.remove()},260)}
+ function close(){if(!el)return;clearInterval(el._tm);clearInterval(el._tl);clearTimeout(el._ra);['_wa','_wb'].forEach(k=>{const w=el[k];el[k]=null;if(w){try{w.onclose=w.onmessage=w.onerror=null;w.close()}catch(z){}}});const a=el,b=ov;el=ov=null;cur=null;a.classList.remove('on');b.classList.remove('on');document.documentElement.classList.remove('tsx-lock');setTimeout(()=>{a.remove();b.remove()},260)}
  function holding(tr,P,sym){
   const kind=tr.kind||'token';let pill='',sub='',tiles=[],head='HIS HOLDING';
   const pv=P&&P.usd!=null&&isFinite(P.usd)?P.usd:null,pc=P&&P.pct!=null&&isFinite(P.pct)?P.pct:null;
@@ -26681,7 +26681,7 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
     const G={'1H':['minute',1,60],'1D':['minute',15,96],'1W':['hour',1,168],'1M':['hour',4,180]}[tf]||['minute',15,96];
     const TO=(pr)=>Promise.race([pr,new Promise((_,j)=>setTimeout(()=>j(0),6000))]);
     try{if(window.MCH&&MCH.gtGet){const pj=await TO(MCH.gtGet('/networks/solana/tokens/'+encodeURIComponent(mint)+'/pools',{ttl:6e4,stale:true})),pa=pj&&pj.data&&pj.data[0]&&pj.data[0].attributes&&pj.data[0].attributes.address;
-      if(pa){const oj=await TO(MCH.gtGet('/networks/solana/pools/'+encodeURIComponent(pa)+'/ohlcv/'+G[0]+'?aggregate='+G[1]+'&limit='+G[2]+'&currency=usd&token='+encodeURIComponent(mint),{ttl:15e3,stale:true})),L=oj&&oj.data&&oj.data.attributes&&oj.data.attributes.ohlcv_list;
+      if(pa){el&&(el._pair=pa);const oj=await TO(MCH.gtGet('/networks/solana/pools/'+encodeURIComponent(pa)+'/ohlcv/'+G[0]+'?aggregate='+G[1]+'&limit='+G[2]+'&currency=usd&token='+encodeURIComponent(mint),{ttl:15e3,stale:true})),L=oj&&oj.data&&oj.data.attributes&&oj.data.attributes.ohlcv_list;
        if(Array.isArray(L)){const g=L.map(a=>[+a[0],+a[1],+a[2],+a[3],+a[4]]).filter(a=>a[0]>0&&a[4]>0&&a[1]>0&&a[2]>0&&a[3]>0).sort((a,b)=>a[0]-b[0]);if(g.length>=3)cs=g}}}}catch(z){}
     if(!cs&&su()){u=1;const k=su();
      for(const st of [step,60,300,3600]){if(cs&&cs.length>=3)break;
@@ -26692,16 +26692,42 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
     if(r.ok){const j=await r.json();if(j&&Array.isArray(j.candles))cs=j.candles.filter(c=>c&&c.c>0&&c.o>0&&c.h>0&&c.l>0&&isFinite(c.c)&&c.t>0).sort((a,b)=>a.t-b.t).map(c=>[c.t,c.o,c.h,c.l,c.c])}}
   }catch(z){}finally{clearTimeout(to)}
   if(box._my!==my||!el)return;
+  if(kind==='token')setTimeout(()=>{try{startWs(tr)}catch(z){}},0);
   if(!cs||cs.length<3){if(silent&&box.querySelector('svg'))return;box.innerHTML='<div class="tsx-ms">'+(kind==='token'?'Not enough chart data yet.':'No chart for this market yet.')+'</div>';return}
-  box._d={tr,cs,tf,u};draw(box,tr,cs,tf,el._st||{type:'line',mk:true},u)}
+  if(el._px>0&&el._wsOk){const K=cs[cs.length-1];K[4]=el._px;if(el._px>K[2])K[2]=el._px;if(el._px<K[3])K[3]=el._px}box._d={tr,cs,tf,u};if(!(el._p0>0))el._p0=cs[cs.length-1][4]*u;draw(box,tr,cs,tf,el._st||{type:'line',mk:true},u)}
  async function livePx(tr){const kind=tr.kind||'token';
   if(kind!=='token'){try{const sym=String(tr.sym||tr.ticker||tr.coin||'').toUpperCase(),P=window.SaturnPerps&&SaturnPerps.provider,lp=P&&P.livePrice&&P.livePrice(sym);if(lp&&lp.price>0&&(lp.state==='live'||lp.state==='stale'))return lp.price}catch(z){}return 0}
   try{const m=tr.mint;if(m&&su()){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),3000);try{const r=await fetch(CAPI+'?mint='+encodeURIComponent(m)+'&tf=1',{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});if(r.ok){const j=await r.json(),L=j&&j.ok&&Array.isArray(j.candles)&&j.candles[j.candles.length-1];if(L&&L[4]>0&&Date.now()/1000-L[0]<300)return L[4]*su()}}finally{clearTimeout(to)}}}catch(z){}
   try{const t=typeof socTok==='function'?socTok(tr.mint):null;if(t&&t.price>0)return t.price}catch(z){}return 0}
- async function tick(){const box=el&&el.querySelector('.tsx-cv'),d=box&&box._d;if(!d||box._scr||document.hidden)return;const my=el;const px=await livePx(d.tr);if(el!==my||!(px>0)||!isFinite(px))return;
-  const cs=d.cs,L=cs[cs.length-1];if(Math.abs(px/L[4]-1)<1e-9&&box._lv)return;box._lv=1;L[4]=px;if(px>L[2])L[2]=px;if(px<L[3])L[3]=px;
-  draw(box,d.tr,cs,d.tf,el._st||{type:'line',mk:true},d.u);const lv=el.querySelector('.tsx-lv');if(lv)lv.classList.add('on');
-  if(d.tr.kind){const g=el.querySelectorAll('.tsx-g div');g.forEach(x=>{const k=x.querySelector('small');if(k&&k.textContent==='Now'){const b=x.querySelector('b');if(b)b.textContent=d.tr.kind==='predict'?Math.round(px*100)+'¢':fp(px)}})}}
+ const BS={'1H':60,'1D':900,'1W':3600,'1M':14400};
+ function applyPx(px){const my=el;if(!my||!(px>0)||!isFinite(px))return;const box=my.querySelector('.tsx-cv'),d=box&&box._d;if(!d)return;
+  if(my._px===px&&box._lv)return;my._px=px;d.pend=px;if(my._ra)return;
+  my._ra=setTimeout(()=>{my._ra=0;if(el!==my)return;const b2=my.querySelector('.tsx-cv'),d2=b2&&b2._d,v=d2&&d2.pend;if(!d2||!(v>0)||b2._scr)return;
+   const cs=d2.cs,L=cs[cs.length-1],nowS=Date.now()/1000,bs=BS[d2.tf]||900;
+   if(nowS>=L[0]+bs*1.5&&d2.tr.kind!=='predict'){const t=Math.floor(nowS/bs)*bs;if(t>L[0]){cs.push([t,L[4],Math.max(L[4],v),Math.min(L[4],v),v]);if(cs.length>260)cs.shift()}}
+   const K=cs[cs.length-1];K[4]=v;if(v>K[2])K[2]=v;if(v<K[3])K[3]=v;b2._lv=1;
+   draw(b2,d2.tr,cs,d2.tf,my._st||{type:'line',mk:true},d2.u);const lv=my.querySelector('.tsx-lv');if(lv)lv.classList.add('on');liveHold(my,d2.tr,v)},180)}
+ function liveHold(my,tr,px){try{const kind=tr.kind||'token';let usd=null,pc=null;
+  if(kind==='perp'||kind==='stock'){const a=String(tr.dir||tr.act||'');if(/^Close|^Reduce/.test(a)||!(tr.px>0)||!(tr.usd>0))return;const sh=/Short/.test(a)?-1:1,mv=(px/tr.px-1)*sh;usd=tr.usd*mv;pc=mv*100*(kind==='perp'&&tr.lev>0?tr.lev:1)}
+  else if(kind==='token'){const P=my._P;if(!P||P.kind==='realized'||tr.side==='sell'||!(P.value>0)||!(P.cost>0)||!(my._p0>0))return;const v=P.value*px/my._p0;usd=v-P.cost;pc=usd/P.cost*100;
+   const vt=[...my.querySelectorAll('.tsx-g div')].find(x=>{const k=x.querySelector('small');return k&&/^Value$/.test(k.textContent)});if(vt)vt.querySelector('b').textContent=kU(v)}
+  if(usd==null||!isFinite(usd))return;const b=my.querySelector('.tsx-pn b'),sm2=my.querySelector('.tsx-pn small');
+  if(b){b.textContent=sU(usd);b.className=usd>=0?'':'d'}
+  if(sm2){sm2.textContent=(pc>=0?'▲ ':'▼ ')+Math.abs(pc).toFixed(1)+'%';sm2.className=pc>=0?'':'d'}else if(b&&b.parentNode){const n=document.createElement('small');n.textContent=(pc>=0?'▲ ':'▼ ')+Math.abs(pc).toFixed(1)+'%';n.className=pc>=0?'':'d';b.parentNode.appendChild(n)}
+  if(tr.kind){my.querySelectorAll('.tsx-g div').forEach(x=>{const k=x.querySelector('small');if(k&&k.textContent==='Now')x.querySelector('b').textContent=tr.kind==='predict'?Math.round(px*100)+'¢':fp(px)})}}catch(z){}}
+ async function tick(){const box=el&&el.querySelector('.tsx-cv'),d=box&&box._d;if(!d||box._scr||document.hidden)return;const my=el;if(my._wsOk&&Date.now()-my._wsAt<8000)return;const px=await livePx(d.tr);if(el!==my)return;applyPx(px)}
+ const TOKWS='wss://saturn-perps-staging.onrender.com/tokens/live',TRWS='wss://saturn-fun-0vzt.onrender.com/live';
+ function wsOpen(my,url,hello,onmsg,tag){if(!my||el!==my||typeof WebSocket==='undefined')return;let w;try{w=new WebSocket(url)}catch(z){return}my['_w'+tag]=w;let pg=0;
+  w.onopen=()=>{try{w.send(hello)}catch(z){}pg=setInterval(()=>{try{w.readyState===1&&w.send(tag==='a'?'{"type":"ping"}':'{"action":"ping"}')}catch(z){}},25000)};
+  w.onmessage=ev=>{if(el!==my||typeof ev.data!=='string'||ev.data.length>65536)return;let j;try{j=JSON.parse(ev.data)}catch(z){return}onmsg(j)};
+  w.onerror=()=>{try{w.close()}catch(z){}};w.onclose=()=>{clearInterval(pg);if(el===my&&my['_w'+tag]===w){my['_w'+tag]=null;setTimeout(()=>{if(el===my&&!my['_w'+tag])wsOpen(my,url,hello,onmsg,tag)},3000)}}}
+ function startWs(tr){const my=el;if(!my||(tr.kind||'token')!=='token'||my._wsS)return;const mint=tr.mint;if(!mint||!su())return;my._wsS=1;
+  const ok=px=>{if(px>0&&isFinite(px)){my._wsOk=1;my._wsAt=Date.now();if(!(my._p0>0))my._p0=px;applyPx(px)}};
+  if(!my._wa)wsOpen(my,TOKWS,JSON.stringify({type:'sub',mints:[mint]}),j=>{if(j&&j.type==='tok'&&j.mint===mint){const p=Number(j.p);if(p>0)ok(p*su())}},'a');
+  let pair=null;try{const t=typeof socTok==='function'?socTok(mint):null;pair=t&&t.pair||null}catch(z){}pair=pair||my._pair;
+  if(pair&&my._wb)return;
+  if(pair)wsOpen(my,TRWS,JSON.stringify({action:'subscribe',mint,pair}),j=>{if(j&&j.type==='trade'&&Number(j.solAmt)>0&&Number(j.tokenAmt)>0)ok(Number(j.solAmt)*su()/Number(j.tokenAmt))},'b');
+  else my._wsS=0}
  function sm(pts){let d='M'+pts[0][0].toFixed(1)+','+pts[0][1].toFixed(1);for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;d+=' C'+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+','+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+' '+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+','+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1)}return d}
  function draw(box,tr,cs,tf,st,u){u=u||1;const W=Math.max(280,Math.round(box.clientWidth||360)),H=190,AX=62,PW=W-AX,top=14,bot=20,n=cs.length,X=i=>i/(n-1)*(PW-24);
   const cl=cs.map(a=>a[4]*u).sort((a,b)=>a-b),q=p=>cl[Math.min(cl.length-1,Math.max(0,Math.round(p*(cl.length-1))))];
@@ -26748,14 +26774,14 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
   ${hasChart?`<div class="tsx-pr"><div><div class="tsx-tk"><i>${E(sym)}</i><span class="tsx-tfl">1D</span><em class="tsx-lv" title="Live"></em></div><span class="tsx-px">—</span></div><div class="tsx-chg"><span class="tsx-pc"></span><span class="tsx-pa"></span></div></div><div class="tsx-cv"></div>
    <div class="tsx-ctl"><div class="tsx-seg">${Object.keys(TF).map(k=>`<button type="button" data-tsx="tf" data-v="${k}" class="${k==='1D'?'on':''}">${k}</button>`).join('')}</div><span class="tsx-ic"><button type="button" data-tsx="ct" aria-label="Candles or line">${ICN}</button><button type="button" data-tsx="mk" aria-label="Show or hide his trades">${ISL}</button><button type="button" data-tsx="ex" aria-label="Open token page">${IEX}</button></span></div>`:''}
   ${holding(tr,P,sym).replace('%%CTA%%',cta)}`;
-  document.body.append(ov,el);document.documentElement.classList.add('tsx-lock');requestAnimationFrame(()=>{ov.classList.add('on');el.classList.add('on')});
+  el._P=P;document.body.append(ov,el);document.documentElement.classList.add('tsx-lock');requestAnimationFrame(()=>{ov.classList.add('on');el.classList.add('on')});
   {const sh=el,o=ov;let y0=null,dy=0,drag=false;
    sh.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('.tsx-cv'))return y0=null;y0=e.touches[0].clientY;dy=0;drag=false},{passive:true});
    sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>6&&sh.scrollTop<=0){drag=true;e.preventDefault();sh.style.transition='none';sh.style.transform='translateY('+dy+'px)';o.style.opacity=String(Math.max(0,1-dy/500))}else if(drag&&dy<=6){drag=false;sh.style.transform='';o.style.opacity=''}},{passive:false});
    const end=()=>{if(y0==null)return;const d=dy,was=drag;y0=null;dy=0;drag=false;if(was&&d>110){sh.style.transition='transform .22s ease';sh.style.transform='translateY(105%)';o.style.opacity='0';setTimeout(close,180)}else if(was){sh.style.transition='transform .22s ease';sh.style.transform='';o.style.opacity='';setTimeout(()=>{sh.style.transition=''},240)}};
    sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
    const gr=sh.querySelector('.tsx-gr');let m0=null;gr.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){m0=e.clientY;try{gr.setPointerCapture(e.pointerId)}catch(z){}}});gr.addEventListener('pointermove',e=>{if(m0==null)return;const d=Math.max(0,e.clientY-m0);sh.style.transition='none';sh.style.transform='translateY('+d+'px)'});gr.addEventListener('pointerup',e=>{if(m0==null)return;const d=e.clientY-m0;m0=null;if(d>110)close();else{sh.style.transition='transform .22s ease';sh.style.transform=''}})}
-  el._st={type:'line',mk:true};if(hasChart){loadChart(tr,'1D');el._tl=setInterval(tick,2500);el._tm=setInterval(()=>{if(!el||document.hidden)return;loadChart(cur,(el.querySelector('[data-tsx=tf].on')||{dataset:{v:'1D'}}).dataset.v,true)},12000)}}
+  el._st={type:'line',mk:true};if(hasChart){loadChart(tr,'1D');el._tl=setInterval(tick,1500);if(kind==='token')startWs(tr);el._tm=setInterval(()=>{if(!el||document.hidden)return;loadChart(cur,(el.querySelector('[data-tsx=tf].on')||{dataset:{v:'1D'}}).dataset.v,true)},30000)}}
  document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;
   if(el&&el.contains(t)||ov&&t===ov){const b=t.closest('[data-tsx]');
    if(t===ov){close();return}
