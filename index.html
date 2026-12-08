@@ -26637,7 +26637,7 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
  const sU=n=>(n<0?'−':'+')+kU(n);
  const fp=v=>!(v>0)?'—':v>=1000?'$'+Math.round(v).toLocaleString('en-US'):v>=1?'$'+v.toFixed(2):'$'+v.toPrecision(3);
  const su=()=>typeof SOLUSD==='number'&&isFinite(SOLUSD)&&SOLUSD>0?SOLUSD:0;
- function close(){if(!el)return;const a=el,b=ov;el=ov=null;cur=null;a.classList.remove('on');b.classList.remove('on');document.documentElement.classList.remove('tsx-lock');setTimeout(()=>{a.remove();b.remove()},260)}
+ function close(){if(!el)return;clearInterval(el._tm);const a=el,b=ov;el=ov=null;cur=null;a.classList.remove('on');b.classList.remove('on');document.documentElement.classList.remove('tsx-lock');setTimeout(()=>{a.remove();b.remove()},260)}
  function holding(tr,P,sym){
   const kind=tr.kind||'token';let pill='',tiles=[],head='HIS HOLDING';
   const pv=P&&P.usd!=null&&isFinite(P.usd)?P.usd:null,pc=P&&P.pct!=null&&isFinite(P.pct)?P.pct:null;
@@ -26655,20 +26655,25 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
  const ICN='<svg viewBox="0 0 24 24" fill="none" stroke="#cfc8ba" stroke-width="2.4" stroke-linecap="round"><path d="M7 3v4M7 17v4M17 6v3M17 15v4"/><rect x="4.5" y="7" width="5" height="10" rx="1.2" fill="#cfc8ba"/><rect x="14.5" y="9" width="5" height="6" rx="1.2" fill="#cfc8ba"/></svg>',
   ISL='<svg viewBox="0 0 24 24" fill="none" stroke="#cfc8ba" stroke-width="2.4" stroke-linecap="round"><path d="M3 8h9M17 8h4M3 16h4M12 16h9"/><circle cx="14.5" cy="8" r="2.4"/><circle cx="9.5" cy="16" r="2.4"/></svg>',
   IEX='<svg viewBox="0 0 24 24" fill="none" stroke="#cfc8ba" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/></svg>';
- async function loadChart(tr,tf){const box=el&&el.querySelector('.tsx-cv');if(!box)return;const my=box._my=(box._my||0)+1;box.innerHTML='<div class="tsx-ms">Loading chart…</div>';
+ async function loadChart(tr,tf,silent){const box=el&&el.querySelector('.tsx-cv');if(!box)return;const my=box._my=(box._my||0)+1;if(!silent||!box.querySelector('svg'))box.innerHTML='<div class="tsx-ms">Loading chart…</div>';
   const kind=tr.kind||'token',now=Date.now()/1000;let cs=null,u=1;
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),7000);
   try{
-   if(kind==='token'){const mint=tr.mint;if(!mint||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)||!su())throw 0;u=su();const [step,span]=TF[tf]||TF['1D'];
-    for(const st of [step,60,300,3600]){if(cs&&cs.length>=3)break;
-     const r=await fetch(CAPI+'?mint='+encodeURIComponent(mint)+'&tf='+st,{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});
-     if(r.ok){const j=await r.json();if(j&&j.ok&&Array.isArray(j.candles)){const all=j.candles.filter(a=>Array.isArray(a)&&a[4]>0&&isFinite(a[4])).sort((a,b)=>a[0]-b[0]);cs=all.filter(a=>a[0]>=now-span);if(cs.length<3&&all.length>=3)cs=all.slice(-Math.min(all.length,80))}}}}
+   if(kind==='token'){const mint=tr.mint;if(!mint||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint))throw 0;const [step,span]=TF[tf]||TF['1D'];
+    const G={'1H':['minute',1,60],'1D':['minute',15,96],'1W':['hour',1,168],'1M':['hour',4,180]}[tf]||['minute',15,96];
+    try{if(window.MCH&&MCH.gtGet){const pj=await MCH.gtGet('/networks/solana/tokens/'+encodeURIComponent(mint)+'/pools',{ttl:6e4,stale:true}),pa=pj&&pj.data&&pj.data[0]&&pj.data[0].attributes&&pj.data[0].attributes.address;
+      if(pa){const oj=await MCH.gtGet('/networks/solana/pools/'+encodeURIComponent(pa)+'/ohlcv/'+G[0]+'?aggregate='+G[1]+'&limit='+G[2]+'&currency=usd&token='+encodeURIComponent(mint),{ttl:15e3,stale:true}),L=oj&&oj.data&&oj.data.attributes&&oj.data.attributes.ohlcv_list;
+       if(Array.isArray(L)){const g=L.map(a=>[+a[0],+a[1],+a[2],+a[3],+a[4]]).filter(a=>a[0]>0&&a[4]>0&&a[1]>0&&a[2]>0&&a[3]>0).sort((a,b)=>a[0]-b[0]);if(g.length>=3)cs=g}}}}catch(z){}
+    if(!cs&&su()){u=1;const k=su();
+     for(const st of [step,60,300,3600]){if(cs&&cs.length>=3)break;
+      const r=await fetch(CAPI+'?mint='+encodeURIComponent(mint)+'&tf='+st,{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});
+      if(r.ok){const j=await r.json();if(j&&j.ok&&Array.isArray(j.candles)){const all=j.candles.filter(a=>Array.isArray(a)&&a[4]>0&&isFinite(a[4])).sort((a,b)=>a[0]-b[0]).map(a=>[a[0],a[1]*k,a[2]*k,a[3]*k,a[4]*k]);cs=all.filter(a=>a[0]>=now-span);if(cs.length<3&&all.length>=3)cs=all.slice(-Math.min(all.length,80))}}}}}
    else{const mk=String(tr.sym||tr.ticker||tr.coin||'').toUpperCase();if(!/^[A-Z0-9._:-]{1,20}$/.test(mk))throw 0;const q={'1H':['1m',60],'1D':['15m',96],'1W':['1h',168],'1M':['4h',180]}[tf]||['15m',96];
     const r=await fetch(PAPIX+'/v1/perps/candles?market='+encodeURIComponent(mk)+'&tf='+q[0]+'&limit='+q[1]+'&includeForming=1',{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});
     if(r.ok){const j=await r.json();if(j&&Array.isArray(j.candles))cs=j.candles.filter(c=>c&&c.c>0&&c.o>0&&c.h>0&&c.l>0&&isFinite(c.c)&&c.t>0).sort((a,b)=>a.t-b.t).map(c=>[c.t,c.o,c.h,c.l,c.c])}}
   }catch(z){}finally{clearTimeout(to)}
   if(box._my!==my||!el)return;
-  if(!cs||cs.length<3){box.innerHTML='<div class="tsx-ms">'+(kind==='token'?'Not enough chart data yet.':'No chart for this market yet.')+'</div>';return}
+  if(!cs||cs.length<3){if(silent&&box.querySelector('svg'))return;box.innerHTML='<div class="tsx-ms">'+(kind==='token'?'Not enough chart data yet.':'No chart for this market yet.')+'</div>';return}
   draw(box,tr,cs,tf,el._st||{type:'line',mk:true},u)}
  function draw(box,tr,cs,tf,st,u){u=u||1;const W=Math.max(280,Math.round(box.clientWidth||360)),H=196,AX=64,PW=W-AX,top=14,bot=24,n=cs.length,X=i=>4+i/(n-1)*(PW-30);
   const cl=cs.map(a=>a[4]*u).sort((a,b)=>a-b),q=(p)=>cl[Math.min(cl.length-1,Math.max(0,Math.round(p*(cl.length-1))))];
@@ -26712,7 +26717,7 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
   ${holding(tr,P,sym)}
   ${kind==='token'&&tr.mint?`<a class="tsx-cta" href="#/token/${E(tr.mint)}" data-tsx="x">Trade ${E(sym)}</a>`:`<button type="button" class="tsx-cta" data-tsx="td">Trade ${E(sym)}</button>`}`;
   document.body.append(ov,el);document.documentElement.classList.add('tsx-lock');requestAnimationFrame(()=>{ov.classList.add('on');el.classList.add('on')});
-  el._st={type:'line',mk:true};if(hasChart)loadChart(tr,'1D')}
+  el._st={type:'line',mk:true};if(hasChart){loadChart(tr,'1D');el._tm=setInterval(()=>{if(!el||document.hidden)return;loadChart(cur,(el.querySelector('[data-tsx=tf].on')||{dataset:{v:'1D'}}).dataset.v,true)},12000)}}
  document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;
   if(el&&el.contains(t)||ov&&t===ov){const b=t.closest('[data-tsx]');
    if(t===ov){close();return}
