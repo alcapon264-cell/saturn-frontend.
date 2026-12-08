@@ -26686,6 +26686,12 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
 .tsx-tp{position:absolute;display:none;padding:6px 10px;border-radius:10px;background:#171626;border:1px solid rgba(255,255,255,.1);font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2}
 .tsx-tp small{display:block;color:#8d86a0;font-weight:600;font-size:10px}
 .tsx-ctl{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 0}
+.tsx-pm .tsx-ctl{padding:10px 8px 4px}.tsx-pm .tsx-ic{display:none}
+.tsx-pm .tsx-seg{padding:0;background:none;gap:2px}
+.tsx-pm .tsx-seg button{position:relative;background:none;padding:9px 12px;border-radius:0}
+.tsx-pm .tsx-seg button.on{background:none;color:#f0c36e}
+.tsx-pm .tsx-seg button.on::after{content:'';position:absolute;left:50%;bottom:0;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:#f0c36e}
+.tsx-pm .tsx-cta{padding:0 18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:52px;text-align:center}
 .tsx-seg{display:flex;padding:3px;border-radius:999px;background:#11101c}
 .tsx-seg button{appearance:none;border:0;background:none;color:#7c7688;font:800 12px Inter,system-ui,sans-serif;padding:7px 13px;border-radius:999px}
 .tsx-seg button.on{background:linear-gradient(#26202f,#1d1827);color:#f0c36e}
@@ -26798,7 +26804,7 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
   if(usd==null||!isFinite(usd))return;const b=my.querySelector('.tsx-pn b'),sm2=my.querySelector('.tsx-pn small');
   if(b){b.textContent=sU(usd);b.className=usd>=0?'':'d'}
   if(sm2){sm2.textContent=(pc>=0?'▲ ':'▼ ')+Math.abs(pc).toFixed(1)+'%';sm2.className=pc>=0?'':'d'}else if(b&&b.parentNode){const n=document.createElement('small');n.textContent=(pc>=0?'▲ ':'▼ ')+Math.abs(pc).toFixed(1)+'%';n.className=pc>=0?'':'d';b.parentNode.appendChild(n)}
-  if(tr.kind){my.querySelectorAll('.tsx-g div').forEach(x=>{const k=x.querySelector('small');if(k&&k.textContent==='Now')x.querySelector('b').textContent=tr.kind==='predict'?Math.round(px*100)+'¢':fp(px)})}}catch(z){}}
+  if(tr.kind){my.querySelectorAll('.tsx-g div').forEach(x=>{const k=x.querySelector('small');if(k&&k.textContent==='Now')x.querySelector('b').textContent=tr.kind==='predict'?Math.round(px*100)+'%':fp(px)})}}catch(z){}}
  async function tick(){const my=el;if(!my||document.hidden)return;const box=my.querySelector('.tsx-cv');if(box&&box._scr)return;if(my._wsOk&&Date.now()-my._wsAt<8000)return;const now=Date.now();if(now-(my._tk||0)<(my._tr&&my._tr.kind?1400:3500))return;my._tk=now;const tr=my._tr;if(!tr)return;const px=await livePx(tr);if(el!==my)return;applyPx(px)}
  const TOKWS='wss://saturn-perps-staging.onrender.com/tokens/live',TRWS='wss://saturn-fun-0vzt.onrender.com/live';
  function wsOpen(my,url,hello,onmsg,tag){if(!my||el!==my||typeof WebSocket==='undefined')return;let w;try{w=new WebSocket(url)}catch(z){return}my['_w'+tag]=w;let pg=0;
