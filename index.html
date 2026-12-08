@@ -18526,6 +18526,7 @@ html.sat-prf210 .prf.tr3 .tr3-lc{margin-left:-16px!important;margin-right:-16px!
 #sc215 .sc-cv.sc-receipt{border-radius:4px}
 #sc215 .sc-cv.sc-pass{width:100%;height:auto}
 #sc215 .sc-msg{color:#8d857b;font-size:14px}
+#sc215 .sc-rep{align-self:center;height:36px;border-radius:18px;border:1px solid #2c261e;background:#1a1712;color:#f1ebe0;font:600 14px/1 inherit;padding:0 16px;cursor:pointer;margin:0 auto 4px}
 #sc215 .sc-th{display:flex;justify-content:center;gap:12px;padding-top:6px}
 #sc215 .sc-th button{width:74px;background:none;border:0;color:#8d857b;font:600 12px/1.2 inherit;cursor:pointer;padding:0}
 #sc215 .sc-th i{display:block;height:64px;border-radius:15px;margin-bottom:6px;border:2px solid transparent}
@@ -21984,12 +21985,12 @@ async function out(kind){if(!ST.cv)return;const b=await blob();if(!b){try{toast(
 function close(){if(!ST.el)return;const el=ST.el;el.classList.remove('in');el.classList.add('out');setTimeout(()=>el.remove(),260);ST.el=null;cancelAnimationFrame(RAF);document.documentElement.style.overflow='';try{if(history.state&&history.state.sat==='sc')history.back()}catch(e){}}
 function open(){const w=curW();if(!w)return;try{if(typeof prHide==='function'&&prHide(w,'p'))return false}catch(e){}
  const d=document.createElement('div');d.id='sc215';d.setAttribute('role','dialog');d.setAttribute('aria-label','Share card');
- d.innerHTML='<div class="sc-top"><button type="button" class="sc-x" aria-label="Close">✕</button><b>Share card</b><button type="button" class="sc-per">7D</button></div><div class="sc-stage"></div>'
+ d.innerHTML='<div class="sc-top"><button type="button" class="sc-x" aria-label="Close">✕</button><b>Share card</b><button type="button" class="sc-per">7D</button></div><div class="sc-stage"></div><button type="button" class="sc-rep">\u25b6 Replay</button>'
  +'<div class="sc-th"><button type="button" data-sc="pass"><i class="p"></i>Pass</button><button type="button" data-sc="poster"><i class="o"></i>Poster</button><button type="button" data-sc="receipt"><i class="r"></i>Receipt</button></div>'
  +'<label class="sc-tg"><span>Hide dollar amounts</span><button type="button" class="sc-sw" aria-label="Hide dollar amounts"><i></i></button></label>'
  +'<div class="sc-act"><button type="button" class="sc-save">Save image</button><button type="button" class="sc-share">Share</button></div>';
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.preventDefault();
-  if(t.classList.contains('sc-x'))return close();if(t.dataset.sc){if(ST.style!==t.dataset.sc){ST.style=t.dataset.sc;draw(true)}return}if(t.classList.contains('sc-per')){ST.per=ST.per==='7d'?'30d':'7d';draw(true);return}
+  if(t.classList.contains('sc-x'))return close();if(t.dataset.sc){if(ST.style!==t.dataset.sc){ST.style=t.dataset.sc;draw(true)}return}if(t.classList.contains('sc-rep')){draw(true);return}if(t.classList.contains('sc-per')){ST.per=ST.per==='7d'?'30d':'7d';draw(true);return}
   if(t.classList.contains('sc-sw')){ST.hide=!ST.hide;draw(true);return}if(t.classList.contains('sc-save'))return out('save');if(t.classList.contains('sc-share'))return out('share')});
  document.body.appendChild(d);ST.el=d;document.documentElement.style.overflow='hidden';try{history.pushState({sat:'sc'},'',location.href)}catch(e){}requestAnimationFrame(()=>d.classList.add('in'));setTimeout(()=>draw(true),180);return true}
 addEventListener('popstate',()=>{if(ST.el){ST.el.remove();ST.el=null;document.documentElement.style.overflow=''}});
