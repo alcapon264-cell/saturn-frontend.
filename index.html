@@ -26927,13 +26927,14 @@ const SOLI='<span class="sn-ic" style="background:linear-gradient(135deg,#9945ff
 function close(){if(!sh)return;const a=sh,b=ov;sh=ov=null;a.classList.remove('on');b.classList.remove('on');setTimeout(()=>{a.remove();b.remove()},220)}
 function userOf(w){try{if(typeof socMe==='function'&&w===socMe()){const P=R18.prof();if(P&&P.user)return String(P.user).replace(/^@/,'')}const rp=SOC.rp&&SOC.rp[w];if(rp&&rp.username)return String(rp.username).replace(/^@/,'');if(window.SatGen)return String(SatGen.user(w)).replace(/^@/,'')}catch(x){}return''}
 const NC={eth:'#627eea',base:'#0052ff',arb:'#28a0f0',poly:'#8247e5',bsc:'#f3ba2f',op:'#ff0420',avax:'#e84142'};
+function ico(k,fb){try{if(window.MCH&&MCH.BY&&MCH.BY[k]&&MCH.lg){const h=MCH.lg(k,40,'mn-li');if(h)return h}}catch(e){}return fb}
 function evmRows(w){let h='';try{const own=typeof socMe==='function'&&w===socMe();let ad=own?(window.SaturnEVM&&SaturnEVM.Wallet&&SaturnEVM.Wallet.addr):(SOC.rp&&SOC.rp[w]&&SOC.rp[w].evm);if(!ad||!/^0x[0-9a-fA-F]{40}$/.test(ad))return'';
- for(const n of (SaturnEVM.NETS||[])){const c=NC[n.key]||'#888',nm=String(n.name||n.key);h+='<button type="button" class="sn-r" data-v="'+E(ad)+'" data-l="Address copied"><span class="sn-ic" style="background:'+c+';color:#fff">'+E(nm.slice(0,1).toUpperCase())+'</span><span class="sn-t"><b>'+E(nm)+'</b><small>'+E(ad.slice(0,6)+'…'+ad.slice(-4))+'</small></span><span class="sn-c">'+CP+'</span></button>'}}catch(x){}return h}
+ for(const n of (SaturnEVM.NETS||[])){const c=NC[n.key]||'#888',nm=String(n.name||n.key);h+='<button type="button" class="sn-r" data-v="'+E(ad)+'" data-l="Address copied">'+ico(n.key,'<span class="sn-ic" style="background:'+c+';color:#fff">'+E(nm.slice(0,1).toUpperCase())+'</span>')+'<span class="sn-t"><b>'+E(nm)+'</b><small>'+E(ad.slice(0,6)+'…'+ad.slice(-4))+'</small></span><span class="sn-c">'+CP+'</span></button>'}}catch(x){}return h}
 function open(w){close();const u=userOf(w),sh0=w.slice(0,4)+'…'+w.slice(-4);
  ov=document.createElement('div');ov.className='sn-ov';sh=document.createElement('div');sh.className='sn-sh';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','Send');
  sh.innerHTML='<div class="sn-gr"></div><h2>Send</h2><p>Select the username or a wallet to copy</p>'+
   (u?'<button type="button" class="sn-r" data-v="@'+E(u)+'" data-l="Username copied">'+ATI+'<span class="sn-t"><b>Username</b><small>@'+E(u)+'</small></span><span class="sn-c">'+CP+'</span></button>':'')+
-  '<button type="button" class="sn-r" data-v="'+E(w)+'" data-l="Address copied">'+SOLI+'<span class="sn-t"><b>Solana</b><small>'+E(sh0)+'</small></span><span class="sn-c">'+CP+'</span></button>'+evmRows(w);
+  '<button type="button" class="sn-r" data-v="'+E(w)+'" data-l="Address copied">'+ico('sol',SOLI)+'<span class="sn-t"><b>Solana</b><small>'+E(sh0)+'</small></span><span class="sn-c">'+CP+'</span></button>'+evmRows(w);
  document.body.append(ov,sh);requestAnimationFrame(()=>{ov.classList.add('on');sh.classList.add('on')});
  ov.addEventListener('click',close);
  sh.addEventListener('click',async ev=>{const b=ev.target.closest&&ev.target.closest('.sn-r');if(!b)return;const v=b.dataset.v,l=b.dataset.l;
