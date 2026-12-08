@@ -26954,7 +26954,7 @@ document.head.appendChild(st)})();
 /* r263 publish my EVM address once so other traders' Send sheets can list the EVM networks */
 (function(){let n=0,done=false;const t=setInterval(async()=>{if(done||++n>40){clearInterval(t);return}try{
  if(typeof socMe!=='function'||typeof SocialData==='undefined'||!SocialData.profilesOn()||typeof AuthService==='undefined'||!AuthService.user)return;
- const me=socMe(),ad=window.SaturnEVM&&SaturnEVM.Wallet&&SaturnEVM.Wallet.addr;if(!me||!/^0x[0-9a-fA-F]{40}$/.test(ad||''))return;
+ const me=socMe();let ad=window.SaturnEVM&&SaturnEVM.Wallet&&SaturnEVM.Wallet.addr;if(!ad&&window.SaturnEVM&&SaturnEVM.Wallet&&SaturnEVM.Wallet.peek){try{ad=await SaturnEVM.Wallet.peek()}catch(e){}}if(!me||!/^0x[0-9a-fA-F]{40}$/.test(ad||''))return;
  let rp=SOC.rp[me];if(!rp){try{await SocialData.profile(me,true)}catch(e){}rp=SOC.rp[me]}
  if(!rp||(!rp.username&&!rp.displayName))return;done=true;clearInterval(t);
  if(rp.evm&&rp.evm.toLowerCase()===ad.toLowerCase())return;
