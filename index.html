@@ -12518,7 +12518,7 @@ async function runTrade(token,side,amount,isSwap){
    st.done={sig:r.signature};window.__lastTradeAt=Date.now();try{notify({kind:'trade',title:(side==='buy'?'Bought ':'Sold ')+(token.tick||token.name||'token'),sub:'Trade confirmed · '+short(r.signature)})}catch(x){toast('Trade confirmed: '+short(r.signature))};if(side==='buy')BuySound.play();
    const ts=$q('#txstat');if(ts)ts.innerHTML=TxStatus();setMsg('','');
    if(r.signature&&w0){histRecord({wallet:w0,mint:token.id,tick:token.tick,name:token.name,side,spendIn:side==='buy'&&q0&&q0.amount!=null?String(q0.amount):null,sig:r.signature}).catch(()=>{});
-    SyncService.report({type:'trade',side,wallet:w0,mint:token.id,sig:r.signature}).catch(()=>{})}
+    SyncService.report({type:'trade',side,wallet:w0,mint:token.id,sig:r.signature}).catch(()=>{});try{window.__champTraded&&window.__champTraded(w0,r.signature)}catch(x){}}
    refreshBalances(token,w0,isSwap)}
   else{toast(cleanTradeMsg(r.reason));fail(cleanTradeMsg(r.reason))}
  }catch(e){fail(tradeErrMessage(e))}
@@ -26193,6 +26193,8 @@ async function load(force){
  try{if(rec.st==='ok'&&ST.tab==='traders'&&(ST.rt[k]||0)<14&&(rec.data.rows||[]).length&&(rec.data.rows||[]).slice(0,100).filter(x=>x.tokens).length<Math.min(100,(rec.data.rows||[]).length)){ST.rt[k]=(ST.rt[k]||0)+1;setTimeout(()=>{if(key()===k)load(true)},4000)}}catch(e){}
 }
 /* r310 signed daily check-in: the wallet signs "Saturn check-in / wallet / UTC day"; the server counts consecutive days. Runs after the user taps Check in. */
+/* r283 Saturn traders: tell the server about a trade just made in Saturn; it checks the transaction on-chain, so only wallets that really traded here are ranked. Tries again if the chain has not finalized it yet. */
+window.__champTraded=function(w,sig){if(!w||!sig||/^0x/i.test(w))return;let n=0;const go=()=>{n++;fetch(API+'/v1/champions/traded',{method:'POST',headers:{'content-type':'application/json'},referrerPolicy:'no-referrer',body:JSON.stringify({wallet:w,sig})}).then(r=>{if(r.status===404||r.status===503){if(n<4)setTimeout(go,25000)}else if(r.ok){try{ST.cache={}}catch(e){}}}).catch(()=>{if(n<4)setTimeout(go,25000)})};setTimeout(go,20000)};
 window.__champCheckin=async function(){
  try{const w=me();if(!w||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(w))return;
   const day=new Date().toISOString().slice(0,10),k='sat-champ-ci:'+w;let done='';try{done=localStorage.getItem(k)||''}catch(e){}
