@@ -23482,7 +23482,7 @@ html[data-px-nonav] .pxr{padding-bottom:calc(40px + env(safe-area-inset-bottom,0
 .px-of .px-kv3.px-lq b{font-size:25px;color:var(--r)}
 .px-lqn{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--mu)}
 .px-dep4{margin:12px 0 0;font-size:14.5px;color:var(--mu)}
-.px-mo4{margin-top:22px}
+.px-mo4{margin-top:0}.px-mo4h,#px-mo4p{display:none!important}   /* r231: "More options / TP/SL" removed from the trade screen (element stays as the anchor for Recent trades) */
 .px-mo4h{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
 .px-mo4h b{font:500 16.5px var(--font);color:var(--tx)}
 .px-mo4h span{flex:1;font-size:14.5px;color:var(--mu)}
@@ -24032,8 +24032,7 @@ const rvPx=v=>v==null?'—':fmtUsd(v,v>=1000?2:v>=1?2:4);
 function rvOpen(o){const base=String(o.symbol||'').replace(/-PERP$/,''),coin=num(o.sizeCoin)?o.sizeCoin:(num(o.size)&&o.entry>0?o.size/o.entry:null);
  const slv=o.sl!=null?rvPx(o.sl):null,tpv=o.tp!=null?rvPx(o.tp):null;
  const sfc=o.sf&&o.sf.collected&&num(o.sf.amount)?o.sf.amount:0;
- const rows=[['Collateral',o.collateral],['Position size',fmtUsd(o.size,2)+(coin!=null?' · '+(+coin.toPrecision(4))+' '+base:'')],['Entry price (est.)',rvPx(o.entry)],['Est. liquidation',o.liq===0?'None at this size':rvPx(o.liq),'px-r'],['Fees (est.)',o.fees==null?'—':fmtUsd(o.fees+sfc,2)],...(o.sf?[satRow(o.sf)]:[]),
-  ['Stop loss',o.tpsl?(slv?h(slv)+' <button type="button" class="px-link px-slset" data-px="editsl">›</button>':'<button type="button" class="px-link px-slset" data-px="editsl">Not set ›</button>'):'Not available','',true]];
+ const rows=[['Collateral',o.collateral],['Position size',fmtUsd(o.size,2)+(coin!=null?' · '+(+coin.toPrecision(4))+' '+base:'')],['Entry price (est.)',rvPx(o.entry)],['Est. liquidation',o.liq===0?'None at this size':rvPx(o.liq),'px-r'],['Fees (est.)',o.fees==null?'—':fmtUsd(o.fees+sfc,2)],...(o.sf?[satRow(o.sf)]:[])];   /* r231: no Stop loss row in the review while TP/SL is not offered on the trade screen */
  if(tpv)rows.push(['Take profit',tpv]);
  const risk='You can lose your entire '+fmtUsd(o.margin,0)+' collateral.'+(o.liq>0?' The position is liquidated if '+base+' '+(o.side==='long'?'falls':'rises')+' to '+rvPx(o.liq)+'.':'');
  return{title:'Review '+o.side,sub:o.symbol+' · '+o.lev+'x · '+(o.orderType||'Market order'),tag:o.tag,side:o.side,rows,details:[...(o.details||[]),...(o.sf?[satDet(o.sf)]:[])],risk,note:o.note}}
