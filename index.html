@@ -21458,7 +21458,7 @@ function paint(w){const box=document.getElementById('tr3'),ld=document.getElemen
    const nt=n.querySelector('.tr3-tk img'),ct=c.querySelector('.tr3-tk img');if(nt&&!ct){c.querySelector('.tr3-tk').innerHTML=n.querySelector('.tr3-tk').innerHTML}})}
  try{X.lSub&&X.lSub()}catch(x){}}
 /* the message button sits in the button row (same button, moved; its mutual-follow check keeps working) */
-setInterval(()=>{const m=document.querySelector('.prf.tr3 .pr-nm .pr-msg'),row=document.querySelector('.prf.tr3 #cp-row .cp-row');if(m&&row)row.appendChild(m)},500);
+setInterval(()=>{const m=document.querySelector('.prf.tr3 .pr-nm .pr-msg'),row=document.querySelector('.prf.tr3 #cp-row .cp-row');if(!row)return;const all=row.querySelectorAll('.pr-msg');for(let i=1;i<all.length;i++)all[i].remove();if(m){if(all.length)m.remove();else row.appendChild(m)}},500);
 function roll(b,from,to){const t0=performance.now();cancelAnimationFrame(b._r);b.classList.remove('tr3-up','tr3-dn');void b.offsetWidth;b.classList.add(to>=from?'tr3-up':'tr3-dn');
  const st=n=>{const k=Math.min(1,(n-t0)/650),z=1-Math.pow(1-k,3);b.textContent=money(from+(to-from)*z);if(k<1)b._r=requestAnimationFrame(st)};b._r=requestAnimationFrame(st)}
 /* live: price ticks from the socket re-value the open rows, the sentence and the chart's last point */
