@@ -26973,6 +26973,47 @@ const st=document.createElement('style');st.textContent='.sn-ov{position:fixed;i
 '.sn-r{appearance:none;border:0;background:none;color:inherit;width:100%;display:flex;align-items:center;gap:13px;padding:12px 4px;text-align:left;font:inherit;cursor:pointer}.sn-r:active{opacity:.6}'+
 '.sn-ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 16px Inter,system-ui,sans-serif;flex:none}.sn-t{display:block;min-width:0;flex:1}.sn-t b{display:block;font-size:16.5px;font-weight:700}.sn-t small{display:block;color:#7c7688;font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sn-c{flex:none;opacity:.85;display:grid;place-items:center}';
 document.head.appendChild(st)})();
+
+/* r273 Send to a username: a row in the Send sheet; look up a Saturn username, choose an amount, then the normal Withdraw review/send takes over */
+(function(){'use strict';if(window.__satSU)return;window.__satSU=1;
+const E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st=document.createElement('style');st.textContent='.su-in{display:flex;align-items:center;gap:8px;margin:6px 0 12px;padding:0 14px;height:54px;border-radius:16px;background:#14131d;border:1px solid #5a4416;font:600 17px Inter,system-ui;color:#f4efe6}.su-in .at{color:#e5b157;font-weight:800}.su-in input{flex:1;min-width:0;background:none;border:0;outline:0;color:#f4efe6;font:600 17px Inter,system-ui}'+
+'.su-who{display:flex;align-items:center;gap:13px;padding:12px;border-radius:16px;background:#12111b;border:1px solid #2a2840;margin-bottom:12px}.su-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#efcd85,#c4903c);display:grid;place-items:center;font:800 18px Inter;color:#17110a;flex:none;overflow:hidden}.su-av img{width:100%;height:100%;object-fit:cover}.su-who b{display:block;font-size:16px}.su-who small{color:#7c7688;font-size:13px}.su-ok{margin-left:auto;color:#14f195;font-size:20px}'+
+'.su-msg{text-align:center;color:#8d86a0;font-size:14px;padding:10px 0 4px;min-height:22px}.su-msg.bad{color:#e08a7a}.su-amt{display:flex;justify-content:center;align-items:baseline;gap:8px;margin:10px 0 4px}.su-amt input{width:170px;text-align:center;background:none;border:0;outline:0;color:#f4efe6;font:800 44px Inter,system-ui}.su-amt small{font-size:18px;color:#8d86a0;font-weight:700}.su-usd{text-align:center;color:#8d86a0;font-size:14px;margin-bottom:14px}'+
+'.su-ch{display:flex;gap:8px;justify-content:center;margin-bottom:6px}.su-ch button{padding:8px 16px;border-radius:99px;background:#14131d;border:1px solid #2a2840;font:700 14px Inter;color:#cfc8ba}.su-ch button.on{border-color:#5a4416;color:#e5b95c;background:#2b2210}'+
+'.su-btn{width:100%;min-height:64px;border-radius:22px;border:0;font:700 19px/1 Inter,-apple-system,system-ui,sans-serif;color:#1a1306;background:linear-gradient(#efc772,#e6b552);display:flex;align-items:center;justify-content:center;margin-top:20px;cursor:pointer}.su-btn:disabled{opacity:.45}.su-btn:active{transform:scale(.98)}';document.head.appendChild(st);
+const CH='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#cfc8ba" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>';
+function sheet(){return document.querySelector('.sn-sh')}
+function setHtml(h){const s=sheet();if(s)s.innerHTML='<div class="sn-gr"></div>'+h}
+let sel=null,seq=0;
+function stepUser(){sel=null;setHtml('<h2>Send to a username</h2><p>Type the @name of a Saturn trader</p><div class="su-in"><span class="at">@</span><input id="su-q" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="21" placeholder="username"></div><div id="su-res"><div class="su-msg"></div></div>');
+ const q=document.getElementById('su-q'),res=document.getElementById('su-res');let t=0;setTimeout(()=>{try{q.focus()}catch(e){}},300);
+ q.addEventListener('input',()=>{clearTimeout(t);const v=q.value.trim().replace(/^@/,'').toLowerCase();const my=++seq;sel=null;
+  if(v.length<3){res.innerHTML='<div class="su-msg"></div>';return}res.innerHTML='<div class="su-msg">Looking up…</div>';
+  t=setTimeout(async()=>{let r;try{r=await SocialData.searchProfiles(v)}catch(e){r={st:'error'}}if(my!==seq)return;
+   if(r.st!=='ok'){res.innerHTML='<div class="su-msg bad">Couldn’t look that up. Check your connection.</div>';return}
+   const p=(r.items||[]).find(x=>String(x.username||'').replace(/^@/,'').toLowerCase()===v);
+   if(!p){res.innerHTML='<div class="su-msg bad">No Saturn user found with that name.</div>';return}
+   let me='';try{me=socMe()}catch(e){}if(p.wallet===me){res.innerHTML='<div class="su-msg bad">That’s you.</div>';return}
+   sel=p;const nm=String(p.username).replace(/^@/,'');
+   res.innerHTML='<button type="button" class="su-who" id="su-pick" style="width:100%;text-align:left;color:inherit;font:inherit"><span class="su-av">'+(p.avatar?'<img src="'+E(p.avatar)+'" alt="">':E(nm[0].toUpperCase()))+'</span><span class="sn-t"><b>@'+E(nm)+'</b><small>Solana · '+E(p.wallet.slice(0,4)+'…'+p.wallet.slice(-4))+'</small></span><span class="su-ok">✓</span></button>';
+   document.getElementById('su-pick').onclick=stepAmt},350)})}
+async function stepAmt(){if(!sel)return;const p=sel,nm=String(p.username).replace(/^@/,'');let bal=null;
+ setHtml('<h2>Send to a username</h2><p>Choose how much to send</p><div class="su-who"><span class="su-av">'+(p.avatar?'<img src="'+E(p.avatar)+'" alt="">':E(nm[0].toUpperCase()))+'</span><span class="sn-t"><b>@'+E(nm)+'</b><small>Solana · '+E(p.wallet.slice(0,4)+'…'+p.wallet.slice(-4))+'</small></span><span class="su-ok">✓</span></div>'+
+  '<div class="su-amt"><input id="su-a" inputmode="decimal" autocomplete="off" placeholder="0"><small>SOL</small></div><div class="su-usd" id="su-u">Balance …</div><div class="su-ch"><button type="button" data-v="0.1">0.1</button><button type="button" data-v="0.5">0.5</button><button type="button" data-v="1">1</button><button type="button" data-v="max">Max</button></div><button type="button" class="su-btn" id="su-go" disabled>Review</button>');
+ const a=document.getElementById('su-a'),u=document.getElementById('su-u'),go=document.getElementById('su-go');
+ const upd=()=>{const v=a.value.trim(),n=parseFloat(v);const ok=/^\d*\.?\d{0,9}$/.test(v)&&n>0;go.disabled=!ok;let t=bal!=null?'Balance '+bal.toFixed(4).replace(/\.?0+$/,'')+' SOL':'Balance …';try{if(ok&&typeof SOLUSD==='number'&&SOLUSD>0)t='≈ $'+(n*SOLUSD).toFixed(2)}catch(e){}u.textContent=t;
+  document.querySelectorAll('.su-ch button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))};
+ a.addEventListener('input',upd);document.querySelector('.su-ch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v==='max'){if(bal==null)return;a.value=String(Math.max(0,Math.floor((bal-0.00001)*1e6)/1e6))}else a.value=b.dataset.v;upd()});
+ setTimeout(()=>{try{a.focus()}catch(e){}},300);
+ try{const b=await wxBal('confirmed');bal=Number(b)/1e9;upd()}catch(e){u.textContent='Balance unavailable'}
+ go.onclick=()=>{const amt=a.value.trim();if(go.disabled)return;const to=p.wallet;try{document.querySelector('.sn-ov').click()}catch(e){}
+  setTimeout(()=>{try{wxOpen('withdraw');const f=()=>{const i=document.getElementById('wx-to'),m=document.getElementById('wx-amt');if(!i||!m)return false;i.value=to;m.value=amt;return true};if(f())wxReview();else setTimeout(()=>{if(f())wxReview()},200)}catch(e){}},260)}}
+new MutationObserver(()=>{const s=sheet();if(!s||s.dataset.su||!s.querySelector('.sn-r'))return;s.dataset.su='1';const f=s.querySelector('.sn-r');if(!f)return;
+ const b=document.createElement('button');b.type='button';b.className='sn-r';b.innerHTML='<span class="sn-ic" style="background:#1b1a26;color:#e5b157">↗</span><span class="sn-t"><b>Send to a username</b><small>Pay anyone on Saturn</small></span><span class="sn-c">'+CH+'</span>';
+ b.addEventListener('click',e=>{e.stopPropagation();e.stopImmediatePropagation();stepUser()},true);f.parentNode.insertBefore(b,f)}).observe(document.body,{childList:true});
+})();
 /* r263 publish my EVM address once so other traders' Send sheets can list the EVM networks */
 (function(){let n=0,done=false;const t=setInterval(async()=>{if(done||++n>120){clearInterval(t);return}try{
  if(typeof socMe!=='function'||typeof SocialData==='undefined'||!SocialData.profilesOn()||typeof AuthService==='undefined'||!AuthService.user)return;
