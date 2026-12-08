@@ -26459,17 +26459,22 @@ addEventListener('hashchange',()=>{if(O.on)close()});
 
 </script>
 <script>
-/* r231: slide-to-confirm behaviour for the review sheet */
-(function(){'use strict';let d=null;
+/* r231: slide-to-confirm behaviour for the review sheet.
+   Confirming needs a TRUSTED click (submit() refuses synthetic ones), so the slide never calls click() itself: a full slide only arms the button
+   (data-px="confirm"), and the browser's own click that follows the finger lifting does the rest. A plain tap or a short drag never arms it. */
+(function(){'use strict';let d=null,clicked=false;
  function arm(b){return b&&b.classList&&b.classList.contains('px-sl')&&!b.disabled}
+ document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.px-sl'))clicked=true},true);
  document.addEventListener('pointerdown',function(e){const k=e.target.closest&&e.target.closest('.px-slk');if(!k)return;const b=k.closest('.px-sl');if(!arm(b))return;e.preventDefault();const r=b.getBoundingClientRect(),kw=k.offsetWidth;d={b,k,x0:e.clientX,max:r.width-kw-12,id:e.pointerId,f:b.querySelector('.px-slf'),t:b.querySelector('.px-slt')};try{k.setPointerCapture(e.pointerId)}catch(x){}k.style.transition='none'},true);
  document.addEventListener('pointermove',function(e){if(!d||e.pointerId!==d.id)return;const dx=Math.max(0,Math.min(d.max,e.clientX-d.x0));d.k.style.transform='translateX('+dx+'px)';d.f.style.width=(dx+53)+'px';d.t.style.opacity=String(Math.max(0,1-dx/(d.max*.6)))},true);
+ function reset(o){o.k.style.transition='transform .18s';o.k.style.transform='';o.f.style.width='0';o.t.style.opacity='1';delete o.b.dataset.px}
  function end(e){if(!d||(e&&e.pointerId!==d.id))return;const o=d;d=null;const cur=parseFloat((o.k.style.transform.match(/translateX\(([\d.]+)px/)||[0,0])[1]);o.k.style.transition='transform .18s';
-  if(cur>=o.max*.88&&arm(o.b)){o.k.style.transform='translateX('+o.max+'px)';o.f.style.width='100%';o.b.dataset.px='confirm';o.b.click();delete o.b.dataset.px}
-  else{o.k.style.transform='';o.f.style.width='0';o.t.style.opacity='1'}}
- document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
- /* keyboards / screen readers: Enter or Space on the focused control confirms (a plain tap does nothing) */
- document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&e.target.classList.contains('px-sl')&&arm(e.target)){e.preventDefault();e.target.dataset.px='confirm';e.target.click();delete e.target.dataset.px}},true);
+  if(cur>=o.max*.88&&arm(o.b)){o.k.style.transform='translateX('+o.max+'px)';o.f.style.width='100%';clicked=false;o.b.dataset.px='confirm';
+   setTimeout(function(){delete o.b.dataset.px;if(!clicked&&document.contains(o.b)&&!o.b.disabled)reset(o)},400)}
+  else reset(o)}
+ document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',function(e){if(!d||e.pointerId!==d.id)return;const o=d;d=null;reset(o)},true);
+ /* keyboards / screen readers: Enter or Space on the focused control arms it, and the browser's own click (trusted) confirms */
+ document.addEventListener('keydown',function(e){const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.classList&&t.classList.contains('px-sl')&&arm(t)){t.dataset.px='confirm';setTimeout(function(){delete t.dataset.px},600)}},true);
 })();
 </script>
 </body></html>
