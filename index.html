@@ -22346,10 +22346,10 @@ const usdOf=x=>x.usdAmt>0?x.usdAmt:(x.solAmt>0&&SU()?x.solAmt*SU():null);
 /* ---- P&L of one feed item (honest: null when unknown) ---- */
 function pl(x){
  const r0=pl0(x);if(r0||!x||x.kind||x.ms)return r0;return plLed(x)}
-/* server ledger (full on-chain history of the trader's wallet): fills in the P&L when this phone has not seen the matching buy. Asked at most 25 wallets a minute. */
+/* server ledger (full on-chain history of the trader's wallet): fills in the P&L when this phone has not seen the matching buy. r255: up to 55 wallets a minute (the server allows 60). */
 const LQ={n:0,t:0};
 function plLed(x){const w=x.wallet,m=x.mint;if(!w||!m)return null;const L=window.__satLedger&&window.__satLedger[w];
- if(!L){const t=Date.now();if(t-LQ.t>60000){LQ.t=t;LQ.n=0}if(LQ.n<25&&window.__ledgerKick){LQ.n++;window.__ledgerKick(w)}return null}
+ if(!L){const t=Date.now();if(t-LQ.t>60000){LQ.t=t;LQ.n=0}if(LQ.n<55&&window.__ledgerKick){LQ.n++;window.__ledgerKick(w)}return null}
  const su=SU();if(!su||!Array.isArray(L.positions))return null;const ps=L.positions.filter(p=>p&&p.kind==='token'&&p.asset===m);if(!ps.length)return null;
  if(x.side==='sell'){const p=ps.filter(q=>q.realizedCostBasis>0&&isFinite(q.realized)).sort((a,b)=>(b.closedAt||b.openedAt||0)-(a.closedAt||a.openedAt||0))[0];if(!p)return null;
   const cost=p.realizedCostBasis*su,usd=p.realized*su;return{kind:'realized',pct:p.realizedPct!=null&&isFinite(p.realizedPct)?p.realizedPct:(cost>0?usd/cost*100:null),usd,cost,value:cost+usd,stale:false,at:Date.now(),partial:false}}
