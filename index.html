@@ -21973,7 +21973,7 @@ function draw(animate){if(!ST.el)return;const D=data(),st=ST.el.querySelector('.
  cv.width=fin.width;cv.height=fin.height;const g=cv.getContext('2d');cancelAnimationFrame(RAF);
  const reduce=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(!animate||reduce){g.clearRect(0,0,cv.width,cv.height);g.drawImage(fin,0,0);ANIM=false}
- else{const t0=performance.now(),dur=typeof animate==='number'?animate:1800;ANIM=true;const step=now=>{const x=Math.min(1,(now-t0)/dur),k=typeof animate==='number'?x*x*(3-2*x):1-Math.pow(1-x,3);g.clearRect(0,0,cv.width,cv.height);if(x>=1){const f2=make(1);ST.cv=f2;g.drawImage(f2,0,0)}else g.drawImage(make(k),0,0);if(x<1&&ST.el)RAF=requestAnimationFrame(step);else ANIM=false};RAF=requestAnimationFrame(step)}
+ else{const t0=performance.now(),dur=typeof animate==='number'?animate:4000;ANIM=true;const step=now=>{const x=Math.min(1,(now-t0)/dur),k=x*x*(3-2*x);g.clearRect(0,0,cv.width,cv.height);if(x>=1){const f2=make(1);ST.cv=f2;g.drawImage(f2,0,0)}else g.drawImage(make(k),0,0);if(x<1&&ST.el)RAF=requestAnimationFrame(step);else ANIM=false};RAF=requestAnimationFrame(step)}
  ST.el.querySelectorAll('[data-sc]').forEach(b=>b.classList.toggle('on',b.dataset.sc===ST.style));ST.el.querySelector('.sc-per').textContent=ST.per==='7d'?'7D':'30D';
  ST.el.querySelector('.sc-sw').classList.toggle('on',ST.hide)}
 function blob(){return new Promise(r=>{try{ST.cv.toBlob(b=>r(b),'image/png')}catch(e){r(null)}})}
@@ -21990,7 +21990,7 @@ function open(){const w=curW();if(!w)return;try{const X=window.__satTr3;if(X&&X.
  +'<label class="sc-tg"><span>Hide dollar amounts</span><button type="button" class="sc-sw" aria-label="Hide dollar amounts"><i></i></button></label>'
  +'<div class="sc-act"><button type="button" class="sc-save">Save image</button><button type="button" class="sc-share">Share</button></div>';
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.preventDefault();
-  if(t.classList.contains('sc-x'))return close();if(t.dataset.sc){if(ST.style!==t.dataset.sc){ST.style=t.dataset.sc;draw(true)}return}if(t.classList.contains('sc-rep')){draw(4500);return}if(t.classList.contains('sc-per')){ST.per=ST.per==='7d'?'30d':'7d';draw(true);return}
+  if(t.classList.contains('sc-x'))return close();if(t.dataset.sc){if(ST.style!==t.dataset.sc){ST.style=t.dataset.sc;draw(true)}return}if(t.classList.contains('sc-rep')){draw(6500);return}if(t.classList.contains('sc-per')){ST.per=ST.per==='7d'?'30d':'7d';draw(true);return}
   if(t.classList.contains('sc-sw')){ST.hide=!ST.hide;draw(true);return}if(t.classList.contains('sc-save'))return out('save');if(t.classList.contains('sc-share'))return out('share')});
  document.body.appendChild(d);ST.el=d;document.documentElement.style.overflow='hidden';try{history.pushState({sat:'sc'},'',location.href)}catch(e){}requestAnimationFrame(()=>d.classList.add('in'));setTimeout(()=>draw(true),180);return true}
 addEventListener('popstate',()=>{if(ST.el){ST.el.remove();ST.el=null;document.documentElement.style.overflow=''}});
