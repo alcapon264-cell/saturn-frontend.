@@ -22502,7 +22502,7 @@ function actIt(a,got){if(!a||typeof a.id!=='string'||!['perp','stock','predict']
  if(a.kind==='perp'&&!ACTS.includes(a.act))return null;   /* r231: a perp row only exists with its verified position action (never inferred from Buy/Sell) */
   const sig='x'+a.id.replace(/[^A-Za-z0-9_]/g,'').slice(0,90);  const it={signature:sig,kind:a.kind,time:Math.floor(a.at/1000),side:a.side==='sell'?'sell':'buy',who:String(a.who||''),name:typeof a.name==='string'?a.name.slice(0,30):null,sym:String(a.sym||'').slice(0,24),title:typeof a.title==='string'?a.title.slice(0,120):'',coin:/^[A-Za-z0-9:._-]{1,32}$/.test(a.coin||'')?a.coin:'',token:/^\d{6,90}$/.test(a.token||'')?a.token:'',slug:typeof a.slug==='string'&&/^[A-Za-z0-9._-]{1,200}$/.test(a.slug)?a.slug:null,
    icon:typeof a.icon==='string'&&/^https:\/\//.test(a.icon)?a.icon:null,usd:Number(a.usd),px:Number(a.px),sz:Number(a.sz),lev:a.lev>0?Math.round(a.lev):null,dir:typeof a.dir==='string'&&/^(Open|Close) (Long|Short)$/.test(a.dir)?a.dir:null,act:ACTS.includes(a.act)?a.act:null,
-   room:typeof a.room==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,88}$/.test(a.room)?a.room:roomOf(a.id),pnl:a.pnl&&isFinite(Number(a.pnl.usd))?{kind:['realized','unrealized','mark'].includes(a.pnl.kind)?a.pnl.kind:'mark',usd:Number(a.pnl.usd),pct:a.pnl.pct==null?null:Number(a.pnl.pct),now:Number(a.pnl.now)||null,at:Number(a.pnl.at)||got}:null,got,mint:''};
+   room:typeof a.room==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,88}$/.test(a.room)?a.room:roomOf(a.id),pnl:a.pnl&&isFinite(Number(a.pnl.usd))?{kind:['realized','unrealized','mark'].includes(a.pnl.kind)?a.pnl.kind:'mark',usd:Number(a.pnl.usd),pct:a.pnl.pct==null?null:Number(a.pnl.pct),now:Number(a.pnl.now)||null,entry:Number(a.pnl.entry)>0?Number(a.pnl.entry):null,szi:a.pnl.szi!=null&&isFinite(Number(a.pnl.szi))?Number(a.pnl.szi):null,fd:Number(a.pnl.fd)||0,liq:Number(a.pnl.liq)>0?Number(a.pnl.liq):null,at:Number(a.pnl.at)||got}:null,got,mint:''};
  return it}
 const PAPI='https://saturn-perps-staging.onrender.com',ACT=new Map();let actSince=0,actBusy=false,actAt=0;
 /* r246 PERPS / STOCKS CONFIRMED ON THIS PHONE: Hyperliquid limits requests per IP and Saturn's server IP is limited, so most big perp / stock trades never got their verified action (Open Long, Close Short ...) and never reached Pulse. This phone now asks Hyperliquid itself (public, read-only, its own IP) for the fills of the trader's minute, works the action out from the signed position before/after (same rule as the server, never from Buy/Sell) and adds the row. A row that cannot be verified is dropped, never guessed. */
@@ -22535,7 +22535,7 @@ async function enrichClient(){if(enBusy||document.hidden||Date.now()<enCool||S.v
  else if(c.end!==0){const q=await hlInfoC(String(a.coin).startsWith('xyz:')?{type:'clearinghouseState',user:a.who,dex:'xyz'}:{type:'clearinghouseState',user:a.who});
   const ap=q&&Array.isArray(q.assetPositions)?q.assetPositions:[],po=ap.map(x=>x&&x.position).find(x=>x&&(x.coin===a.coin||x.coin===String(a.coin).replace(/^xyz:/,'')));
   if(po){const lv=po.leverage?Number(po.leverage.value):null;if(lv>0&&lv<=100)a2.lev=Math.round(lv);const szi=Number(po.szi),ep=Number(po.entryPx),fd=po.cumFunding?Number(po.cumFunding.sinceOpen)||0:0;
-   if(Number.isFinite(szi)&&ep>0&&Math.abs(szi)>0&&(szi>0)===(c.end>0)){const mk=a.px,u=(mk-ep)*szi-fd,cost=Math.abs(szi)*ep;a2.pnl={kind:'unrealized',usd:u,pct:cost>0?u/cost*100:null,now:mk}}}}
+   if(Number.isFinite(szi)&&ep>0&&Math.abs(szi)>0&&(szi>0)===(c.end>0)){const pv=Number(po.positionValue),mk=pv>0?pv/Math.abs(szi):a.px,cost=Math.abs(szi)*ep,u=Number.isFinite(Number(po.unrealizedPnl))?Number(po.unrealizedPnl):(mk-ep)*szi-fd;a2.pnl={kind:'unrealized',usd:u,pct:cost>0?u/cost*100:null,now:mk,entry:ep,szi,fd,liq:Number(po.liquidationPx)>0?Number(po.liquidationPx):null}}}}
  const it=actIt(a2,Date.now());if(!it||ACT.has(it.signature))return;ACT.set(it.signature,it);ACTD=1;try{actFlush()}catch(z){}
 }catch(z){}finally{enBusy=false}}
 setInterval(enrichClient,2200);
@@ -26694,7 +26694,8 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
   const plTxt=pv==null?'—':sU(pv),plPc=pv!=null&&pc!=null?(pc>=0?'▲ ':'▼ ')+Math.abs(pc).toFixed(1)+'%':'',plc=pv==null?'z':pv>=0?'':'d';
   if(kind==='perp'){const a=String(tr.dir||tr.act||''),sh=/Short/.test(a);pill=`<span class="tsx-pl ${sh?'s':''}">${tr.lev?tr.lev+'x ':''}${sh?'Short':'Long'}</span>`;sub='Perpetual';
    if(/^Close/.test(a))head='HIS CLOSED TRADE';
-   tiles=[['Size',tr.usd>0?kU(tr.usd):'—'],['Entry',tr.px>0?fp(tr.px):'—'],['Now',tr.pnl&&tr.pnl.now>0?fp(tr.pnl.now):'—']]}
+   const pn=tr.pnl,posU=pn&&pn.szi!=null&&pn.now>0?Math.abs(pn.szi)*pn.now:null;
+   tiles=[['Size',posU>0?kU(posU):tr.usd>0?kU(tr.usd):'—'],['Entry',pn&&pn.entry>0?fp(pn.entry):tr.px>0?fp(tr.px):'—'],pn&&pn.liq>0?['Liq. price',fp(pn.liq)]:['Now',pn&&pn.now>0?fp(pn.now):'—']]}
   else if(kind==='stock'||kind==='predict'){pill=`<span class="tsx-pl n">${kind==='stock'?'Stock':'Prediction'}</span>`;sub=kind==='stock'?'Stock':'Prediction';
    tiles=[['Size',tr.usd>0?kU(tr.usd):'—'],['Entry',tr.px>0?(kind==='predict'?Math.round(tr.px*100)+'¢':fp(tr.px)):'—'],['Now',tr.pnl&&tr.pnl.now>0?(kind==='predict'?Math.round(tr.pnl.now*100)+'¢':fp(tr.pnl.now)):'—']]}
   else{const T=window.__p2T||{},sold=P&&P.kind==='realized'||tr.side==='sell';if(sold)head='HIS CLOSED TRADE';pill=`<span class="tsx-pl ${sold?'n':''}">${sold?'Sold':'Holding'}</span>`;sub='Token';
@@ -26747,7 +26748,12 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
    const K=cs[cs.length-1];K[4]=v;if(v>K[2])K[2]=v;if(v<K[3])K[3]=v;b2._lv=1;
    draw(b2,d2.tr,cs,d2.tf,my._st||{type:'line',mk:true},d2.u);const lv=my.querySelector('.tsx-lv');if(lv)lv.classList.add('on');liveHold(my,d2.tr,v)},180)}
  function liveHold(my,tr,px){try{const kind=tr.kind||'token';let usd=null,pc=null;
-  if(kind==='perp'||kind==='stock'){const a=String(tr.dir||tr.act||'');if(/^Close|^Reduce/.test(a)||!(tr.px>0)||!(tr.usd>0))return;const sh=/Short/.test(a)?-1:1,mv=(px/tr.px-1)*sh;usd=tr.usd*mv;pc=mv*100*(kind==='perp'&&tr.lev>0?tr.lev:1)}
+  if(kind==='perp'||kind==='stock'){const a=String(tr.dir||tr.act||''),pn=tr.pnl;if(/^Close|^Reduce/.test(a)||(pn&&pn.kind==='realized'))return;
+   let ep=pn&&pn.entry>0?pn.entry:0,szi=pn&&pn.szi!=null?pn.szi:null;
+   if(ep&&szi==null&&pn.now>0&&Math.abs(pn.now-ep)/ep>.0005&&isFinite(pn.usd)){const k=pn.usd/(pn.now-ep);if(isFinite(k)&&k!==0)szi=k}
+   if(ep&&szi!=null){usd=(px-ep)*szi-(pn.fd||0);pc=usd/(Math.abs(szi)*ep)*100;const sz=[...my.querySelectorAll('.tsx-g div')].find(x=>{const k=x.querySelector('small');return k&&k.textContent==='Size'});if(sz)sz.querySelector('b').textContent=kU(Math.abs(szi)*px)}
+   else if(/^Open/.test(a)&&tr.px>0&&tr.usd>0){const sh=/Short/.test(a)?-1:1,mv=(px/tr.px-1)*sh;usd=tr.usd*mv;pc=mv*100*(kind==='perp'&&tr.lev>0?tr.lev:1)}
+   else return}
   else if(kind==='predict'){if(tr.side==='sell'||!(tr.px>0)||!(tr.sz>0))return;usd=tr.sz*(px-tr.px);pc=(px/tr.px-1)*100}
   else if(kind==='token'){const P=my._P;if(!P||P.kind==='realized'||tr.side==='sell'||!(P.value>0)||!(P.cost>0)||!(my._p0>0))return;const v=P.value*px/my._p0;usd=v-P.cost;pc=usd/P.cost*100;
    const vt=[...my.querySelectorAll('.tsx-g div')].find(x=>{const k=x.querySelector('small');return k&&/^Value$/.test(k.textContent)});if(vt)vt.querySelector('b').textContent=kU(v)}
