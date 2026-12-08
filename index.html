@@ -8812,7 +8812,7 @@ const SocialData={provider:null,
   PXS.pg.set(k,run);const dn=()=>{if(PXS.pg.get(k)===run)PXS.pg.delete(k)};run.then(dn,dn);return run},
  /* publish THIS account's profile. The server decides: it needs a valid sign-in AND this wallet linked to that account (wallet proof lives in the backend link flow). Resolves
     {st:'ok',profile} | {st:'invalid',error,field} (username taken / bad field) | {st:'signin'} | {st:'link'} | {st:'unavailable'} | {st:'off'} */
- async publishProfile(p){if(!this.profilesOn())return{st:'off'};if(!AuthService.user)return{st:'signin'};try{PXS.touch(p&&p.wallet)}catch(e){}
+ async publishProfile(p){if(!this.profilesOn())return{st:'off'};if(!AuthService.user)return{st:'signin'};try{if(p&&!p.evm){const ad=window.SaturnEVM&&SaturnEVM.Wallet&&SaturnEVM.Wallet.addr,old=SOC.rp&&SOC.rp[p.wallet]&&SOC.rp[p.wallet].evm,e=/^0x[0-9a-fA-F]{40}$/.test(ad||'')?ad:old;if(e)p=Object.assign({},p,{evm:e})}}catch(e){}try{PXS.touch(p&&p.wallet)}catch(e){}
   if(!(SyncService.wallets||[]).includes(p.wallet)){let a=null;try{a=await SyncService.account()}catch(e){}
    if(!(SyncService.wallets||[]).includes(p.wallet))return!a?{st:SyncService._fail==='no_token'?'signin':'unavailable'}:a.http===401?{st:'signin'}:a.http>=500?{st:'unavailable'}:{st:'link'}} // couldn't ask the server != "not linked" 
   const r=await SyncService._post('/api/profile-save',p,true);if(!r)return{st:SyncService._fail==='no_token'?'signin':'unavailable'};
@@ -8823,7 +8823,7 @@ const SocialData={provider:null,
 function socCleanProfile(p){if(!p||typeof p!=='object'||typeof p.wallet!=='string'||!SATURN_WALLET_ADDR.test(p.wallet))return null;
  const t=(v,n)=>typeof v==='string'?v.slice(0,n):'',u=typeof p.username==='string'&&/^[a-z0-9_]{3,20}$/.test(p.username)?p.username:'',
   a=typeof p.avatar==='string'&&p.avatar.length<=32000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/]+={0,2}$/.test(p.avatar)?p.avatar:'';
- return{wallet:p.wallet,username:u,displayName:t(p.displayName,24),bio:t(p.bio,120),avatar:a}}
+ const o={wallet:p.wallet,username:u,displayName:t(p.displayName,24),bio:t(p.bio,120),avatar:a};if(typeof p.evm==='string'&&/^0x[0-9a-fA-F]{40}$/.test(p.evm))o.evm=p.evm;return o}
 /* Edit-profile photo -> small JPEG for the registry (search rows carry it, so it must stay tiny). Falls back to the original if the browser can't re-encode it. */
 function socSmallAvatar(src){return new Promise(res=>{try{const im=new Image();im.onload=()=>{try{const s=Math.min(1,160/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))}catch(e){res(src)}};im.onerror=()=>res(src);im.src=src}catch(e){res(src)}})}
 /* perf3: persistent PUBLIC profile-identity cache (stale-while-revalidate) so another trader's header can paint at once instead of waiting for /api/profile-get.
@@ -26927,7 +26927,7 @@ const SOLI='<span class="sn-ic" style="background:linear-gradient(135deg,#9945ff
 function close(){if(!sh)return;const a=sh,b=ov;sh=ov=null;a.classList.remove('on');b.classList.remove('on');setTimeout(()=>{a.remove();b.remove()},220)}
 function userOf(w){try{if(typeof socMe==='function'&&w===socMe()){const P=R18.prof();if(P&&P.user)return String(P.user).replace(/^@/,'')}const rp=SOC.rp&&SOC.rp[w];if(rp&&rp.username)return String(rp.username).replace(/^@/,'');if(window.SatGen)return String(SatGen.user(w)).replace(/^@/,'')}catch(x){}return''}
 const NC={eth:'#627eea',base:'#0052ff',arb:'#28a0f0',poly:'#8247e5',bsc:'#f3ba2f',op:'#ff0420',avax:'#e84142'};
-function evmRows(w){let h='';try{if(typeof socMe!=='function'||w!==socMe())return'';const ad=window.SaturnEVM&&SaturnEVM.Wallet&&SaturnEVM.Wallet.addr;if(!ad||!/^0x[0-9a-fA-F]{40}$/.test(ad))return'';
+function evmRows(w){let h='';try{const own=typeof socMe==='function'&&w===socMe();let ad=own?(window.SaturnEVM&&SaturnEVM.Wallet&&SaturnEVM.Wallet.addr):(SOC.rp&&SOC.rp[w]&&SOC.rp[w].evm);if(!ad||!/^0x[0-9a-fA-F]{40}$/.test(ad))return'';
  for(const n of (SaturnEVM.NETS||[])){const c=NC[n.key]||'#888',nm=String(n.name||n.key);h+='<button type="button" class="sn-r" data-v="'+E(ad)+'" data-l="Address copied"><span class="sn-ic" style="background:'+c+';color:#fff">'+E(nm.slice(0,1).toUpperCase())+'</span><span class="sn-t"><b>'+E(nm)+'</b><small>'+E(ad.slice(0,6)+'…'+ad.slice(-4))+'</small></span><span class="sn-c">'+CP+'</span></button>'}}catch(x){}return h}
 function open(w){close();const u=userOf(w),sh0=w.slice(0,4)+'…'+w.slice(-4);
  ov=document.createElement('div');ov.className='sn-ov';sh=document.createElement('div');sh.className='sn-sh';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','Send');
@@ -26951,6 +26951,14 @@ const st=document.createElement('style');st.textContent='.sn-ov{position:fixed;i
 '.sn-r{appearance:none;border:0;background:none;color:inherit;width:100%;display:flex;align-items:center;gap:13px;padding:12px 4px;text-align:left;font:inherit;cursor:pointer}.sn-r:active{opacity:.6}'+
 '.sn-ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 16px Inter,system-ui,sans-serif;flex:none}.sn-t{display:block;min-width:0;flex:1}.sn-t b{display:block;font-size:16.5px;font-weight:700}.sn-t small{display:block;color:#7c7688;font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sn-c{flex:none;opacity:.85;display:grid;place-items:center}';
 document.head.appendChild(st)})();
+/* r263 publish my EVM address once so other traders' Send sheets can list the EVM networks */
+(function(){let n=0,done=false;const t=setInterval(async()=>{if(done||++n>40){clearInterval(t);return}try{
+ if(typeof socMe!=='function'||typeof SocialData==='undefined'||!SocialData.profilesOn()||typeof AuthService==='undefined'||!AuthService.user)return;
+ const me=socMe(),ad=window.SaturnEVM&&SaturnEVM.Wallet&&SaturnEVM.Wallet.addr;if(!me||!/^0x[0-9a-fA-F]{40}$/.test(ad||''))return;
+ let rp=SOC.rp[me];if(!rp){try{await SocialData.profile(me,true)}catch(e){}rp=SOC.rp[me]}
+ if(!rp||(!rp.username&&!rp.displayName))return;done=true;clearInterval(t);
+ if(rp.evm&&rp.evm.toLowerCase()===ad.toLowerCase())return;
+ await SocialData.publishProfile({wallet:me,username:rp.username,displayName:rp.displayName,bio:rp.bio,avatar:rp.avatar,evm:ad})}catch(e){}},5000)})();
 </script>
 
 </body></html>
