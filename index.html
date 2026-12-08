@@ -18526,6 +18526,7 @@ html.sat-prf210 .prf.tr3 .tr3-lc{margin-left:-16px!important;margin-right:-16px!
 #sc215 .sc-cv.sc-receipt{border-radius:4px}
 #sc215 .sc-cv.sc-pass{width:100%;height:auto}
 #sc215 .sc-msg{color:#8d857b;font-size:14px}
+#sc215 .sc-save.vid{background:#2b2210;border-color:#5a4416;color:#e5b95c}#sc215 .sc-save[disabled]{opacity:.6}
 #sc215 .sc-rep{align-self:center;height:36px;border-radius:18px;border:1px solid #2c261e;background:#1a1712;color:#f1ebe0;font:600 14px/1 inherit;padding:0 16px;cursor:pointer;margin:0 auto 4px}
 #sc215 .sc-th{display:flex;justify-content:center;gap:12px;padding-top:6px}
 #sc215 .sc-th button{width:74px;background:none;border:0;color:#8d857b;font:600 12px/1.2 inherit;cursor:pointer;padding:0}
@@ -21974,8 +21975,27 @@ function draw(animate){if(!ST.el)return;const D=data(),st=ST.el.querySelector('.
  const reduce=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(!animate||reduce){g.clearRect(0,0,cv.width,cv.height);g.drawImage(fin,0,0);ANIM=false}
  else{const t0=performance.now(),dur=typeof animate==='number'?animate:4000;ANIM=true;const step=now=>{const x=Math.min(1,(now-t0)/dur),k=x*x*(3-2*x);g.clearRect(0,0,cv.width,cv.height);if(x>=1){const f2=make(1);ST.cv=f2;g.drawImage(f2,0,0)}else g.drawImage(make(k),0,0);if(x<1&&ST.el)RAF=requestAnimationFrame(step);else ANIM=false};RAF=requestAnimationFrame(step)}
- ST.el.querySelectorAll('[data-sc]').forEach(b=>b.classList.toggle('on',b.dataset.sc===ST.style));ST.el.querySelector('.sc-per').textContent=ST.per==='7d'?'7D':'30D';
+ ST.el.querySelectorAll('[data-sc]').forEach(b=>b.classList.toggle('on',b.dataset.sc===ST.style));ST.el.querySelector('.sc-per').textContent=ST.per==='7d'?'7D':'30D';{const sv=ST.el.querySelector('.sc-save');if(sv&&!ST.rec){sv.textContent=ST.vid?'Save video':'Save image';sv.classList.toggle('vid',!!ST.vid)}}
  ST.el.querySelector('.sc-sw').classList.toggle('on',ST.hide)}
+/* r272 Save video: records the card's own replay animation to a video file (MP4 where the browser can, otherwise WebM). */
+async function recVid(){if(ST.rec||!ST.el)return;const D=data();if(!D)return;
+ const sv=ST.el.querySelector('.sc-save'),mkc=k=>ST.style==='poster'?poster(D,k):ST.style==='receipt'?receipt(D,k):pass(D,k);
+ const fallback=()=>{try{toast('This browser cannot save video. Saved a picture instead.')}catch(e){}ST.vid=false;if(sv){sv.textContent='Save image';sv.classList.remove('vid')}out('save')};
+ let mime='';try{mime=(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Android/.test(navigator.userAgent))?['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm']:['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4']).find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||''}catch(e){}
+ const f0=mkc(1),W=f0.width&~1,H=f0.height&~1,rc=document.createElement('canvas');rc.width=W;rc.height=H;
+ if(!mime||!rc.captureStream)return fallback();
+ ST.rec=true;if(sv){sv.textContent='Recording…';sv.disabled=true}
+ const ctx=rc.getContext('2d');ctx.fillStyle='#0b0a09';ctx.fillRect(0,0,W,H);const stream=rc.captureStream(30);const chunks=[];let mr;try{mr=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6})}catch(e){ST.rec=false;if(sv)sv.disabled=false;return fallback()}
+ mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ const done=new Promise(r=>{mr.onstop=r});
+ ctx.fillStyle='#0b0a09';ctx.fillRect(0,0,W,H);ctx.drawImage(mkc(0),0,0);mr.start(250);
+ await new Promise(res=>{const dur=6500,t0=performance.now();const step=n=>{const x=Math.min(1,(n-t0)/dur),k=x*x*(3-2*x);ctx.clearRect(0,0,W,H);ctx.drawImage(mkc(k),0,0);if(x<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
+ await new Promise(r=>setTimeout(r,1200));try{mr.stop()}catch(e){}await done;
+ ST.rec=false;if(sv){sv.disabled=false;sv.textContent='Save video'}
+ const ext=/mp4/.test(mime)?'mp4':'webm',b=new Blob(chunks,{type:mime.split(';')[0]});if(!b.size)return fallback();
+ const f=new File([b],'saturn-replay.'+ext,{type:b.type}),url=location.origin+location.pathname+'#/u/'+encodeURIComponent(curW());
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'My trading on Saturn',url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);try{toast('Video saved')}catch(e){}}
 function blob(){return new Promise(r=>{try{ST.cv.toBlob(b=>r(b),'image/png')}catch(e){r(null)}})}
 async function out(kind){if(!ST.cv)return;const b=await blob();if(!b){try{toast('Could not make the picture.')}catch(e){}return}
  const f=new File([b],'saturn-'+ST.style+'.png',{type:'image/png'}),url=location.origin+location.pathname+'#/u/'+encodeURIComponent(curW());
@@ -21990,8 +22010,8 @@ function open(){const w=curW();if(!w)return;try{const X=window.__satTr3;if(X&&X.
  +'<label class="sc-tg"><span>Hide dollar amounts</span><button type="button" class="sc-sw" aria-label="Hide dollar amounts"><i></i></button></label>'
  +'<div class="sc-act"><button type="button" class="sc-save">Save image</button><button type="button" class="sc-share">Share</button></div>';
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.preventDefault();
-  if(t.classList.contains('sc-x'))return close();if(t.dataset.sc){if(ST.style!==t.dataset.sc){ST.style=t.dataset.sc;draw(true)}return}if(t.classList.contains('sc-rep')){draw(6500);return}if(t.classList.contains('sc-per')){ST.per=ST.per==='7d'?'30d':'7d';draw(true);return}
-  if(t.classList.contains('sc-sw')){ST.hide=!ST.hide;draw(true);return}if(t.classList.contains('sc-save'))return out('save');if(t.classList.contains('sc-share'))return out('share')});
+  if(t.classList.contains('sc-x'))return close();if(t.dataset.sc){if(ST.style!==t.dataset.sc){ST.style=t.dataset.sc;ST.vid=false;draw(true)}return}if(t.classList.contains('sc-rep')){if(ST.rec)return;ST.vid=true;draw(6500);return}if(t.classList.contains('sc-per')){ST.per=ST.per==='7d'?'30d':'7d';ST.vid=false;draw(true);return}
+  if(t.classList.contains('sc-sw')){ST.hide=!ST.hide;ST.vid=false;draw(true);return}if(t.classList.contains('sc-save'))return ST.vid?recVid():out('save');if(t.classList.contains('sc-share'))return out('share')});
  document.body.appendChild(d);ST.el=d;document.documentElement.style.overflow='hidden';try{history.pushState({sat:'sc'},'',location.href)}catch(e){}requestAnimationFrame(()=>d.classList.add('in'));setTimeout(()=>draw(true),180);return true}
 addEventListener('popstate',()=>{if(ST.el){ST.el.remove();ST.el=null;document.documentElement.style.overflow=''}});
 addEventListener('hashchange',()=>{if(ST.el)close()});
