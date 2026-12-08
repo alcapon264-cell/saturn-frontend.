@@ -19184,6 +19184,10 @@ body.px9t .px-st3r>div span{font:600 13px/1 Inter,system-ui,sans-serif;color:#8f
 .px9-tr>div{flex:1;min-width:0}.px9-tr b{display:block;font:800 14px/1 Inter,system-ui,sans-serif;color:#f1ebdf}.px9-tr small{display:block;font:600 12px/1 Inter,system-ui,sans-serif;color:#6f695f;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.px9-tr time{font:600 12px/1 Inter,system-ui,sans-serif;color:#6f695f}
 /* the existing order form stays (errors, deposit help, more options) but its side / leverage / amount / button move into the dock */
 body.px9-dk #app .px-of .px-seg3,body.px9-dk #app .px-of .px-lev3,body.px9-dk #app .px-of .px-l3,body.px9-dk #app .px-of .px-amt3,body.px9-dk #app .px-of #px9-sl,body.px9-dk #app .px-of #px9-qk,body.px9-dk #app .px-of .px-sum3,body.px9-dk #app .px-of #px-review,body.px9-dk #app .px-of #px-exnote{display:none!important}
+.px9-pbar{display:flex;align-items:center;gap:12px;height:50px;margin:0 0 10px;padding:0 16px;border-radius:25px;background:#15110a;border:1px solid #5a4318;color:var(--tx);text-decoration:none;font:600 15px var(--font)}   /* r231 position bar */
+.px9-pi{width:26px;height:26px;border-radius:50%;background:#e8a23c;color:#fff;display:grid;place-items:center;font:700 14px var(--font);font-style:normal}
+.px9-pbar em{font-style:normal;color:var(--mu);font-weight:500}.px9-pbar b{margin-left:auto;font-weight:600}.px9-pbar b.g{color:var(--g)}.px9-pbar b.r{color:var(--r)}.px9-pbar b.n{color:var(--mu)}.px9-pbar u{text-decoration:none;color:var(--ac);font-size:22px;line-height:1}
+body.px9-pb #app{padding-bottom:236px}
 .px9-dock{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(11,10,9,0),#0b0a09 26%)}
 @media (min-width:720px){.px9-dock{left:50%;right:auto;width:720px;transform:translateX(-50%)}}
 .px9-note{font:600 12.5px/1.35 Inter,system-ui,sans-serif;color:#e8b95a;text-align:center;margin:0 4px 8px;background:#15120e;border-radius:14px;padding:9px 14px;box-shadow:0 0 0 6px #0a0908}
@@ -23063,6 +23067,12 @@ function dock(){const form=document.querySelector('#app .px-of'),rv=document.get
  if(!form||!rv){if(d)d.remove();document.body.classList.remove('px9-dk');return}
  document.body.classList.add('px9-dk');const D=PX.draft||{},m=mkt(symNow());
  if(!d){d=document.createElement('div');d.id='px9-dock';d.className='px9-dock';d.innerHTML='<div class="px9-note" hidden></div><div class="px9-ord"><label class="px9-am"><i>$</i><input id="px9-amt" type="text" inputmode="decimal" autocomplete="off" aria-label="Collateral amount"><small></small></label><div class="px9-lv"></div></div><div class="px9-btns"><button type="button" class="lg" data-px9side="long"><b>Long ▲</b><small></small></button><button type="button" class="sh" data-px9side="short"><b>Short ▼</b><small></small></button></div>';document.body.appendChild(d)}
+ /* r231: position bar - when you hold a position in this market, a bar above Long/Short shows it live and opens Positions */
+ {const p0=(POS&&POS.list||[]).find(x=>x.symbol===symNow());let pb=d.querySelector('.px9-pbar');document.body.classList.toggle('px9-pb',!!p0);
+  if(!p0){if(pb)pb.remove()}else{const pnl=num(p0.unrealizedPnl)?p0.unrealizedPnl:null,sd=p0.side==='long'?'Long':'Short',lv0=+(+p0.leverage).toFixed(2),base=symNow().replace(/-PERP$/,'');
+   const hh=`<i class="px9-pi">${e(base.slice(0,1))}</i><span>${sd} ${e(base)} <em>${lv0}x</em></span><b class="${pnl==null?'n':pnl>=0?'g':'r'}">${pnl==null?'\u2014':(pnl>=0?'+':'-')+money(Math.abs(pnl),2).replace('-','')}</b><u>\u203A</u>`;
+   if(!pb){pb=document.createElement('a');pb.className='px9-pbar';pb.href='#/perps/positions';pb.setAttribute('aria-label','Open your position');d.insertBefore(pb,d.firstChild)}
+   if(pb.dataset.k!==hh){pb.dataset.k=hh;pb.innerHTML=hh}}}
  const inp=d.querySelector('#px9-amt'),src=document.getElementById('px-margin');if(src&&document.activeElement!==inp&&inp.value!==src.value)inp.value=src.value;
  const sm=d.querySelector('.px9-am small'),at=(D.asset||'USDC')+' collateral';if(sm.textContent!==at)sm.textContent=at;
  const lv=document.querySelector('#app .px-lev3'),bs=lv?[...lv.querySelectorAll('button')]:[];const lh=bs.map((b,i)=>b.disabled?'':`<button type="button" data-px9lev="${i}" class="${b.classList.contains('on')?'on':''}">${e(b.textContent)}</button>`).join('');   /* leverage this market doesn't allow is hidden, not greyed */const L2=d.querySelector('.px9-lv');if(L2.dataset.k!==lh){L2.dataset.k=lh;L2.innerHTML=lh}   /* compare to the source string, not innerHTML: a disabled button serialises as disabled="" and never matched, so this rewrote forever and ate every tap */
@@ -23520,6 +23530,14 @@ html[data-px-nonav] .pxr{padding-bottom:calc(40px + env(safe-area-inset-bottom,0
 .px-btn.px-cfm.long{background:var(--g);color:#0e170c}
 .px-btn.px-cfm.short{background:var(--r);color:#1c0c0a}
 .px-btn.px-cfm[disabled]{opacity:.42;cursor:not-allowed}
+
+/* r231: slide to confirm (the same confirm action, only started by sliding; Enter on the focused control also works for keyboards) */
+.px-btn.px-cfm.px-sl{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;background:var(--sl-bg,#10281f);color:var(--sl-fg,var(--g));border:1px solid var(--sl-bd,rgba(77,208,140,.45));touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.px-btn.px-cfm.px-sl.short{--sl-bg:#2a1417;--sl-fg:var(--r);--sl-bd:rgba(255,107,120,.45)}
+.px-slf{position:absolute;left:0;top:0;bottom:0;width:0;background:currentColor;opacity:.16;pointer-events:none}
+.px-slk{position:absolute;left:5px;top:5px;bottom:5px;width:48px;border-radius:24px;background:currentColor;display:grid;place-items:center;font:700 26px/1 var(--font);color:#0b0e0b;touch-action:none;cursor:grab}
+.px-slt{padding-left:44px;font:700 17px var(--font);pointer-events:none;transition:opacity .1s}
+.px-btn.px-cfm.px-sl[disabled]{opacity:.42}
 .px-edit{display:block;width:100%;margin:12px 0 0;padding:10px 0;border:0;background:none;box-shadow:none;color:var(--ac);font:500 16px var(--font);cursor:pointer}
 .px-rvfoot{margin-top:6px;color:#8d877b}
 .px-tpn:empty{display:none}
@@ -24055,7 +24073,7 @@ function renderSharedSheet(R,ex,prepared){{const o=q('#px-sheet-w');if(o)o.remov
  ${R.risk?`<p class="px-rvrisk">${h(R.risk)}</p>`:''}
  ${off?`<div class="px-xoff" role="alert"><b>${h(off)}</b>${rs.length?`<details class="px-xwhy"><summary>Why</summary><ul>${rs.map(x=>`<li>${h(x)}</li>`).join('')}</ul></details>`:''}</div>`:''}
  <div id="px-sh-msg" class="px-note" aria-live="polite"></div><div id="px-ttl" class="px-note px-c"></div>
- <button type="button" class="px-btn px-cfm ${R.side==='short'?'short':'long'}" id="px-confirm" ${off?'disabled aria-disabled="true"':'data-px="confirm"'}>Confirm and sign</button>
+ ${off?`<button type="button" class="px-btn px-cfm ${R.side==='short'?'short':'long'}" id="px-confirm" disabled aria-disabled="true">Confirm and sign</button>`:`<button type="button" class="px-btn px-cfm px-sl ${R.side==='short'||/^Review (close|collateral)/.test(R.title||'')?'short':'long'}" id="px-confirm" data-sl="1" aria-label="Slide to confirm, or press Enter"><span class="px-slf"></span><span class="px-slk" aria-hidden="true">&#8250;</span><span class="px-slt">${/^Review close/.test(R.title||'')?'Slide to Close':/^Review collateral/.test(R.title||'')?'Slide to Remove':R.side==='short'?'Slide to Short':'Slide to Long'}</span></button>`}
  <button type="button" class="px-edit" id="px-cancel" data-px="close">${h(R.edit||'Edit order')}</button>
  <p class="px-note px-c px-rvfoot">Nothing is placed until you sign in your wallet</p></div>`;
  document.body.appendChild(sh);PX.sheetOpen=true;if(!prepared)PX._prep=null;try{q('#px-cancel',sh).focus()}catch(e){}}
@@ -26439,5 +26457,19 @@ document.addEventListener('click',ev=>{const t=ev.target&&ev.target.closest&&ev.
 addEventListener('hashchange',()=>{if(O.on)close()});
 })();
 
+</script>
+<script>
+/* r231: slide-to-confirm behaviour for the review sheet */
+(function(){'use strict';let d=null;
+ function arm(b){return b&&b.classList&&b.classList.contains('px-sl')&&!b.disabled}
+ document.addEventListener('pointerdown',function(e){const k=e.target.closest&&e.target.closest('.px-slk');if(!k)return;const b=k.closest('.px-sl');if(!arm(b))return;e.preventDefault();const r=b.getBoundingClientRect(),kw=k.offsetWidth;d={b,k,x0:e.clientX,max:r.width-kw-12,id:e.pointerId,f:b.querySelector('.px-slf'),t:b.querySelector('.px-slt')};try{k.setPointerCapture(e.pointerId)}catch(x){}k.style.transition='none'},true);
+ document.addEventListener('pointermove',function(e){if(!d||e.pointerId!==d.id)return;const dx=Math.max(0,Math.min(d.max,e.clientX-d.x0));d.k.style.transform='translateX('+dx+'px)';d.f.style.width=(dx+53)+'px';d.t.style.opacity=String(Math.max(0,1-dx/(d.max*.6)))},true);
+ function end(e){if(!d||(e&&e.pointerId!==d.id))return;const o=d;d=null;const cur=parseFloat((o.k.style.transform.match(/translateX\(([\d.]+)px/)||[0,0])[1]);o.k.style.transition='transform .18s';
+  if(cur>=o.max*.88&&arm(o.b)){o.k.style.transform='translateX('+o.max+'px)';o.f.style.width='100%';o.b.dataset.px='confirm';o.b.click();delete o.b.dataset.px}
+  else{o.k.style.transform='';o.f.style.width='0';o.t.style.opacity='1'}}
+ document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+ /* keyboards / screen readers: Enter or Space on the focused control confirms (a plain tap does nothing) */
+ document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&e.target.classList.contains('px-sl')&&arm(e.target)){e.preventDefault();e.target.dataset.px='confirm';e.target.click();delete e.target.dataset.px}},true);
+})();
 </script>
 </body></html>
