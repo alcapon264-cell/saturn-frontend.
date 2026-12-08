@@ -26660,8 +26660,9 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),7000);
   try{
    if(kind==='token'){const mint=tr.mint;if(!mint||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)||!su())throw 0;u=su();const [step,span]=TF[tf]||TF['1D'];
-    const r=await fetch(CAPI+'?mint='+encodeURIComponent(mint)+'&tf='+step,{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});
-    if(r.ok){const j=await r.json();if(j&&j.ok&&Array.isArray(j.candles))cs=j.candles.filter(a=>Array.isArray(a)&&a[0]>=now-span&&a[4]>0&&isFinite(a[4])).sort((a,b)=>a[0]-b[0])}}
+    for(const st of [step,60,300,3600]){if(cs&&cs.length>=3)break;
+     const r=await fetch(CAPI+'?mint='+encodeURIComponent(mint)+'&tf='+st,{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});
+     if(r.ok){const j=await r.json();if(j&&j.ok&&Array.isArray(j.candles)){const all=j.candles.filter(a=>Array.isArray(a)&&a[4]>0&&isFinite(a[4])).sort((a,b)=>a[0]-b[0]);cs=all.filter(a=>a[0]>=now-span);if(cs.length<3&&all.length>=3)cs=all.slice(-Math.min(all.length,80))}}}}
    else{const mk=String(tr.sym||tr.ticker||tr.coin||'').toUpperCase();if(!/^[A-Z0-9._:-]{1,20}$/.test(mk))throw 0;const q={'1H':['1m',60],'1D':['15m',96],'1W':['1h',168],'1M':['4h',180]}[tf]||['15m',96];
     const r=await fetch(PAPIX+'/v1/perps/candles?market='+encodeURIComponent(mk)+'&tf='+q[0]+'&limit='+q[1]+'&includeForming=1',{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});
     if(r.ok){const j=await r.json();if(j&&Array.isArray(j.candles))cs=j.candles.filter(c=>c&&c.c>0&&c.o>0&&c.h>0&&c.l>0&&isFinite(c.c)&&c.t>0).sort((a,b)=>a.t-b.t).map(c=>[c.t,c.o,c.h,c.l,c.c])}}
@@ -26669,26 +26670,33 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
   if(box._my!==my||!el)return;
   if(!cs||cs.length<3){box.innerHTML='<div class="tsx-ms">'+(kind==='token'?'Not enough chart data yet.':'No chart for this market yet.')+'</div>';return}
   draw(box,tr,cs,tf,el._st||{type:'line',mk:true},u)}
- function draw(box,tr,cs,tf,st,u){u=u||1;const W=590,H=236,PW=508,top=12,bot=26,n=cs.length,X=i=>6+i/(n-1)*(PW-34);
-  const hi=cs.map(a=>(st.type==='candle'?a[2]:a[4])*u),lo=cs.map(a=>(st.type==='candle'?a[3]:a[4])*u);let mn=Math.min(...lo),mxv=Math.max(...hi);const pad=(mxv-mn||mxv*.01)*.08;mn-=pad;mxv+=pad;
-  const Y=v=>top+(H-top-bot)*(1-(v-mn)/((mxv-mn)||1)),last=cs[n-1][4]*u,first=cs[0][4]*u,up=last>=first,col=up?'#6fd68f':'#ff6b78',mono='font-family="JetBrains Mono,ui-monospace,monospace"';
-  let h='';[.2,.5,.8].forEach(f=>{const v=mn+(mxv-mn)*f;h+=`<line x1="0" x2="${PW+4}" y1="${Y(v)}" y2="${Y(v)}" stroke="#14131f"/><text x="${PW+10}" y="${Y(v)+5}" fill="#8d867a" font-size="15" font-weight="600" ${mono}>${fp(v)}</text>`});
-  h+=`<line x1="${PW+4}" x2="${PW+4}" y1="${top-6}" y2="${H-bot+2}" stroke="#2a2723"/>`;
+ function draw(box,tr,cs,tf,st,u){u=u||1;const W=Math.max(280,Math.round(box.clientWidth||360)),H=196,AX=64,PW=W-AX,top=14,bot=24,n=cs.length,X=i=>4+i/(n-1)*(PW-30);
+  const cl=cs.map(a=>a[4]*u).sort((a,b)=>a-b),q=(p)=>cl[Math.min(cl.length-1,Math.max(0,Math.round(p*(cl.length-1))))];
+  let lo0=q(.02),hi0=q(.98);const ent=tr.kind&&tr.px>0?tr.px:0;if(ent){lo0=Math.min(lo0,ent);hi0=Math.max(hi0,ent)}
+  const last=cs[n-1][4]*u,first=cs[0][4]*u;lo0=Math.min(lo0,last);hi0=Math.max(hi0,last);
+  if(st.type==='candle'){lo0=Math.min(lo0,q(.02));hi0=Math.max(hi0,q(.98))}
+  let mn=lo0,mxv=hi0;const pad=(mxv-mn||mxv*.01)*.14;mn-=pad;mxv+=pad;
+  const Y=v=>top+(H-top-bot)*(1-(v-mn)/((mxv-mn)||1)),cy=v=>Math.max(top-4,Math.min(H-bot+4,Y(v))),up=last>=first,col=up?'#6fd68f':'#ff6b78',mono='font-family="JetBrains Mono,ui-monospace,monospace"';
+  let h=`<defs><clipPath id="tsxc"><rect x="0" y="${top-6}" width="${PW+2}" height="${H-top-bot+12}"/></clipPath></defs>`;
+  [.2,.5,.8].forEach(f=>{const v=mn+(mxv-mn)*f;h+=`<line x1="0" x2="${PW}" y1="${Y(v)}" y2="${Y(v)}" stroke="#14131f"/><text x="${PW+8}" y="${Y(v)+4}" fill="#8d867a" font-size="11" font-weight="600" ${mono}>${fp(v)}</text>`});
+  h+=`<line x1="${PW}" x2="${PW}" y1="${top-6}" y2="${H-bot+2}" stroke="#2a2723"/>`;
   const t0=cs[0][0],t1=cs[n-1][0],fmtT=t=>{const d=new Date(t*1000);return tf==='1H'||tf==='1D'?d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
-  h+=`<text x="${X(Math.floor(n/2))}" y="${H-4}" fill="#8d867a" font-size="14" text-anchor="middle" ${mono}>${fmtT(cs[Math.floor(n/2)][0])}</text>`;
-  const lx=X(n-1),ly=Y(last);
-  if(st.type==='candle'){const w=Math.max(2,Math.min(12,(PW-34)/n*.62));cs.forEach((a,i)=>{const o=a[1]*u,c=a[4]*u,hh=a[2]*u,l=a[3]*u,c2=c>=o?'#6fd68f':'#ff6b78',x=X(i);h+=`<line x1="${x}" x2="${x}" y1="${Y(hh)}" y2="${Y(l)}" stroke="${c2}" stroke-width="2"/><rect x="${x-w/2}" y="${Math.min(Y(o),Y(c))}" width="${w}" height="${Math.max(2,Math.abs(Y(o)-Y(c)))}" fill="${c2}"/>`})}
+  h+=`<text x="${X(Math.floor(n/2))}" y="${H-5}" fill="#8d867a" font-size="11" text-anchor="middle" ${mono}>${fmtT(cs[Math.floor(n/2)][0])}</text>`;
+  const lx=X(n-1),ly=cy(last);
+  h+='<g clip-path="url(#tsxc)">';
+  if(st.type==='candle'){const w=Math.max(2,Math.min(9,(PW-30)/n*.62));cs.forEach((a,i)=>{const o=a[1]*u,c=a[4]*u,hh=a[2]*u,l=a[3]*u,c2=c>=o?'#6fd68f':'#ff6b78',x=X(i);h+=`<line x1="${x}" x2="${x}" y1="${Y(hh)}" y2="${Y(l)}" stroke="${c2}" stroke-width="1.2"/><rect x="${x-w/2}" y="${Math.min(Y(o),Y(c))}" width="${w}" height="${Math.max(1.5,Math.abs(Y(o)-Y(c)))}" fill="${c2}"/>`})}
   else{const pts=cs.map((a,i)=>X(i).toFixed(1)+','+Y(a[4]*u).toFixed(1));
-   h+=`<defs><linearGradient id="tsxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".30"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><polygon points="${pts.join(' ')} ${lx.toFixed(1)},${H-bot} ${X(0)},${H-bot}" fill="url(#tsxg)"/><polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="4.2" stroke-linejoin="miter"/>`}
-  h+=`<line x1="0" x2="${PW-2}" y1="${ly}" y2="${ly}" stroke="${col}" stroke-dasharray="7 6" stroke-width="2.2" opacity=".9"/>`;
-  if(st.mk&&tr.kind&&tr.px>0){const ey=Y(tr.px);if(ey>=top-2&&ey<=H-bot+2){let bi=0,bd=1e18;cs.forEach((a,i)=>{const d=Math.abs(a[0]-tr.time);if(d<bd){bd=d;bi=i}});const b=!/^Close|^Reduce/.test(String(tr.dir||tr.act||''))&&tr.side!=='sell';
-   h+=`<line x1="0" x2="${PW+4}" y1="${ey}" y2="${ey}" stroke="#e5b157" stroke-dasharray="8 7" stroke-width="2.4"/><text x="8" y="${ey-9}" fill="#e5b157" font-size="17" font-weight="700" font-family="Inter,system-ui">His entry ${fp(tr.px)}</text>`;
-   if(tr.time>=cs[0][0]-60)h+=`<circle cx="${X(bi)}" cy="${ey}" r="14" fill="${b?'#6fd68f':'#ff6b78'}" stroke="#06050f" stroke-width="3"/><text x="${X(bi)}" y="${ey+6}" fill="#08140c" font-size="16" font-weight="900" text-anchor="middle" font-family="Inter,system-ui">${b?'B':'S'}</text>`}}
+   h+=`<defs><linearGradient id="tsxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><polygon points="${pts.join(' ')} ${lx.toFixed(1)},${H-bot} ${X(0)},${H-bot}" fill="url(#tsxg)"/><polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`}
+  h+='</g>';
+  h+=`<line x1="0" x2="${PW}" y1="${ly}" y2="${ly}" stroke="${col}" stroke-dasharray="4 4" stroke-width="1" opacity=".7"/>`;
+  if(st.mk&&ent){const ey=cy(ent);let bi=0,bd=1e18;cs.forEach((a,i)=>{const d=Math.abs(a[0]-tr.time);if(d<bd){bd=d;bi=i}});const b=!/^Close|^Reduce/.test(String(tr.dir||tr.act||''))&&tr.side!=='sell',above=ey>top+16;
+   h+=`<line x1="0" x2="${PW}" y1="${ey}" y2="${ey}" stroke="#e5b157" stroke-dasharray="5 4" stroke-width="1.4"/><text x="6" y="${above?ey-6:ey+15}" fill="#e5b157" font-size="12" font-weight="700" font-family="Inter,system-ui" stroke="#06050f" stroke-width="3" paint-order="stroke">His entry ${fp(tr.px)}</text>`;
+   if(tr.time>=cs[0][0]-60)h+=`<circle cx="${X(bi)}" cy="${ey}" r="9" fill="${b?'#6fd68f':'#ff6b78'}" stroke="#06050f" stroke-width="2"/><text x="${X(bi)}" y="${ey+4}" fill="#08140c" font-size="11" font-weight="900" text-anchor="middle" font-family="Inter,system-ui">${b?'B':'S'}</text>`}
   if(st.mk){const TR=window.__p2TR,mine=TR?[...TR.values()].filter(x=>!x.kind&&x.mint===tr.mint&&x.wallet&&x.wallet===tr.wallet&&x.time>=t0&&x.time<=t1+3600):[];
-   mine.slice(0,12).forEach(x=>{let bi=0,bd=1e18;cs.forEach((a,i)=>{const d=Math.abs(a[0]-x.time);if(d<bd){bd=d;bi=i}});const b=x.side==='buy';h+=`<circle cx="${X(bi)}" cy="${Y(cs[bi][4]*u)}" r="14" fill="${b?'#6fd68f':'#ff6b78'}" stroke="#06050f" stroke-width="3"/><text x="${X(bi)}" y="${Y(cs[bi][4]*u)+6}" fill="#08140c" font-size="16" font-weight="900" text-anchor="middle" font-family="Inter,system-ui">${b?'B':'S'}</text>`})}
-  h+=`<circle cx="${lx}" cy="${ly}" r="19" fill="${col}" fill-opacity=".10" stroke="${col}" stroke-opacity=".28"/><circle cx="${lx}" cy="${ly}" r="8" fill="#06050f" stroke="${col}" stroke-width="4.5"/>`;
-  h+=`<rect x="${PW-2}" y="${ly-17}" width="82" height="34" rx="10" fill="${col}"/><text x="${PW+39}" y="${ly+6}" fill="#08140c" font-size="17" font-weight="900" text-anchor="middle" font-family="Inter,system-ui">${fp(last)}</text>`;
-  box.innerHTML=`<svg class="tsx-sv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Price chart">${h}</svg>`;
+   mine.slice(0,12).forEach(x=>{let bi=0,bd=1e18;cs.forEach((a,i)=>{const d=Math.abs(a[0]-x.time);if(d<bd){bd=d;bi=i}});const b=x.side==='buy',yy=cy(cs[bi][4]*u);h+=`<circle cx="${X(bi)}" cy="${yy}" r="9" fill="${b?'#6fd68f':'#ff6b78'}" stroke="#06050f" stroke-width="2"/><text x="${X(bi)}" y="${yy+4}" fill="#08140c" font-size="11" font-weight="900" text-anchor="middle" font-family="Inter,system-ui">${b?'B':'S'}</text>`})}
+  h+=`<circle cx="${lx}" cy="${ly}" r="11" fill="${col}" fill-opacity=".12" stroke="${col}" stroke-opacity=".3"/><circle cx="${lx}" cy="${ly}" r="5" fill="#06050f" stroke="${col}" stroke-width="2.5"/>`;
+  h+=`<rect x="${PW-1}" y="${ly-11}" width="${AX+1}" height="22" rx="7" fill="${col}"/><text x="${PW-1+(AX+1)/2}" y="${ly+4}" fill="#08140c" font-size="11.5" font-weight="900" text-anchor="middle" font-family="Inter,system-ui">${fp(last)}</text>`;
+  box.innerHTML=`<svg class="tsx-sv" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Price chart">${h}</svg>`;
   const chg=first>0?(last/first-1)*100:null,ph=el.querySelector('.tsx-px'),pc=el.querySelector('.tsx-pc');if(ph)ph.textContent=fp(last);if(pc&&chg!=null){pc.textContent=(chg>=0?'+':'')+chg.toFixed(1)+'%';pc.className='tsx-pc'+(chg<0?' d':'')}}
  function open(row,tr){close();const w=String(tr.kind?tr.who:tr.wallet||''),sig=tr.signature,kind=tr.kind||'token';
   const nm=(row.querySelector('.q2-nm')||{}).textContent||'Trader',av=(row.querySelector('.q2-av')||{}).innerHTML||'',sym=((row.querySelector('.q2-l2 b')||{}).textContent||'').trim()||(kind==='token'?'Token':'Market');
@@ -26745,5 +26753,15 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
 .tsx-g{gap:12px 8px;padding:12px 0 14px}.tsx-g small{font-size:13px}.tsx-g b{font-size:20px;font-weight:700;margin-top:2px}.tsx-g em{font-size:12px}
 .tsx-shr{height:48px;font-size:15px;font-weight:700;gap:8px}.tsx-shr svg{width:19px;height:19px}
 .tsx-cta{height:54px;margin-top:12px;border-radius:16px;font-size:17px;font-weight:700}
+
+/* r236: centred phone-width sheet, centred header row, chart drawn at real pixel size */
+.tsx-sh{max-width:560px;margin:0 auto}
+.tsx-hd{align-items:center}.tsx-hd>div{flex:1;align-self:center}
+.tsx-av{width:44px;height:44px;aspect-ratio:1;border-radius:50%;display:block;position:relative}
+.tsx-av>*{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;object-position:center;border-radius:50%;margin:0!important}
+.tsx-sh .tsx-fw{align-self:center}
+.tsx-sv{width:100%;height:196px;margin-top:4px}
+.tsx-ct>span{padding-bottom:6px}
+.tsx-ms{padding:60px 16px;font-size:13px}
 </style>
 </body></html>
