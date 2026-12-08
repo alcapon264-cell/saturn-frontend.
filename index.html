@@ -22826,7 +22826,7 @@ document.addEventListener('change',ev=>{const c=ev.target&&ev.target.closest&&ev
 /* You (bottom navigation) opens the signed-in account's own profile: the wallet is read at the moment of the tap, never remembered from an earlier session */
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(pf){closePf();return}if(card){closeCard();return}if(fs){closeFs();return}if(td){closeTd();return}}
  const r=ev.target&&ev.target.closest&&ev.target.closest('#soc-feed .q2r[data-p2]');if(r&&ev.target===r&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();ev.stopPropagation();openTd(r.dataset.p2)}},true);
-window.__satQ2={pl,pnlHtml,pnlWhy,pass,get FL(){return FL},openTd,openCard,openFs,drawCard,satArt};
+window.__satQ2={openAsset,pl,pnlHtml,pnlWhy,pass,get FL(){return FL},openTd,openCard,openFs,drawCard,satArt};
 })();
 /* ===== r227 Pulse scroller. While Pulse is open the feed container (#app) scrolls instead of the document (see pulse160.css r227). Everything that reads window.scrollY (the
    "at the top?" checks) reads the container instead, and its scroll events are forwarded as window scroll events so the existing infinite-scroll listeners keep working. ===== */
@@ -26880,10 +26880,10 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
    if(k==='ct'){el._st.type=el._st.type==='line'?'candle':'line';loadChart(cur,(el.querySelector('[data-tsx=tf].on')||{dataset:{v:'1D'}}).dataset.v);return}
    if(k==='mk'){el._st.mk=!el._st.mk;loadChart(cur,(el.querySelector('[data-tsx=tf].on')||{dataset:{v:'1D'}}).dataset.v);return}
    if(k==='ex'){const m=cur&&cur.mint;close();if(m)location.hash='#/token/'+m;return}
-   if(k==='td'){const s=cur&&cur.signature;close();try{window.__satQ2.openTd(s)}catch(z){}return}
+   if(k==='td'){const c=cur,s=c&&c.signature;close();try{if(c&&c.kind)window.__satQ2.openAsset(c);else window.__satQ2.openTd(s)}catch(z){}return}   /* r253: Trade BTC opens the BTC market, not the comments */
    return}
   if(typeof S==='undefined'||S.view!=='social')return;
-  const r=t.closest('#soc-feed .p2r[data-p2]');if(!r||t.closest('a,button,input,textarea'))return;
+  const r=t.closest('#soc-feed .p2r[data-p2]');if(!r||t.closest('a,button,input,textarea,.q2-cn'))return;   /* r253: the comment icon keeps its own tap */
   const tr=window.__p2TR&&window.__p2TR.get(r.dataset.p2);if(!tr)return;
   ev.preventDefault();ev.stopImmediatePropagation();open(r,tr)},true);
  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&el){ev.stopPropagation();close();return}
