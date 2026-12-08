@@ -26609,6 +26609,7 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
 .tsx-pr{display:flex;align-items:flex-end;justify-content:space-between;padding:16px 16px 0}
 .tsx-tk{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:1.2px;color:#948d9e}
 .tsx-tk i{font-style:normal;padding:3px 8px;border-radius:7px;background:rgba(229,177,87,.12);color:#e5b157;letter-spacing:.6px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tsx-lv{width:7px;height:7px;border-radius:50%;background:#4a4658;display:inline-block}.tsx-lv.on{background:#6fd68f;box-shadow:0 0 0 0 rgba(111,214,143,.6);animation:tsxlv 1.6s infinite}@keyframes tsxlv{70%{box-shadow:0 0 0 7px rgba(111,214,143,0)}100%{box-shadow:0 0 0 0 rgba(111,214,143,0)}}
 .tsx-px{display:block;font-size:34px;font-weight:800;letter-spacing:-1px;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.1}
 .tsx-chg{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-bottom:5px}
 .tsx-pc{padding:5px 10px;border-radius:999px;background:rgba(111,214,143,.14);color:#6fd68f;font-weight:800;font-size:13px}
@@ -26652,7 +26653,7 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
  const sU=n=>(n<0?'−':'+')+kU(n);
  const fp=v=>!(v>0)?'—':v>=1000?'$'+Math.round(v).toLocaleString('en-US'):v>=1?'$'+v.toFixed(2):'$'+v.toPrecision(3);
  const su=()=>typeof SOLUSD==='number'&&isFinite(SOLUSD)&&SOLUSD>0?SOLUSD:0;
- function close(){if(!el)return;clearInterval(el._tm);const a=el,b=ov;el=ov=null;cur=null;a.classList.remove('on');b.classList.remove('on');document.documentElement.classList.remove('tsx-lock');setTimeout(()=>{a.remove();b.remove()},260)}
+ function close(){if(!el)return;clearInterval(el._tm);clearInterval(el._tl);const a=el,b=ov;el=ov=null;cur=null;a.classList.remove('on');b.classList.remove('on');document.documentElement.classList.remove('tsx-lock');setTimeout(()=>{a.remove();b.remove()},260)}
  function holding(tr,P,sym){
   const kind=tr.kind||'token';let pill='',sub='',tiles=[],head='HIS HOLDING';
   const pv=P&&P.usd!=null&&isFinite(P.usd)?P.usd:null,pc=P&&P.pct!=null&&isFinite(P.pct)?P.pct:null;
@@ -26692,7 +26693,15 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
   }catch(z){}finally{clearTimeout(to)}
   if(box._my!==my||!el)return;
   if(!cs||cs.length<3){if(silent&&box.querySelector('svg'))return;box.innerHTML='<div class="tsx-ms">'+(kind==='token'?'Not enough chart data yet.':'No chart for this market yet.')+'</div>';return}
-  draw(box,tr,cs,tf,el._st||{type:'line',mk:true},u)}
+  box._d={tr,cs,tf,u};draw(box,tr,cs,tf,el._st||{type:'line',mk:true},u)}
+ async function livePx(tr){const kind=tr.kind||'token';
+  if(kind!=='token'){try{const sym=String(tr.sym||tr.ticker||tr.coin||'').toUpperCase(),P=window.SaturnPerps&&SaturnPerps.provider,lp=P&&P.livePrice&&P.livePrice(sym);if(lp&&lp.price>0&&(lp.state==='live'||lp.state==='stale'))return lp.price}catch(z){}return 0}
+  try{const m=tr.mint;if(m&&su()){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),3000);try{const r=await fetch(CAPI+'?mint='+encodeURIComponent(m)+'&tf=1',{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});if(r.ok){const j=await r.json(),L=j&&j.ok&&Array.isArray(j.candles)&&j.candles[j.candles.length-1];if(L&&L[4]>0&&Date.now()/1000-L[0]<300)return L[4]*su()}}finally{clearTimeout(to)}}}catch(z){}
+  try{const t=typeof socTok==='function'?socTok(tr.mint):null;if(t&&t.price>0)return t.price}catch(z){}return 0}
+ async function tick(){const box=el&&el.querySelector('.tsx-cv'),d=box&&box._d;if(!d||box._scr||document.hidden)return;const my=el;const px=await livePx(d.tr);if(el!==my||!(px>0)||!isFinite(px))return;
+  const cs=d.cs,L=cs[cs.length-1];if(Math.abs(px/L[4]-1)<1e-9&&box._lv)return;box._lv=1;L[4]=px;if(px>L[2])L[2]=px;if(px<L[3])L[3]=px;
+  draw(box,d.tr,cs,d.tf,el._st||{type:'line',mk:true},d.u);const lv=el.querySelector('.tsx-lv');if(lv)lv.classList.add('on');
+  if(d.tr.kind){const g=el.querySelectorAll('.tsx-g div');g.forEach(x=>{const k=x.querySelector('small');if(k&&k.textContent==='Now'){const b=x.querySelector('b');if(b)b.textContent=d.tr.kind==='predict'?Math.round(px*100)+'¢':fp(px)}})}}
  function sm(pts){let d='M'+pts[0][0].toFixed(1)+','+pts[0][1].toFixed(1);for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;d+=' C'+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+','+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+' '+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+','+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1)}return d}
  function draw(box,tr,cs,tf,st,u){u=u||1;const W=Math.max(280,Math.round(box.clientWidth||360)),H=190,AX=62,PW=W-AX,top=14,bot=20,n=cs.length,X=i=>i/(n-1)*(PW-24);
   const cl=cs.map(a=>a[4]*u).sort((a,b)=>a-b),q=p=>cl[Math.min(cl.length-1,Math.max(0,Math.round(p*(cl.length-1))))];
@@ -26736,11 +26745,11 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
   ov=document.createElement('div');ov.className='tsx-ov';el=document.createElement('div');el.className='tsx-sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',nm+' trade');cur=tr;
   el.innerHTML=`<button type="button" class="tsx-gr" data-tsx="x" aria-label="Close"></button>
   <div class="tsx-hd"><span class="tsx-av"><span>${av||E(nm.slice(0,2))}</span></span><div><b>${E(nm)}</b><small>${verb}<s></s>${E(ago(tr.time))}</small></div>${okW?`<button type="button" class="pu-fw tsx-fw ${on?'on':''}" data-soc="fw" data-w="${E(w)}" aria-pressed="${on}">${on?'Following':'Follow'}</button>`:''}</div>
-  ${hasChart?`<div class="tsx-pr"><div><div class="tsx-tk"><i>${E(sym)}</i><span class="tsx-tfl">1D</span></div><span class="tsx-px">—</span></div><div class="tsx-chg"><span class="tsx-pc"></span><span class="tsx-pa"></span></div></div><div class="tsx-cv"></div>
+  ${hasChart?`<div class="tsx-pr"><div><div class="tsx-tk"><i>${E(sym)}</i><span class="tsx-tfl">1D</span><em class="tsx-lv" title="Live"></em></div><span class="tsx-px">—</span></div><div class="tsx-chg"><span class="tsx-pc"></span><span class="tsx-pa"></span></div></div><div class="tsx-cv"></div>
    <div class="tsx-ctl"><div class="tsx-seg">${Object.keys(TF).map(k=>`<button type="button" data-tsx="tf" data-v="${k}" class="${k==='1D'?'on':''}">${k}</button>`).join('')}</div><span class="tsx-ic"><button type="button" data-tsx="ct" aria-label="Candles or line">${ICN}</button><button type="button" data-tsx="mk" aria-label="Show or hide his trades">${ISL}</button><button type="button" data-tsx="ex" aria-label="Open token page">${IEX}</button></span></div>`:''}
   ${holding(tr,P,sym).replace('%%CTA%%',cta)}`;
   document.body.append(ov,el);document.documentElement.classList.add('tsx-lock');requestAnimationFrame(()=>{ov.classList.add('on');el.classList.add('on')});
-  el._st={type:'line',mk:true};if(hasChart){loadChart(tr,'1D');el._tm=setInterval(()=>{if(!el||document.hidden)return;loadChart(cur,(el.querySelector('[data-tsx=tf].on')||{dataset:{v:'1D'}}).dataset.v,true)},12000)}}
+  el._st={type:'line',mk:true};if(hasChart){loadChart(tr,'1D');el._tl=setInterval(tick,2500);el._tm=setInterval(()=>{if(!el||document.hidden)return;loadChart(cur,(el.querySelector('[data-tsx=tf].on')||{dataset:{v:'1D'}}).dataset.v,true)},12000)}}
  document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;
   if(el&&el.contains(t)||ov&&t===ov){const b=t.closest('[data-tsx]');
    if(t===ov){close();return}
