@@ -3028,6 +3028,14 @@ html body .rh-ft{margin-top:14px;font-size:12.5px}
 .pb-n,.pb-m{margin-top:8px;font-size:12.5px;color:var(--mu)}
 .pb-m{font-size:15px;color:var(--tx)}
 .pr-bal .btn{margin-top:8px}
+
+/* r233: slide to buy / sell (token review sheet) */
+#ts-root .ts-cta.ts-sl{position:relative;overflow:hidden;padding:0;background:#16130d!important;color:#e5b157!important;border:1px solid #3a2d14;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#ts-root .ts-cta.ts-sl.sell{background:#16130d!important;color:#e5b157!important}
+#ts-root .ts-cta.ts-sl .ts-slf{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#8a6a2c,#e5b157);opacity:.55;pointer-events:none}
+#ts-root .ts-cta.ts-sl .ts-slt{padding-left:44px;font:700 19px Inter,-apple-system,system-ui,sans-serif;pointer-events:none;transition:opacity .1s}
+#ts-root .ts-cta.ts-sl .ts-slk{position:absolute;left:5px;top:5px;bottom:5px;width:54px;border-radius:25px;background:#e5b157;color:#1a1306;display:grid;place-items:center;font:700 22px/1 Inter,system-ui,sans-serif;letter-spacing:-2px;touch-action:none;cursor:grab;box-shadow:0 3px 14px rgba(0,0,0,.45)}
+#ts-root .ts-cta.ts-sl[disabled]{opacity:.45}
 </style>
 <style id="saturn-onb-v2">
 /* ============ Saturn onboarding v2 (self-contained gold theme; touches only #onb) ============ */
@@ -12473,15 +12481,20 @@ function paintConfirm(){
  const c=$q('#ts-conf'),bk=$q('#ts-back');if(!c)return;
  {const sh=!st.busy&&!st.done&&st.side==='buy'&&st.view==='review'&&/^Not enough SOL/i.test(String(st.fail||'')),sx=$q('#ts-short');
   if(sx)sx.innerHTML=sh?shortCard():'';if(root)root.classList.toggle('ts-isshort',!!sh);
-  if(sh){c.disabled=false;c.dataset.ts='addsol';c.textContent='Add SOL';c.classList.add('ts-add');if(bk)bk.style.display='';return}
+  if(sh){c.disabled=false;c.dataset.ts='addsol';c.textContent='Add SOL';c.classList.add('ts-add');c.classList.remove('ts-sl');delete c.dataset.lbl;if(bk)bk.style.display='';return}
   c.classList.remove('ts-add')}
- if(st.done){c.dataset.ts='close';c.disabled=false;c.classList.remove('sell');if(bk)bk.style.display='none';
+ if(st.done){c.classList.remove('ts-sl');delete c.dataset.lbl;c.dataset.ts='close';c.disabled=false;c.classList.remove('sell');if(bk)bk.style.display='none';
   if(st.doneAt==null)st.doneAt=Date.now();const wait=1300-(Date.now()-st.doneAt);
   if(wait>0){c.classList.add('ts-okbtn');c.innerHTML=BZ_CK+BuyAnim.nm()+' confirmed';clearTimeout(st._okT);st._okT=setTimeout(paintConfirm,wait+30);return}
   c.classList.remove('ts-okbtn');c.textContent='Done';return}
- c.classList.remove('ts-okbtn');
+ c.classList.remove('ts-okbtn');c.classList.remove('ts-sl');delete c.dataset.lbl;
  if(st.busy){c.disabled=true;c.innerHTML=st.busyBuy?BZ_BTN+(st.busySide==='sell'?'Processing sale\u2026':'Processing purchase\u2026'):'<span class="ts-spin" style="width:20px;height:20px;border-width:2.5px"></span> Confirming\u2026';if(bk)bk.style.display='none';return}
- c.disabled=false;c.dataset.ts=st.view==='swapreview'?'swconfirm':'confirm';c.textContent=st.fail?'Try again':(st.view==='swapreview'?'Confirm swap':'Confirm '+(st.side==='buy'?'buy':'sell'));if(bk)bk.style.display=''}
+ c.disabled=false;c.dataset.ts=st.view==='swapreview'?'swconfirm':'confirm';
+ /* r233: slide to buy / sell on the token review sheet (a retry after a failure and the swap review keep the plain button) */
+ if(st.view==='review'&&!st.fail){const lbl=st.side==='buy'?'Slide to Buy':'Slide to Sell';c.dataset.ts='slidecf';
+  if(!c.classList.contains('ts-sl')||c.dataset.lbl!==lbl){c.classList.add('ts-sl');c.dataset.lbl=lbl;c.innerHTML='<span class="ts-slf"></span><span class="ts-slt">'+lbl+'</span><span class="ts-slk" aria-hidden="true">\u203a\u203a\u203a</span>'}}
+ else{c.classList.remove('ts-sl');delete c.dataset.lbl;c.textContent=st.fail?'Try again':(st.view==='swapreview'?'Confirm swap':'Confirm '+(st.side==='buy'?'buy':'sell'))}
+ if(bk)bk.style.display=''}
 
 /* ---------- Execute: existing TradeService, unchanged ---------- */
 async function runTrade(token,side,amount,isSwap){
@@ -26550,6 +26563,28 @@ addEventListener('hashchange',()=>{if(O.on)close()});
  document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',function(e){if(!d||e.pointerId!==d.id)return;const o=d;d=null;reset(o)},true);
  /* keyboards / screen readers: Enter or Space on the focused control arms it, and the browser's own click (trusted) confirms */
  document.addEventListener('keydown',function(e){const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.classList&&t.classList.contains('px-sl')&&arm(t)){t.dataset.px='confirm';setTimeout(function(){delete t.dataset.px},600)}},true);
+})();
+</script>
+<style id="r233-pos">
+/* r233: your position sits between the stats and the Activity / Holders / Pulse / About tabs */
+html body .tp #posp,html body .tp.tp3 #posp{order:7!important}
+html body .tp.tp3 #posp{margin:12px 0 4px!important;width:auto!important;max-width:100%!important;padding:0!important}
+html body .tp #posp .pos3.pm{margin:0!important;padding:16px 18px!important;border:1px solid #3a2d14!important;border-radius:24px!important;background:#14120f!important;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+html body .tp.tp3 #posp .pos3.pm{border-radius:24px!important;padding:16px 18px!important}
+html body .tp #posp .pos-tr,html body .tp #posp .p3-tr{margin:10px 4px 0}
+</style>
+<script>
+/* r233: slide to buy / sell on the token review sheet. A full slide runs the same confirm action as the old button. */
+(function(){'use strict';let d=null;
+ const ok=b=>b&&b.classList&&b.classList.contains('ts-sl')&&!b.disabled;
+ function go(b){b.dataset.ts='confirm';/* the click that follows the finger lifting must not confirm a second time */const h=function(e){if(e.target.closest&&e.target.closest('.ts-sl')){e.stopPropagation();e.preventDefault()}document.removeEventListener('click',h,true)};b.click();document.addEventListener('click',h,true);setTimeout(function(){document.removeEventListener('click',h,true)},500)}
+ document.addEventListener('pointerdown',function(e){const k=e.target.closest&&e.target.closest('.ts-slk');if(!k)return;const b=k.closest('.ts-sl');if(!ok(b))return;e.preventDefault();const r=b.getBoundingClientRect();d={b,k,x0:e.clientX,max:r.width-k.offsetWidth-12,id:e.pointerId,f:b.querySelector('.ts-slf'),t:b.querySelector('.ts-slt')};try{k.setPointerCapture(e.pointerId)}catch(x){}k.style.transition='none'},true);
+ document.addEventListener('pointermove',function(e){if(!d||e.pointerId!==d.id)return;const dx=Math.max(0,Math.min(d.max,e.clientX-d.x0));d.k.style.transform='translateX('+dx+'px)';d.f.style.width=(dx+59)+'px';d.t.style.opacity=String(Math.max(0,1-dx/(d.max*.6)))},true);
+ function reset(o){o.k.style.transition='transform .18s';o.k.style.transform='';o.f.style.width='0';o.t.style.opacity='1'}
+ document.addEventListener('pointerup',function(e){if(!d||e.pointerId!==d.id)return;const o=d;d=null;const cur=parseFloat((o.k.style.transform.match(/translateX\(([\d.]+)px/)||[0,0])[1]);o.k.style.transition='transform .18s';
+  if(cur>=o.max*.88&&ok(o.b)){o.k.style.transform='translateX('+o.max+'px)';o.f.style.width='100%';go(o.b);setTimeout(function(){if(document.contains(o.b)&&o.b.classList.contains('ts-sl'))reset(o)},900)}else reset(o)},true);
+ document.addEventListener('pointercancel',function(e){if(!d||e.pointerId!==d.id)return;const o=d;d=null;reset(o)},true);
+ document.addEventListener('keydown',function(e){const t=e.target;if((e.key==='Enter'||e.key===' ')&&ok(t)&&t.classList.contains('ts-sl')){e.preventDefault();go(t)}},true);
 })();
 </script>
 </body></html>
