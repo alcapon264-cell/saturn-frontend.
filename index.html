@@ -22505,11 +22505,45 @@ function actIt(a,got){if(!a||typeof a.id!=='string'||!['perp','stock','predict']
    room:typeof a.room==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,88}$/.test(a.room)?a.room:roomOf(a.id),pnl:a.pnl&&isFinite(Number(a.pnl.usd))?{kind:['realized','unrealized','mark'].includes(a.pnl.kind)?a.pnl.kind:'mark',usd:Number(a.pnl.usd),pct:a.pnl.pct==null?null:Number(a.pnl.pct),now:Number(a.pnl.now)||null,at:Number(a.pnl.at)||got}:null,got,mint:''};
  return it}
 const PAPI='https://saturn-perps-staging.onrender.com',ACT=new Map();let actSince=0,actBusy=false,actAt=0;
+/* r246 PERPS / STOCKS CONFIRMED ON THIS PHONE: Hyperliquid limits requests per IP and Saturn's server IP is limited, so most big perp / stock trades never got their verified action (Open Long, Close Short ...) and never reached Pulse. This phone now asks Hyperliquid itself (public, read-only, its own IP) for the fills of the trader's minute, works the action out from the signed position before/after (same rule as the server, never from Buy/Sell) and adds the row. A row that cannot be verified is dropped, never guessed. */
+const ENQ=new Map(),ENDONE=new Set();let enBusy=false,enCool=0;
+function enClassify(fills){const n=v=>{if(v==null||v==='')return null;const x=Number(v);return Number.isFinite(x)?x:null};if(!Array.isArray(fills)||!fills.length)return null;
+ const fs=fills.map(f=>({side:f&&f.side,sz:n(f&&f.sz),px:n(f&&f.px),start:n(f&&f.startPosition),dir:typeof(f&&f.dir)==='string'?f.dir:'',pnl:n(f&&f.closedPnl),fee:n(f&&f.fee)||0,tid:n(f&&f.tid),time:n(f&&f.time)}));
+ if(fs.some(f=>!(f.sz>0)||!(f.px>0)||(f.side!=='B'&&f.side!=='A')||f.start===null))return null;
+ fs.sort((a,b)=>a.tid!=null&&b.tid!=null?a.tid-b.tid:(a.time||0)-(b.time||0));
+ let pos=fs[0].start;const start=pos,EPS=1e-9;
+ for(const f of fs){if(Math.abs(f.start-pos)>Math.max(EPS,Math.abs(pos)*1e-6))return null;pos+=f.side==='B'?f.sz:-f.sz}
+ const end=Math.abs(pos)<Math.max(EPS,Math.abs(start)*1e-9)?0:pos,sz=fs.reduce((a,f)=>a+f.sz,0),px=fs.reduce((a,f)=>a+f.sz*f.px,0)/sz,fee=fs.reduce((a,f)=>a+f.fee,0),pn=fs.map(f=>f.pnl).filter(v=>v!==null),gross=pn.length?pn.reduce((a,v)=>a+v,0):null,S=v=>v>0?'Long':'Short';
+ let act,dir,closing=false;
+ if(Math.abs(start)<EPS){if(end===0)return null;act='Open '+S(end);dir=act}
+ else if(end===0){act='Close '+S(start);dir=act;closing=true}
+ else if((start>0)===(end>0)){if(Math.abs(end)>Math.abs(start)){act='Add '+S(end);dir='Open '+S(end)}else{act='Reduce '+S(start);dir='Close '+S(start);closing=true}}
+ else{act=S(start)+' > '+S(end);dir='Close '+S(start);closing=true}
+ const pd=fs.map(f=>f.dir).find(d=>d);
+ if(pd){const m=/^(Open|Close) (Long|Short)$/.exec(pd);if(m&&((m[1]==='Open')===closing||m[2]!==(closing?S(start):S(end))))return null;if(!m&&!/^(Long > Short|Short > Long)$/.test(pd))return null;if(!m&&act!==pd)return null}
+ const side=closing?S(start):S(end),sg=side==='Long'?1:-1;
+ return{act,dir,end,sz,px,fee,closing,net:closing&&gross!==null?gross-fee:null,entryPx:closing&&gross!==null?px-sg*gross/sz:null}}
+async function hlInfoC(body){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);try{const r=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});if(r.status===429){enCool=Date.now()+15000;return null}return r.ok?await r.json():null}catch(z){return null}finally{clearTimeout(to)}}
+async function enrichClient(){if(enBusy||document.hidden||Date.now()<enCool||S.view!=='social'||!ENQ.size)return;enBusy=true;try{
+ const cut=Date.now()-900000;for(const [k,v] of ENQ)if(v.at<cut)ENQ.delete(k);
+ let a=null;for(const v of ENQ.values())if(!a||v.usd>a.usd)a=v;if(!a)return;ENQ.delete(a.id);
+ const fills=await hlInfoC({type:'userFillsByTime',user:a.who,startTime:Math.max(0,Math.floor(a.at)-120000),endTime:Math.floor(a.at)+120000});
+ if(!Array.isArray(fills)){a._t=(a._t||0)+1;if(a._t<3)ENQ.set(a.id,a);else ENDONE.add(a.id);return}
+ const mine=fills.filter(f=>f&&f.hash===a.hash&&f.coin===a.coin),c=enClassify(mine);ENDONE.add(a.id);if(!c)return;
+ const a2=Object.assign({},a,{act:c.act,dir:c.dir,pnl:null});
+ if(c.closing&&c.net!==null){const cost=c.entryPx>0?a.sz*c.entryPx:a.usd;a2.pnl={kind:'realized',usd:c.net,pct:cost>0?c.net/cost*100:null,now:null}}
+ else if(c.end!==0){const q=await hlInfoC(String(a.coin).startsWith('xyz:')?{type:'clearinghouseState',user:a.who,dex:'xyz'}:{type:'clearinghouseState',user:a.who});
+  const ap=q&&Array.isArray(q.assetPositions)?q.assetPositions:[],po=ap.map(x=>x&&x.position).find(x=>x&&(x.coin===a.coin||x.coin===String(a.coin).replace(/^xyz:/,'')));
+  if(po){const lv=po.leverage?Number(po.leverage.value):null;if(lv>0&&lv<=100)a2.lev=Math.round(lv);const szi=Number(po.szi),ep=Number(po.entryPx),fd=po.cumFunding?Number(po.cumFunding.sinceOpen)||0:0;
+   if(Number.isFinite(szi)&&ep>0&&Math.abs(szi)>0&&(szi>0)===(c.end>0)){const mk=a.px,u=(mk-ep)*szi-fd,cost=Math.abs(szi)*ep;a2.pnl={kind:'unrealized',usd:u,pct:cost>0?u/cost*100:null,now:mk}}}}
+ const it=actIt(a2,Date.now());if(!it||ACT.has(it.signature))return;ACT.set(it.signature,it);ACTD=1;try{actFlush()}catch(z){}
+}catch(z){}finally{enBusy=false}}
+setInterval(enrichClient,2200);
 async function actPoll(){if(window.__pq||actBusy||S.view!=='social'||document.hidden)return;actBusy=true;try{
  const r=await fetch(PAPI+'/v1/pulse/activity'+(actSince?'?since='+(actSince-600000):''),{headers:{accept:'application/json'},cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!Array.isArray(j.items))return;
  const got=Date.now();let fresh=0;
  for(const a of j.items){
-  const it=actIt(a,got);if(!it)continue;const sig=it.signature,o=ACT.get(sig);
+  const it=actIt(a,got);if(!it){if(a&&(a.kind==='perp'||a.kind==='stock')&&!a.act&&typeof a.id==='string'&&/^0x[0-9a-fA-F]{64}$/.test(a.hash||'')&&/^0x[0-9a-fA-F]{40}$/.test(a.who||'')&&/^[A-Za-z0-9:._-]{1,32}$/.test(a.coin||'')&&a.usd>0&&a.at>0&&!ENDONE.has(a.id)&&!ENQ.has(a.id)&&ENQ.size<80&&!ACT.has('x'+a.id.replace(/[^A-Za-z0-9_]/g,'').slice(0,90)))ENQ.set(a.id,a);continue}const sig=it.signature,o=ACT.get(sig);
   if(!o)fresh++;ACT.set(sig,it);if(o){const tr=TR.get(sig);if(tr)TR.set(sig,it)}actSince=Math.max(actSince,a.at)}
  const cut=Date.now()/1000-6*3600;for(const [k,v] of ACT)if(v.time<cut)ACT.delete(k);while(ACT.size>400)ACT.delete(ACT.keys().next().value);
  actAt=got;if(fresh&&(window.__pCalm?window.__pCalm():(window.scrollY||0)<=8)&&!td){const el=document.getElementById('soc-feed');if(el)el._tag=null;try{socPaintFeed()}catch(z){}}
@@ -22525,7 +22559,7 @@ function pAct(a){const it=actIt(a,Date.now());if(!it)return;const o=ACT.get(it.s
  ACTD=1;actFlush()}
 let ACTD=0;function actFlush(){if(!ACTD||S.view!=='social')return;if((window.__pCalm?window.__pCalm():(window.scrollY||0)<=8)&&!td){ACTD=0;const el=document.getElementById('soc-feed');if(el)el._tag=null;try{socPaintFeed()}catch(z){}}}
 setInterval(actFlush,2000);   /* r230: a published post joins the feed only when the feed is at the top and calm, so a batch never moves what the person is reading */
-try{window.__p2T.pAct=pAct}catch(z){}
+try{window.__p2T.pAct=pAct;window.__p2T.ACT=ACT}catch(z){}
 setInterval(actPoll,15000);addEventListener('hashchange',()=>setTimeout(actPoll,600));setTimeout(actPoll,1500);
 /* ---- live: the P&L on visible rows follows the price; stale prices go blank ---- */
 setInterval(()=>{if(S.view!=='social'||document.hidden)return;document.querySelectorAll('#soc-feed .q2r[data-p2]').forEach(r=>{const tr=TR.get(r.dataset.p2);if(!tr)return;const P=pl(tr),b=r.querySelector('.q2-r');if(!b)return;
