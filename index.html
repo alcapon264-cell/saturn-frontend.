@@ -26871,7 +26871,7 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
    sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
    const gr=sh.querySelector('.tsx-gr');let m0=null;gr.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){m0=e.clientY;try{gr.setPointerCapture(e.pointerId)}catch(z){}}});gr.addEventListener('pointermove',e=>{if(m0==null)return;const d=Math.max(0,e.clientY-m0);sh.style.transition='none';sh.style.transform='translateY('+d+'px)'});gr.addEventListener('pointerup',e=>{if(m0==null)return;const d=e.clientY-m0;m0=null;if(d>110)close();else{sh.style.transition='transform .22s ease';sh.style.transform=''}})}
   el._st={type:'line',mk:true};if(hasChart){loadChart(tr,'1D');el._tl=setInterval(tick,1500);startWs(tr);el._tm=setInterval(()=>{if(!el||document.hidden)return;loadChart(cur,(el.querySelector('[data-tsx=tf].on')||{dataset:{v:'1D'}}).dataset.v,true)},30000)}}
- document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;
+ window.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;   /* r252: window capture runs before the Trade-screen handler, so a row opens the sheet only */
   if(el&&el.contains(t)||ov&&t===ov){const b=t.closest('[data-tsx]');
    if(t===ov){close();return}
    if(!b){if(t.closest('[data-q2pl]'))setTimeout(close,0);return}const k=b.dataset.tsx;
