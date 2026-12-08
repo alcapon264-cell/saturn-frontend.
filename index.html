@@ -27014,6 +27014,34 @@ new MutationObserver(()=>{const s=sheet();if(!s||s.dataset.su||!s.querySelector(
  const b=document.createElement('button');b.type='button';b.className='sn-r';b.innerHTML='<span class="sn-ic" style="background:#1b1a26;color:#e5b157">↗</span><span class="sn-t"><b>Send to a username</b><small>Pay anyone on Saturn</small></span><span class="sn-c">'+CH+'</span>';
  b.addEventListener('click',e=>{e.stopPropagation();e.stopImmediatePropagation();stepUser()},true);f.parentNode.insertBefore(b,f)}).observe(document.body,{childList:true});
 })();
+
+/* r274 Withdraw accepts @username: paste or type it in "To", a card confirms who it is, Review sends to their wallet */
+(function(){'use strict';if(window.__satWU)return;window.__satWU=1;
+const E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let last='',seq=0,found=null;
+function net(){try{return wdNet(WX.wd)}catch(e){return{}}}
+function card(h){const t=document.querySelector('#wx .wv-to');if(!t)return;let c=t.querySelector('.wu-c');if(!h){if(c)c.remove();return}if(!c){c=document.createElement('div');c.className='wu-c';t.appendChild(c)}c.innerHTML=h}
+function show(p,addr,n){const nm=String(p.username).replace(/^@/,'');found={nm,addr,net:n.k};
+ card('<div class="wu-w"><span class="wu-av">'+(p.avatar?'<img src="'+E(p.avatar)+'" alt="">':E(nm[0].toUpperCase()))+'</span><span class="wu-t"><b>@'+E(nm)+'</b><small>'+E(n.n||'')+' · '+E(addr.slice(0,4)+'…'+addr.slice(-4))+'</small></span><span class="wu-ok">✓</span></div>')}
+async function look(v){const my=++seq,nm=v.replace(/^@/,'').toLowerCase();found=null;
+ if(nm.length<3){card('');return}card('<div class="wu-m">Looking up…</div>');
+ let r;try{r=await SocialData.searchProfiles(nm)}catch(e){r={st:'error'}}if(my!==seq)return;
+ if(r.st!=='ok'){card('<div class="wu-m bad">Couldn’t look that up. Check your connection.</div>');return}
+ const p=(r.items||[]).find(x=>String(x.username||'').replace(/^@/,'').toLowerCase()===nm);
+ if(!p){card('<div class="wu-m bad">No Saturn user found with that name.</div>');return}
+ let me='';try{me=socMe()}catch(e){}if(p.wallet===me){card('<div class="wu-m bad">That’s you.</div>');return}
+ const n=net(),addr=n.evm?p.evm:p.wallet;if(!addr){card('<div class="wu-m bad">@'+E(nm)+' hasn’t added an address for '+E(n.n||'this network')+'.</div>');return}
+ show(p,addr,n)}
+setInterval(()=>{const i=document.getElementById('wx-to');if(!i||!document.getElementById('wx')||WX.mode!=='withdraw'||WX.wd.step!=='form'){last='';return}
+ const v=i.value.trim();if(v===last)return;last=v;if(v[0]==='@')look(v);else{seq++;found=null;card('')}},250);
+const st=document.createElement('style');st.textContent='#wx .wu-w{display:flex;align-items:center;gap:13px;padding:12px;border-radius:16px;background:#12111b;border:1px solid #2a2840;margin-top:12px}#wx .wu-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#efcd85,#c4903c);display:grid;place-items:center;font:800 18px Inter,system-ui;color:#17110a;flex:none;overflow:hidden}#wx .wu-av img{width:100%;height:100%;object-fit:cover}#wx .wu-t{min-width:0;flex:1}#wx .wu-t b{display:block;font-size:16px;color:#f4efe6}#wx .wu-t small{display:block;color:#7c7688;font-size:13px;margin-top:2px}#wx .wu-ok{color:#14f195;font-size:20px}#wx .wu-m{color:#8d86a0;font-size:14px;padding:10px 2px 0}#wx .wu-m.bad{color:#e08a7a}';document.head.appendChild(st);
+const pre=()=>{const i=document.getElementById('wx-to');
+ if(i&&i.value.trim()[0]==='@'){const v=i.value.trim().replace(/^@/,'').toLowerCase();
+  if(!found||found.nm.toLowerCase()!==v||found.net!==net().k){const e=document.getElementById('wx-err');if(e)e.textContent='Wait for the username to be found first.';return false}
+  i.value=found.addr;try{WX.wd.to=found.addr}catch(e){}}return true};
+const R0=wxReview;wxReview=async function(){if(!pre())return;return R0.apply(this,arguments)};
+try{const V0=wdReviewEvm;wdReviewEvm=async function(){if(!pre())return;return V0.apply(this,arguments)}}catch(e){}
+})();
 /* r263 publish my EVM address once so other traders' Send sheets can list the EVM networks */
 (function(){let n=0,done=false;const t=setInterval(async()=>{if(done||++n>120){clearInterval(t);return}try{
  if(typeof socMe!=='function'||typeof SocialData==='undefined'||!SocialData.profilesOn()||typeof AuthService==='undefined'||!AuthService.user)return;
