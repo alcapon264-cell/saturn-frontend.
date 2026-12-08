@@ -26732,7 +26732,8 @@ html body .q2-bar{box-shadow:none!important;border:0!important}
  const ago=t=>{const s=Math.max(0,Math.floor(Date.now()/1000-t));return s<60?s+'s ago':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'};
  const kU=n=>{n=Math.abs(n);return n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e4?'$'+(n/1e3).toFixed(1)+'K':n>=1e3?'$'+(n/1e3).toFixed(2)+'K':'$'+n.toFixed(2)};
  const sU=n=>(n<0?'−':'+')+kU(n);
- let PMODE=false;const fp=v=>PMODE?(!(v>=0)?'—':v<0.01?'<1%':Math.round(v*100)+'%'):!(v>0)?'—':v>=1000?'$'+Math.round(v).toLocaleString('en-US'):v>=1?'$'+v.toFixed(2):'$'+v.toPrecision(3);
+ let PMODE=false,MCM=0;const mcF=v=>'$'+(v>=1e9?(v/1e9).toFixed(2)+'B':v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':Math.round(v));   /* r260: tokens show market cap (price x supply), not the price */
+ const fp=v=>MCM>0&&v>0?mcF(v*MCM):PMODE?(!(v>=0)?'—':v<0.01?'<1%':Math.round(v*100)+'%'):!(v>0)?'—':v>=1000?'$'+Math.round(v).toLocaleString('en-US'):v>=1?'$'+v.toFixed(2):'$'+v.toPrecision(3);
  const su=()=>typeof SOLUSD==='number'&&isFinite(SOLUSD)&&SOLUSD>0?SOLUSD:0;
  window.__tsxBlk=0;addEventListener('click',ev=>{if(Date.now()<window.__tsxBlk){ev.preventDefault();ev.stopImmediatePropagation()}},true);   /* r251: the tap that closes the sheet must not also open the row (comments) underneath */
  function close(){if(!el)return;window.__tsxBlk=Date.now()+500;clearInterval(el._tm);clearInterval(el._tl);clearTimeout(el._ra);['_wa','_wb'].forEach(k=>{const w=el[k];el[k]=null;if(w){try{w.onclose=w.onmessage=w.onerror=null;w.close()}catch(z){}}});const a=el,b=ov;el=ov=null;cur=null;a.classList.remove('on');b.classList.remove('on');document.documentElement.classList.remove('tsx-lock');setTimeout(()=>{a.remove();b.remove()},260)}
@@ -26750,7 +26751,7 @@ html body .q2-bar{box-shadow:none!important;border:0!important}
    let ep=null;try{const pe=T.entryOf&&T.entryOf(tr);if(pe>0&&su())ep=pe*su()}catch(z){}
    /* r256: when the profit is not known yet, show the facts this trade itself carries (what it moved and the price it was done at) instead of dashes and a wrong entry */
    const tu=tr.usdAmt>0?tr.usdAmt:(tr.solAmt>0&&su()?tr.solAmt*su():null),tpx=tr.tokenAmt>0&&tu>0?tu/tr.tokenAmt:null,known=!!(P&&P.pIn>0);
-   tiles=[[sold?'Received':'Value',P&&P.value!=null&&isFinite(P.value)?kU(P.value):(sold&&tu?kU(tu):'—')],['Invested',P&&P.cost!=null&&isFinite(P.cost)?kU(P.cost):(!sold&&tu?kU(tu):'—')],known&&ep?['Avg entry',fp(ep)]:[sold?'Sold at':'Bought at',tpx?fp(tpx):'—']]}
+   tiles=[[sold?'Received':'Value',P&&P.value!=null&&isFinite(P.value)?kU(P.value):(sold&&tu?kU(tu):'—')],['Invested',P&&P.cost!=null&&isFinite(P.cost)?kU(P.cost):(!sold&&tu?kU(tu):'—')],known&&ep?[MCM>0?'Entry MC':'Avg entry',fp(ep)]:[(sold?'Sold at':'Bought at')+(MCM>0?' MC':''),tpx?fp(tpx):'—']]}
   return `<div class="tsx-ho"><div class="tsx-ht"><span class="k">${head}</span>${pill}</div>
   <div class="tsx-hm"><div class="tsx-sy">${E(sym)}<small>${sub}</small></div><div class="tsx-pn"><b class="${plc}">${E(plTxt)}</b>${plPc?`<small class="${plc}">${plPc}</small>`:''}</div></div>
   <div class="tsx-g">${tiles.map(t=>`<div><small>${t[0]}</small><b>${E(t[1])}</b></div>`).join('')}</div></div>
@@ -26878,7 +26879,9 @@ html body .q2-bar{box-shadow:none!important;border:0!important}
   const verb=kind==='perp'&&a?(/^Open/.test(a)?'opened':/^Close/.test(a)?'closed':/^Add/.test(a)?'added':/^Reduce/.test(a)?'reduced':'flipped')+` <u class="${sh?'s':''}">${tr.lev?tr.lev+'x ':''}${sh?'Short':/Long/.test(a)?'Long':''}</u>`:(tr.side==='buy'?'bought':'sold')+' '+E(sym);
   let P=null;try{P=window.__satQ2&&window.__satQ2.pl?window.__satQ2.pl(tr):null}catch(z){}
   const okW=typeof SATURN_WALLET_ADDR!=='undefined'&&SATURN_WALLET_ADDR.test(w)&&w!==(typeof socMe==='function'?socMe():''),on=okW&&typeof SOC!=='undefined'&&SOC.fw.includes(w);
-  const hasChart=kind==='token'?!!tr.mint:kind==='predict'?!!tr.token:!!(tr.sym||tr.ticker||tr.coin);PMODE=kind==='predict';
+  const hasChart=kind==='token'?!!tr.mint:kind==='predict'?!!tr.token:!!(tr.sym||tr.ticker||tr.coin);PMODE=kind==='predict';MCM=0;if(kind==='token'){try{const T=window.__p2T||{},k=su(),tp=tr.tokenAmt>0&&tr.usdAmt>0?tr.usdAmt/tr.tokenAmt:0;let sup=tr.mcAt>0&&tp>0?tr.mcAt/tp:0;
+   if(!(sup>1e5)){const m=T.MCU&&T.MCU.get(tr.mint);if(m&&m.mc>0&&m.p>0&&k)sup=m.mc/(m.p*k)}
+   if(sup>1e5&&sup<1e13){if(Math.abs(sup/1e9-1)<.06)sup=1e9;MCM=sup}}catch(z){}}
   const cta=kind==='token'&&tr.mint?`<a class="tsx-cta" href="#/token/${E(tr.mint)}" data-tsx="x">Trade ${E(sym)}</a>`:`<button type="button" class="tsx-cta" data-tsx="td">Trade ${E(sym)}</button>`;
   ov=document.createElement('div');ov.className='tsx-ov';el=document.createElement('div');el.className='tsx-sh'+(kind==='predict'?' tsx-pm':'');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',nm+' trade');cur=tr;
   el.innerHTML=`<button type="button" class="tsx-gr" data-tsx="x" aria-label="Close"></button>
