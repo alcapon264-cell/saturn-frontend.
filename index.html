@@ -26661,8 +26661,9 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
   try{
    if(kind==='token'){const mint=tr.mint;if(!mint||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint))throw 0;const [step,span]=TF[tf]||TF['1D'];
     const G={'1H':['minute',1,60],'1D':['minute',15,96],'1W':['hour',1,168],'1M':['hour',4,180]}[tf]||['minute',15,96];
-    try{if(window.MCH&&MCH.gtGet){const pj=await MCH.gtGet('/networks/solana/tokens/'+encodeURIComponent(mint)+'/pools',{ttl:6e4,stale:true}),pa=pj&&pj.data&&pj.data[0]&&pj.data[0].attributes&&pj.data[0].attributes.address;
-      if(pa){const oj=await MCH.gtGet('/networks/solana/pools/'+encodeURIComponent(pa)+'/ohlcv/'+G[0]+'?aggregate='+G[1]+'&limit='+G[2]+'&currency=usd&token='+encodeURIComponent(mint),{ttl:15e3,stale:true}),L=oj&&oj.data&&oj.data.attributes&&oj.data.attributes.ohlcv_list;
+    const TO=(pr)=>Promise.race([pr,new Promise((_,j)=>setTimeout(()=>j(0),6000))]);
+    try{if(window.MCH&&MCH.gtGet){const pj=await TO(MCH.gtGet('/networks/solana/tokens/'+encodeURIComponent(mint)+'/pools',{ttl:6e4,stale:true})),pa=pj&&pj.data&&pj.data[0]&&pj.data[0].attributes&&pj.data[0].attributes.address;
+      if(pa){const oj=await TO(MCH.gtGet('/networks/solana/pools/'+encodeURIComponent(pa)+'/ohlcv/'+G[0]+'?aggregate='+G[1]+'&limit='+G[2]+'&currency=usd&token='+encodeURIComponent(mint),{ttl:15e3,stale:true})),L=oj&&oj.data&&oj.data.attributes&&oj.data.attributes.ohlcv_list;
        if(Array.isArray(L)){const g=L.map(a=>[+a[0],+a[1],+a[2],+a[3],+a[4]]).filter(a=>a[0]>0&&a[4]>0&&a[1]>0&&a[2]>0&&a[3]>0).sort((a,b)=>a[0]-b[0]);if(g.length>=3)cs=g}}}}catch(z){}
     if(!cs&&su()){u=1;const k=su();
      for(const st of [step,60,300,3600]){if(cs&&cs.length>=3)break;
