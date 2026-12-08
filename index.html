@@ -26731,7 +26731,9 @@ html.tsx-lock,html.tsx-lock body{overflow:hidden}
    tiles=[['Size',tr.usd>0?kU(tr.usd):'—'],['Entry',tr.px>0?(kind==='predict'?Math.round(tr.px*100)+'¢':fp(tr.px)):'—'],['Now',tr.pnl&&tr.pnl.now>0?(kind==='predict'?Math.round(tr.pnl.now*100)+'¢':fp(tr.pnl.now)):'—']]}
   else{const T=window.__p2T||{},sold=P&&P.kind==='realized'||tr.side==='sell';if(sold)head='HIS CLOSED TRADE';pill=`<span class="tsx-pl ${sold?'n':''}">${sold?'Sold':'Holding'}</span>`;sub='Token';
    let ep=null;try{const pe=T.entryOf&&T.entryOf(tr);if(pe>0&&su())ep=pe*su()}catch(z){}
-   tiles=[[sold?'Received':'Value',P&&P.value!=null&&isFinite(P.value)?kU(P.value):'—'],['Invested',P&&P.cost!=null&&isFinite(P.cost)?kU(P.cost):'—'],['Avg entry',ep?fp(ep):'—']]}
+   /* r256: when the profit is not known yet, show the facts this trade itself carries (what it moved and the price it was done at) instead of dashes and a wrong entry */
+   const tu=tr.usdAmt>0?tr.usdAmt:(tr.solAmt>0&&su()?tr.solAmt*su():null),tpx=tr.tokenAmt>0&&tu>0?tu/tr.tokenAmt:null,known=!!(P&&P.pIn>0);
+   tiles=[[sold?'Received':'Value',P&&P.value!=null&&isFinite(P.value)?kU(P.value):(sold&&tu?kU(tu):'—')],['Invested',P&&P.cost!=null&&isFinite(P.cost)?kU(P.cost):(!sold&&tu?kU(tu):'—')],known&&ep?['Avg entry',fp(ep)]:[sold?'Sold at':'Bought at',tpx?fp(tpx):'—']]}
   return `<div class="tsx-ho"><div class="tsx-ht"><span class="k">${head}</span>${pill}</div>
   <div class="tsx-hm"><div class="tsx-sy">${E(sym)}<small>${sub}</small></div><div class="tsx-pn"><b class="${plc}">${E(plTxt)}</b>${plPc?`<small class="${plc}">${plPc}</small>`:''}</div></div>
   <div class="tsx-g">${tiles.map(t=>`<div><small>${t[0]}</small><b>${E(t[1])}</b></div>`).join('')}</div></div>
