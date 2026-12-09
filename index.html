@@ -10898,16 +10898,16 @@ window.HistoryPage=function(){const D=hxData(),since=Date.now()-30*864e5;
  const ev=D.P.events.filter(e=>e.ts>=since),ok=ev.filter(e=>e.ok),pl=ok.reduce((a,e)=>a+Number(e.pnl)/1e9,0),wins=ok.filter(e=>e.pnl>0n).length,r30=D.recs.filter(r=>r.ts>=since),vol=r30.reduce((a,r)=>a+Math.abs(hxSol(r.solDelta)||0),0);
  const inc=ev.length-ok.length,f=HX.f,list=D.recs.filter(r=>f==='all'||(f==='buys'&&r.side==='buy')||(f==='sells'&&r.side==='sell'));
  const chips=[['all','All'],['buys','Buys'],['sells','Sells'],['launches','Launches'],['transfers','Transfers']].map(([v,l])=>`<button type="button" class="hx-c${f===v?' on':''}" data-hx="f" data-v="${v}">${l}</button>`).join('');
- let body='';if(f==='launches'||f==='transfers')body=`<p class="hx-note">Saturn does not record ${f} in this history, so none can be shown. Nothing is estimated.</p>`;
- else if(!list.length)body=`<p class="hx-note">No confirmed Saturn trades recorded on this browser yet.</p>`;
+ let body='';if(f==='launches'||f==='transfers')body=`<div class="hx-empty"><span class="bl-ei"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b>Nothing to show</b><small>Saturn does not record ${f} in this history. Nothing is estimated.</small></div>`;
+ else if(!list.length)body=`<div class="hx-empty"><span class="bl-ei"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b>No trades yet</b><small>Confirmed trades Saturn records on this browser will show up here.</small></div>`;
  else{const days={},order=[];list.forEach(r=>{const k=hxDayKey(r.ts);if(!days[k]){days[k]=[];order.push(k)}days[k].push(r)});
   const tk=hxDayKey(Date.now()),yk=hxDayKey(Date.now()-864e5);
   body=order.map(k=>{const rs=days[k],sells=rs.filter(r=>r.side==='sell'),evs=sells.map(r=>D.pnl[r.sig]),rel=sells.length&&evs.every(e=>e&&e.ok),dp=rel?evs.reduce((a,e)=>a+Number(e.pnl)/1e9,0):null,lab=k===tk?'Today':k===yk?'Yesterday':new Date(rs[0].ts).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
-   return `<div class="hx-d"><span>${lab}</span><span>${dp==null?'':hxS(dp)+' SOL'}</span></div>`+rs.map(r=>{const buy=r.side==='buy',e=D.pnl[r.sig],sol=Math.abs(hxSol(r.solDelta)||0);
-    return `<a class="hx-r" href="https://solscan.io/tx/${encodeURIComponent(r.sig)}" target="_blank" rel="noopener noreferrer"><i class="hx-av">${esc((r.tick||'?')[0].toUpperCase())}</i><span class="hx-m"><b><em class="${buy?'g':'r'}">${buy?'Bought':'Sold'}</em> ${esc(r.tick||r.name||'Token')}</b><small>${hxAgo(r.ts)} · ${sol.toFixed(2)} SOL</small></span><span class="hx-e"><b>${buy?hxTok(r)+' '+esc(r.tick||''):sol.toFixed(2)+' SOL'}</b><small class="${!buy&&e&&e.ok?(e.pnl>=0n?'g':'r'):''}">${buy?'Confirmed':e&&e.ok?hxS(Number(e.pnl)/1e9)+' SOL':'P&amp;L unavailable'}</small></span></a>`}).join('')}).join('')}
- return `<div class="rf-set set-page hx"><div class="hx-h st-hd"><button type="button" class="st-bk" data-act="setback" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>History</h1><button type="button" class="hx-dl" data-hx="export" aria-label="Download CSV">⤓</button></div>
+   return `<div class="hx-d"><span>${lab}</span><span class="${dp==null?'':dp>=0?'g':'r'}">${dp==null?'':hxS(dp)+' SOL'}</span></div><div class="hx-g">`+rs.map(r=>{const buy=r.side==='buy',e=D.pnl[r.sig],sol=Math.abs(hxSol(r.solDelta)||0);
+    return `<a class="hx-r" href="https://solscan.io/tx/${encodeURIComponent(r.sig)}" target="_blank" rel="noopener noreferrer"><i class="hx-av">${esc((r.tick||'?')[0].toUpperCase())}<u class="${buy?'b':'s'}">${buy?'↓':'↑'}</u></i><span class="hx-m"><b><em class="${buy?'g':'r'}">${buy?'Bought':'Sold'}</em> ${esc(r.tick||r.name||'Token')}</b><small>${hxAgo(r.ts)} · ${sol.toFixed(2)} SOL</small></span><span class="hx-e"><b>${buy?hxTok(r)+' '+esc(r.tick||''):sol.toFixed(2)+' SOL'}</b><small class="${!buy&&e&&e.ok?(e.pnl>=0n?'g':'r'):''}">${buy?'Confirmed':e&&e.ok?hxS(Number(e.pnl)/1e9)+' SOL':'P&amp;L unavailable'}</small></span></a>`}).join('')+'</div>'}).join('')}
+ return `<div class="rf-set set-page st hx"><div class="hx-h st-hd"><button type="button" class="st-bk" data-act="setback" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>History</h1><button type="button" class="hx-dl" data-hx="export" aria-label="Download CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/></svg></button></div>
  <div class="hx-card"><div class="hx-top"><span>REALIZED P&amp;L · 30D</span><b class="${ok.length?(pl>=0?'g':'r'):''}">${ok.length?hxS(pl)+' SOL':'—'}</b></div><div class="hx-st"><div><small>Trades</small><b>${r30.length}</b></div><div><small>Win rate</small><b>${ok.length?Math.round(wins/ok.length*100)+'%':'—'}</b></div><div><small>Volume</small><b>${vol.toFixed(2)} SOL</b></div></div>${inc?`<p class="hx-note">${inc} sale${inc>1?'s':''} lack complete cost data and are excluded from P&amp;L and win rate.</p>`:''}</div>
- <div class="hx-cs">${chips}</div>${body}<p class="hx-note">Shows only confirmed trades Saturn recorded in this browser for this wallet. Deposits, transfers, launches and trades made elsewhere are not included. P&amp;L uses recorded cost basis, never current prices.</p></div>`};
+ <div class="hx-cs">${chips}</div>${body}<p class="ses-note">Only confirmed trades recorded on this browser for this wallet. Deposits, transfers, launches and trades made elsewhere are not included. P&amp;L uses recorded cost basis.</p></div>`};
 function hxCsv(){const D=hxData();if(!D.w)return null;const q=v=>{let s=String(v==null?'':v);if(typeof v==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
  const rows=[['time_utc','type','token','mint','token_amount','sol_change','network_fee_sol','realized_pnl_sol','wallet','signature']];
  D.recs.slice().sort((a,b)=>a.ts-b.ts).forEach(r=>{const e=D.pnl[r.sig],d=Number(r.decimals)||0,t=Number(BigInt(r.tokenDelta))/Math.pow(10,d);rows.push([new Date(r.ts).toISOString(),r.side,r.tick||r.name||'',r.mint,t,hxSol(r.solDelta),r.fee!=null?hxSol(r.fee):'',r.side==='sell'&&e&&e.ok?Number(e.pnl)/1e9:'',D.w,r.sig])});
@@ -27592,5 +27592,31 @@ html body .r18-new .ep-ft .btn.pri{background:#e6b85c!important;color:#1a1408!im
 .set-page.st .net-st small{display:block;color:#6b6b72;font-size:12.5px;margin-top:3px}
 .set-page.st .net-re{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:62px;margin-top:20px;border-radius:20px;border:0;background:#e6b85c;color:#1a1408;font:700 17px Inter,system-ui,sans-serif;cursor:pointer}
 .set-page.st .net-re svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<style id="saturn-r300-css">
+.set-page.hx .hx-h.st-hd{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.set-page.hx .hx-dl{width:40px;height:40px;border:0!important;border-radius:12px!important;background:#141416!important;color:#fff!important;display:grid;place-items:center;padding:0}
+.set-page.hx .hx-dl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.set-page.hx .hx-card{border:0!important;border-radius:22px!important;background:linear-gradient(135deg,#17170f,#141416 65%)!important;padding:18px!important;margin:14px 0 0!important}
+.set-page.hx .hx-top{border-bottom:1px solid #26262a!important;padding-bottom:14px!important;flex-direction:column;align-items:flex-start;gap:8px;font:600 12px Inter,system-ui,sans-serif!important;letter-spacing:.08em!important;color:#939393!important}
+.set-page.hx .hx-top b{font:400 38px/1.1 Georgia,serif!important;color:#6b6b72}.set-page.hx .hx-top b.g{color:#63f7ae}.set-page.hx .hx-top b.r{color:#ff6b73}
+.set-page.hx .hx-st small{color:#939393!important;font-size:12.5px!important}.set-page.hx .hx-st b{font:700 18px Inter,system-ui,sans-serif!important;margin-top:3px;display:block}
+.set-page.hx .hx-st div{border-left:0!important;padding-left:0!important}
+.set-page.hx .hx-cs{display:flex;gap:8px;overflow-x:auto;margin:18px -18px 0;padding:0 18px;scrollbar-width:none}.set-page.hx .hx-cs::-webkit-scrollbar{display:none}
+.set-page.hx .hx-c{flex:none;height:38px;padding:0 16px;border-radius:12px!important;border:0!important;background:#141416!important;color:#cfcfd4!important;font:600 14px Inter,system-ui,sans-serif!important}
+.set-page.hx .hx-c.on{background:#e6b85c!important;color:#1a1408!important}
+.set-page.hx .hx-d{display:flex;justify-content:space-between;font:600 12px Inter,system-ui,sans-serif!important;letter-spacing:.08em;text-transform:uppercase;color:#939393!important;margin:22px 6px 10px!important}
+.set-page.hx .hx-d{border:0!important;padding:0!important}.set-page.hx .hx-d .g{color:#63f7ae}.set-page.hx .hx-d .r{color:#ff6b73}
+.set-page.hx .hx-g{background:#141416;border-radius:22px;overflow:hidden}
+.set-page.hx .hx-r{display:flex!important;align-items:center;gap:13px;padding:13px 16px!important;border:0!important;border-top:1px solid #1e1e21!important;border-radius:0!important;background:transparent!important;color:#fff;text-decoration:none}
+.set-page.hx .hx-g .hx-r:first-child{border-top:0!important}
+.set-page.hx .hx-av{position:relative;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#2a2a2e,#1c1c1f);display:grid;place-items:center;font:700 18px Inter,system-ui,sans-serif;font-style:normal;color:#fff;flex:none}
+.set-page.hx .hx-av u{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 12px Inter,system-ui,sans-serif;text-decoration:none;border:2px solid #141416}
+.set-page.hx .hx-av u.b{background:#143324;color:#63f7ae}.set-page.hx .hx-av u.s{background:#3a1619;color:#ff6b73}
+.set-page.hx .hx-m{flex:1;min-width:0}.set-page.hx .hx-m b{display:block;font-size:16px;font-weight:600}.set-page.hx .hx-m small,.set-page.hx .hx-e small{display:block;color:#939393;font-size:13px;margin-top:3px}
+.set-page.hx .hx-e{text-align:right}.set-page.hx .hx-e b{font:700 15px Inter,system-ui,sans-serif}
+.set-page.hx .hx-e small.g{color:#63f7ae;font-weight:600}.set-page.hx .hx-e small.r{color:#ff6b73;font-weight:600}
+.set-page.hx .hx-m em{font-style:normal}.set-page.hx .hx-m em.g{color:#63f7ae}.set-page.hx .hx-m em.r{color:#ff6b73}
+.set-page.hx .hx-empty{text-align:center;margin-top:46px}.set-page.hx .hx-empty b{display:block;font:400 26px/1.15 Georgia,serif;margin-top:20px;color:#fff}.set-page.hx .hx-empty small{display:block;color:#939393;font-size:14px;line-height:1.45;margin:8px 34px 0}
 </style>
 </body></html>
