@@ -13169,11 +13169,14 @@ window.SaturnConvert=(()=>{
  async function ctx(){const s={from:SOLN,to:ARBU,bseq:0};await xsEnsureAddr(s);if(!s.eaddr)throw new Error('Your Saturn Wallet has no EVM address yet.');return s}
  async function price(){const p=await freshSol();if(!p)throw new Error('The SOL price is unavailable right now. Try again in a moment.');return p}
  /* how many USD of SOL could be turned into USDC right now (keeps SOL for fees, a haircut for fees/slippage, and the gas top-up when needed) */
- async function capacity(needGas){try{const r=await CHAINS.sol.nativeBalance(true);if(!r||!r.ok)return{ok:false,usd:0};const p=await price();const spare=r.raw>RES?r.raw-RES:0n;let usd=Number(spare)/1e9*p*HAIR;if(needGas)usd-=GAS_USD;return{ok:true,usd:Math.max(0,usd),lamports:r.raw,solUsd:p}}catch(e){return{ok:false,usd:0}}}
+ async function capacity(needGas){try{const r=await CHAINS.sol.nativeBalance(true);if(!r||!r.ok)return{ok:false,usd:0};const p=await price();const spare=r.raw>RES?r.raw-RES:0n;let usd=Number(spare)/1e9*p*HAIR;if(needGas)usd-=await gasUsd();return{ok:true,usd:Math.max(0,usd),lamports:r.raw,solUsd:p}}catch(e){return{ok:false,usd:0}}}
  async function quoteUsdc(s,wantUsdc,p){let lam=BigInt(Math.ceil(wantUsdc/p*1.05*1e9));const want=BigInt(Math.ceil(wantUsdc*1e6));
   for(let i=0;i<3;i++){const x=await xsFetch(Object.assign({},s,{to:ARBU}),lam);const out=BigInt(x.q.estimate.toAmount);if(out>=want)return x;lam=lam*want/out*1004n/1000n+1n}
   throw new Error('Could not price the conversion. Try again in a moment.')}
- async function quoteGas(s,p){return xsFetch(Object.assign({},s,{to:xsNative('arb')}),BigInt(Math.ceil(GAS_USD/p*1e9)))}
+ /* r319: the gas top-up (ETH on Arbitrum for the deposit) tries the cheapest amount the route provider will quote: $0.60, then $1.00, then the old $1.60. A refused quote costs nothing. */
+ const GAS_TIERS=[0.6,1.0,1.6];let gasPick=null;
+ async function quoteGas(s,p){let last=null;for(const g of GAS_TIERS){try{const x=await xsFetch(Object.assign({},s,{to:xsNative('arb')}),BigInt(Math.ceil(g/p*1e9)));x.gasUsd=g;gasPick={usd:g,at:Date.now()};return x}catch(e){last=e}}throw last||new Error('Could not price the gas top-up. Try again in a moment.')}
+ async function gasUsd(){if(gasPick&&Date.now()-gasPick.at<300000)return gasPick.usd;try{const s=await ctx(),p=await price();await quoteGas(s,p)}catch(e){}return gasPick?gasPick.usd:GAS_USD}
  async function sendSol(x){const d=x.q.transactionRequest.data;if(typeof d!=='string'||!d)throw new Error('The route returned no Solana transaction. Nothing was sent.');
   if(Date.now()-x.at>40000)throw new Error('The quote went stale. Nothing was sent.');
   const bytes=b64ToBytes(d);saturnTxGate(saturnTxVersion(bytes),'This route',['legacy',0]);const lib=await loadCreateLibs();let tx;try{tx=lib.web3.VersionedTransaction.deserialize(bytes)}catch(_){tx=lib.web3.Transaction.from(bytes)}
