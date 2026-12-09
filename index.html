@@ -6820,6 +6820,7 @@ function uiAction(a,el,e){
   case 'wmenu':if(WalletService.address)UI.togglePop('wallet');else openWM();return true;
   case 'profilemenu':if(matchMedia('(max-width:719px)').matches){UI.closeAll();if(location.hash!=='#/settings')location.hash='#/settings';else window.scrollTo(0,0)}else UI.togglePop('profile');return true;
   case 'profilequick':{const i=parseInt(el.dataset.i,10),v=Number(el.value);if(!Number.isInteger(i)||i<0||i>2)return true;if(isFinite(v)&&v>0&&v<=100){UI.s.quick[i]=Math.round(v*1000)/1000;UI.save();syncQuickBuyUI()}return true}
+  case 'profileslipv':{const v=el.dataset.v;if(['1%','5%','10%'].includes(v)){UI.s.slippage=v;UI.save();const sl=$('#slip');if(sl)sl.value=v;if(S.view==='settings'&&$('#app')){const y=window.scrollY;$('#app').innerHTML=SettingsPage();window.scrollTo(0,y)}}return true}
   case 'profileslip':{const v=el.value;if(['1%','5%','10%'].includes(v)){UI.s.slippage=v;UI.save();const s=$('#slip');if(s)s.value=v}return true}
   case 'notifclear':NOTIFS.length=0;UI.unread=0;UI.badge();UI.renderNotifs();return true;
   case 'wmconnect':UI.closePops();openWM();return true;
@@ -10764,16 +10765,33 @@ window.SettingsPage=function(){const s=UI.s,w=WalletService.address,u=AuthServic
   bp=ssw('privacyBP',K.get('showBalance')&&K.get('showPnl'),'Show balance and P&amp;L','On your public profile'),
   blk=u?act('Blocked traders','',K.blocks?String(K.blocks.length):'','data-setsub="blocked"'):info('Blocked traders','',TT('Sign in required')),
   stat=K.st==='error'&&u?`<p class="st-nt" role="alert">${E(K.err)} <button type="button" class="st-lk" data-sx="set-reload">Retry</button></p>`:(K.st==='loading'&&u?'<p class="st-nt">Loading your settings…</p>':'');
- return `<div class="rf-set set-page st" dir="${DIR}">${hd('data-act="setback"','Back','Settings')}<div id="st-status" class="st-status" role="status" aria-live="polite"></div>${stat}
- <h2>${TT('Account')}</h2>${act('Profile','',E(P.name||'—'),'data-r18="edit"')}${info('Sign-in',u?(u.email||'Authenticated account'):'No authenticated account',u?(window.PrivyAuth&&PrivyAuth.user?'Google / Privy':(u.provider||u.providerId||'Google / Saturn account')):TT('Not signed in'))}${act('Wallet',w?(WalletService.wallet&&WalletService.wallet.name||'Connected wallet'):'Connect a wallet',w?E(short(w)):TT('Not connected'),'id="walletmgmt" data-act="wallet"')}${act('Linked wallets','Wallets tied to this Saturn account',u?String((SyncService.wallets||[]).length):'—','data-setsub="wallets"')}${act('Private key and import','','','data-setsub="keys"')}${ses}
- <h2>${TT('Security')}</h2>${sw('auto','Auto-connect wallet','Reconnect your last wallet when Saturn opens')}${lock}${confirmRow}${sw('backup','Back up reminder','Weekly reminder to review the existing private-key export options')}
- <h2>${TT('Trading')}</h2><div class="st-r st-sel">${L('Default slippage')}<span class="st-v">${E(s.slippage)}</span>${chev}<select data-act="profileslip" aria-label="Default slippage">${['1%','5%','10%'].map(v=>`<option${s.slippage===v?' selected':''}>${v}</option>`).join('')}</select></div>${act('Quick-buy amounts','',q.join(' · '),'data-setsub="quick"')}${fee}${cp}${cur}
- <h2>${TT('Notifications')}</h2>${sw('notif','Push notifications',(('Notification' in window&&Notification.permission!=='denied')?'':'\u0001')+('Notification' in window?(SaturnI18n.get()==='en'?'Browser permission: '+Notification.permission:TT('Browser permission')+': '+TT({granted:'Allowed',denied:'Blocked'}[Notification.permission]||'Not asked')):TT('Notifications unsupported in this browser')))}${sw('fol','New followers','Shown in your inbox')}${sw('trd','Followed trader buys','Trades by traders you follow, in your inbox')}${sw('pal','Price alerts','Alerts you set on a token, while Saturn is open')}${sw('sound','Sounds')}
- <h2>${TT('Privacy')}</h2>${vis}${bp}${info('Who can message me','Chat needs a mutual follow',TT('Mutual follows'))}${blk}
- <h2>${TT('Data')}</h2><a class="st-r" href="#/history">${L('History','Trades Saturn recorded on this browser')}<span class="st-v"></span>${chev}</a>${act('Export history','Trades Saturn recorded on this browser','CSV','data-hx="export"')}${act('Language','',E(SaturnI18n.nativeName()),'data-setsub="language"')}${act('Network status','Saturn server and live-trade connection','','data-setsub="net"')}
- <h2>${TT('Support')}</h2>${act('FAQs','Answers to common questions','','data-setsub="faq"')}${act('Legal','Terms, privacy and risk disclosures','','data-setsub="legal"')}${act('Live chat','Contact Saturn support','','data-setsub="livechat"')}
- <h2>${TT('About')}</h2>${act('Terms and risk','','','data-setsub="risk"')}${lnk('privacy','Privacy policy')}${lnk('help','Help and support')}${u?act('Report a problem','','','data-setsub="report"'):info('Report a problem','',TT('Sign in required'))}<a class="st-r" href="${w?explorerAcct(w):'https://solscan.io'}" target="_blank" rel="noopener noreferrer">${L('Explorer')}<span class="st-v">Solscan</span>${chev}</a>${info('Version','Build identifier',SATURN_BUILD)}
- ${(out||u)?`<div class="st-out">${out}${u?`<button type="button" class="st-btn st-del" data-setsub="delete">${TT('Delete account')}</button>`:''}</div>`:''}</div>`};
+ const IC={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9m-3 3l3 3"/>',link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',down:'<path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/>',up:'<path d="M12 20V8m0 0l-5 5m5-5l5 5M5 4h14"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',bell:'<path d="M6 16V11a6 6 0 1112 0v5l2 2H4zM10 21h4"/>',chart:'<path d="M4 20V4m0 16h16M8 15l4-4 3 3 5-6"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1-1.5 2M12 17h.01"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 118 0v3"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10l2 2M19 5l-2 2M7 17l-2 2"/>',block:'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',sound:'<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6"/>',doc:'<path d="M7 3h8l4 4v14H7zM15 3v4h4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
+  ico=(n,c)=>`<span class="ma-ic ${c||'w'}" aria-hidden="true"><svg viewBox="0 0 24 24">${IC[n]||''}</svg></span>`,
+  ia=(n,c,h)=>h.replace('<span class="st-l">',ico(n,c)+'<span class="st-l">'),
+  grp=(t,h)=>`<h2>${TT(t)}</h2><div class="ma-g">${h}</div>`;
+ if(sub==='prefs'){
+  const tile=(n,c,t,x,right)=>`<div class="ma-tile"><div class="ma-tt">${ico(n,c)}${right}</div><b>${TT(t)}</b><small>${TT(x)}</small></div>`,
+   lockT=`<button type="button" class="ma-tile ma-tb" data-setsub="applock"><div class="ma-tt">${ico('lock','g')}<span class="st-v">${AppLock.cfg().on?TT('On'):TT('Off')} ›</span></div><b>${TT('App lock')}</b><small>${TT('Face ID or passcode')}</small></button>`,
+   confT=tile('shield','m','Confirm signing','Review each trade',u?`<button type="button" class="swt" role="switch" aria-checked="${!!K.get('confirmBeforeSigning')}" aria-label="${TT('Confirm before signing')}" data-sset="confirmBeforeSigning"${busy}><i></i></button>`:`<span class="st-v">${TT('Sign in required')}</span>`),
+   chips=`<div class="ma-card"><div class="ma-ch-h">${ico('chart','m')}<span class="st-l"><b>${TT('Default slippage')}</b><small>${TT('Max price change you accept')}</small></span></div><div class="ma-chips">${['1%','5%','10%'].map(v=>`<button type="button" class="ma-chip${s.slippage===v?' on':''}" data-act="profileslipv" data-v="${v}">${v}</button>`).join('')}</div></div>`;
+  return sv('Settings',`${stat}
+  <h2>${TT('Security')}</h2><div class="ma-tiles">${lockT}${confT}</div><div class="ma-g ma-gt">${ia('wallet','w',sw('auto','Auto-connect wallet','Reconnect your last wallet when Saturn opens'))}${ia('key','w',sw('backup','Back up reminder','Weekly reminder to review private-key export options'))}</div>
+  <h2>${TT('Trading')}</h2>${chips}<div class="ma-g ma-gt">${ia('chart','g',act('Quick-buy amounts','',q.join(' · '),'data-setsub="quick"'))}${ia('gear','w',fee)}${ia('copy','w',cp)}${ia('globe','w',cur)}</div>
+  <h2>${TT('Notifications')}</h2><div class="ma-g">${ia('bell','g',sw('notif','Push notifications',(('Notification' in window&&Notification.permission!=='denied')?'':'\u0001')+('Notification' in window?(SaturnI18n.get()==='en'?'Browser permission: '+Notification.permission:TT('Browser permission')+': '+TT({granted:'Allowed',denied:'Blocked'}[Notification.permission]||'Not asked')):TT('Notifications unsupported in this browser'))))}${ia('user','w',sw('fol','New followers','Shown in your inbox'))}${ia('chart','m',sw('trd','Followed trader buys','Trades by traders you follow, in your inbox'))}${ia('bell','bl',sw('pal','Price alerts','Alerts you set on a token, while Saturn is open'))}${ia('sound','w',sw('sound','Sounds'))}</div>
+  <h2>${TT('Privacy')}</h2><div class="ma-g">${ia('eye','w',vis)}${ia('eye','bl',bp)}${ia('chat','w',info('Who can message me','Chat needs a mutual follow',TT('Mutual follows')))}${ia('block','w',blk)}</div>
+  ${u?`<button type="button" class="ma-del" data-setsub="delete">${TT('Delete account')}</button>`:''}`)}
+ const nm=E(P.name||(u&&u.email?String(u.email).split('@')[0]:'')||'Saturn trader'),prov=u?(window.PrivyAuth&&PrivyAuth.user?'privy':(u.provider||u.providerId||'Google')):TT('Not signed in'),
+  av=P.avatar?`<img class="ma-av" src="${E(P.avatar)}" alt="">`:`<span class="ma-av ma-av0">${E((nm[0]||'S').toUpperCase())}</span>`,
+  qa=(n,c,t,at)=>`<button type="button" class="ma-q" ${at}>${ico(n,c)}<span>${TT(t)}</span></button>`;
+ return `<div class="rf-set set-page st ma" dir="${DIR}">${hd('data-act="setback"','Back','Manage account')}<p class="ma-sub">${u?E(TT('Signed in with'))+' '+E(prov):TT('Not signed in')}</p><div id="st-status" class="st-status" role="status" aria-live="polite"></div>${stat}
+ <div class="ma-hero">${av}<div class="ma-hn"><b>${nm}</b><small>${w?E(short(w)):TT('Not connected')} · ${E(prov)}</small></div><button type="button" class="ma-edit" data-r18="edit">${TT('Edit')}</button></div>
+ <div class="ma-qs">${qa('down','m','Deposit','data-yodep="1"')}${qa('up','g','Withdraw','data-act="wwithdraw"')}${qa('key','r','Export key','data-act="exportkey"')}${qa('wallet','bl','Import','data-setsub="keys"')}</div>
+ ${grp('Account',ia('user','w',act('Profile','',E(P.name||'—'),'data-r18="edit"'))+ia('shield','w',info('Sign-in',u?(u.email||'Authenticated account'):'No authenticated account',u?(window.PrivyAuth&&PrivyAuth.user?'Google / Privy':(u.provider||u.providerId||'Google / Saturn account')):TT('Not signed in')))+ia('link','w',act('Linked wallets','Wallets tied to this Saturn account',u?String((SyncService.wallets||[]).length):'—','data-setsub="wallets"'))+ia('lock','w',ses)+ia('block','w',blk))}
+ ${grp('Wallet',ia('wallet','w',act('Wallet',w?(WalletService.wallet&&WalletService.wallet.name||'Connected wallet'):'Connect a wallet',w?E(short(w)):TT('Not connected'),'id="walletmgmt" data-act="wallet"'))+ia('key','w',act('Private key and import','','','data-setsub="keys"'))+ia('globe','w',act('Network status','Saturn server and live-trade connection','','data-setsub="net"')))}
+ ${grp('Preferences',ia('gear','g',act('Settings','Security, trading, alerts and privacy','','data-setsub="prefs"'))+ia('globe','w',act('Language','',E(SaturnI18n.nativeName()),'data-setsub="language"'))+ia('clock','w',`<a class="st-r" href="#/history">${L('History','Trades Saturn recorded on this browser')}<span class="st-v"></span>${chev}</a>`)+ia('doc','w',act('Export history','Trades Saturn recorded on this browser','CSV','data-hx="export"')))}
+ ${grp('Support',ia('help','w',act('FAQs','Answers to common questions','','data-setsub="faq"'))+ia('doc','w',act('Legal','Terms, privacy and risk disclosures','','data-setsub="legal"'))+ia('chat','w',act('Live chat','Contact Saturn support','','data-setsub="livechat"')))}
+ ${grp('About',ia('doc','w',act('Terms and risk','','','data-setsub="risk"'))+ia('shield','w',lnk('privacy','Privacy policy'))+ia('help','w',lnk('help','Help and support'))+ia('block','w',u?act('Report a problem','','','data-setsub="report"'):info('Report a problem','',TT('Sign in required')))+ia('globe','w',`<a class="st-r" href="${w?explorerAcct(w):'https://solscan.io'}" target="_blank" rel="noopener noreferrer">${L('Explorer')}<span class="st-v">Solscan</span>${chev}</a>`)+info('Version','Build identifier',SATURN_BUILD))}
+ ${out?`<div class="ma-out">${out.replace(/class="st-btn"/g,'class="ma-so"')}</div>`:''}</div>`};
 window.pumpPrioSolLabel=k=>({low:'0.00005',medium:String(PUMP_CONFIG.PRIORITY_FEE_SOL),high:'0.0005'}[k])+' SOL';
 /* Settings secondary views live inside the same Settings route */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-setsub]');if(!b||S.view!=='settings'||!$('#app'))return;window.setSub=b.dataset.setsub||'';$('#app').innerHTML=SettingsPage();window.scrollTo(0,0);
@@ -10879,7 +10897,7 @@ window.HistoryPage=function(){const D=hxData(),since=Date.now()-30*864e5;
   body=order.map(k=>{const rs=days[k],sells=rs.filter(r=>r.side==='sell'),evs=sells.map(r=>D.pnl[r.sig]),rel=sells.length&&evs.every(e=>e&&e.ok),dp=rel?evs.reduce((a,e)=>a+Number(e.pnl)/1e9,0):null,lab=k===tk?'Today':k===yk?'Yesterday':new Date(rs[0].ts).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
    return `<div class="hx-d"><span>${lab}</span><span>${dp==null?'':hxS(dp)+' SOL'}</span></div>`+rs.map(r=>{const buy=r.side==='buy',e=D.pnl[r.sig],sol=Math.abs(hxSol(r.solDelta)||0);
     return `<a class="hx-r" href="https://solscan.io/tx/${encodeURIComponent(r.sig)}" target="_blank" rel="noopener noreferrer"><i class="hx-av">${esc((r.tick||'?')[0].toUpperCase())}</i><span class="hx-m"><b><em class="${buy?'g':'r'}">${buy?'Bought':'Sold'}</em> ${esc(r.tick||r.name||'Token')}</b><small>${hxAgo(r.ts)} · ${sol.toFixed(2)} SOL</small></span><span class="hx-e"><b>${buy?hxTok(r)+' '+esc(r.tick||''):sol.toFixed(2)+' SOL'}</b><small class="${!buy&&e&&e.ok?(e.pnl>=0n?'g':'r'):''}">${buy?'Confirmed':e&&e.ok?hxS(Number(e.pnl)/1e9)+' SOL':'P&amp;L unavailable'}</small></span></a>`}).join('')}).join('')}
- return `<div class="rf-set set-page hx"><div class="hx-h"><button type="button" class="rf-back" data-act="setback" aria-label="Back">‹</button><h1>History</h1><button type="button" class="hx-dl" data-hx="export" aria-label="Download CSV">⤓</button></div>
+ return `<div class="rf-set set-page hx"><div class="hx-h st-hd"><button type="button" class="st-bk" data-act="setback" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>History</h1><button type="button" class="hx-dl" data-hx="export" aria-label="Download CSV">⤓</button></div>
  <div class="hx-card"><div class="hx-top"><span>REALIZED P&amp;L · 30D</span><b class="${ok.length?(pl>=0?'g':'r'):''}">${ok.length?hxS(pl)+' SOL':'—'}</b></div><div class="hx-st"><div><small>Trades</small><b>${r30.length}</b></div><div><small>Win rate</small><b>${ok.length?Math.round(wins/ok.length*100)+'%':'—'}</b></div><div><small>Volume</small><b>${vol.toFixed(2)} SOL</b></div></div>${inc?`<p class="hx-note">${inc} sale${inc>1?'s':''} lack complete cost data and are excluded from P&amp;L and win rate.</p>`:''}</div>
  <div class="hx-cs">${chips}</div>${body}<p class="hx-note">Shows only confirmed trades Saturn recorded in this browser for this wallet. Deposits, transfers, launches and trades made elsewhere are not included. P&amp;L uses recorded cost basis, never current prices.</p></div>`};
 function hxCsv(){const D=hxData();if(!D.w)return null;const q=v=>{let s=String(v==null?'':v);if(typeof v==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
@@ -27398,5 +27416,57 @@ html body #wx.wxe .km-c .btns .btn.pri{background-color:#e6b85c!important}
 html body #wx.wxe .km-c .btns .btn.pri{background:#e6b85c!important;background-image:none!important;box-shadow:none!important}
 html body #wx.wxe .km-c .btns .btn.pri::before,html body #wx.wxe .km-c .btns .btn.pri::after{display:none!important;content:none!important}
 html body #wx.wxe .km-c p.mu{margin:16px 0 0!important;color:#a3a3a8;font-size:14px;line-height:1.55}
+</style>
+<style id="saturn-r294-css">
+.set-page.st,.set-page.hx{padding:6px 0 70px}
+.set-page .st-hd{display:flex;align-items:center;gap:14px;margin:4px 0 4px;flex-direction:column;align-items:flex-start}
+.set-page .st-hd h1{font:400 34px/1.05 var(--serif,Georgia,serif)!important;margin:12px 0 0!important;color:#fff!important;flex:none}
+.set-page .st-bk{width:40px;height:40px;border:0!important;background:#141416!important;border-radius:12px!important;color:#fff;display:grid;place-items:center}
+.set-page .st-bk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.set-page.hx .hx-h.st-hd{flex-direction:row;flex-wrap:wrap;justify-content:space-between}.set-page.hx .hx-h.st-hd h1{flex:1 0 100%;order:3}
+.ma-sub{color:#939393;font-size:14px;margin:6px 4px 0}
+.set-page.st h2{font:600 12px/1 Inter,system-ui,sans-serif!important;letter-spacing:.08em;color:#939393!important;text-transform:uppercase;margin:24px 6px 10px!important}
+.set-page.st .st-r{background:#141416;border:0;border-top:1px solid #1e1e21;padding:13px 16px;min-height:58px;border-radius:0;gap:13px;width:100%;color:#fff;text-align:left}
+.set-page.st .st-r:is(:first-child,:not(.st-r)+.st-r){border-top:0;border-radius:22px 22px 0 0}
+.set-page.st .st-r:not(:has(+ .st-r)){border-radius:0 0 22px 22px}
+.set-page.st .st-r:is(:first-child,:not(.st-r)+.st-r):not(:has(+ .st-r)){border-radius:22px}
+.set-page.st .ma-g,.set-page.st .ma-g .st-r{border-radius:0}
+.set-page.st .ma-g{border-radius:22px;overflow:hidden;background:#141416}
+.set-page.st .ma-g .st-r{border-radius:0!important}
+.set-page.st .ma-g .st-r:first-child{border-top:0}
+.set-page.st .ma-g.ma-gt{margin-top:10px}
+.set-page.st .st-l{flex:1;min-width:0}.set-page.st .st-l b{display:block;font-weight:600;font-size:15.5px;color:#fff}
+.set-page.st .st-l small{display:block;color:#939393;font-size:12.5px;margin-top:3px;line-height:1.35}
+.set-page.st .st-v{color:#939393;font-size:13.5px}.set-page.st .st-r em{color:#6b6b72;font-size:20px;font-style:normal}
+.set-page.st .swt{width:48px;height:29px;background:#2a2a2e}.set-page.st .swt i{top:3px;left:3px;width:23px;height:23px;background:#fff}
+.set-page.st .swt[aria-checked=true]{background:#63f7ae}.set-page.st .swt[aria-checked=true] i{left:22px}
+.ma-ic{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.ma-ic svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ma-ic.g{background:rgba(230,184,92,.14);color:#e6b85c}.ma-ic.m{background:rgba(99,247,174,.13);color:#63f7ae}.ma-ic.r{background:rgba(255,92,99,.14);color:#ff6b73}.ma-ic.w{background:#232327;color:#cfcfd4}.ma-ic.bl{background:rgba(120,160,255,.14);color:#8fb0ff}
+.ma-hero{display:flex;gap:14px;align-items:center;margin-top:18px;padding:18px;border-radius:22px;background:linear-gradient(135deg,#1b1810,#141416 62%)}
+.ma-av{width:62px;height:62px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #e6b85c}
+.ma-av0{display:grid;place-items:center;background:linear-gradient(135deg,#6a3fd0,#c43a8a);font:700 24px Inter;color:#fff}
+.ma-hn{flex:1;min-width:0}.ma-hn b{display:block;font:400 24px/1.1 var(--serif,Georgia,serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ma-hn small{display:block;color:#939393;margin-top:4px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ma-edit{height:36px;padding:0 14px;border-radius:12px;border:0;background:#232327;color:#fff;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.ma-qs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.ma-q{border:0;background:#141416;color:#fff;border-radius:22px;padding:14px 2px;display:flex;flex-direction:column;align-items:center;gap:8px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.ma-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ma-tile{background:#141416;border:0;border-radius:22px;padding:14px;color:#fff;text-align:left;font:inherit;cursor:pointer}
+.ma-tt{display:flex;justify-content:space-between;align-items:center}.ma-tile b{display:block;margin-top:12px;font-size:15px}.ma-tile small{display:block;color:#939393;font-size:12.5px;margin-top:2px}
+.ma-card{background:#141416;border-radius:22px;padding:16px}.ma-ch-h{display:flex;align-items:center;gap:12px}.ma-ch-h .st-l{flex:1}.ma-ch-h b{display:block;font-weight:600;font-size:15.5px}.ma-ch-h small{display:block;color:#939393;font-size:12.5px;margin-top:3px}
+.ma-chips{display:flex;gap:8px;margin-top:14px}.ma-chip{flex:1;height:38px;border-radius:12px;border:0;background:#1d1d20;color:#cfcfd4;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}.ma-chip.on{background:#e6b85c;color:#1a1408}
+.ma-so,.ma-out .st-btn{display:flex;align-items:center;justify-content:center;width:100%;height:60px;border-radius:20px;border:0;background:#141416;color:#fff;font:700 17px Inter,system-ui,sans-serif;margin-top:22px;cursor:pointer}
+.ma-del{display:flex;align-items:center;justify-content:center;width:100%;height:60px;border-radius:20px;margin-top:26px;border:1px solid rgba(255,92,99,.35);background:#140d0d;color:#ff6b73;font:700 17px Inter,system-ui,sans-serif;cursor:pointer}
+.set-page.st .hx-note{color:#a3a3a8;font-size:14px;line-height:1.55;margin:14px 4px 0}
+.set-page.st .btn{display:flex;align-items:center;justify-content:center;width:100%;height:58px;min-height:58px;border-radius:20px;border:0;background:#141416;color:#fff;font:700 17px Inter,system-ui,sans-serif;margin-top:10px;box-shadow:none}
+.set-page.st .btn.pri{background:#e6b85c;color:#1a1408}
+.set-page.st .btn.sm{width:auto;height:36px;min-height:36px;border-radius:12px;padding:0 14px;font-size:13px;margin:0}
+.set-page.st .st-in,.set-page.st .hx-q input,.set-page.st .hx-q select,.set-page.st .hx-q textarea{background:#141416;border:1px solid #232327;border-radius:16px;color:#fff;padding:14px 16px;width:100%;font:inherit}
+.set-page.st .hx-q label{display:block;color:#939393;font-size:13px;margin-top:14px}.set-page.st .hx-q label input,.set-page.st .hx-q label select,.set-page.st .hx-q label textarea{margin-top:8px}
+.set-page.st .hx-faq details{background:#141416;border-radius:18px;padding:14px 16px;margin-top:10px}.set-page.st .hx-faq summary{font-weight:600;cursor:pointer}.set-page.st .hx-faq p{color:#a3a3a8;font-size:14px;line-height:1.55;margin-top:10px}
+.set-page.st .hx-policy,.set-page.st .hx-help{color:#a3a3a8}.set-page.st .hx-policy h2{margin-top:22px!important}
+.set-page.st .hx-help-actions{display:grid;gap:10px;margin-top:16px}
+.set-page.st .st-status{min-height:0}
+.set-page.hx .hx-h .hx-dl{border:0;background:#141416;color:#fff;border-radius:12px;width:40px;height:40px}
 </style>
 </body></html>
