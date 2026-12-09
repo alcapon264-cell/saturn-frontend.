@@ -10666,7 +10666,7 @@ window.SettingsPage=function(){const s=UI.s,w=WalletService.address,u=AuthServic
  lnk=(k,t)=>act(t,'',TT('Open'),'data-setsub="'+k+'"');
  if(sub==='language'){const cur=SaturnI18n.get();return sv('Language',`<p class="hx-note">${TT('Choose the language Saturn uses for sign-in and Settings.')}</p>`+SaturnI18n.supported().map(l=>`<button type="button" class="st-r" data-lang="${l.c}"${l.c===cur?' aria-current="true"':''} lang="${l.c}">${L(l.n,l.e!==l.n?l.e:'')}<span class="st-v">${l.c===cur?'✓':''}</span></button>`).join('')+`<p class="hx-note">${TT('Other screens, token names, wallet addresses and blockchain data are not translated.')}</p>`)}
  if(sub==='keys')return sv('Private key',KeySectionHtml('settings'));
- if(sub==='quick')return sv('Quick-buy amounts',`<p class="hx-note">Three SOL amounts shown on the quick-buy buttons. Each must be above 0 and at most 100.</p><div class="hx-q">${q.map((v,i)=>`<label>Amount ${i+1} (SOL)<input id="qb${i}" type="number" inputmode="decimal" min="0.001" max="100" step="any" value="${v}"></label>`).join('')}</div><div id="qbmsg" class="hx-note" role="status"></div><button type="button" class="btn" data-hx="qsave">Save</button>`);
+ if(sub==='quick')return sv('Quick-buy amounts',`<p class="ma-sub ses-sub">Pick three amounts for your quick-buy buttons.</p><h2>${TT('Preview')}</h2><div class="qb-pv">${q.map((v,i)=>`<span id="qbp${i}">${v} SOL</span>`).join('')}</div><h2>${TT('Your amounts')}</h2><div class="qb-cards">${q.map((v,i)=>`<label class="qb-c${i===0?' on':''}" data-qsel="${i}"><small>Button ${i+1}</small><input id="qb${i}" type="number" inputmode="decimal" min="0.001" max="100" step="any" value="${v}"><small>SOL</small></label>`).join('')}</div><h2>${TT('Suggestions')}</h2><div class="qb-sg">${['0.05','0.1','0.25','0.5','1','2','5'].map(v=>`<button type="button" data-qsug="${v}">${v}</button>`).join('')}</div><div id="qbmsg" class="ses-note" role="status">Each amount must be above 0 and at most 100 SOL.</div><button type="button" class="lc-go" data-hx="qsave">Save</button>`);
  if(sub==='net')return sv('Network status',`<p class="ma-sub ses-sub" id="net-sub">Checking…</p><div id="netbox" class="net-box"><div class="net-sum"><span class="net-si">…</span><div><b>Checking connections</b><small>One moment</small></div></div></div><button type="button" class="net-re" data-hx="netrun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 10-2.3 5.7M20 5v5h-5"/></svg>Re-check</button><p class="ses-note">The RPC check is read-only. No transaction is sent.</p>`);
  if(sub==='risk')return sv('Terms and risk',RiskHtml());
  if(sub==='privacy')return sv('Privacy policy',`<div class="hx-policy"><p class="hx-note">Last updated: 30 November 2026</p><p>Saturn is an interface for exploring, launching and trading tokens on Solana, and for using social features such as profiles, follows and private messages. This page explains the information the current Saturn app uses. It is a product privacy notice, not a promise that information is never stored or shared.</p>
@@ -10744,10 +10744,11 @@ window.SettingsPage=function(){const s=UI.s,w=WalletService.address,u=AuthServic
    +(oth.length?`<h2>${TT('Other devices')}</h2><div class="ma-g">${oth.map(row).join('')}</div>`:'')
    +(X.known?(others?`<button type="button" class="ses-all" data-sx="ses-others">Sign out all other devices</button><p class="ses-note">Signing out ends access to your Saturn account on that device. Your wallet is not affected.</p>`:'<p class="hx-note">No other devices are signed in.</p>'):'<p class="hx-note">This device’s session couldn’t be identified, so other devices can’t be signed out safely from here. Reload Saturn and try again.</p>')}
   return sv('Active sessions',b)}
- if(sub==='applock'){const c=AppLock.cfg(),A=window.__alSupported;
-  return sv('App lock',`<p class="hx-note">App lock hides Saturn behind your device’s own passcode, fingerprint or face check. It uses your device’s secure verification (WebAuthn); Saturn never sees or stores a PIN.</p><p class="hx-note"><b>What it does not do:</b> it is a screen lock for this browser. It does not encrypt anything and does not protect your wallet’s private key or recovery phrase (Saturn never stores those). Someone with technical access to an already-unlocked browser could bypass it. Your wallet still asks you to approve every transaction.</p>`
-   +(c.on?`<div class="st-r st-i">${L('App lock is on','Locks when you open Saturn and after you’ve been away')}<span class="st-v">On</span></div><div class="st-r st-sel">${L('Lock after being away')}<span class="st-v">${c.away} min</span>${chev}<select data-al-away aria-label="Lock after being away">${[1,5,15].map(v=>`<option value="${v}"${c.away===v?' selected':''}>${v} minute${v>1?'s':''}</option>`).join('')}</select></div><div style="margin-top:16px"><button type="button" class="btn" data-sx="al-off">Turn off app lock</button></div>`
-   :A===false?'<p class="hx-note">This device or browser has no passcode, fingerprint or face check that Saturn can use, so app lock is unavailable here.</p>':`<div style="margin-top:12px"><button type="button" class="btn pri" data-sx="al-on"${A==null?' disabled':''}>${A==null?'Checking this device…':'Turn on app lock'}</button></div>`)+'<div id="sx-msg" class="hx-note" role="status"></div>')}
+ if(sub==='applock'){const c=AppLock.cfg(),A=window.__alSupported,lk='<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 118 0v3"/>',pt=(ok,t)=>`<div class="al-p"><i class="${ok?'y':'n'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ok?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<path d="M6 6l12 12M18 6L6 18"/>'}</svg></i><span>${t}</span></div>`;
+  return sv('App lock',`<p class="ma-sub ses-sub">Hide Saturn behind your device’s passcode or face check.</p><div class="al-hero${c.on?' on':''}"><span class="al-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${lk}</svg></span><b>${c.on?'App lock is on':'App lock is off'}</b><small>${c.on?'Saturn locks when you open it and after you’ve been away.':'Anyone opening Saturn on this browser can see it.'}</small></div>`
+   +(c.on?`<div class="ma-g al-gp"><div class="st-r st-sel">${L('Lock after being away')}<span class="st-v">${c.away} min</span>${chev}<select data-al-away aria-label="Lock after being away">${[1,5,15].map(v=>`<option value="${v}"${c.away===v?' selected':''}>${v} minute${v>1?'s':''}</option>`).join('')}</select></div></div><button type="button" class="ses-all" data-sx="al-off">Turn off app lock</button>`
+   :A===false?'<p class="hx-note">This device or browser has no passcode, fingerprint or face check that Saturn can use, so app lock is unavailable here.</p>':`<button type="button" class="lc-go" data-sx="al-on"${A==null?' disabled':''}>${A==null?'Checking this device…':'Turn on app lock'}</button>`)
+   +`<h2>${TT('What it does')}</h2><div class="ma-g">${pt(true,'Locks Saturn behind your device passcode, fingerprint or face check')+pt(true,'Saturn never sees or stores a PIN')}</div><h2>${TT('What it doesn’t do')}</h2><div class="ma-g">${pt(false,'Encrypt anything or protect your private key')+pt(false,'Stop someone with technical access to an unlocked browser')}</div><p class="ses-note">Your wallet still asks you to approve every transaction.</p><div id="sx-msg" class="ses-note" role="status"></div>`)}
  if(sub==='fee'){const cur=K.get('priorityFee');
   return sv('Priority fee',(u?'':need)+`<p class="hx-note">A priority fee helps a transaction land faster when the network is busy. This setting applies to launch-curve buys and sells (the PumpAPI route). Jupiter swaps are sent with Jupiter’s automatic fee and are not changed by this setting. Saturn caps the maximum so a fee can never be unlimited.</p>`+['low','medium','high'].map(k=>opt(cur===k,fees[k]+(k==='medium'?' (default)':''),pumpPrioSolLabel(k),u?`data-sset="priorityFee" data-val="${k}"`:'disabled')).join('')+`<p class="hx-note">Your wallet still shows the final transaction and asks you to approve it.</p>`)}
  if(sub==='currency'){const cur=K.ccy();
@@ -27667,5 +27668,35 @@ document.addEventListener('input',function(e){if(e.target&&e.target.id==='rp-msg
 .set-page .rp-ck input:checked+.rp-box{background:#e6b85c}.set-page .rp-ck input:checked+.rp-box::after{content:'';width:6px;height:11px;border:solid #1a1408;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .set-page .rp-ck span:last-child{font-size:14.5px;color:#d6d6da}
 .set-page .lc-go[disabled]{opacity:.5}
+</style>
+<script id="saturn-r303-js">
+(function(){var sel=0;function upd(){for(var i=0;i<3;i++){var inp=document.getElementById('qb'+i),p=document.getElementById('qbp'+i);if(inp&&p)p.textContent=(inp.value||'0')+' SOL'}}
+document.addEventListener('input',function(e){if(e.target&&/^qb\d$/.test(e.target.id))upd()});
+document.addEventListener('focusin',function(e){var c=e.target.closest&&e.target.closest('[data-qsel]');if(c){sel=+c.dataset.qsel;document.querySelectorAll('.qb-c').forEach(function(x){x.classList.toggle('on',x===c)})}});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-qsug]');if(!b)return;var inp=document.getElementById('qb'+sel);if(inp){inp.value=b.dataset.qsug;upd()}})})();
+</script>
+<style id="saturn-r303-css">
+.set-page .qb-pv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.set-page .qb-pv span{height:50px;border-radius:16px;background:rgba(99,247,174,.13);color:#63f7ae;display:grid;place-items:center;font:700 16px Inter,system-ui,sans-serif}
+.set-page .qb-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.set-page .qb-c{display:block;background:#141416;border-radius:20px;padding:14px 8px;text-align:center;margin:0;cursor:text}
+.set-page .qb-c.on{box-shadow:inset 0 0 0 1.5px #e6b85c}
+.set-page .qb-c small{display:block;color:#939393;font:400 12px Inter,system-ui,sans-serif}
+.set-page .qb-c input{display:block;width:100%;background:transparent!important;border:0!important;outline:0;text-align:center;color:#fff;font:400 28px Georgia,serif;padding:6px 0!important;margin:0!important;-moz-appearance:textfield}
+.set-page .qb-c input::-webkit-outer-spin-button,.set-page .qb-c input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.set-page .qb-sg{display:flex;gap:8px;flex-wrap:wrap}
+.set-page .qb-sg button{height:38px;padding:0 16px;border-radius:12px;border:0;background:#141416;color:#cfcfd4;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.set-page .al-hero{text-align:center;padding:26px 18px;border-radius:22px;background:linear-gradient(135deg,#17170f,#141416 65%);margin-top:14px}
+.set-page .al-hero.on{background:linear-gradient(135deg,#0f1712,#141416 65%)}
+.set-page .al-ic{width:72px;height:72px;border-radius:50%;background:rgba(230,184,92,.15);color:#e6b85c;display:inline-grid;place-items:center}
+.set-page .al-hero.on .al-ic{background:rgba(99,247,174,.13);color:#63f7ae}
+.set-page .al-ic svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.set-page .al-hero b{display:block;font:400 26px/1.15 Georgia,serif;margin-top:14px;color:#fff}.set-page .al-hero small{display:block;color:#939393;font-size:13.5px;margin-top:4px}
+.set-page .al-gp{margin-top:14px}
+.set-page .al-p{display:flex;gap:13px;align-items:flex-start;padding:13px 16px;border-top:1px solid #1e1e21}.set-page .ma-g .al-p:first-child{border-top:0}
+.set-page .al-p i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none}
+.set-page .al-p i.y{background:rgba(99,247,174,.12);color:#63f7ae}.set-page .al-p i.n{background:rgba(255,92,99,.13);color:#ff6b73}
+.set-page .al-p svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.set-page .al-p span{font-size:14.5px;line-height:1.4;color:#d6d6da}
 </style>
 </body></html>
