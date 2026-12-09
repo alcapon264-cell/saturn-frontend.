@@ -24495,6 +24495,7 @@ const API='https://saturn-perps-staging.onrender.com',WSURL='wss://saturn-perps-
 /* r118: the market list is DISCOVERED from the Saturn Perps data service (/v1/perps/markets); nothing is hard-coded here.
    SOL/ETH/BTC are only the starting point until the first answer arrives. A market is executable only when the service says so
    AND this file has its execution metadata (custody); otherwise it is shown and charted, but view-only. */
+const hlMaj=k=>{try{return (k==='BTC'||k==='ETH'||k==='SOL')&&!!(window.SaturnHL&&window.SaturnHL.isActive(k))}catch(e){return false}};   /* r318: BTC / ETH / SOL trade on Hyperliquid once the service lists them as verified */
 const MK=['SOL','ETH','BTC'],SYM={SOL:'SOL-PERP',ETH:'ETH-PERP',BTC:'BTC-PERP'},KEY_OF={'SOL-PERP':'SOL','ETH-PERP':'ETH','BTC-PERP':'BTC'},MINFO={};
 function learnMarkets(list){const keys=[];for(const r of list){if(!r||typeof r.market!=='string'||!/^[A-Z0-9]{2,12}$/.test(r.market))continue;const k=r.market;keys.push(k);
   const sy=typeof r.symbol==='string'&&/^[A-Z0-9]{2,12}-PERP$/.test(r.symbol)?r.symbol:k+'-PERP';SYM[k]=sy;KEY_OF[sy]=k;
@@ -25124,7 +25125,7 @@ const provider={
    /* 24 h change: the service's own recorded hourly candles (stats24h) first; the older client-side reference is only a fallback */
    const c24=st&&st.open>0?(eff[k].price-st.open)/st.open*100:I.srcChange?(eff[k].price-I.srcChange.ref)/I.srcChange.ref*100:(I.viewOnly||I.venue)?null:chg(k,eff[k].price);   /* r130b: tradable Hyperliquid markets keep their 24 h change */   /* r121: view-only: Saturn's own 24 h, else the venue's own previous-day price; never estimated */
    return{symbol:SYM[k],base:k,icon:I.icon||null,name:I.name||null,category:I.category||null,maxLeverage:I.maxLeverage||null,mint:I.mint||null,price:eff[k].price,change24h:num(c24)?c24:null,high24h:st&&num(st.high)?Math.max(st.high,eff[k].price):null,low24h:st&&num(st.low)?Math.min(st.low,eff[k].price):null,statsHours:st?st.hours:null,
-    volume24h:I.volume24h!=null?I.volume24h:null,openInterest:I.openInterest!=null?I.openInterest:null,executable:I.executable===true&&!I.viewOnly,viewOnly:!!I.viewOnly,history:I.history||null,venue:I.venue||null,checkSource:I.checkSource||null,changeBasis:st&&st.open>0?'saturn':I.srcChange?'hyperliquid_prevDayPx':null,state:eff[k].state,ageSec:eff[k].ageSec,source:I.viewOnly?'hyperliquid (sampled by Saturn)':'saturn-perps (sampled)'}})},
+    volume24h:I.volume24h!=null?I.volume24h:null,openInterest:I.openInterest!=null?I.openInterest:null,executable:I.executable===true&&!I.viewOnly&&!hlMaj(k),viewOnly:!!I.viewOnly,history:I.history||null,venue:hlMaj(k)?'hyperliquid':I.venue||null,checkSource:I.checkSource||null,changeBasis:st&&st.open>0?'saturn':I.srcChange?'hyperliquid_prevDayPx':null,state:eff[k].state,ageSec:eff[k].ageSec,source:I.viewOnly?'hyperliquid (sampled by Saturn)':'saturn-perps (sampled)'}})},
  status(){const eff=effective();return MK.map(k=>({symbol:SYM[k],state:eff[k].state,ageSec:eff[k].ageSec}))},
  connection(){return{ws:wsState(),intervalSec}},
  async candles(symbol,tf,limit){
@@ -25399,7 +25400,8 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
     hyperliquid: Object.freeze({ id: 'hyperliquid', label: 'Hyperliquid', tag: 'HYPERLIQUID', dex: '', feeMult: 1 }),
     xyz: Object.freeze({ id: 'hyperliquid:xyz', label: 'Trade.xyz on Hyperliquid', tag: 'TRADE.XYZ · HYPERLIQUID', dex: 'xyz', feeMult: 2 })   /* HIP-3: 2x fees */
   });
-  const MK = Object.freeze({ HYPE: { v: 'hyperliquid', coins: ['HYPE'] }, ZEC: { v: 'hyperliquid', coins: ['ZEC'] }, JUP: { v: 'hyperliquid', coins: ['JUP'] }, NEAR: { v: 'hyperliquid', coins: ['NEAR'] },
+  const MAJ = new Set(['BTC', 'ETH', 'SOL']);   /* r318: also tradable on Hyperliquid, but only while the Saturn service lists them as verified (otherwise they stay on Jupiter Perps) */
+  const MK = Object.freeze({ BTC: { v: 'hyperliquid', coins: ['BTC'] }, ETH: { v: 'hyperliquid', coins: ['ETH'] }, SOL: { v: 'hyperliquid', coins: ['SOL'] }, HYPE: { v: 'hyperliquid', coins: ['HYPE'] }, ZEC: { v: 'hyperliquid', coins: ['ZEC'] }, JUP: { v: 'hyperliquid', coins: ['JUP'] }, NEAR: { v: 'hyperliquid', coins: ['NEAR'] },
     BNB: { v: 'hyperliquid', coins: ['BNB'] }, SNDK: { v: 'xyz', coins: ['xyz:SNDK'] }, SPCX: { v: 'xyz', coins: ['xyz:SPCX', 'xyz:SPACEX'] }, SKHYNIX: { v: 'xyz', coins: ['xyz:SKHYNIX', 'xyz:SKHX'] },
     /* r195 the 40 markets added on the server (same names as its VIEW_MARKET_TABLE) */
     DOGE: { v: 'hyperliquid', coins: ['DOGE'] }, XRP: { v: 'hyperliquid', coins: ['XRP'] }, SUI: { v: 'hyperliquid', coins: ['SUI'] }, AVAX: { v: 'hyperliquid', coins: ['AVAX'] }, LINK: { v: 'hyperliquid', coins: ['LINK'] }, LTC: { v: 'hyperliquid', coins: ['LTC'] }, ADA: { v: 'hyperliquid', coins: ['ADA'] }, TRX: { v: 'hyperliquid', coins: ['TRX'] }, AAVE: { v: 'hyperliquid', coins: ['AAVE'] }, ENA: { v: 'hyperliquid', coins: ['ENA'] }, WIF: { v: 'hyperliquid', coins: ['WIF'] }, FARTCOIN: { v: 'hyperliquid', coins: ['FARTCOIN'] }, PUMP: { v: 'hyperliquid', coins: ['PUMP'] }, TRUMP: { v: 'hyperliquid', coins: ['TRUMP'] }, PENGU: { v: 'hyperliquid', coins: ['PENGU'] }, ARB: { v: 'hyperliquid', coins: ['ARB'] }, APT: { v: 'hyperliquid', coins: ['APT'] }, DOT: { v: 'hyperliquid', coins: ['DOT'] }, BCH: { v: 'hyperliquid', coins: ['BCH'] }, ONDO: { v: 'hyperliquid', coins: ['ONDO'] }, TIA: { v: 'hyperliquid', coins: ['TIA'] }, WLD: { v: 'hyperliquid', coins: ['WLD'] }, UNI: { v: 'hyperliquid', coins: ['UNI'] }, OP: { v: 'hyperliquid', coins: ['OP'] }, INJ: { v: 'hyperliquid', coins: ['INJ'] }, SEI: { v: 'hyperliquid', coins: ['SEI'] },
@@ -25792,9 +25794,11 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
   };
   if (HL_EXEC_ENABLED) config().then(() => { try { if (/^#\/perps/.test(location.hash) && typeof window.route === 'function') window.route(true) } catch (e) { } });
 
-  window.SaturnHL = Object.freeze({ version: 'r131', network: 'hyperliquid-mainnet', markets: Object.keys(MK), supports: sym => !!MK[keyOf(sym)], provider: Object.freeze(provider),
-    isActive: sym => active(keyOf(sym)), frontendEnabled: HL_EXEC_ENABLED,
+  window.SaturnHL = Object.freeze({ version: 'r131', network: 'hyperliquid-mainnet', markets: Object.keys(MK), supports: sym => { const k = keyOf(sym); return !!MK[k] && (!MAJ.has(k) || active(k)) }, provider: Object.freeze(provider),
+    isActive: sym => active(keyOf(sym)), isMajor: sym => MAJ.has(keyOf(sym)), frontendEnabled: HL_EXEC_ENABLED,
     _test: Object.freeze({ builder, feeMismatch, withFee, discover, liqEstimate, plan, wirePx, slipPx, sizeFor, sign: S, config: () => CF.v, reloadConfig: () => config(true) }) });
+  /* r318: keep the service's approved-market list fresh so BTC / ETH / SOL switch venue as soon as the service lists them */
+  try { config().catch(() => {}); setInterval(() => { config(true).catch(() => {}) }, 60000) } catch (e) {}
 })();
 </script>
 
