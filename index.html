@@ -12384,7 +12384,7 @@ function recvText(){const t=st.token,q=st.q;
  if(st.qs==='ok'&&q)return q.side==='buy'?'\u2248 '+fmtRaw(q.out,q.outDec)+' '+t.tick:'\u2248 '+fmtRaw(q.out,9,6)+' SOL';
  if(st.qs==='pump')return'<span class="mu">Set when signed</span>';
  if(st.qs==='loading')return'<span class="mu">Fetching quote\u2026</span>';return'\u2014'}
-function paintForm(){
+function paintForm0(){
  if(st.view!=='form')return;const t=st.token,buy=st.side==='buy';
  const lbl=$q('#ts-lbl');
  if(lbl){let bal;
@@ -12400,6 +12400,27 @@ function paintForm(){
  const go=$q('#ts-go'),shortSol=!!(buy&&v.err&&/^Not enough SOL/.test(v.err));
  if(go){go.disabled=!(v.ok&&(st.qs==='ok'||st.qs==='pump'))||st.busy;if(shortSol){go.disabled=false;go.dataset.ts='addsol';go.textContent='Add SOL';go.classList.add('ts-add')}else{go.dataset.ts='review';go.classList.remove('ts-add');if(!st.busy&&go.textContent!=='Getting a fresh quote\u2026')go.textContent=(v.empty||v.wait)&&!st.amount?'Enter an amount':'Review trade'}}
  if(shortSol)setMsg(v.err,'')}
+/* r287: token buy/sell form as a keypad screen (big amount, receive line, chips, number pad, one gold button). Same ids, same handlers; only layout + an on-screen pad. */
+function paintForm(){paintForm0();try{kpDeco()}catch(e){}}
+function kpDeco(){
+ const body=document.getElementById('ts-body'),a=document.getElementById('amt');if(!body||!a||st.view!=='form')return;
+ if(!body.classList.contains('tsn')){
+  body.classList.add('tsn');a.readOnly=true;a.setAttribute('inputmode','none');
+  const tk=body.querySelector('.ts-tk'),sl=body.querySelector('.ts-rows .ts-r:nth-child(3) b');
+  if(tk&&sl){const c=document.createElement('div');c.className='tsn-chip';c.appendChild(sl);tk.appendChild(c)}
+  const rc=document.createElement('div');rc.id='tsn-recv';rc.className='tsn-recv';a.closest('.ts-amt').after(rc);
+  const ch=body.querySelector('.ts-chips'),kp=document.createElement('div');kp.className='tsn-kp';kp.id='tsn-kp';
+  kp.innerHTML=['1','2','3','4','5','6','7','8','9','.','0','del'].map(k=>`<button type="button" class="tsn-k" data-k="${k}" aria-label="${k==='del'?'Delete':k}">${k==='del'?'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7 6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>':k}</button>`).join('');
+  ch.after(kp);
+  const fee=document.createElement('div');fee.id='tsn-fee';fee.className='tsn-fee';body.querySelector('.ts-foot').insertBefore(fee,body.querySelector('.ts-foot').firstChild)}
+ const rv=document.getElementById('ts-recv'),r2=document.getElementById('tsn-recv');if(rv&&r2){const t=rv.textContent.trim();r2.textContent=t&&t!=='—'?'You receive '+t:' '}
+ const mg=document.getElementById('ts-msg'),am=document.querySelector('#ts-body .ts-amt');if(am)am.classList.toggle('tsn-bad',!!(mg&&mg.textContent.trim()));
+ const f2=document.getElementById('tsn-fee');if(f2&&st.token){try{f2.textContent='Network fee ≈ '+rawToStr(netFeeLamports(st.token),9)+' SOL'}catch(e){}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tsn-k');if(!b)return;const a=document.getElementById('amt');if(!a)return;let v=a.value||'';const k=b.dataset.k;
+ if(k==='del')v=v.slice(0,-1);else if(k==='.'){if(v.includes('.'))return;v=(v||'0')+'.'}else{if(v==='0')v='';if(v.length>=14)return;if(v.includes('.')&&v.split('.')[1].length>=9)return;v+=k}
+ a.value=v;a.dispatchEvent(new Event('input',{bubbles:true}))});
+document.addEventListener('keydown',e=>{const a=document.getElementById('amt');if(!a||!document.getElementById('ts-body')||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')&&document.activeElement!==a)return;
+ const k=e.key;if(/^[0-9.]$/.test(k)||k==='Backspace'){const b=document.querySelector('.tsn-k[data-k="'+(k==='Backspace'?'del':k)+'"]');if(b){e.preventDefault();b.click()}}});
 function sizeInput(i){if(!i||i.closest('.ts-box'))return;i.style.width=Math.max(1.2,(i.value.length||1)+.35)+'ch'}
 function scheduleQuote(){
  clearTimeout(qT);const my=++st.qseq;st.q=null;st.qerr='';
@@ -27256,4 +27277,29 @@ setInterval(()=>{const a=amt();if(a){if(!a.readOnly){a.readOnly=true;a.setAttrib
   sh.insertBefore(hd,sh.firstChild);sh.classList.add('rv5')}
  new MutationObserver(()=>{if(busy)return;busy=true;requestAnimationFrame(()=>{busy=false;try{deco()}catch(e){}})}).observe(document.body,{childList:true,subtree:true})})();
 </script>
+<style id="saturn-r287-css">
+#ts-root #ts-body.tsn{display:flex;flex-direction:column;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+#ts-root #ts-body.tsn>*{order:5}
+#ts-root #ts-body.tsn>.mn-nav{order:0}#ts-root #ts-body.tsn>.ts-tabs{order:1}#ts-root #ts-body.tsn>.ts-tk{order:2}#ts-root #ts-body.tsn>.ts-lbl{order:3}#ts-root #ts-body.tsn>.ts-amt{order:4}#ts-root #ts-body.tsn>.tsn-recv{order:5}#ts-root #ts-body.tsn>.ts-balline{order:6}#ts-root #ts-body.tsn>.ts-chips{order:7}#ts-root #ts-body.tsn>.tsn-kp{order:8}#ts-root #ts-body.tsn>.ts-foot{order:9}
+#ts-root #ts-body.tsn>.ts-rows{display:none}
+#ts-root .tsn .ts-tk{border:0;background:transparent;padding:6px 0;margin:4px 0 0}
+#ts-root .tsn .ts-tk-px{display:none}
+#ts-root .tsn .tsn-chip{margin-left:auto;flex:none}
+#ts-root .tsn .tsn-chip select,#ts-root .tsn .tsn-chip button,#ts-root .tsn .tsn-chip b{height:40px;border-radius:14px;background:#12100e;border:0;color:var(--tx1);font-weight:600;font-size:14px;padding:0 12px}
+#ts-root .tsn .ts-lbl{text-align:center;margin:18px 0 0;font-size:14px;color:var(--tx2)}
+#ts-root .tsn .ts-amt{justify-content:center;margin:8px 0 2px}
+#ts-root .tsn .ts-amt.tsn-bad input{color:#f07a6a}
+#ts-root .tsn .ts-amt input{text-align:center;font-size:clamp(44px,15vw,66px);caret-color:transparent;pointer-events:none}
+#ts-root .tsn .tsn-recv{text-align:center;color:var(--tx2);font-size:14.5px;margin-top:8px;min-height:20px}
+#ts-root .tsn .ts-balline{text-align:center;font-size:13px;margin-top:4px}
+#ts-root .tsn .ts-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
+#ts-root .tsn .ts-chips button{height:44px;border-radius:15px;background:#12100e;border:0;color:var(--tx2);font-weight:600;font-size:15px;min-width:0;padding:0}
+#ts-root .tsn .tsn-kp{display:grid;grid-template-columns:repeat(3,1fr);flex:1;min-height:200px}
+#ts-root .tsn .tsn-k{background:none;border:0;color:var(--tx1);font:500 30px var(--font);display:grid;place-items:center;min-height:50px;-webkit-tap-highlight-color:transparent}
+#ts-root .tsn .tsn-k:active{background:#17140f;border-radius:16px}
+#ts-root .tsn .ts-foot{position:static;margin:0;padding:6px 0 0;background:none}
+#ts-root .tsn .tsn-fee{text-align:right;color:var(--tx2);font-size:14px;font-weight:600;margin:0 4px 10px}
+#ts-root .tsn .ts-cta{height:66px;border-radius:24px;background:#e6b85c;color:#1a1408;font-weight:700;font-size:18px}
+#ts-root .tsn .ts-cta:disabled{opacity:.5}
+</style>
 </body></html>
