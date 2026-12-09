@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r325';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r326';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 </head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
@@ -6711,8 +6711,8 @@ let _rvRes=null;
 function rvClose(v){const m=$('#rvm');if(m)m.remove();if(_rvRes){const r=_rvRes;_rvRes=null;r(!!v)}}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#rvm'))rvClose(false)});
 function reviewModal({title,rows,notes,ok}){return new Promise(res=>{rvClose(false);_rvRes=res;const m=document.createElement('div');m.id='rvm';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label',title);
- m.innerHTML=`<div class="rv-md"><h2>${esc(title)}</h2>${rows.map(r=>`<div class="kvr"><span>${esc(r[0])}</span><b>${r[1]}</b></div>`).join('')}${(notes||[]).map(n=>`<div class="note" style="text-align:left">${esc(n)}</div>`).join('')}<div class="btns" style="margin-top:12px"><button type="button" class="btn" data-rv="no">Cancel</button><button type="button" class="btn pri" data-rv="yes">${esc(ok)}</button></div></div>`;
- m.addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(b)rvClose(b.dataset.rv==='yes');else if(e.target===m)rvClose(false)});document.body.appendChild(m);const y=m.querySelector('[data-rv="yes"]');if(y)y.focus()})}
+ m.innerHTML=`<div class="rv-md"><h2>${esc(title)}</h2>${rows.map(r=>`<div class="kvr"><span>${esc(r[0])}</span><b>${r[1]}</b></div>`).join('')}${(notes||[]).map(n=>`<div class="note" style="text-align:left">${esc(n)}</div>`).join('')}<div class="btns" style="margin-top:12px"><button type="button" class="btn" data-rv="no">Cancel</button>${/^Confirm (buy|sell)$/.test(ok)?`<button type="button" class="btn pri ts-sl rv-sl${/sell/.test(ok)?' sell':''}" data-rv="slide" data-rvgo="1" aria-label="Slide to confirm, or press Enter"><span class="ts-slf"></span><span class="ts-slt">${/sell/.test(ok)?'Slide to Sell':'Slide to Buy'}</span><span class="ts-slk" aria-hidden="true">\u203a\u203a\u203a</span></button>`:`<button type="button" class="btn pri" data-rv="yes">${esc(ok)}</button>`}</div></div>`;
+ m.addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(b){if(b.dataset.rv==='slide')return;rvClose(b.dataset.rv==='yes')}else if(e.target===m)rvClose(false)});document.body.appendChild(m);const y=m.querySelector('[data-rv="yes"]');if(y)y.focus()})}
 async function tradeReview(q0,t,side){if(!q0||!t)return false;const buy=side==='buy',raw=($('#amt')||{}).value||'',pump=isPumpToken(t),est=($('#est')||{}).textContent||'—',R=[];
  R.push([buy?'You pay':'You sell',buy?esc(fmtSol(q0.amount))+' SOL':esc(raw)+' '+esc(t.tick)]);R.push([buy?'You receive (est.)':'Est. proceeds (before fee)',esc(est)]);
  const notes=[];
@@ -12886,7 +12886,7 @@ function paintEvReview(){const ev=st.ev,n=evNet();if(!ev||ev.step!=='review')ret
  else if(ph==='unconfirmed'){h=`<div class="ts-msg">Submitted, but not confirmed yet. It may still land — check the explorer before trying again.${link}</div>`;b='<button type="button" class="ts-cta ghost" data-ts="evdone">Close</button>'}
  else if(ph==='error'){h=`<div class="ts-msg bad">${E(ev.fail)}</div>`;b='<button type="button" class="ts-cta" data-ts="evconfirm">Try again</button>'}
  else if(ph){h=`<div class="ts-msg"><span class="ts-spin" style="width:14px;height:14px"></span> ${E(EV_PH[ph]||'')}${ph==='pending'?E(n.name)+'…':''}${link}</div>`;b='<button type="button" class="ts-cta" disabled>Working…</button>'}
- else b=`<button type="button" class="ts-cta" data-ts="evconfirm">${ev.side==='buy'?'Confirm buy':'Confirm sell'}</button>`;
+ else b=`<button type="button" class="ts-cta ts-sl${ev.side==='buy'?'':' sell'}" data-ts="slidecf" data-cf="evconfirm" data-lbl="x" aria-label="Slide to confirm, or press Enter"><span class="ts-slf"></span><span class="ts-slt">${ev.side==='buy'?'Slide to Buy':'Slide to Sell'}</span><span class="ts-slk" aria-hidden="true">\u203a\u203a\u203a</span></button>`;
  s.innerHTML=h;a.innerHTML=b}
 async function evReview(){const ev=st.ev;if(!ev||ev.busy)return;const v=evValidate();if(!v.ok||ev.qs!=='ok')return;ev.raw=v.raw;
  const go=$q('#ev-go');if(go){go.disabled=true;go.textContent='Getting a firm quote…'}
@@ -26912,7 +26912,7 @@ html body .tp #posp .pos-tr,html body .tp #posp .p3-tr{margin:10px 4px 0}
 /* r233: slide to buy / sell on the token review sheet. A full slide runs the same confirm action as the old button. */
 (function(){'use strict';let d=null;
  const ok=b=>b&&b.classList&&b.classList.contains('ts-sl')&&!b.disabled;
- function go(b){b.dataset.ts='confirm';/* the click that follows the finger lifting must not confirm a second time */const h=function(e){if(e.target.closest&&e.target.closest('.ts-sl')){e.stopPropagation();e.preventDefault()}document.removeEventListener('click',h,true)};b.click();document.addEventListener('click',h,true);setTimeout(function(){document.removeEventListener('click',h,true)},500)}
+ function go(b){if(b.dataset.rvgo)b.dataset.rv='yes';else b.dataset.ts=b.dataset.cf||'confirm';/* the click that follows the finger lifting must not confirm a second time */const h=function(e){if(e.target.closest&&e.target.closest('.ts-sl')){e.stopPropagation();e.preventDefault()}document.removeEventListener('click',h,true)};b.click();document.addEventListener('click',h,true);setTimeout(function(){document.removeEventListener('click',h,true)},500)}
  document.addEventListener('pointerdown',function(e){const k=e.target.closest&&e.target.closest('.ts-slk');if(!k)return;const b=k.closest('.ts-sl');if(!ok(b))return;e.preventDefault();const r=b.getBoundingClientRect();d={b,k,x0:e.clientX,max:r.width-k.offsetWidth-12,id:e.pointerId,f:b.querySelector('.ts-slf'),t:b.querySelector('.ts-slt')};try{k.setPointerCapture(e.pointerId)}catch(x){}k.style.transition='none'},true);
  document.addEventListener('pointermove',function(e){if(!d||e.pointerId!==d.id)return;const dx=Math.max(0,Math.min(d.max,e.clientX-d.x0));d.k.style.transform='translateX('+dx+'px)';d.f.style.width=(dx+59)+'px';d.t.style.opacity=String(Math.max(0,1-dx/(d.max*.6)))},true);
  function reset(o){o.k.style.transition='transform .18s';o.k.style.transform='';o.f.style.width='0';o.t.style.opacity='1'}
@@ -27934,5 +27934,24 @@ html body .px-btn.px-cfm.px-sl .px-slt{padding-left:46px!important;font:500 20px
 html body #px-sheet-w .rv5 #px-confirm .px-slt::after,html body .px-btn.px-cfm.px-sl .px-slt::after{content:none!important}
 html body .px-btn.px-cfm.px-sl .px-slk{left:4px!important;top:4px!important;bottom:4px!important;width:50px!important;height:50px!important;border-radius:50%!important;background:currentColor no-repeat center/24px 24px url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d0d0d' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14M13 6l6 6-6 6'/></svg>")!important;color:var(--sl-fg,#63f7ae)!important;font-size:0!important;padding:0!important;text-indent:-999px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.4)}
 html body .px-btn.px-cfm.px-sl .px-slk::after,html body #px-sheet-w .rv5 #px-confirm.long .px-slk::after{content:none!important;display:none!important}
+</style>
+<style id="saturn-r326-css">
+html body #rvm .btns:has(.rv-sl){display:flex!important;flex-direction:column-reverse!important;gap:10px!important}
+html body #rvm .btns:has(.rv-sl) .btn:not(.rv-sl){width:100%!important;background:transparent!important;border:0!important;color:#9a9a9a!important}
+/* r326: slide to buy / sell on the token-page review popup (same slider as the Trade sheet) */
+html body #rvm .rv-sl{display:block;width:100%;margin-top:0;height:64px!important;min-height:64px!important;flex:none!important}
+html body #rvm .rv-sl{position:relative;overflow:hidden;padding:0;background:#0d0d0d!important;color:#e5b157!important;border:1px solid #3a2d14;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+html body #rvm .rv-sl.sell{background:#0d0d0d!important;color:#e5b157!important}
+html body #rvm .rv-sl .ts-slf{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#8a6a2c,#e5b157);opacity:.55;pointer-events:none}
+html body #rvm .rv-sl .ts-slt{padding-left:44px;font:700 19px Inter,-apple-system,system-ui,sans-serif;pointer-events:none;transition:opacity .1s}
+html body #rvm .rv-sl .ts-slk{position:absolute;left:5px;top:5px;bottom:5px;width:54px;border-radius:25px;background:#e5b157;color:#0c0c0c;display:grid;place-items:center;font:700 22px/1 Inter,system-ui,sans-serif;letter-spacing:-2px;touch-action:none;cursor:grab;box-shadow:0 3px 14px rgba(0,0,0,.45)}
+html body #rvm .rv-sl[disabled]{opacity:.45}
+@keyframes sat317shm{from{background-position:130% 0}to{background-position:-30% 0}}
+html body #rvm .rv-sl{height:64px!important;border-radius:32px!important;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important}
+html body #rvm .rv-sl .ts-slf{border-radius:32px!important;opacity:1!important;background:linear-gradient(90deg,rgba(99,247,174,.04),rgba(99,247,174,.34))!important}
+html body #rvm .rv-sl.sell .ts-slf{background:linear-gradient(90deg,rgba(255,92,99,.04),rgba(255,92,99,.34))!important}
+html body #rvm .rv-sl .ts-slt{padding-left:46px!important;font:500 21px Inter,system-ui,sans-serif!important;letter-spacing:.2px;text-transform:lowercase;background:linear-gradient(100deg,rgba(255,255,255,.32) 30%,#fff 50%,rgba(255,255,255,.32) 70%) 0 0/250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;animation:sat317shm 2.1s linear infinite;}
+html body #rvm .rv-sl .ts-slk{left:4px!important;top:4px!important;bottom:4px!important;width:54px!important;height:54px!important;border-radius:50%!important;background:#63f7ae no-repeat center/26px 26px url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2304210f' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14M13 6l6 6-6 6'/></svg>")!important;color:transparent!important;font-size:0!important;letter-spacing:0!important;padding:0!important;text-indent:-999px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.4)!important}
+html body #rvm .rv-sl.sell .ts-slk{background:#ff5c63 no-repeat center/26px 26px url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a0507' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14M13 6l6 6-6 6'/></svg>")!important}
 </style>
 </body></html>
