@@ -3602,6 +3602,10 @@ html body .ct.ct-s1 .up-ic{background:none;width:auto;height:auto}
 html body .ct.ct-s1 textarea.in{resize:none}
 html body .ct .ct-btn{font-weight:700}
 </style>
+<script id="saturn-build-check">
+/* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
+(function(){var B='r325';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+</script>
 </head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
