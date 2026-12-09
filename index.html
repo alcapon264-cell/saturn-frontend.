@@ -24161,22 +24161,25 @@ function paintTpslBadges(){const H=window.SaturnHL&&window.SaturnHL.provider;if(
 async function openDecrease(args){if(PX.sheetOpen)return;const pv=venueOf({symbol:args.symbol,executable:!(window.SaturnHL&&window.SaturnHL.supports(args.symbol))});
  const es=execStatus(pv,{symbol:args.symbol});if(es.enabled!==true||(pv===PX.provider&&!canExecute().ok))return localDecreaseReview(args,pv);PX._act={fn:'prepareClose',args,prov:pv};await runPrepare('Getting a quote. Nothing is signed.')}
 /* r232 TP/SL on an open position (Hyperliquid): editor -> review (slide to confirm) -> signed trigger orders */
+const pxf=v=>!num(v)?'—':v>=1000?fmtUsd(v,0):v>=1?fmtUsd(v,2):'$'+Number(v).toPrecision(4);   /* r285: this scope used pxf from another script and threw, so TP/SL never opened */
 async function openTpslEditor(i){if(PX.sheetOpen)return;const p=(PX._plist||[])[+i];if(!p||!/^hyperliquid/.test(p.venue||'')||!canReview().ok||demo())return;
  const H=window.SaturnHL&&window.SaturnHL.provider;if(!H||typeof H.tpslOf!=='function')return;let cur={tp:null,sl:null};try{cur=await H.tpslOf(p.symbol)}catch(x){}
  const L=p.side==='long',sh=document.createElement('div');sh.id='px-sheet-w';PX.sheetOpen=true;PX._tpe={i:+i,mark:p.mark,side:p.side};
  const f2=v=>v==null?'':String(+(+v).toPrecision(6)),ch=(k,arr)=>arr.map(n=>`<button type="button" data-px="tpchip" data-k="${k}" data-v="${n}">${n>0?'+':''}${n}%</button>`).join('');
  sh.innerHTML=`<div class="px-bd" data-px="close"></div><div class="px-sheet px-rv4" role="dialog" aria-modal="true" aria-labelledby="px-sh-t"><div class="px-grab" aria-hidden="true"></div>
  <div class="px-rvh"><div><h2 id="px-sh-t" class="px-serif">Take profit / Stop loss</h2><p>${h(p.symbol)} · ${L?'Long':'Short'} · Entry ${h(pxf(p.entry))} · Now ${h(pxf(p.mark))}</p></div></div>
- <div class="px-k">Take profit price</div><div class="px-mg"><span class="px-cur" aria-hidden="true">$</span><input id="px-tp-in" type="text" inputmode="decimal" autocomplete="off" aria-label="Take profit price" placeholder="Not set" value="${h(f2(cur.tp))}"></div>
+ <div class="px-k">Take profit price</div><div class="px-mg"><span class="px-cur" aria-hidden="true">$</span><input id="px-tp-in" type="text" inputmode="decimal" autocomplete="off" aria-label="Take profit price" placeholder="Price" value="${h(f2(cur.tp))}"><span class="px-hint" id="px-tp-h"></span></div>
  <div class="px-chips">${ch('tp',L?[10,25,50,100]:[-10,-25,-50])}</div>
- <div class="px-k">Stop loss price</div><div class="px-mg"><span class="px-cur" aria-hidden="true">$</span><input id="px-sl-in" type="text" inputmode="decimal" autocomplete="off" aria-label="Stop loss price" placeholder="Not set" value="${h(f2(cur.sl))}"></div>
+ <div class="px-k">Stop loss price</div><div class="px-mg"><span class="px-cur" aria-hidden="true">$</span><input id="px-sl-in" type="text" inputmode="decimal" autocomplete="off" aria-label="Stop loss price" placeholder="Price" value="${h(f2(cur.sl))}"><span class="px-hint" id="px-sl-h"></span></div>
  <div class="px-chips">${ch('sl',L?[-5,-10,-15]:[5,10,15])}</div>
  <p class="px-note" style="margin-top:12px">Closes your whole position at the market price when the trigger is reached. Clear a box to remove it.</p>
  <div id="px-tpe-err" class="px-err" aria-live="polite"></div>
- <button type="button" class="px-btn px-gold" data-px="tpgo" style="margin-top:14px">Review</button>
+ <button type="button" class="px-btn px-gold" data-px="tpgo" style="margin-top:14px">Set TP / SL</button>
  <button type="button" class="px-edit" data-px="close">Cancel</button></div>`;
- document.body.appendChild(sh)}
-function tpChip(t){const e=PX._tpe;if(!e)return;const k=t.dataset.k,v=+t.dataset.v,px=e.mark*(1+v/100),inp=document.getElementById(k==='tp'?'px-tp-in':'px-sl-in');if(inp)inp.value=String(+px.toPrecision(5))}
+ document.body.appendChild(sh);
+ const upd=()=>{['tp','sl'].forEach(k=>{const i=document.getElementById('px-'+k+'-in'),hh=document.getElementById('px-'+k+'-h');if(!i||!hh)return;const v=parseFloat(i.value),pnl=(v-p.entry)*p.sizeCoin*(L?1:-1);hh.textContent=v>0&&isFinite(pnl)?(pnl<0?'\u2212':'+')+'$'+Math.abs(pnl).toFixed(2):'';hh.className='px-hint '+(pnl<0?'r':'g')})};
+ ['px-tp-in','px-sl-in'].forEach(id=>{const i=document.getElementById(id);if(i){i.addEventListener('input',()=>{sh.querySelectorAll('[data-px=tpchip].on').forEach(b=>{if(b.dataset.k===(id==='px-tp-in'?'tp':'sl'))b.classList.remove('on')});upd()})}});upd();PX._tpeUpd=upd}
+function tpChip(t){const e=PX._tpe;if(!e)return;const k=t.dataset.k,v=+t.dataset.v,px=e.mark*(1+v/100),inp=document.getElementById(k==='tp'?'px-tp-in':'px-sl-in');if(inp){inp.value=String(+px.toPrecision(5));document.querySelectorAll('[data-px=tpchip][data-k="'+k+'"]').forEach(b=>b.classList.toggle('on',b===t));try{PX._tpeUpd&&PX._tpeUpd()}catch(x){}}}
 async function tpGo(){const e=PX._tpe,p=e&&(PX._plist||[])[e.i];if(!p)return;const rd=id=>{const x=document.getElementById(id);return x?String(x.value).replace(/[$,\s]/g,''):''},tp=rd('px-tp-in'),sl=rd('px-sl-in'),er=document.getElementById('px-tpe-err');
  if((tp&&!(+tp>0))||(sl&&!(+sl>0))){if(er)er.textContent='Enter prices as plain numbers.';return}
  const H=window.SaturnHL&&window.SaturnHL.provider;closeSheet(true);
@@ -27209,4 +27212,47 @@ setInterval(()=>{const a=amt();if(a){if(!a.readOnly){a.readOnly=true;a.setAttrib
  if(r&&r.st==='ok'){done=true;clearInterval(t);try{SOC.rp[me]=Object.assign({},rp,{evm:ad})}catch(e){}}}catch(e){}},5000)})();
 </script>
 
+<style id="saturn-r285-css">
+#px-sheet-w .px-sheet.rv5{position:fixed;inset:0;max-height:none;height:100%;border-radius:0;background:#0b0a09;padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;overflow:auto}
+#px-sheet-w .rv5 .px-grab,#px-sheet-w .rv5 .px-rvh,#px-sheet-w .rv5 .px-rvrows{display:none}
+.rv5-h{display:block}.rv5-h h2{font:400 30px/1.1 var(--serif);color:var(--tx);margin:0 0 14px}
+.rv5-s{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--mu)}.rv5-s b{color:var(--tx);font-weight:600}.rv5-s em{font-style:normal;color:var(--g);font-weight:600;font-size:14px}
+.rv5-big{text-align:center;margin:44px 0 6px;font:400 68px/1 var(--serif);color:var(--tx);letter-spacing:-1px}
+.rv5-sm{text-align:center;color:var(--mu);font-size:14px;margin-bottom:34px}
+.rv5-c{background:#12100e;border:1px solid #23201b;border-radius:20px;padding:6px 18px}
+.rv5-c div{display:flex;justify-content:space-between;padding:15px 0;border-top:1px solid #231f1a;font-size:15px;color:var(--mu)}.rv5-c div:first-child{border-top:0}.rv5-c b{color:var(--tx);font-weight:600}
+.rv5-hint{text-align:center;margin:26px auto 0;color:var(--ac);font-size:12.5px;padding:6px 14px;border-radius:14px;background:#17130c;width:max-content;max-width:100%}
+#px-sheet-w .rv5 .px-rvd,#px-sheet-w .rv5 .px-rvrisk{font-size:12px;color:var(--mu);margin-top:16px}
+#px-sheet-w .rv5 .px-confirm,#px-sheet-w .rv5 #px-confirm{margin-top:auto}
+#px-sheet-w .rv5 .px-edit{margin-top:6px}
+#px-sheet-w .px-sheet:has(#px-tp-in) .px-k{font:400 13px var(--font);letter-spacing:0;text-transform:none;color:var(--mu);margin:16px 0 8px}
+#px-sheet-w .px-sheet:has(#px-tp-in) .px-mg{position:relative;background:#0b0a09;border-radius:18px;height:60px;padding:0 16px;display:flex;align-items:center;gap:6px}
+#px-sheet-w .px-sheet:has(#px-tp-in) .px-mg input{font:500 22px var(--font);color:var(--tx);background:transparent;border:0;outline:0;flex:1;min-width:0}
+#px-sheet-w .px-sheet:has(#px-tp-in) .px-mg input::placeholder{color:#5c564d;font-weight:400}
+#px-sheet-w .px-sheet:has(#px-tp-in) .px-mg .px-cur{font:400 20px var(--font);color:var(--mu);display:none}
+#px-sheet-w .px-sheet:has(#px-tp-in) .px-mg:has(input:not(:placeholder-shown)) .px-cur{display:inline}
+#px-sheet-w .px-sheet:has(#px-tp-in) .px-hint{font-size:13px;font-weight:600}.px-hint.g{color:var(--g)}.px-hint.r{color:var(--r)}
+#px-sheet-w .px-sheet:has(#px-tp-in) .px-chips{display:flex;gap:8px;margin-top:10px}
+#px-sheet-w .px-sheet:has(#px-tp-in) .px-chips button{flex:1;height:46px;border-radius:14px;border:0;background:#1a1713;color:var(--tx);font:500 15px var(--font)}
+#px-sheet-w .px-sheet:has(#px-tp-in) .px-chips button.on{background:#e6b85c !important;color:#1a1408 !important;font-weight:700;border:0 !important}
+#px-sheet-w .px-sheet:has(#px-tp-in) .px-btn.px-gold{height:56px;border-radius:28px;width:100%;margin-top:22px}
+
+#px-sheet-w .rv5 #px-confirm.long{--sl-bg:#15110a;--sl-fg:#e6b85c;--sl-bd:rgba(230,184,92,.35);height:58px}
+#px-sheet-w .rv5 #px-confirm .px-slt{color:#f1ebdf;font-weight:600}#px-sheet-w .rv5 #px-confirm.long .px-slt::after{content:' \00bb';color:#e6b85c}
+#px-sheet-w .rv5 #px-confirm.long .px-slk{font-size:0;border-radius:14px;color:#1a1408;background:#e6b85c}#px-sheet-w .rv5 #px-confirm.long .px-slk::after{content:'\2192';font-size:22px;font-weight:700}
+</style>
+<script id="saturn-r285-js">
+/* r285: the Perps open-trade review is a full screen (big size, simple card, slide) */
+(()=>{const q=(s,r)=>(r||document).querySelector(s);let busy=false;
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function deco(){const sh=q('#px-sheet-w .px-sheet.px-rv4');if(!sh||sh.classList.contains('rv5'))return;const t=q('.px-rvh h2',sh);if(!t||!/^Review (long|short)$/i.test(t.textContent.trim()))return;
+  const rows={};sh.querySelectorAll('.px-rvrows .px-kv').forEach(r=>{const k=r.children[0]&&r.children[0].textContent.trim(),v=r.children[1]&&r.children[1].textContent.trim();if(k)rows[k]=v||''});
+  const sub=(q('.px-rvh p',sh)||{}).textContent||'',m=/^([A-Z0-9:._-]+?)-PERP\s*·\s*([0-9.]+x)\s*·\s*(.+)$/i.exec(sub.trim());if(!m||!rows['Position size'])return;
+  const side=/short/i.test(t.textContent)?'Short':'Long',coin=m[1].replace(/^xyz:/i,''),lev=m[2],ot=/limit/i.test(m[3])?'Limit':'Market';
+  const ps=rows['Position size'].split('·'),size=(ps[0]||'').trim(),coinAmt=(ps[1]||'').trim(),sizeN=parseFloat(size.replace(/[^0-9.]/g,''))||0,per5=sizeN*0.05;
+  const fee=rows['Fees (est.)']||'',entry=rows['Entry price (est.)']||rows['Limit price']||'',liq=rows['Est. liquidation']||'';const venue=((q('.px-rvtag',sh)||{}).textContent||'Hyperliquid').toLowerCase().replace(/^./,c=>c.toUpperCase());
+  const hd=document.createElement('div');hd.className='rv5-h';hd.innerHTML=`<h2>Review trade</h2><div class="rv5-s"><span><b>${side} ${esc(coin)}</b> ${esc(lev)} · ${ot}</span><em>+$${per5<10?per5.toFixed(2):Math.round(per5)} per 5%</em></div><div class="rv5-big">${esc(size)}</div><div class="rv5-sm">${esc(coinAmt)}${coinAmt?' · ':''}${esc(rows['Collateral']||'').replace(/\s*USDC$/,'')} collateral</div><div class="rv5-c"><div><span>Entry price</span><b>≈ ${esc(entry)}</b></div><div><span>Liquidation</span><b>${esc(liq)}</b></div><div><span>Fees</span><b>${esc(fee.startsWith('$')?'≈ '+fee:fee)}</b></div><div><span>Route</span><b>${esc(venue)}</b></div></div><div class="rv5-hint">Check size, entry and liquidation</div>`;
+  sh.insertBefore(hd,sh.firstChild);sh.classList.add('rv5')}
+ new MutationObserver(()=>{if(busy)return;busy=true;requestAnimationFrame(()=>{busy=false;try{deco()}catch(e){}})}).observe(document.body,{childList:true,subtree:true})})();
+</script>
 </body></html>
