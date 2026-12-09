@@ -13166,10 +13166,12 @@ window.SaturnConvert=(()=>{
  const ARBU={chain:'arb',sym:'USDC',name:'USD Coin',addr:'0xaf88d065e77c8cC2239327C5EDb3A432268e5831',dec:6},SOLN={chain:'sol',native:true,sym:'SOL',name:'Solana',dec:9,mint:SOLNAT};
  const RES=40000000n,GAS_USD=1.6,HAIR=0.94;
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ /* r320: Saturn pays the Arbitrum gas when its gas wallet is on and funded (the service says so in /v1/perps/hl/config) */
+ const sponsored=()=>{try{return !!(window.SaturnHL&&window.SaturnHL.gasSponsored&&window.SaturnHL.gasSponsored())}catch(e){return false}};
  async function ctx(){const s={from:SOLN,to:ARBU,bseq:0};await xsEnsureAddr(s);if(!s.eaddr)throw new Error('Your Saturn Wallet has no EVM address yet.');return s}
  async function price(){const p=await freshSol();if(!p)throw new Error('The SOL price is unavailable right now. Try again in a moment.');return p}
  /* how many USD of SOL could be turned into USDC right now (keeps SOL for fees, a haircut for fees/slippage, and the gas top-up when needed) */
- async function capacity(needGas){try{const r=await CHAINS.sol.nativeBalance(true);if(!r||!r.ok)return{ok:false,usd:0};const p=await price();const spare=r.raw>RES?r.raw-RES:0n;let usd=Number(spare)/1e9*p*HAIR;if(needGas)usd-=await gasUsd();return{ok:true,usd:Math.max(0,usd),lamports:r.raw,solUsd:p}}catch(e){return{ok:false,usd:0}}}
+ async function capacity(needGas){try{const r=await CHAINS.sol.nativeBalance(true);if(!r||!r.ok)return{ok:false,usd:0};const p=await price();const spare=r.raw>RES?r.raw-RES:0n;let usd=Number(spare)/1e9*p*HAIR;if(needGas&&!sponsored())usd-=await gasUsd();return{ok:true,usd:Math.max(0,usd),lamports:r.raw,solUsd:p}}catch(e){return{ok:false,usd:0}}}
  async function quoteUsdc(s,wantUsdc,p){let lam=BigInt(Math.ceil(wantUsdc/p*1.05*1e9));const want=BigInt(Math.ceil(wantUsdc*1e6));
   for(let i=0;i<3;i++){const x=await xsFetch(Object.assign({},s,{to:ARBU}),lam);const out=BigInt(x.q.estimate.toAmount);if(out>=want)return x;lam=lam*want/out*1004n/1000n+1n}
   throw new Error('Could not price the conversion. Try again in a moment.')}
@@ -13196,9 +13198,12 @@ window.SaturnConvert=(()=>{
    await sleep(5000)}
   throw new Error('The conversion is taking longer than usual. Your funds are safe; try again in a few minutes.')}
  /* o: {usdc:number (0 = gas only), gas:boolean}. Gas first (small), then USDC; each quote is fetched right before it is signed. */
- async function run(o){const s=await ctx(),p=await price();
-  if(o.gas){const g=await quoteGas(s,p);const sg=await sendSol(g);await waitDone(g,sg,'arb')}
+ async function run(o){const s=await ctx(),p=await price(),sp=!!(o.gas&&sponsored());
+  if(o.gas&&!sp){const g=await quoteGas(s,p);const sg=await sendSol(g);await waitDone(g,sg,'arb')}
   if(o.usdc>0){const u=await quoteUsdc(s,o.usdc,p);const su=await sendSol(u);await waitDone(u,su,'arb')}
+  /* r320: Saturn sends the few cents of ETH for the deposit. If it cannot (empty, daily cap), the user's own SOL pays as before. */
+  if(sp){let ok=false;try{const r=await window.SaturnHL.sponsorGas(s.eaddr);ok=!!(r&&r.ok)}catch(e){}
+   if(!ok){const g=await quoteGas(s,p);const sg=await sendSol(g);await waitDone(g,sg,'arb')}}
   return true}
  return{capacity,run,GAS_USD}})();
 function xsBal(){try{if(st.sw)swLoadBal()}catch(e){}}
@@ -25552,7 +25557,8 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
       if (dep <= B.wallet.usable + 1e-9) st.push({ kind: 'deposit', amount: dep });
       else {
         const haveU = Number(B.wallet.arbitrumUsdc) || 0, needGas = !(Number(B.wallet.arbitrumEth) > 0), gap = Math.max(0, dep - haveU), usdc = gap > 0 ? Math.max(5, up2(gap) + 0.05) : 0;
-        if (!conv || !conv.ok || conv.usd + 1e-9 < usdc) return { ok: false, steps: st, why: 'Not enough: ' + usd2(B.available + (conv && conv.ok ? conv.usd : 0)) + ' available for this market.' };
+        if (!conv || !conv.ok || conv.usd + 1e-9 < usdc) { const have = B.available + (conv && conv.ok ? conv.usd : 0), tot = Math.max(need, MIN_DEPOSIT), miss = Math.max(0.5, Math.ceil((tot - have) * 100) / 100 + 0.25);
+          return { ok: false, steps: st, why: 'You have about ' + usd2(have) + ' to trade with and this needs about ' + usd2(tot) + (tot <= MIN_DEPOSIT + 1e-9 ? ' (Hyperliquid\'s minimum deposit is ' + usd2(MIN_DEPOSIT) + ')' : '') + '. Add about ' + usd2(miss) + ' more SOL and try again.' } }
         st.push({ kind: 'convert', usdc, gas: needGas }); st.push({ kind: 'deposit', amount: dep }) } }
     return { ok: true, steps: st };
   }
@@ -25622,7 +25628,8 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
       const px0 = LIM != null ? wirePx(LIM, m.szDecimals) : mid;
       const slip = Math.min((args.slippageBps || 100) / 10000, (L.maxSlippageBps || 300) / 10000);
       const sz = sizeFor(margin * lev, px0, m.szDecimals), notional = sz * px0;
-      if (!(sz > 0) || notional < MIN_NOTIONAL) throw E('Position size must be at least $' + MIN_NOTIONAL + ' after rounding to ' + m.szDecimals + ' decimals.', 'size');
+      if (!(sz > 0) || notional < MIN_NOTIONAL) { const nl = Math.ceil(MIN_NOTIONAL / Math.max(margin, 0.01)), nm = Math.ceil(MIN_NOTIONAL / lev * 100) / 100;
+          throw E('Position size must be at least $' + MIN_NOTIONAL + ' (margin × leverage). Yours is ' + usd2(notional) + '. ' + (nl <= maxL ? 'Use ' + nl + 'x leverage or more, or put in at least ' + usd2(nm) + ' margin.' : 'Put in at least ' + usd2(nm) + ' margin.'), 'size') }
       if (L.maxOrderUsd && notional > L.maxOrderUsd) throw E('Saturn limits each order to $' + L.maxOrderUsd + ' position size for now.', 'cap');
       const tp = args.tp != null && args.tp !== '' ? Number(args.tp) : null, sl = args.sl != null && args.sl !== '' ? Number(args.sl) : null;
       if (tp != null && !(isBuy ? tp > Math.max(px0, mid) : tp < Math.min(px0, mid))) throw E('Take profit must be ' + (isBuy ? 'above' : 'below') + ' the current price.', 'tpsl');
@@ -25799,6 +25806,8 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
 
   window.SaturnHL = Object.freeze({ version: 'r131', network: 'hyperliquid-mainnet', markets: Object.keys(MK), supports: sym => { const k = keyOf(sym); return !!MK[k] && (!MAJ.has(k) || active(k)) }, provider: Object.freeze(provider),
     isActive: sym => active(keyOf(sym)), isMajor: sym => MAJ.has(keyOf(sym)), frontendEnabled: HL_EXEC_ENABLED,
+    gasSponsored: () => !!(CF.v && CF.v.gasSponsor && CF.v.gasSponsor.enabled === true && CF.v.gasSponsor.available === true),
+    sponsorGas: async user => { const { j } = await jpost(SATURN + '/v1/perps/hl/gas', { user }, 20000); return j || { ok: false } },
     _test: Object.freeze({ builder, feeMismatch, withFee, discover, liqEstimate, plan, wirePx, slipPx, sizeFor, sign: S, config: () => CF.v, reloadConfig: () => config(true) }) });
   /* r318: keep the service's approved-market list fresh so BTC / ETH / SOL switch venue as soon as the service lists them */
   try { config().catch(() => {}); setInterval(() => { config(true).catch(() => {}) }, 60000) } catch (e) {}
