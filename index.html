@@ -7485,8 +7485,8 @@ function wxExportOpen(){const why=exportWhyNot();wxClose();UI.closePops&&UI.clos
  const xr=(ic,c,t,x)=>`<div class="xp-r"><i class="${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></i><div><b>${t}</b><small>${x}</small></div></div>`;
  if(why===null)m.innerHTML=head+'<div class="xp-body"><div class="xp-warn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 16.5h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span>Anyone with your private key controls this wallet and everything in it. Never share it or paste it into a website.</span></div><h4 class="xp-h">Before you continue</h4><div class="xp-g">'
   +xr('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9m-3 3l3 3"/>','g','A private key, not a recovery phrase','Saturn Wallets have no recovery phrase.')
-  +xr('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 118 0v3"/>','m','Shown only by Privy','Saturn never sees your key. Use Privy\u2019s Hide and Copy controls.')
-  +xr('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>','w','Sign in with Google once more','Confirms it\u2019s you and that it\u2019s the same wallet.')+'</div>'
+  +xr('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 118 0v3"/>','m','Encrypted for this phone','Privy encrypts it. Saturn never stores or logs it.')
+  +xr('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>','w','Only your account can ask','Checked against your signed-in Saturn account.')+'</div>'
   +'<label class="xp-ck"><input type="checkbox" id="wx-ack"><span class="xp-bx"></span><span>I understand the risk and I\u2019m in a private place.</span></label></div><div class="btns"><button type="button" class="btn" data-act="wxclose">Cancel</button><button type="button" class="btn pri" id="wx-go" data-act="wxexportgo" disabled>Continue</button></div></div>';
  else{const msg=why==='NOT_CONFIGURED'?'Key export isn\u2019t switched on for this site yet. Privy only allows export through a separate, specially built page, and that page hasn\u2019t been deployed and connected here. Your wallet and funds are unaffected.'
    :why==='BAD_URL'?'Key export is switched on, but the export page address set for this site isn\u2019t valid. It must be an https address on a different site than Saturn itself. Your wallet and funds are unaffected.'
@@ -7497,6 +7497,36 @@ function wxExportFrame(u){const old=document.getElementById('wxf');if(old)old.re
  m.innerHTML='<div class="xf-top"><button type="button" class="xf-bk" aria-label="Back">‹</button><span class="xf-b"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 118 0v3"/></svg>Secured by Privy</span></div><div class="xf-t">Your private key</div><div class="xf-s">Shown inside Privy’s secure window. Saturn can’t see it.</div><div class="xf-w"><div class="xf-ld">Loading secure window…</div></div><div class="xf-ft"><a class="xf-op" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Not loading? Open in your browser</a><button type="button" class="xf-dn">Done</button></div>';
  document.body.appendChild(m);const fr=document.createElement('iframe');fr.title='Privy secure export';fr.src=u;fr.setAttribute('allow','clipboard-write');fr.setAttribute('referrerpolicy','no-referrer');fr.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');m.querySelector('.xf-w').appendChild(fr);
  const ex=new URL(u).origin;const onMsg=e=>{if(e.origin===ex&&e.data&&e.data.type==='saturn-export-done')close()};window.addEventListener('message',onMsg);const close=()=>{window.removeEventListener('message',onMsg);fr.src='about:blank';m.remove()};m.querySelector('.xf-bk').onclick=close;m.querySelector('.xf-dn').onclick=close}
+const KX_API='https://saturn-frontend-v2.vercel.app/api/export';
+let _kxS;async function kxSuite(){if(_kxS)return _kxS;const[c,k]=await Promise.all([import('https://esm.sh/@hpke/core@1'),import('https://esm.sh/@hpke/chacha20poly1305@1')]);_kxS=new c.CipherSuite({kem:new c.DhkemP256HkdfSha256(),kdf:new c.HkdfSha256(),aead:new k.Chacha20Poly1305()});return _kxS}
+function wxKeyView(){const addr=WalletService.address||'';const old=document.getElementById('wxk');if(old)old.remove();
+ const m=document.createElement('div');m.id='wxk';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Your private key');
+ const ic=(p,c,t,x)=>'<div class="kx-r"><i class="'+c+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg></i><div><b>'+t+'</b><small>'+x+'</small></div></div>';
+ const mask=Array.from({length:64},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)]).join('');
+ m.innerHTML='<div class="kx-top"><button type="button" class="kx-bk" aria-label="Back">‹</button><span class="kx-b"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 118 0v3"/></svg>Encrypted</span></div><div class="kx-t">Your private key</div><div class="kx-s">Decrypted on this device only. Never saved.</div>'
+ +'<div class="kx-c"><div class="kx-l">SATURN WALLET · '+esc(addr.slice(0,4)+'…'+addr.slice(-4))+'</div><div class="kx-k kx-bl" id="kx-k">'+mask+'</div><div class="kx-bt"><button type="button" class="kx-sh" disabled>Show</button><button type="button" class="kx-cp" disabled>Copy</button></div></div>'
+ +'<div class="kx-g">'+ic('<path d="M5 12l5 5 9-10"/>','m','Store it offline','Write it down or use a password manager.')+ic('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>','r','Never share or type it into a website','Saturn and Privy will never ask for it.')+'</div>'
+ +'<div class="kx-ft"><button type="button" class="kx-dn">Done</button></div>';
+ document.body.appendChild(m);
+ const k=m.querySelector('#kx-k'),sb=m.querySelector('.kx-sh'),cb=m.querySelector('.kx-cp');let key='',st=0,ct=0;
+ const hide=()=>{clearTimeout(st);k.classList.add('kx-bl');k.textContent=mask;sb.textContent='Show'};
+ const vis=()=>{if(document.hidden)close()};
+ const close=()=>{key='';clearTimeout(st);clearTimeout(ct);document.removeEventListener('visibilitychange',vis);m.remove()};
+ document.addEventListener('visibilitychange',vis);
+ m.querySelector('.kx-bk').onclick=close;m.querySelector('.kx-dn').onclick=close;
+ sb.onclick=()=>{if(!key)return;if(k.classList.contains('kx-bl')){k.classList.remove('kx-bl');k.textContent=key;sb.textContent='Hide';st=setTimeout(hide,30000)}else hide()};
+ cb.onclick=async()=>{if(!key)return;try{await navigator.clipboard.writeText(key);cb.textContent='Copied';setTimeout(()=>{cb.textContent='Copy'},1500);clearTimeout(ct);ct=setTimeout(()=>{try{navigator.clipboard.writeText('').catch(()=>{})}catch(e){}},30000)}catch(e){toast('Couldn’t copy. Tap Show and copy it by hand.')}};
+ (async()=>{try{const tok=await PrivyAuth.accessToken();if(!tok)throw new Error('Sign in again, then retry.');
+  const s=await kxSuite(),kp=await s.kem.generateKeyPair();
+  const pub=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('spki',kp.publicKey))));
+  const r=await fetch(KX_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:tok,address:addr,pub}),referrerPolicy:'no-referrer',credentials:'omit'});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error('Export failed ('+(j.step||j.error||r.status)+(j.status?' '+j.status:'')+')'+(j.detail?': '+j.detail:''));
+  const u8=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+  const rc=await s.createRecipientContext({recipientKey:kp.privateKey,enc:u8(j.encapsulated_key)});
+  const pt=new Uint8Array(await rc.open(u8(j.ciphertext)));let t=new TextDecoder().decode(pt);
+  if(!/^[\x21-\x7e]+$/.test(t))t=Array.from(pt,b=>b.toString(16).padStart(2,'0')).join('');
+  if(!document.getElementById('wxk'))return;key=t;sb.disabled=false;cb.disabled=false}catch(e){if(document.getElementById('wxk')){k.classList.remove('kx-bl');k.classList.add('kx-er');k.textContent=String(e&&e.message||e)}}})()}
 function wxAction(a,el){
  if(a==='wdnet'||a==='wdpick'||a==='wdrcp'||a==='wdnew'||a==='wdasset'){wdAct(a,el);return true}
  if(a==='wdtok'){wdTokLoad();return true}
@@ -7513,7 +7543,7 @@ function wxAction(a,el){
   WX.wd.step=WX.wd.step==='done'&&WX.wd.res&&WX.wd.res.k!=='ok'?'review':'form';WX.wd.err='';wxRender();return true}
  if(a==='wxsend'){wxSend();return true}
  if(a==='exportkey'){wxExportOpen();return true}
- if(a==='wxexportgo'){const ck=$('#wx-ack');if(!ck||!ck.checked)return true;const u=exportKeyUrl();wxClose();if(u)wxExportFrame(u);else toast('Private key export isn\u2019t available right now.');return true}
+ if(a==='wxexportgo'){const ck=$('#wx-ack');if(!ck||!ck.checked)return true;const ok=exportKeyEligible();wxClose();if(ok)wxKeyView();else toast('Private key export isn\u2019t available right now.');return true}
  return false}
 addEventListener('pagehide',()=>{if(!(WX.mode==='withdraw'&&WX.wd.busy))wxClose()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!(WX.mode==='withdraw'&&WX.wd.busy))wxClose()});
@@ -27781,5 +27811,32 @@ html body #wx.wxe .btns{flex:none;display:grid!important;grid-template-columns:1
 html body #wx.wxe .btns .btn{height:62px!important;min-height:62px!important;font-size:17px!important;order:0}
 html body #wx.wxe .btns .btn:first-child{order:0}
 html body #wx.wxe .km-c>p.mu{margin-top:16px!important}
+</style>
+<style id="saturn-r309-css">
+#wxk{position:fixed;inset:0;z-index:100000;background:#08090c;color:#f2efe6;display:flex;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) 22px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;font-family:-apple-system,system-ui,sans-serif}
+#wxk .kx-top{display:flex;justify-content:space-between;align-items:center}
+#wxk .kx-bk{width:50px;height:50px;border-radius:16px;border:0;background:#15171c;color:#f2efe6;font-size:28px;line-height:1}
+#wxk .kx-b{display:inline-flex;gap:7px;align-items:center;background:#10241c;color:#63f7ae;border-radius:14px;padding:11px 15px;font-weight:700;font-size:14px}
+#wxk .kx-b svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#wxk .kx-t{font-family:Georgia,'Times New Roman',serif;font-size:38px;margin:22px 0 6px;font-weight:400}
+#wxk .kx-s{color:#9a978c;font-size:15px;margin-bottom:18px}
+#wxk .kx-c{background:#101216;border:1px solid #23262d;border-radius:22px;padding:20px}
+#wxk .kx-l{color:#8d8a80;font-size:13px;font-weight:700;letter-spacing:.08em;margin-bottom:14px}
+#wxk .kx-k{background:#0a0b0e;border-radius:14px;padding:16px;font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.5;word-break:break-all;min-height:56px;color:#f2efe6}
+#wxk .kx-k.kx-bl{filter:blur(7px);user-select:none;pointer-events:none}
+#wxk .kx-k.kx-er{color:#ff6b73;font-family:inherit}
+#wxk .kx-bt{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+#wxk .kx-bt button{border:0;border-radius:16px;padding:17px 10px;font-size:17px;font-weight:700}
+#wxk .kx-sh{background:#1b1d23;color:#f2efe6}.kx-cp{background:#e6b85c;color:#1a1305}
+#wxk .kx-bt button:disabled{opacity:.45}
+#wxk .kx-g{background:#101216;border-radius:22px;margin-top:16px;overflow:hidden}
+#wxk .kx-r{display:flex;gap:14px;align-items:center;padding:16px 18px}
+#wxk .kx-r+.kx-r{border-top:1px solid #1d2026}
+#wxk .kx-r i{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none}
+#wxk .kx-r i.m{background:#12281f;color:#63f7ae}#wxk .kx-r i.r{background:#2a1517;color:#ff6b73}
+#wxk .kx-r svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#wxk .kx-r b{display:block;font-size:17px}#wxk .kx-r small{color:#8d8a80;font-size:14px}
+#wxk .kx-ft{margin-top:auto;padding-top:22px}
+#wxk .kx-dn{width:100%;border:0;border-radius:20px;padding:19px;background:#15171c;color:#f2efe6;font-size:19px;font-weight:700}
 </style>
 </body></html>
