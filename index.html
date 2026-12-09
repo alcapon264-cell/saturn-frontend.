@@ -25613,7 +25613,9 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
     },
     insufficientNote(F) {
       const B = F && F.hl; if (!B) return 'Add USDC first. Nothing opens until you confirm.';
-      if (F.conv && F.conv.ok) return 'You have about ' + usd2(F.rows && F.rows.USDC ? F.rows.USDC.spend : 0) + ' available (SOL included). Enter a smaller amount, or add more SOL.';
+      if (F.conv && F.conv.ok) { const have = F.rows && F.rows.USDC ? F.rows.USDC.spend : 0;
+        if (have + 1e-9 < MIN_DEPOSIT) return 'You have about ' + usd2(have) + ' to trade with. Hyperliquid needs at least ' + usd2(MIN_DEPOSIT) + ' to start. Add about ' + usd2(Math.ceil((MIN_DEPOSIT - have) * 100) / 100 + 0.25) + ' more SOL, then trade at least $10 (margin × leverage).';
+        return 'You have about ' + usd2(have) + ' available (SOL included). Enter a smaller amount, or add more SOL.' }
       const why = B.wallet.reason === 'no_gas' ? ' Your Saturn Wallet needs a little ETH on Arbitrum One for the transfer fee.' : B.wallet.reason === 'below_min_deposit' ? ' Hyperliquid only accepts transfers of 5 USDC or more.' : '';
       return 'Add USDC on Arbitrum One to your Saturn Wallet in You first. Nothing opens until you confirm.' + why + (B.pending.usd > 0 ? ' ' + usd2(B.pending.usd) + ' is still being credited by Hyperliquid.' : '');
     },
