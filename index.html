@@ -25606,13 +25606,15 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
     async funds(force, m) {
       const a = await evmAddr(), w = solWallet(), key = keyOf(m && m.symbol);
       if (!a) return { ok: false, wallet: w, code: 'no_evm', message: 'Your Saturn Wallet has no EVM address yet. Create it in You to use Hyperliquid markets.' };
-      try { const B = await balance(a, key, force), cv = window.SaturnConvert ? await window.SaturnConvert.capacity(!(Number(B.wallet.arbitrumEth) > 0)).catch(() => null) : null, extra = cv && cv.ok ? Math.floor(cv.usd * 100) / 100 : 0, tot = B.available + extra, raw = BigInt(Math.floor(tot * 1e6));
+      try { const B = await balance(a, key, force), needG = !(Number(B.wallet.arbitrumEth) > 0), capf = () => window.SaturnConvert ? window.SaturnConvert.capacity(needG).catch(() => null) : Promise.resolve(null); let cv = await capf(); if (window.SaturnConvert && !(cv && cv.ok)) { await sleep(1200); cv = await capf() }   /* r324: one retry, a single slow Solana read must not look like an empty wallet */
+        const extra = cv && cv.ok ? Math.floor(cv.usd * 100) / 100 : 0, tot = B.available + extra, raw = BigInt(Math.floor(tot * 1e6));
         const r = { raw, spendRaw: raw, spend: tot, spendUsd: tot, usd: tot, price: 1, dec: 6 };
-        return { ok: true, wallet: w, evm: a, rows: { USDC: r }, hl: B, conv: cv };
+        return { ok: true, wallet: w, evm: a, rows: { USDC: r }, hl: B, conv: cv, convFailed: !!window.SaturnConvert && !(cv && cv.ok) };
       } catch (e) { return { ok: false, wallet: w, message: (e && e.message) || 'Your balance could not be read right now.' } }
     },
     insufficientNote(F) {
       const B = F && F.hl; if (!B) return 'Add USDC first. Nothing opens until you confirm.';
+      if (F.convFailed && !(B.available >= MIN_DEPOSIT)) return 'Saturn could not read your SOL balance just now. Wait a few seconds and tap Long or Short again.';
       if (F.conv && F.conv.ok) { const have = F.rows && F.rows.USDC ? F.rows.USDC.spend : 0;
         if (have + 1e-9 < MIN_DEPOSIT) return 'You have about ' + usd2(have) + ' to trade with. Hyperliquid needs at least ' + usd2(MIN_DEPOSIT) + ' to start. Add about ' + usd2(Math.ceil((MIN_DEPOSIT - have) * 100) / 100 + 0.25) + ' more SOL, then trade at least $10 (margin × leverage).';
         return 'You have about ' + usd2(have) + ' available (SOL included). Enter a smaller amount, or add more SOL.' }
