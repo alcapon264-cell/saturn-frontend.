@@ -7513,7 +7513,7 @@ function wxAction(a,el){
   WX.wd.step=WX.wd.step==='done'&&WX.wd.res&&WX.wd.res.k!=='ok'?'review':'form';WX.wd.err='';wxRender();return true}
  if(a==='wxsend'){wxSend();return true}
  if(a==='exportkey'){wxExportOpen();return true}
- if(a==='wxexportgo'){const ck=$('#wx-ack');if(!ck||!ck.checked)return true;const u=exportKeyUrl();wxClose();if(u)wxExportFrame(u);else toast('Private key export isn\u2019t available right now.');return true}
+ if(a==='wxexportgo'){const ck=$('#wx-ack');if(!ck||!ck.checked)return true;const u=exportKeyUrl();wxClose();if(u)window.open(u,'_blank','noopener,noreferrer');else toast('Private key export isn\u2019t available right now.');return true}
  return false}
 addEventListener('pagehide',()=>{if(!(WX.mode==='withdraw'&&WX.wd.busy))wxClose()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!(WX.mode==='withdraw'&&WX.wd.busy))wxClose()});
