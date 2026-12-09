@@ -27302,4 +27302,20 @@ setInterval(()=>{const a=amt();if(a){if(!a.readOnly){a.readOnly=true;a.setAttrib
 #ts-root .tsn:has(#tsn-kp) .ts-cta{height:66px;border-radius:24px;background:#e6b85c;color:#1a1408;font-weight:700;font-size:18px}
 #ts-root .tsn:has(#tsn-kp) .ts-cta:disabled{opacity:.5}
 </style>
+<style id="saturn-r289-css">
+/* Buy = green, Sell = red (token page, keypad, review slider, done) */
+.mbar-actions .btn.pri{background:#2fcf74!important;color:#04210f!important;border-color:transparent!important}
+.mbar-actions .btn.sell{background:#ff5c63!important;color:#2a0507!important;border-color:transparent!important}
+#ts-root .ts-tabs button.on::after{background:#2fcf74!important}
+#ts-root .ts-cta,#ts-root .tsn:has(#tsn-kp) .ts-cta{background:#2fcf74!important;color:#04210f!important}
+#ts-root .ts-cta.sell,#ts-root .tsn:has(#tsn-kp) .ts-cta.sell,#ts-root:has(.ts-tabs button.on[data-v=sell]) #ts-go{background:#ff5c63!important;color:#2a0507!important}
+#ts-root:has(.ts-tabs button.on[data-v=sell]) .ts-tabs button.on::after{background:#ff5c63!important}
+#ts-root .ts-cta.ts-sl{background:#0c1a12!important;color:#35d27f!important;border:1px solid #1d4a31!important}
+#ts-root .ts-cta.ts-sl .ts-slf{background:linear-gradient(90deg,#14793f,#2fcf74)!important}
+#ts-root .ts-cta.ts-sl .ts-slk{background:#2fcf74!important;color:#04210f!important}
+#ts-root .ts-cta.ts-sl.sell{background:#1c0d0e!important;color:#ff7a80!important;border:1px solid #5a1f23!important}
+#ts-root .ts-cta.ts-sl.sell .ts-slf{background:linear-gradient(90deg,#8c2a30,#ff5c63)!important}
+#ts-root .ts-cta.ts-sl.sell .ts-slk{background:#ff5c63!important;color:#2a0507!important}
+#ts-root .ts-cta.ts-okbtn{background:#2fcf74!important}
+</style>
 </body></html>
