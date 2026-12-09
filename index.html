@@ -13061,6 +13061,44 @@ async function xsTrack(xs){
   else xsPaintReview();
   await new Promise(r=>setTimeout(r,6000))}
  if(st.xs===xs&&root){xs.busy=false;xs.status='Still not delivered after 45 minutes of tracking. Do not resend \u2014 check the links above.';xsPaintReview()}}
+/* r284: hidden SOL -> Arbitrum USDC (+ a little ETH for gas) for Perps. Same LI.FI route and the same safety checks as the Swap page (xsFetch validates every quote).
+   The USDC always lands in the user's own Saturn EVM address, so if a later step fails nothing is lost: the next try finds the USDC already there and skips the convert. */
+window.SaturnConvert=(()=>{
+ const ARBU={chain:'arb',sym:'USDC',name:'USD Coin',addr:'0xaf88d065e77c8cC2239327C5EDb3A432268e5831',dec:6},SOLN={chain:'sol',native:true,sym:'SOL',name:'Solana',dec:9,mint:SOLNAT};
+ const RES=40000000n,GAS_USD=1.6,HAIR=0.94;
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ async function ctx(){const s={from:SOLN,to:ARBU,bseq:0};await xsEnsureAddr(s);if(!s.eaddr)throw new Error('Your Saturn Wallet has no EVM address yet.');return s}
+ async function price(){const p=await freshSol();if(!p)throw new Error('The SOL price is unavailable right now. Try again in a moment.');return p}
+ /* how many USD of SOL could be turned into USDC right now (keeps SOL for fees, a haircut for fees/slippage, and the gas top-up when needed) */
+ async function capacity(needGas){try{const r=await CHAINS.sol.nativeBalance(true);if(!r||!r.ok)return{ok:false,usd:0};const p=await price();const spare=r.raw>RES?r.raw-RES:0n;let usd=Number(spare)/1e9*p*HAIR;if(needGas)usd-=GAS_USD;return{ok:true,usd:Math.max(0,usd),lamports:r.raw,solUsd:p}}catch(e){return{ok:false,usd:0}}}
+ async function quoteUsdc(s,wantUsdc,p){let lam=BigInt(Math.ceil(wantUsdc/p*1.05*1e9));const want=BigInt(Math.ceil(wantUsdc*1e6));
+  for(let i=0;i<3;i++){const x=await xsFetch(Object.assign({},s,{to:ARBU}),lam);const out=BigInt(x.q.estimate.toAmount);if(out>=want)return x;lam=lam*want/out*1004n/1000n+1n}
+  throw new Error('Could not price the conversion. Try again in a moment.')}
+ async function quoteGas(s,p){return xsFetch(Object.assign({},s,{to:xsNative('arb')}),BigInt(Math.ceil(GAS_USD/p*1e9)))}
+ async function sendSol(x){const d=x.q.transactionRequest.data;if(typeof d!=='string'||!d)throw new Error('The route returned no Solana transaction. Nothing was sent.');
+  if(Date.now()-x.at>40000)throw new Error('The quote went stale. Nothing was sent.');
+  const bytes=b64ToBytes(d);saturnTxGate(saturnTxVersion(bytes),'This route',['legacy',0]);const lib=await loadCreateLibs();let tx;try{tx=lib.web3.VersionedTransaction.deserialize(bytes)}catch(_){tx=lib.web3.Transaction.from(bytes)}
+  const payer=tx.message&&tx.message.staticAccountKeys?tx.message.staticAccountKeys[0].toBase58():(tx.feePayer&&tx.feePayer.toBase58());
+  if(payer!==WalletService.address)throw new Error('The route was built for a different wallet. Nothing was sent.');
+  const r=await WalletService.signAndSend(bytes);const sig=r.submitted?r.signature:await solRpc('sendTransaction',[bytesToB64(r.signedTransaction),{encoding:'base64',skipPreflight:false,maxRetries:3}]);
+  try{await confirmSignature(sig)}catch(e){if(e&&e.kind==='failed')throw new Error('The conversion failed on-chain. Nothing was bridged.')}
+  return sig}
+ /* a transfer counts as delivered only when LI.FI says DONE + COMPLETED */
+ async function waitDone(x,sig,toChain){const X=SaturnEVM,t0=Date.now();
+  while(Date.now()-t0<12*60000){let j=null;
+   try{const u=new URL(X.API()+'/api/lifi-status');[['txHash',sig],['fromChain',SOL_LIFI],['toChain',String(X.BY[toChain].chainId)],['bridge',x.q.tool||'']].forEach(([k,v])=>{if(v)u.searchParams.set(k,v)});
+    const r=await fetch(u.toString(),{headers:await X.authH(),cache:'no-store',credentials:'omit'});j=r.ok?await r.json():null}catch(e){}
+   if(j&&typeof j.status==='string'){if(j.status==='DONE'&&j.substatus==='COMPLETED')return true;
+    if(j.status==='DONE'&&(j.substatus==='REFUNDED'||j.substatus==='PARTIAL'))throw new Error('The conversion was refunded or only partly delivered. Check your wallet.');
+    if(j.status==='FAILED'||j.status==='INVALID')throw new Error('The conversion failed. Check your wallet before trying again.')}
+   await sleep(5000)}
+  throw new Error('The conversion is taking longer than usual. Your funds are safe; try again in a few minutes.')}
+ /* o: {usdc:number (0 = gas only), gas:boolean}. Gas first (small), then USDC; each quote is fetched right before it is signed. */
+ async function run(o){const s=await ctx(),p=await price();
+  if(o.gas){const g=await quoteGas(s,p);const sg=await sendSol(g);await waitDone(g,sg,'arb')}
+  if(o.usdc>0){const u=await quoteUsdc(s,o.usdc,p);const su=await sendSol(u);await waitDone(u,su,'arb')}
+  return true}
+ return{capacity,run,GAS_USD}})();
 function xsBal(){try{if(st.sw)swLoadBal()}catch(e){}}
 async function swLoadBal(){
  const sw=st.sw;if(!sw)return;await xsEnsureAddr(sw);if(st.sw!==sw)return;if(xsEvm(sw.from))return xsLoadBal();const a=sw.from,my=++sw.bseq,w=WalletService.address;sw.bal=null;paintSwap();let b;
@@ -25400,10 +25438,15 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
     if (status !== 200 || !j || !j.ok) throw E((j && j.message) || 'Your balance could not be read right now.', 'balance');
     BAL[k] = { at: Date.now(), v: j }; return j;
   }
-  function plan(B, need) {   /* how to make `need` USDC usable on this venue, from the unified balance; nothing counted twice */
+  function plan(B, need, conv) {   /* how to make `need` USDC usable on this venue, from the unified balance; nothing counted twice. r284: `conv` = what the Solana wallet's SOL can be turned into (hidden convert step) */
     const st = [], d = B.venue.direct; let short_ = Math.max(0, need - d);
     if (short_ > 0 && B.venue.viaMove > 0) { const mv = Math.min(B.venue.viaMove, up2(short_)); st.push({ kind: 'move', amount: mv }); short_ = Math.max(0, short_ - mv) }
-    if (short_ > 0) { const dep = Math.max(MIN_DEPOSIT, up2(short_)); if (dep > B.wallet.usable + 1e-9) return { ok: false, steps: st, why: 'Not enough USDC: ' + usd2(B.available) + ' available for this market.' }; st.push({ kind: 'deposit', amount: dep }) }
+    if (short_ > 0) { const dep = Math.max(MIN_DEPOSIT, up2(short_));
+      if (dep <= B.wallet.usable + 1e-9) st.push({ kind: 'deposit', amount: dep });
+      else {
+        const haveU = Number(B.wallet.arbitrumUsdc) || 0, needGas = !(Number(B.wallet.arbitrumEth) > 0), gap = Math.max(0, dep - haveU), usdc = gap > 0 ? Math.max(5, up2(gap) + 0.05) : 0;
+        if (!conv || !conv.ok || conv.usd + 1e-9 < usdc) return { ok: false, steps: st, why: 'Not enough: ' + usd2(B.available + (conv && conv.ok ? conv.usd : 0)) + ' available for this market.' };
+        st.push({ kind: 'convert', usdc, gas: needGas }); st.push({ kind: 'deposit', amount: dep }) } }
     return { ok: true, steps: st };
   }
 
@@ -25443,9 +25486,9 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
     async funds(force, m) {
       const a = await evmAddr(), w = solWallet(), key = keyOf(m && m.symbol);
       if (!a) return { ok: false, wallet: w, code: 'no_evm', message: 'Your Saturn Wallet has no EVM address yet. Create it in You to use Hyperliquid markets.' };
-      try { const B = await balance(a, key, force), raw = BigInt(Math.floor(B.available * 1e6));
-        const r = { raw, spendRaw: raw, spend: B.available, spendUsd: B.available, usd: B.available, price: 1, dec: 6 };
-        return { ok: true, wallet: w, evm: a, rows: { USDC: r }, hl: B };
+      try { const B = await balance(a, key, force), cv = window.SaturnConvert ? await window.SaturnConvert.capacity(!(Number(B.wallet.arbitrumEth) > 0)).catch(() => null) : null, extra = cv && cv.ok ? Math.floor(cv.usd * 100) / 100 : 0, tot = B.available + extra, raw = BigInt(Math.floor(tot * 1e6));
+        const r = { raw, spendRaw: raw, spend: tot, spendUsd: tot, usd: tot, price: 1, dec: 6 };
+        return { ok: true, wallet: w, evm: a, rows: { USDC: r }, hl: B, conv: cv };
       } catch (e) { return { ok: false, wallet: w, message: (e && e.message) || 'Your balance could not be read right now.' } }
     },
     insufficientNote(F) {
@@ -25480,14 +25523,15 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
       if (B.pending.usd > 0) throw E(usd2(B.pending.usd) + ' you sent to Hyperliquid is still being credited. Try again in a minute; nothing was sent twice.', 'pending');
       const rate = (fees && f(fees.userCrossRate) != null ? f(fees.userCrossRate) : BASE_TAKER) * m.venue.feeMult, fee = notional * rate;
       const bld = builder(), satFee = bld ? satUsd(sz, px0) : 0, needFee = bld ? !(await feeApproved(a, bld).catch(() => false)) : false;
-      const pl = plan(B, margin + fee + satFee); if (!pl.ok) throw E(pl.why, 'funds');
+      const cv = window.SaturnConvert ? await window.SaturnConvert.capacity(!(Number(B.wallet.arbitrumEth) > 0)).catch(() => null) : null;
+      const pl = plan(B, margin + fee + satFee, cv); if (!pl.ok) throw E(pl.why, 'funds');
       const liq = liqEstimate(args.side, px0, sz, margin, m.maxLeverage);
       return { kind: 'open', venue: m.venue.id, venueTag: m.venue.tag, venueLabel: m.venue.label, symbol: args.symbol, side: args.side, leverage: lev, asset: 'USDC', amount: margin, marginUsd: margin,
         orderType: LIM != null ? 'Limit order' : 'Market order', limit: LIM != null, quote: { size: notional, sizeCoin: sz, base: base(m.coin), entry: px0, liquidation: liq, fees: { open: fee, impact: null, borrow: null }, total: fee },
         tp, sl, tpsl: true, steps: pl.steps, needAgent: !ag, builder: bld, needFeeApproval: needFee, saturnFeeUsd: satFee, limitPx: LIM != null ? px0 : slipPx(mid, isBuy, m.szDecimals, slip), slippageBps: Math.round(slip * 10000), cloid: cloid(), isCross: !m.onlyIsolated, m, user: a, wallet: solWallet(), builtAt: Date.now(),
         details: [['Venue', m.venue.label], ['Network', 'Hyperliquid mainnet'], ['Contract', m.coin + ' · asset ' + m.asset], ['Margin mode', m.onlyIsolated ? 'Isolated' : 'Cross'], ['Fee rate', (rate * 100).toFixed(4) + '% of size'],
-          LIM != null ? ['Limit order', 'Waits on Hyperliquid at $' + px0 + ' until the price is reached. It stays open until it fills or you cancel it (Order book > Your orders). Market now: $' + mid + '.'] : ['Max slippage', (slip * 100).toFixed(1) + '% (worst price ' + '$' + slipPx(mid, isBuy, m.szDecimals, slip) + ')'], ...pl.steps.map(s => s.kind === 'deposit'
-            ? ['Funding', usd2(s.amount) + ' USDC from your Saturn Wallet (Arbitrum One) to Hyperliquid. Arbitrum network fee in ETH; credited in about a minute.']
+          LIM != null ? ['Limit order', 'Waits on Hyperliquid at $' + px0 + ' until the price is reached. It stays open until it fills or you cancel it (Order book > Your orders). Market now: $' + mid + '.'] : ['Max slippage', (slip * 100).toFixed(1) + '% (worst price ' + '$' + slipPx(mid, isBuy, m.szDecimals, slip) + ')'], ...pl.steps.filter(s => s.kind !== 'convert').map(s => s.kind === 'deposit'
+            ? (pl.steps.some(x => x.kind === 'convert') ? ['Funding', 'From your SOL balance. Saturn handles the rest; it can take about a minute.'] : ['Funding', usd2(s.amount) + ' USDC from your Saturn Wallet (Arbitrum One) to Hyperliquid. Arbitrum network fee in ETH; credited in about a minute.'])
             : ['Funding', usd2(s.amount) + ' USDC from your Hyperliquid balance to Trade.xyz. No fee.']), ...(!ag ? [['Trading key', 'One-time approval of a Saturn trading key (trade-only: it can place and cancel trades but cannot withdraw; expires in ' + AGENT_DAYS + ' days; removed from this browser when you sign out or disconnect).']] : []),
           ...(needFee ? [['Saturn fee approval', 'One-time approval of Saturn\'s ' + FEE().percent + ' fee on Hyperliquid, signed by your Saturn Wallet. It allows exactly ' + FEE().percent + ', nothing more.']] : []),
           ['Signed by', 'Your Saturn Wallet (' + a.slice(0, 6) + '…' + a.slice(-4) + ')']] };
@@ -25499,6 +25543,13 @@ var HLSign=(()=>{var je=Object.defineProperty;var Jn=Object.getOwnPropertyDescri
         if (Date.now() - P.builtAt > 60000) return { ok: false, state: 'failed', message: 'This review is over a minute old. Review again.' };
         const a = P.user; if (a !== await evmAddr()) return { ok: false, state: 'failed', message: 'Your Saturn Wallet changed. Nothing was sent.' };
         for (const s of P.steps) {
+          if (s.kind === 'convert') {   /* r284: hidden SOL -> Arbitrum USDC (+ gas); the person only sees "Opening your position" */
+            status({ state: 'signing', message: 'Opening your position…' });
+            try { await window.SaturnConvert.run({ usdc: s.usdc, gas: s.gas }) } catch (e) { return { ok: false, state: 'failed', message: (e && e.message) || 'Could not prepare your funds. Nothing was traded.' } }
+            const need = P.steps.find(x => x.kind === 'deposit'), want = need ? need.amount : 0; let ready = false;
+            for (let i = 0; i < 30 && !ready; i++) { try { const B2 = await balance(a, keyOf(P.symbol), true); ready = B2.wallet.usable + 1e-9 >= want } catch (e) { } if (!ready) await sleep(3000) }
+            if (!ready) return { ok: false, state: 'unknown', message: 'Your funds were converted but have not shown up yet. Nothing was traded. Try again in a minute.' }
+            status({ state: 'confirming', message: 'Opening your position…' }) }
           if (s.kind === 'move') { status({ state: 'signing', message: 'Moving ' + usd2(s.amount) + ' to Trade.xyz…' });
             await relay(await userAction({ type: 'sendAsset', destination: a, sourceDex: '', destinationDex: 'xyz', token: USDC_TOKEN, amount: S.floatToWire(s.amount), fromSubAccount: '', nonce: nonce() }, SEND_ASSET_TYPES, 'HyperliquidTransaction:SendAsset')) }
           if (s.kind === 'deposit') {
