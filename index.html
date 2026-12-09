@@ -6292,7 +6292,7 @@ async function loadHistory(){const w=WalletService.address;if(!w||!$('#hist'))re
    Privy's supported export is the React SDK's exportWallet(): it opens a Privy-hosted modal on Privy's own origin, so the key is NEVER seen by Saturn's code.
    Saturn's vanilla (non-React) SDK has no export method, so this only opens the separate export page (see export-page/). The URL carries ONLY two public
    identifiers (the Privy user id and the wallet address) — never a token or key. Hidden unless EXPORT_CONFIG.PAGE_URL is set. */
-const EXPORT_CONFIG=Object.freeze({PAGE_URL:'https://legendary-gnome-c64d9d.netlify.app/'}); // e.g. 'https://export.your-domain.com/' — deploy export-page/ on its OWN origin and add it to Privy's allowed origins
+const EXPORT_CONFIG=Object.freeze({PAGE_URL:'https://saturn-frontend-v2.vercel.app/'}); // e.g. 'https://export.your-domain.com/' — deploy export-page/ on its OWN origin and add it to Privy's allowed origins
 /* The export page must live on its OWN origin: it runs Privy's React SDK, which shares browser storage keys with Saturn's vanilla SDK, and signing out there
    would otherwise sign Saturn out too. An https address on a different origin, with no query/hash, is the only valid value. */
 function exportPageUrlOk(){try{const u=new URL(EXPORT_CONFIG.PAGE_URL);return u.protocol==='https:'&&!u.search&&!u.hash&&u.origin!==location.origin}catch(e){return false}}
@@ -7496,7 +7496,7 @@ function wxExportOpen(){const why=exportWhyNot();wxClose();UI.closePops&&UI.clos
 function wxExportFrame(u){const old=document.getElementById('wxf');if(old)old.remove();const m=document.createElement('div');m.id='wxf';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Export private key');
  m.innerHTML='<div class="xf-top"><button type="button" class="xf-bk" aria-label="Back">‹</button><span class="xf-b"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 118 0v3"/></svg>Secured by Privy</span></div><div class="xf-t">Your private key</div><div class="xf-s">Shown inside Privy’s secure window. Saturn can’t see it.</div><div class="xf-w"><div class="xf-ld">Loading secure window…</div></div><div class="xf-ft"><a class="xf-op" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Not loading? Open in your browser</a><button type="button" class="xf-dn">Done</button></div>';
  document.body.appendChild(m);const fr=document.createElement('iframe');fr.title='Privy secure export';fr.src=u;fr.setAttribute('allow','clipboard-write');fr.setAttribute('referrerpolicy','no-referrer');fr.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');m.querySelector('.xf-w').appendChild(fr);
- const close=()=>{fr.src='about:blank';m.remove()};m.querySelector('.xf-bk').onclick=close;m.querySelector('.xf-dn').onclick=close}
+ const ex=new URL(u).origin;const onMsg=e=>{if(e.origin===ex&&e.data&&e.data.type==='saturn-export-done')close()};window.addEventListener('message',onMsg);const close=()=>{window.removeEventListener('message',onMsg);fr.src='about:blank';m.remove()};m.querySelector('.xf-bk').onclick=close;m.querySelector('.xf-dn').onclick=close}
 function wxAction(a,el){
  if(a==='wdnet'||a==='wdpick'||a==='wdrcp'||a==='wdnew'||a==='wdasset'){wdAct(a,el);return true}
  if(a==='wdtok'){wdTokLoad();return true}
@@ -7513,7 +7513,7 @@ function wxAction(a,el){
   WX.wd.step=WX.wd.step==='done'&&WX.wd.res&&WX.wd.res.k!=='ok'?'review':'form';WX.wd.err='';wxRender();return true}
  if(a==='wxsend'){wxSend();return true}
  if(a==='exportkey'){wxExportOpen();return true}
- if(a==='wxexportgo'){const ck=$('#wx-ack');if(!ck||!ck.checked)return true;const u=exportKeyUrl();wxClose();if(u)window.open(u,'_blank','noopener,noreferrer');else toast('Private key export isn\u2019t available right now.');return true}
+ if(a==='wxexportgo'){const ck=$('#wx-ack');if(!ck||!ck.checked)return true;const u=exportKeyUrl();wxClose();if(u)wxExportFrame(u);else toast('Private key export isn\u2019t available right now.');return true}
  return false}
 addEventListener('pagehide',()=>{if(!(WX.mode==='withdraw'&&WX.wd.busy))wxClose()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!(WX.mode==='withdraw'&&WX.wd.busy))wxClose()});
