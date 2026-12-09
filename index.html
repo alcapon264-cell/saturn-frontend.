@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r326';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r327';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 </head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
@@ -3739,6 +3739,8 @@ function legacyPhantom(p){return _legacy=_legacy||{name:'Phantom',icon:'',chains
  'standard:events':{on:(ev,cb)=>{const h=()=>cb({accounts:p.publicKey?[{address:p.publicKey.toString()}]:[]});p.on('accountChanged',h);p.on('disconnect',()=>cb({accounts:[]}));return()=>{}}}}}}
 /* r316: the Hyperliquid trade-only key lives in this tab's sessionStorage (saturn.hl.*). It is deleted on sign-out and on every wallet disconnect, so it never outlives the session that approved it. */
 function hlWipeAgentKeys(){try{const s=window.sessionStorage;for(let i=s.length-1;i>=0;i--){const k=s.key(i);if(k&&k.indexOf('saturn.hl.')===0)s.removeItem(k)}}catch(e){}}
+/* r327: bounded wait for the wallet. If it never answers, say so instead of 'Waiting for wallet approval' forever. A late answer is ignored by the screen, so the message tells the person to check before retrying. */
+function _walletWait(p,kind){let t;const ms=kind==='send'?90000:75000;return Promise.race([p,new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error(kind==='send'?'Your wallet did not answer in time. Check your balance and history before trying again; if nothing changed, try again.':'Your wallet did not answer in time. Nothing was sent. Check your connection and try again.')),ms)})]).finally(()=>clearTimeout(t))}
 const WalletService={address:null,wallet:null,account:null,_ws:new Map(),_cb:[],_off:null,_pending:null,
  on(f){this._cb.push(f)},_emit(){this._cb.forEach(f=>{try{f()}catch(e){}})},
  _add(w){const f=w.features||{};if(!f['standard:connect']||!f['standard:events'])return;
@@ -3761,7 +3763,10 @@ const WalletService={address:null,wallet:null,account:null,_ws:new Map(),_cb:[],
  // Requests a signature (and, when the wallet supports it, submission) for a raw serialized Solana transaction.
  // Uses only Wallet Standard's own 'solana:signAndSendTransaction' / 'solana:signTransaction' features —
  // Saturn never sees or handles a private key or seed phrase; the wallet extension does all signing internally.
- async signAndSend(txBytes){
+ /* r327: a wallet that never answers (weak network, signing frame not loaded) used to leave 'Waiting for wallet approval' forever */
+ async signAndSend(txBytes){return _walletWait(this._signAndSend(txBytes),'send')},
+ async signOnly(txBytes){return _walletWait(this._signOnly(txBytes),'sign')},
+ async _signAndSend(txBytes){
   if(!this.wallet||!this.account)throw new Error('Wallet is not connected.');
   const chains=this.wallet.chains||[],chain=chains.includes('solana:mainnet')?'solana:mainnet':(chains.find(c=>String(c).startsWith('solana:'))||'solana:mainnet');
   const f=this.wallet.features||{};
@@ -3779,7 +3784,7 @@ const WalletService={address:null,wallet:null,account:null,_ws:new Map(),_cb:[],
  },
  // Always returns a signed (but not submitted) transaction — used when Saturn needs to add its own
  // co-signature (e.g. a fresh mint account) before the transaction is ready to send.
- async signOnly(txBytes){
+ async _signOnly(txBytes){
   if(!this.wallet||!this.account)throw new Error('Wallet is not connected.');
   const f=this.wallet.features||{};
   if(!f['solana:signTransaction'])throw new Error('This wallet does not support signing a transaction without also sending it.');
