@@ -24300,9 +24300,10 @@ function closeSheet(force){if(PX._busy&&!force)return;clearInterval(PX._ttl);PX.
 function setStatusX(s){xst(s.state);const m=q('#px-sh-msg');if(!m)return;m.className='px-note';m.textContent=STX[s.state]||s.message||''}
 async function submit(ev){
  /* Only a trusted user click on the Confirm button can reach this. Nothing else calls it. */
- if(!ev||ev.isTrusted!==true&&!PX.__allowSynthetic)return{ok:false,reason:'untrusted'};
- const pv=(PX._act&&PX._act.prov)||PX.provider,P=PX._prep;if(!P)return{ok:false,reason:'No transaction prepared.'};
- if(pv===PX.provider){const ex=canExecute();if(!ex.ok)return{ok:false,reason:ex.why}}else{const es=execStatus(pv,{symbol:P.symbol});if(es.enabled!==true)return{ok:false,reason:(es.reasons||[])[0]||'Execution is not available.'}}
+ const say=t=>{try{const m=q('#px-sh-msg');if(m){m.className='px-err';m.textContent=t}}catch(e){}};   /* r322: a refused confirm always tells the person why */
+ if(!ev||ev.isTrusted!==true&&!PX.__allowSynthetic){say('That tap was not recognised. Tap Confirm again.');return{ok:false,reason:'untrusted'}}
+ const pv=(PX._act&&PX._act.prov)||PX.provider,P=PX._prep;if(!P){say('This review expired. Close it and tap Long or Short again.');return{ok:false,reason:'No transaction prepared.'}}
+ if(pv===PX.provider){const ex=canExecute();if(!ex.ok){say(ex.why||'Trading is not available right now.');return{ok:false,reason:ex.why}}}else{const es=execStatus(pv,{symbol:P.symbol});if(es.enabled!==true){const w=(es.reasons||[])[0]||'Trading is not available for this market right now.';say(w);return{ok:false,reason:w}}}
  if(PX._busy)return{ok:false,reason:'busy'};PX._busy=true;const cf=q('#px-confirm'),cn=q('#px-cancel'),msg=q('#px-sh-msg');cf.disabled=true;if(cn)cn.disabled=true;clearInterval(PX._ttl);const t=q('#px-ttl');if(t)t.textContent='';
  setStatusX({state:'signing'});
  const r=await pv.placeOrder(P,setStatusX);PX._busy=false;PX._final=true;PX._prep=null;
@@ -24329,9 +24330,14 @@ function depStatusHtml(insufficient,V){const I=PX.intent,M=PX._depMsg;
  return''}
 const redrawTrade=()=>{try{if(PX._m&&q('#px-review'))drawTrade(PX._m,PX._ac)}catch(e){}};
 async function startEntry(){
- if(!PX._m||!tradable(PX._m))return;   /* r120/r129: markets without an execution adapter never reach a review or signing step */
+ const tell=t=>{PX._depMsg={bad:true,msg:t};redrawTrade()};   /* r322: no silent exits */
+ if(!PX._m)return;
+ if(!tradable(PX._m)){tell('This market is not open for trading in Saturn right now.');return}   /* r120/r129: markets without an execution adapter never reach a review or signing step */
  if(PX._entry||PX.intent||PX.sheetOpen)return;                     /* duplicate taps do nothing while a check, a deposit or a review is open */
- const L=PX._last,m=PX._m,d=PX.draft,w=curWallet();if(!L||!m||!w||!canReview().ok||!(L.margin>0))return;
+ const L=PX._last,m=PX._m,d=PX.draft,w=curWallet();
+ if(!w){tell('Connect your Saturn wallet to trade.');return}
+ { const cr=canReview(); if(!cr.ok){tell(cr.why||'Trading is not available right now.');return} }
+ if(!L||!(L.margin>0)){tell('Enter an amount first.');return}
  PX._entry=true;PX._depMsg=null;redrawTrade();
  try{
   const V=venueOf(m),F=typeof V.funds==='function'?await V.funds(true,m):null;
@@ -24341,7 +24347,7 @@ async function startEntry(){
   if(r&&r.spendUsd!=null&&L.margin<=r.spendUsd+0.005){openReview();return}
   if(V!==PX.provider){PX._depMsg={bad:true,msg:V.insufficientNote(F)};return}   /* r129: funding is never a separate Perps deposit; add USDC to the Saturn Wallet in You */
   beginDeposit({market:m.symbol,side:d.side,lev:d.lev,margin:d.margin,needUsd:L.margin,asset:d.asset,wallet:w,snap:snapRaw(F)})
- }catch(e){PX._depMsg={bad:true,msg:'Your wallet balances could not be checked, so nothing was prepared.'}}
+ }catch(e){PX._depMsg={bad:true,msg:'Your balances could not be checked' + (e&&e.message?' ('+String(e.message).slice(0,120)+')':'') + ', so nothing was prepared. Try again.'}}
  finally{PX._entry=false;redrawTrade()}}
 const snapRaw=F=>{const o={};for(const k of ['USDC','SOL','ETH','BTC'])o[k]=F.rows[k]?F.rows[k].raw:0n;return o};
 function beginDeposit(I){
@@ -24439,7 +24445,7 @@ function onClick(e){const t=e.target.closest('[data-px]');if(!t||!t.closest('#ap
  else if(k==='tpsl'||k==='adv'||k==='acc'){const id=t.getAttribute('aria-controls'),p=document.getElementById(id),o=t.getAttribute('aria-expanded')==='true';t.setAttribute('aria-expanded',!o);p.hidden=o}
  else if(k==='review'){if(!t.disabled)startEntry()}
  else if(k==='close'){closeSheet()}
- else if(k==='confirm'){submit(e)}
+ else if(k==='confirm'){submit(e).catch(x=>{try{const m=q('#px-sh-msg'),cf=q('#px-confirm');PX._busy=false;if(cf)cf.disabled=false;if(m){m.className='px-err';m.textContent=(x&&x.message)||'Something went wrong before the order was sent. Nothing was traded.'}}catch(_){}})}
  else if(k==='asset'){if(PX.intent)return;PX._depMsg=null;d.asset=t.dataset.v;qa('[data-px=asset]').forEach(b=>{const on=b.dataset.v===d.asset;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});redraw()}
  else if(k==='xrefresh'){if(PX._act)runPrepare('Preparing a fresh quote. Nothing is signed.')}
  else if(k==='xdone'){closeSheet(true);if(location.hash!=='#/perps/positions')location.hash='#/perps/positions';else route(true)}
