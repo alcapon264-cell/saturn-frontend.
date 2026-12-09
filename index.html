@@ -7521,7 +7521,7 @@ function wxKeyView(){const addr=WalletService.address||'';const old=document.get
   const pub=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('spki',kp.publicKey))));
   const r=await fetch(KX_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:tok,address:addr,pub}),referrerPolicy:'no-referrer',credentials:'omit'});
   const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error('Export failed ('+(j.step||j.error||r.status)+(j.status?' '+j.status:'')+')'+(j.detail?': '+j.detail:''));
+  if(!r.ok)throw new Error('Export failed ('+(j.step||j.error||r.status)+(j.status?' '+j.status:'')+')'+(j.detail?': '+j.detail:'')+(j.tok?' \u00b7 token '+JSON.stringify(j.tok):''));
   const u8=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
   const rc=await s.createRecipientContext({recipientKey:kp.privateKey,enc:u8(j.encapsulated_key)});
   const pt=new Uint8Array(await rc.open(u8(j.ciphertext)));let t=new TextDecoder().decode(pt);
