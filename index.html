@@ -25906,7 +25906,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const youCheck=()=>root.classList.toggle('on-you',/^#\/portfolio(?:[\/?]|$)/.test(location.hash));
 window.addEventListener('hashchange',()=>{youCheck();close()});youCheck();setInterval(youCheck,800);
 /* Deposit beside the balance on the You page */
-document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('.yo-dep');if(!b)return;e.preventDefault();try{wxOpen('deposit')}catch(x){}},true);
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('.yo-dep,[data-yodep]');if(!b)return;e.preventDefault();try{wxOpen('deposit')}catch(x){}},true);
 let el=null,sx=0;
 const fire=attrs=>{const b=document.createElement('button');b.type='button';for(const k in attrs)b.setAttribute(k,attrs[k]);b.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0';document.body.appendChild(b);try{b.click()}finally{b.remove()}};
 const go=h=>()=>{location.hash=h};
