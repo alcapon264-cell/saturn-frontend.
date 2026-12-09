@@ -7485,9 +7485,9 @@ function wxExportOpen(){const why=exportWhyNot();wxClose();UI.closePops&&UI.clos
  const xr=(ic,c,t,x)=>`<div class="xp-r"><i class="${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></i><div><b>${t}</b><small>${x}</small></div></div>`;
  if(why===null)m.innerHTML=head+'<div class="xp-body"><div class="xp-warn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 16.5h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span>Anyone with your private key controls this wallet and everything in it. Never share it or paste it into a website.</span></div><h4 class="xp-h">Before you continue</h4><div class="xp-g">'
   +xr('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9m-3 3l3 3"/>','g','A private key, not a recovery phrase','Saturn Wallets have no recovery phrase.')
-  +xr('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 118 0v3"/>','m','Shown only by Privy','Saturn never sees your key. Use Privy\u2019s Hide and Copy controls.')
-  +xr('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>','w','Sign in once more','Confirms it\u2019s you and that it\u2019s the same wallet.')+'</div>'
-  +'<label class="xp-ck"><input type="checkbox" id="wx-ack"><span class="xp-bx"></span><span>I understand the risk and I\u2019m in a private place.</span></label></div><div class="btns"><button type="button" class="btn" data-act="wxclose">Cancel</button><button type="button" class="btn pri" id="wx-go" data-act="wxexportgo" disabled>Continue</button></div></div>';
+  +xr('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 118 0v3"/>','m','Shown only by Privy','Saturn never sees your key. Privy shows it on its own secure page.')
+  +xr('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>','w','Opens Privy in your browser','Sign in there, reveal and copy your key, then come back to Saturn.')+'</div>'
+  +'<label class="xp-ck"><input type="checkbox" id="wx-ack"><span class="xp-bx"></span><span>I understand the risk and I\u2019m in a private place.</span></label></div><div class="btns"><button type="button" class="btn" data-act="wxclose">Cancel</button><button type="button" class="btn pri" id="wx-go" data-act="wxexportgo" disabled>Continue to Privy \u2197</button></div></div>';
  else{const msg=why==='NOT_CONFIGURED'?'Key export isn\u2019t switched on for this site yet. Privy only allows export through a separate, specially built page, and that page hasn\u2019t been deployed and connected here. Your wallet and funds are unaffected.'
    :why==='BAD_URL'?'Key export is switched on, but the export page address set for this site isn\u2019t valid. It must be an https address on a different site than Saturn itself. Your wallet and funds are unaffected.'
    :why==='LEGACY'?'This Saturn Wallet belongs to an older sign-in method that Privy\u2019s export page can\u2019t verify yet, so it can\u2019t be exported from here.':esc(why);
@@ -7543,7 +7543,7 @@ function wxAction(a,el){
   WX.wd.step=WX.wd.step==='done'&&WX.wd.res&&WX.wd.res.k!=='ok'?'review':'form';WX.wd.err='';wxRender();return true}
  if(a==='wxsend'){wxSend();return true}
  if(a==='exportkey'){wxExportOpen();return true}
- if(a==='wxexportgo'){const ck=$('#wx-ack');if(!ck||!ck.checked)return true;const u=exportKeyUrl();wxClose();if(u)wxExportFrame(u);else toast('Private key export isn\u2019t available right now.');return true}
+ if(a==='wxexportgo'){const ck=$('#wx-ack');if(!ck||!ck.checked)return true;const u=exportKeyUrl();wxClose();if(u)window.open(u,'_blank','noopener,noreferrer');else toast('Private key export isn\u2019t available right now.');return true}
  return false}
 addEventListener('pagehide',()=>{if(!(WX.mode==='withdraw'&&WX.wd.busy))wxClose()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!(WX.mode==='withdraw'&&WX.wd.busy))wxClose()});
