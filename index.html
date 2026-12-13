@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r359';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r360';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -10069,7 +10069,7 @@ document.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.id)return;
  if(t.id==='sns-u'){t.value=t.value.toLowerCase().replace(/[^a-z0-9_]/g,'');const g=$('#sns-go');if(g)g.disabled=!/^[a-z0-9_]{3,20}$/.test(t.value);const e=$('#sns-e');if(e)e.textContent=''}
  else if(t.id==='sns-r'){t.value=t.value.toUpperCase().replace(/[^A-Z0-9]/g,'');const g=$('#sns-go');if(g)g.disabled=!t.value;const e=$('#sns-e');if(e)e.textContent=''}});
 function soView(v){const err=`<div class="so-err" id="onb-err" role="alert">${esc(ONB.err)}</div>`,mode=ONB.mode;
- if(v==='splash')return`<div class="so-sp so-cine" data-act="onbsplash"><canvas class="so-gl3" aria-hidden="true"></canvas><div class="so-cine-fb">${soPlanet('a'+(++SO_N),420,true)}</div><div class="so-cine-lock"><div class="so-cine-logo">${soTile(76)}</div><div class="so-sp-word">SATURN</div><div class="so-sp-tag">TRADE · LAUNCH · CONNECT</div></div><div class="so-sp-foot"><div class="so-sp-note">${I18T('Powering creators on Solana')}</div></div></div>`;
+ if(v==='splash')return`<div class="so-sp" style="position:fixed;inset:0;background:#0b0a08"></div>`;
  if(v==='main')return snMain(err);
  if(v==='acct'){const W=['Phantom','Solflare','Backpack'],wo=mode==='wallet';
   const head=wo?[I18T('Connect a wallet'),I18T('Use your existing Solana wallet — no account needed.')]:mode==='in'?[I18T('Welcome back'),I18T('Sign in with Google, or connect the wallet you already use.')]:[I18T('Create your account'),I18T('One tap with Google. No passwords.')];
@@ -10113,7 +10113,7 @@ function onbRender(){const el=$('#onb');if(!el||!ONB.active)return;const v=onbVi
  if(el.dataset.v===v&&el._h===html)return; // nothing changed: do not restart animations
  const prev=el.dataset.v;soGlStop();el.dataset.v=v;el._h=html;el.classList.add('so-host');el.innerHTML=html;
  if(prev==='splash'&&v!=='splash'){el.dataset.fx='1';setTimeout(()=>{if(el.dataset.fx)delete el.dataset.fx},800)}
- if(v==='splash')soGlStart(el);if(v==='main')snStart(el)}
+ if(v==='main')snStart(el)}
 const onbErr=m=>{ONB.err=m||'';const e=$('#onb-err');if(e)e.textContent=ONB.err;else onbRender()};
 let SO_GL=null;
 function soGlStop(){if(SO_GL){try{SO_GL.stop()}catch(e){}SO_GL=null}}
