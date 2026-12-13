@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r368';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r369';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -7703,7 +7703,7 @@ function wxAction(a,el){
  if(a==='wdpct'){wdPct(+(el&&el.dataset&&el.dataset.v));return true}
  if(a==='wdpaste'){wdPaste();return true}
  if(a==='wxmax'){if(wdNet(WX.wd).evm){wdMaxEvm();return true}(async()=>{try{const b=await wxBal('confirmed');WX.bal=b;const m=b>5000n?b-5000n:0n,i=$('#wx-amt');if(i)i.value=m>0n?fmtL(m):'';const e=document.getElementById('wx-bal');if(e)e.textContent=fmtL(b)+' SOL'}catch(e){const er=document.getElementById('wx-err');if(er)er.textContent='Couldn\u2019t read your balance.'}})();return true}
- if(a==='wxreview'){wdContinue();return true}
+ if(a==='wxreview'){const au=window.__wdAuto;window.__wdAuto=0;if(au&&window.__wdAutoBegin)try{window.__wdAutoBegin()}catch(e){}wdContinue().then(()=>{if(au&&window.__wdAutoSend)window.__wdAutoSend()},()=>{if(au&&window.__wdAutoAbort)window.__wdAutoAbort()});return true}
  if(a==='wxcheck'){wxCheck();return true}
  if(a==='wxback'){if(WX.wd.res&&WX.wd.res.k==='unknown'&&WX.wd.sig)return true; // submission status uncertain: never offer a retry path that could duplicate the transfer
   WX.wd.step=WX.wd.step==='done'&&WX.wd.res&&WX.wd.res.k!=='ok'?'review':'form';WX.wd.err='';wxRender();return true}
@@ -28693,10 +28693,38 @@ document.addEventListener('pointerdown',e=>{const o=O();if(!o||o.hidden||!o.cont
  const sk=t.closest('.p12-sk');if(sk){const sl=o.querySelector('#p12sl');if(sl.classList.contains('p12-off'))return;D={m:'s',x0:e.clientX,id:e.pointerId,k:sk,f:sl.querySelector('.p12-sf'),t:o.querySelector('#p12t'),max:sl.clientWidth-sk.offsetWidth-10};try{sk.setPointerCapture(e.pointerId)}catch(x){}}},true);
 document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;const dx=Math.max(0,Math.min(D.max,e.clientX-D.x0));D.k.style.transform='translateX('+dx+'px)';D.f.style.width=(dx+57)+'px';D.t.style.opacity=String(Math.max(0,1-dx/(D.max*.6)))},true);
 function endD(e,cancel){if(!D||(e&&e.pointerId!==D.id))return;const o=D;D=null;const cur=parseFloat((o.k.style.transform.match(/translateX\(([\d.]+)px/)||[0,0])[1]);o.k.style.transition='transform .18s';
- if(!cancel&&cur>=o.max*.88){o.k.style.transform='translateX('+o.max+'px)';o.f.style.width='100%';click('.wdp-go');setTimeout(()=>{if(O()){o.k.style.transform='';o.f.style.width='0';o.t.style.opacity='1';sync()}},700)}
+ if(!cancel&&cur>=o.max*.88){o.k.style.transform='translateX('+o.max+'px)';o.f.style.width='100%';window.__wdAuto=1;click('.wdp-go');setTimeout(()=>{if(O()){o.k.style.transform='';o.f.style.width='0';o.t.style.opacity='1';sync()}},700)}
  else{o.k.style.transform='';o.f.style.width='0';o.t.style.opacity='1'}}
 document.addEventListener('pointerup',e=>endD(e,false),true);document.addEventListener('pointercancel',e=>endD(e,true),true);
 let raf=0;const mo=new MutationObserver(m=>{if(m.every(x=>x.target&&x.target.closest&&x.target.closest('#p12')))return;cancelAnimationFrame(raf);raf=requestAnimationFrame(sync)});
+/* r369 — live activity pill: slide to withdraw goes straight to "Sending…" (no Review / Confirm step) */
+(function(){
+const st=document.createElement('style');st.textContent='#sa-pill{position:fixed;z-index:3000;left:16px;right:16px;max-width:520px;margin:0 auto;top:calc(env(safe-area-inset-top,0px) + 8px);height:54px;border-radius:28px;background:linear-gradient(180deg,#1b1710,#100d08);border:1px solid rgba(232,184,80,.45);box-shadow:0 8px 30px rgba(232,184,80,.18),0 0 0 1px rgba(0,0,0,.5);display:flex;align-items:center;gap:12px;padding:0 18px 0 5px;color:#fff;font-family:var(--font,-apple-system,Inter,Helvetica,sans-serif);opacity:0;transform:translateY(-18px) scale(.94);pointer-events:none;transition:opacity .25s,transform .45s cubic-bezier(.2,1.3,.4,1)}#sa-pill.sa-in{opacity:1;transform:none;pointer-events:auto}.sa-lg{position:relative;width:42px;height:42px;flex:none}.sa-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(232,184,80,0),rgba(232,184,80,.15) 120deg,#f6cf6e 330deg,#fff0be);-webkit-mask:radial-gradient(circle,transparent 17px,#000 18px,#000 21px,transparent 22px);mask:radial-gradient(circle,transparent 17px,#000 18px,#000 21px,transparent 22px);animation:saSpin 1s linear infinite}@keyframes saSpin{to{transform:rotate(360deg)}}.sa-ic{position:absolute;left:4px;top:4px;width:34px;height:34px;border-radius:50%;overflow:hidden}.sa-ic .p12-cn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;overflow:hidden;color:#fff;font-weight:800;font-size:15px}.sa-ic img{width:100%;height:100%;object-fit:cover}.sa-ok{display:none;position:absolute;inset:0;border-radius:50%;background:linear-gradient(180deg,#f9e2a2,#d09a38);color:#1a1204;font-weight:900;font-size:22px;place-items:center}#sa-pill[data-s=ok] .sa-ring,#sa-pill[data-s=ok] .sa-ic,#sa-pill[data-s=bad] .sa-ring,#sa-pill[data-s=bad] .sa-ic,#sa-pill[data-s=warn] .sa-ring,#sa-pill[data-s=warn] .sa-ic{display:none}#sa-pill[data-s=ok] .sa-ok,#sa-pill[data-s=bad] .sa-ok,#sa-pill[data-s=warn] .sa-ok{display:grid}#sa-pill[data-s=bad] .sa-ok{background:#e5484d;color:#fff}#sa-pill[data-s=warn] .sa-ok{background:#8a6d2b;color:#fff}.sa-tx{min-width:0}.sa-tx b{display:block;font-size:16px;font-weight:700;line-height:20px}.sa-tx span{display:block;font-size:14px;font-weight:700;color:#e8b850;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.act-wx #wx,body.act-wx #p12{visibility:hidden!important;pointer-events:none!important}';
+document.head.appendChild(st);
+let el=null,tm=0;
+const mk=()=>{if(el)return el;el=document.createElement('div');el.id='sa-pill';el.setAttribute('role','status');el.innerHTML='<div class="sa-lg"><i class="sa-ring"></i><span class="sa-ic"></span><span class="sa-ok">✓</span></div><div class="sa-tx"><b></b><span></span></div>';document.body.appendChild(el);el.addEventListener('click',()=>{if(el.dataset.s&&el.dataset.s!=='work')SatAct.hide()});return el};
+const txt=(t,s)=>{const e=mk();e.querySelector('b').textContent=t;e.querySelector('.sa-tx span').textContent=s||''};
+const SatAct=window.SatAct={
+ start(o){const e=mk();clearTimeout(tm);e.dataset.s='work';e.querySelector('.sa-ic').innerHTML=o.icon||'';e.querySelector('.sa-ok').textContent='✓';txt(o.title,o.sub);e.classList.remove('sa-in');void e.offsetWidth;e.classList.add('sa-in')},
+ set:txt,
+ end(kind,t,s,ms){const e=mk();clearTimeout(tm);e.dataset.s=kind;e.querySelector('.sa-ok').textContent=kind==='ok'?'✓':kind==='bad'?'✕':'…';txt(t,s);e.classList.add('sa-in');tm=setTimeout(()=>SatAct.hide(),ms||5000)},
+ hide(){clearTimeout(tm);if(!el)return;el.classList.remove('sa-in');setTimeout(()=>{if(el&&!el.classList.contains('sa-in'))el.dataset.s=''},400)}};
+let iv=0;
+const WXd=()=>{try{return WX.wd}catch(e){return null}};
+window.__wdAutoBegin=function(){const w=WXd();if(!w)return;const c=sel||{s:'',c:'#c9a24e',n:'?',k:''};document.body.classList.add('act-wx');
+ SatAct.start({icon:cn(c),title:'Sending…',sub:((String(w.amt||'').trim())+' '+(c.s||'')).trim()})};
+window.__wdAutoAbort=function(){document.body.classList.remove('act-wx');SatAct.hide();clearInterval(iv)};
+window.__wdAutoSend=async function(){const w=WXd();
+ if(!w||w.step!=='review'||!w.rv||w.err||w.busy){window.__wdAutoAbort();setTimeout(()=>{try{sync()}catch(e){}},60);return}
+ const r=w.rv,c=sel||{s:'',c:'#c9a24e',n:'?',k:''},sym=r.evm?(r.token?r.token.sym:r.sym):'SOL',sub=((String(w.amt||'').trim())+' '+sym).trim();
+ SatAct.set('Sending…',sub);clearInterval(iv);iv=setInterval(()=>{if(w.sig)SatAct.set('Confirming…',sub)},400);
+ try{await wxSend()}catch(e){}
+ clearInterval(iv);document.body.classList.remove('act-wx');
+ const res=w.res;
+ if(w.step==='done'&&res&&res.k==='ok'){SatAct.end('ok','Sent!',sub,5000);try{wxClose()}catch(e){}}
+ else if(w.step==='done'){SatAct.end(res&&res.k==='unknown'?'warn':'bad',res&&res.k==='unknown'?'Pending…':'Failed',res&&res.k==='unknown'?'Check the status in Withdraw':'Nothing was sent',7000);setTimeout(()=>{try{sync()}catch(e){}},60)}
+ else{SatAct.hide();setTimeout(()=>{try{sync()}catch(e){}},60)}};
+})();
 const start=()=>{mo.observe(document.body,{childList:true,subtree:true});setInterval(()=>{const o=O();if(o&&!o.hidden&&stage==='sheet')paint()},250)};
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
