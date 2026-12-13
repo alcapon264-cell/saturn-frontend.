@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r364';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r365';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -13258,19 +13258,19 @@ async function xsFetchP(sw,raw,prov){
  clearTimeout(tmo);
  try{j=txt?JSON.parse(txt):null}catch(e){j=null}
  const code=j&&typeof j.error==='string'&&/^[a-z0-9_.:-]{1,60}$/i.test(j.error)?j.error:'';
- const why=(()=>{try{if(!j)return'';const d=[j.message,j.detail,j.reason,j.hint,j.tool,j.errors&&JSON.stringify(j.errors)].filter(x=>typeof x==='string'&&x).join(' | ').replace(/[^\x20-\x7e]/g,'').slice(0,160);return d?' ['+(code||'no_route')+': '+d+']':' ['+(code||'no_route')+' HTTP '+r.status+']'}catch(e){return''}})();
+ const why=(()=>{try{if(!j)return'';const d=[j.message,j.detail,j.reason,j.hint,j.tool,j.errors&&JSON.stringify(j.errors)].filter(x=>typeof x==='string'&&x).join(' | ').replace(/[^\x20-\x7e]/g,'').slice(0,70);return d?' ['+(code||'no_route')+': '+d+']':' ['+(code||'no_route')+' HTTP '+r.status+']'}catch(e){return''}})();
  if(!r.ok||!j)console.warn('[Saturn cross-chain quote] HTTP',r.status,'| content-type:',(r.headers&&r.headers.get&&r.headers.get('content-type'))||'?','| error code:',code||'none');
  if(r.status===401)throw{k:'auth',m:'Sign in to your Saturn account to get cross-chain quotes.'};
  if(r.status===429)throw{k:'rate',m:'Too many quote requests. Wait a moment, then retry.'};
- if(code==='no_route'||code==='no_executable_route')throw{k:'noroute',m:'No route for this swap. Cross-chain swaps need a larger amount (try a few dollars or more). Very small amounts can\u2019t cover bridge fees.'+why};
+ if(code==='no_route'||code==='no_executable_route')throw{k:'noroute',m:'No route for this swap. Try a few dollars or more.'+why};
  if(r.status===404&&!j)throw{k:'svc',m:'Saturn\u2019s server has no cross-chain quote route (HTTP 404). /api/lifi-quote is not deployed on the backend.'};
  if(!j)throw{k:'svc',m:'The quote service sent an unreadable reply (HTTP '+r.status+'). Retry in a moment.'};
  if(/config|not_configured|missing_env/i.test(code))throw{k:'svc',m:'Saturn\u2019s server isn\u2019t configured for cross-chain quotes yet ('+code+').'};
  if(!r.ok&&(!code||j.ok===true))throw{k:'svc',m:'The quote service is unavailable ('+r.status+'). Retry in a moment.'};
- if(!j||j.ok!==true||!j.quote){const c=j&&j.error;if(c==='no_route'||c==='no_executable_route')throw{k:'noroute',m:'No route for this swap. Cross-chain swaps need a larger amount (try a few dollars or more). Very small amounts can\u2019t cover bridge fees.'+why};throw{k:'svc',m:c==='provider_timeout'||c==='provider_unavailable'||c==='provider_rate_limited'?'The routing provider is unavailable right now. Retry in a moment.':'The quote request was rejected'+(c?' ('+String(c).slice(0,40)+')':'')+'.'}}
+ if(!j||j.ok!==true||!j.quote){const c=j&&j.error;if(c==='no_route'||c==='no_executable_route')throw{k:'noroute',m:'No route for this swap. Try a few dollars or more.'+why};throw{k:'svc',m:c==='provider_timeout'||c==='provider_unavailable'||c==='provider_rate_limited'?'The routing provider is unavailable right now. Retry in a moment.':'The quote request was rejected'+(c?' ('+String(c).slice(0,40)+')':'')+'.'}}
  const q=j.quote,e=q.estimate,a=q.action;
- if(!q.transactionRequest||typeof q.transactionRequest!=='object'||!e||typeof e!=='object')throw{k:'noroute',m:'No route for this swap. Cross-chain swaps need a larger amount (try a few dollars or more). Very small amounts can\u2019t cover bridge fees.'+why};
- if(!/^[0-9]{1,78}$/.test(String(e.toAmount||''))||BigInt(e.toAmount)<=0n)throw{k:'noroute',m:'No route for this swap. Cross-chain swaps need a larger amount (try a few dollars or more). Very small amounts can\u2019t cover bridge fees.'+why};
+ if(!q.transactionRequest||typeof q.transactionRequest!=='object'||!e||typeof e!=='object')throw{k:'noroute',m:'No route for this swap. Try a few dollars or more.'+why};
+ if(!/^[0-9]{1,78}$/.test(String(e.toAmount||''))||BigInt(e.toAmount)<=0n)throw{k:'noroute',m:'No route for this swap. Try a few dollars or more.'+why};
  if(e.fromAmount!=null&&String(e.fromAmount)!==raw.toString())throw{k:'mismatch',m:'The route was for a different amount, so it was discarded.'};
  if(a){const bad=String(a.fromChainId)!==xsId(f)||String(a.toChainId)!==xsId(t)||(a.fromAmount!=null&&String(a.fromAmount)!==raw.toString())||
    (a.fromAddress&&String(a.fromAddress).toLowerCase()!==fa.toLowerCase())||(a.toAddress&&String(a.toAddress).toLowerCase()!==ta.toLowerCase())||
