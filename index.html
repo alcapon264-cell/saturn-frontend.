@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r353';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r354';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -10196,7 +10196,7 @@ async function soAction(a,el){
  case'onbsignin':ONB.mode='in';soGo('acct');return true;
  case'onbwonly':ONB.mode='wallet';soGo('acct');return true;
  case'onbmore':{ONB.more=!ONB.more;const e=$('#onb');if(e)e.dataset.v='';onbRender();return true}
- case'onbback':{const k=ONB.pend&&ONB.pend.kind;onbWipe();soGo(ONB.view==='confirm'?(k==='key'?'key':'import'):ONB.view==='acct'?'main':'acct');return true}
+ case'onbback':{const k=ONB.pend&&ONB.pend.kind;onbWipe();soGo(ONB.view==='confirm'?(k==='key'?'key':'import'):'main');return true}
  case'onbimport':case'onbkey':{const t=a==='onbimport'?'import':'key';if(ONB.view!==t){onbWipe();soGo(t)}return true}
  case'onbpaste':{const i=$('#onb-phrase')||$('#onb-key');if(!i)return true;
   try{const t=await navigator.clipboard.readText();if(t){i.value=t;i.dispatchEvent(new Event('input',{bubbles:true}));ONB.err='';const e=$('#onb-err');if(e)e.textContent=''}}catch(e){onbErr('Couldn’t read the clipboard. Paste into the field manually.')}
