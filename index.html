@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r336';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r337';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 </head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
@@ -12979,10 +12979,14 @@ const xsKey=(sw,raw)=>[xsId(sw.from),xsId(sw.to),xsTok(sw.from),xsTok(sw.to),xsS
 const xsSrc=sw=>ch(sw.from)==='sol'?WalletService.address:sw.eaddr,xsDst=sw=>ch(sw.to)==='sol'?WalletService.address:sw.eaddr;
 const XS_TIMEOUT_MS=25000; // a hung backend must end in a clear, retryable error rather than an endless spinner
 async function xsFetch(sw,raw){
+ /* r337: SwapKit first; anything but a wallet/auth problem falls back to LI.FI */
+ try{return await xsFetchP(sw,raw,'swapkit')}
+ catch(e){if(e&&(e.k==='auth'||e.k==='wallet'))throw e;console.warn('[Saturn swap] SwapKit unavailable, trying LI.FI:',e&&e.k||e&&e.message||e);return await xsFetchP(sw,raw,'lifi')}}
+async function xsFetchP(sw,raw,prov){
  const X=SaturnEVM,f=sw.from,t=sw.to,fa=xsSrc(sw),ta=xsDst(sw);
  if(!fa||!ta)throw{k:'wallet',m:'The wallet for this route isn\u2019t connected.'};
- const u=new URL(X.API()+'/api/lifi-quote');
- Object.entries({fromChain:xsId(f),toChain:xsId(t),fromToken:xsAddr(f),toToken:xsAddr(t),fromAddress:fa,toAddress:ta,fromAmount:raw.toString(),slippage:xsSlip()}).forEach(([k,v])=>u.searchParams.set(k,v));
+ const u=new URL(X.API()+(prov==='swapkit'?'/api/swapkit-quote':'/api/lifi-quote'));
+ Object.entries({fromChain:xsId(f),toChain:xsId(t),fromToken:xsAddr(f),toToken:xsAddr(t),fromAddress:fa,toAddress:ta,fromAmount:raw.toString(),slippage:xsSlip(),...(prov==='swapkit'?{fromSym:f.sym,toSym:t.sym,fromDec:f.dec,toDec:t.dec}:{})}).forEach(([k,v])=>u.searchParams.set(k,v));
  let r,txt='',j=null;const ac=new AbortController(),tmo=setTimeout(()=>ac.abort(),XS_TIMEOUT_MS);
  try{r=await fetch(u.toString(),{headers:await X.authH(),cache:'no-store',credentials:'omit',signal:ac.signal});txt=await r.text()}
  catch(e){clearTimeout(tmo);const tm=!!e&&e.name==='AbortError';console.warn('[Saturn cross-chain quote] no readable response:',tm?'timeout':String(e&&e.name||'error'));
@@ -13096,8 +13100,8 @@ function xsPaintReview(){
  const xs=st.xs,sw=st.sw;if(!xs||st.view!=='xsreview')return;const S1=$q('#xs-stat'),A=$q('#xs-acts');if(!S1||!A)return;
  const p=xs.phase,lk=xs.hash?xsLink(sw,xs.hash):'',dn=E(xsNet(sw.to));let h='',b='';
  if(p==='done')h=`<div class="ts-card ok"><b>\u2713 Completed.</b> Your funds were delivered on ${dn}.${xs.recv?' Received '+E(xs.recv)+'.':''}${lk}</div>`,b='<button type="button" class="ts-cta" data-ts="xsdone">Done</button>';
- else if(p==='partial')h=`<div class="ts-card ok"><b>Delivered, but not the requested token.</b> LI.FI reports a partial delivery on ${dn}. Check your wallet balance.${lk}</div>`,b='<button type="button" class="ts-cta" data-ts="xsdone">Done</button>';
- else if(p==='refunded')h=`<div class="ts-msg bad"><b>Refunded.</b> LI.FI reports the transfer was refunded to you on ${E(xsNet(sw.from))}.${lk}</div>`,b='<button type="button" class="ts-cta" data-ts="xsdone">Done</button>';
+ else if(p==='partial')h=`<div class="ts-card ok"><b>Delivered, but not the requested token.</b> ${E(xsPN(xs))} reports a partial delivery on ${dn}. Check your wallet balance.${lk}</div>`,b='<button type="button" class="ts-cta" data-ts="xsdone">Done</button>';
+ else if(p==='refunded')h=`<div class="ts-msg bad"><b>Refunded.</b> ${E(xsPN(xs))} reports the transfer was refunded to you on ${E(xsNet(sw.from))}.${lk}</div>`,b='<button type="button" class="ts-cta" data-ts="xsdone">Done</button>';
  else if(p==='failed')h=`<div class="ts-msg bad">${E(xs.fail)}${lk}</div>`,b='<button type="button" class="ts-cta ghost" data-ts="xsdone">Close</button>';
  else if(p==='error')h=`<div class="ts-msg bad">${E(xs.fail)}</div>`,b='<button type="button" class="ts-cta" data-ts="xsconfirm">Try again</button><button type="button" class="ts-link" data-ts="xsback">Back</button>';
  else if(p==='expired')h=`<div class="ts-msg bad">${E(xs.fail)}</div>`,b='<button type="button" class="ts-cta" data-ts="xsback">Get a new quote</button>';
@@ -13148,11 +13152,12 @@ async function xsConfirm(){
  catch(e){const m=String(e&&e.message||'');xs.busy=false;
   if(sent){xs.phase='submitted';xs.status='Something interrupted tracking. The transaction was sent \u2014 do not resend. Use the links to check it.';xsPaintReview();return}
   xs.phase='error';xs.fail=/reject|declin|denied|cancel|closed/i.test(m)?'You cancelled the request in your wallet. Nothing was sent.':(m||'Something went wrong. Nothing was sent.').slice(0,220);xsPaintReview()}}
+const xsPN=x=>x&&x.x&&x.x.q&&x.x.q.tool==='swapkit'?'SwapKit':'LI.FI';
 async function xsTrack(xs){
  const sw=st.sw,X=SaturnEVM,t0=Date.now();let miss=0;
  while(root&&st.xs===xs&&Date.now()-t0<45*60000){
   let j=null;
-  try{const u=new URL(X.API()+'/api/lifi-status');[['txHash',xs.hash],['fromChain',xsId(sw.from)],['toChain',xsId(sw.to)],['bridge',xs.x.q.tool||'']].forEach(([k,v])=>{if(v)u.searchParams.set(k,v)});
+  try{const sk=xs.x.q.tool==='swapkit',u=new URL(X.API()+(sk?'/api/swapkit-status':'/api/lifi-status'));[['txHash',xs.hash],['fromChain',xsId(sw.from)],['toChain',xsId(sw.to)],['bridge',xs.x.q.tool||''],['routeId',sk&&xs.x.q.swapkit?xs.x.q.swapkit.routeId:'']].forEach(([k,v])=>{if(v)u.searchParams.set(k,v)});
    const r=await fetch(u.toString(),{headers:await X.authH(),cache:'no-store',credentials:'omit'});j=r.ok?await r.json():null;if(!r.ok)xs.status='Status service returned '+r.status+' \u2014 still tracking.'}
   catch(e){xs.status='Can\u2019t reach the status service \u2014 still tracking.'}
   if(st.xs!==xs||!root)return;
@@ -13162,10 +13167,10 @@ async function xsTrack(xs){
     if(sub==='COMPLETED'){xs.phase='done';xs.recv=j.receiving&&j.receiving.amount&&j.receiving.token&&j.receiving.token.decimals!=null?fmtRaw(BigInt(j.receiving.amount),Number(j.receiving.token.decimals))+' '+(j.receiving.token.symbol||''):'';xs.busy=false;xsPaintReview();xsBal();return}
     if(sub==='PARTIAL'){xs.phase='partial';xs.busy=false;xsPaintReview();xsBal();return}
     if(sub==='REFUNDED'){xs.phase='refunded';xs.busy=false;xsPaintReview();xsBal();return}
-    xs.status='LI.FI reports DONE ('+sub.slice(0,30)+') \u2014 verifying delivery\u2026'}
-   else if(S0==='FAILED'||S0==='INVALID'){xs.phase='failed';xs.fail='LI.FI reports this transfer '+(S0==='INVALID'?'is invalid':'failed')+(sub?' ('+sub.slice(0,60)+')':'')+'. Check the links below and your wallets before doing anything else.';xs.busy=false;xsPaintReview();return}
+    xs.status=xsPN(xs)+' reports DONE ('+sub.slice(0,30)+') \u2014 verifying delivery\u2026'}
+   else if(S0==='FAILED'||S0==='INVALID'){xs.phase='failed';xs.fail=xsPN(xs)+' reports this transfer '+(S0==='INVALID'?'is invalid':'failed')+(sub?' ('+sub.slice(0,60)+')':'')+'. Check the links below and your wallets before doing anything else.';xs.busy=false;xsPaintReview();return}
    else if(S0==='PENDING'){xs.phase=/DESTINATION/.test(sub)?'dest':'bridge';xs.status=sub?sub.replace(/_/g,' ').toLowerCase():''}
-   else if(S0==='NOT_FOUND'){miss++;xs.status='Waiting for LI.FI to see the transaction\u2026'}
+   else if(S0==='NOT_FOUND'){miss++;xs.status='Waiting for '+xsPN(xs)+' to see the transaction\u2026'}
    xsPaintReview()}
   else xsPaintReview();
   await new Promise(r=>setTimeout(r,6000))}
