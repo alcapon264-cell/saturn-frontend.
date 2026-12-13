@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r349';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r350';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -3708,7 +3708,9 @@ html body .ct .ct-btn{font-weight:700}
 .sn2-cta:disabled{background:#251f13;color:#6b6250;box-shadow:none;cursor:default}
 .sn2-cta[aria-busy]{opacity:.7}
 </style>
-<style id="saturn-r349-css">
+<style id="saturn-r349-css">.sn-sh{visibility:hidden;transform:translateY(120%)!important;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s!important}
+.sn[data-sh=wal] .sn-sh.wal,.sn[data-sh=more] .sn-sh.mor{visibility:visible;transform:none!important;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s!important}
+
 .sn-sh.mor{top:60px;height:auto;background:#0b0b0b;border-top:1px solid #1f1f1f;border-radius:30px 30px 0 0;padding:12px 20px calc(env(safe-area-inset-bottom) + 24px);box-shadow:0 400px 0 0 #0b0b0b}
 .sn-cl{position:absolute;right:20px;top:22px;width:36px;height:36px;border-radius:50%;background:#151515;border:0;color:#bbb;font-size:17px;cursor:pointer}
 .sn-mh{display:flex;flex-direction:column;align-items:center;margin:64px 0 38px}
