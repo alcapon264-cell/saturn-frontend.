@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r374';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r375';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -13641,7 +13641,7 @@ async function confirmSwap(){
  BuyAnim.start(sw.from.native?'buy':'sell'); // r67/r73: ring before the SOL-price await (buy or sell)
  try{await freshSol()}catch(e){}
  const buy=sw.from.native,other=buy?sw.to:sw.from;
- runTrade(swToken(other),buy?'buy':'sell',st.amount,true)}
+ return runTrade(swToken(other),buy?'buy':'sell',st.amount,true)}
 
 /* ---------- render / events ---------- */
 function render(){
@@ -13743,9 +13743,20 @@ async function onClick(e){
     try{await xsReview(b)}catch(e){}
     if(au&&window.SatAct)await swAutoRun(au);return}
    const sw=st.sw,v2=swValidate();if(!v2.ok||v2.noexec||st.busy)return;
+   const AU=au&&window.SatAct?au:null,SA=window.SatAct,D=document.documentElement;
+   if(AU){document.body.classList.add('act-sw');SA.start({icon:AU.icon,icon2:AU.icon2,title:'Swapping\u2026',sub:AU.sub});SA.onTap=()=>{document.body.classList.remove('act-sw');D.classList.add('ts-lock');SA.hide();SA.onTap=null}}
+   const bad=m=>{SA.onTap=null;document.body.classList.remove('act-sw');D.classList.add('ts-lock');st.view='swap';st.done=null;render();try{setMsg(m,'bad')}catch(e){}try{swLoadBal()}catch(e){}SA.end('bad','Swap failed',m.length>46?m.slice(0,44)+'\u2026':m,7000)};
    b.disabled=true;b.textContent='Getting a fresh quote\u2026';const my=++st.qseq;await swRun(my);
-   if(st.view!=='swap')return;b.textContent='Review swap';if(sw.qs!=='ok'){paintSwap();return}
-   st.done=null;st.fail='';S.tradeSt='idle';BuyAnim.reset();st.view='swapreview';render();return}
+   if(st.view!=='swap')return;b.textContent='Review swap';if(sw.qs!=='ok'){if(AU){bad(sw.qerr||'Could not get a quote. Nothing was sent.');return}paintSwap();return}
+   st.done=null;st.fail='';S.tradeSt='idle';BuyAnim.reset();
+   if(AU){D.classList.remove('ts-lock');st.view='swapreview';render();
+    const iv=setInterval(()=>{if(S.tradeSt==='sending'||S.tradeSt==='confirming')SA.set('Confirming\u2026',AU.fs+' \u2192 '+AU.ts)},400);
+    try{await confirmSwap()}catch(e){if(!st.fail)st.fail=tradeErrMessage(e)}
+    clearInterval(iv);
+    if(st.done){SA.onTap=null;SA.end('ok','Swapped!',AU.out||AU.sub,6000);document.body.classList.remove('act-sw');st.view='swap';st.amount='';st.done=null;render();try{swLoadBal()}catch(e){}try{close()}catch(e){}}
+    else{const f=satFriendlyErr(st.fail),m=f==='cancelled'?'You cancelled. Nothing was sent.':f?(f.charAt(0).toUpperCase()+f.slice(1)+'.'):scrubDiag(st.fail||'The swap could not be completed.').slice(0,140);st.fail='';bad(m)}
+    return}
+   st.view='swapreview';render();return}
   case 'swback':st.view='swap';st.done=null;render();swLoadBal();swSchedule();return;
   case 'swconfirm':confirmSwap();return;
   case 'xsconfirm':xsConfirm();return;
