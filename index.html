@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r361';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r362';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -10022,7 +10022,7 @@ function snStart(el){cancelAnimationFrame(SN_RAF);const root=el.querySelector('.
  SN_RAF=requestAnimationFrame(loop)}
 
 /* r342 post-login steps: username -> follow top traders -> referral. Only for Google/Privy accounts without a username yet; every step uses the app's real calls. */
-const SN_APPLE=false; // flip to true once Apple login is configured in Privy
+const SN_APPLE=true; // flip to true once Apple login is configured in Privy
 const SNS={chk:null,fin:false,st:'user',rows:null,all:false,msg:'',busy:false};
 const snKey=()=>'sat-onb-st-'+(WalletService.address||'');
 function snMark(){try{localStorage.setItem(snKey(),'1')}catch(e){}}
