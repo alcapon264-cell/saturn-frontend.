@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r337';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r338';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 </head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
@@ -28129,4 +28129,137 @@ addEventListener('hashchange',()=>{if(ST.open)closeSheet()});
 })();
 </script>
 <style id="saturn-r336-css">html body .px-mbar{margin-left:0!important;margin-right:0!important}html body .px-mcats.stk-ch,html body .px-mcats{padding-left:4px!important;padding-right:12px!important}</style>
+<style id="saturn-r338-css">
+/* r338: the Swap sheet (big amount, keypad, blue slide). It only mirrors and drives the swap page that is already under it. */
+#p11{touch-action:none;position:fixed;inset:0;z-index:1000;background:#0a0b0f;color:#f2f4f7;font-family:var(--font,-apple-system,Inter,Helvetica,sans-serif);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 44px) 22px calc(env(safe-area-inset-bottom,0px) + 22px);max-width:720px;margin:0 auto;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
+#p11[hidden]{display:none}
+#p11 *{box-sizing:border-box}
+#p11 .p11-gr{position:absolute;top:0;left:0;right:0;height:34px;display:grid;place-items:center;cursor:pointer}
+#p11 .p11-gr i{width:44px;height:4px;border-radius:2px;background:#33363c;display:block}
+#p11 h2{margin:6px 0 0;font:700 21px/1.2 var(--font,-apple-system,Inter,sans-serif);color:#f2f4f7;text-transform:none;letter-spacing:0}
+#p11 .p11-c{background:#12141a;border-radius:24px;padding:16px 18px;margin-top:16px}
+#p11 .p11-r{display:flex;align-items:center;gap:11px}
+#p11 button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+#p11 .p11-tk{display:flex;align-items:center;gap:11px;background:none;border:0;padding:0;color:inherit;text-align:left;cursor:pointer}
+#p11 .p11-ci{width:40px;height:40px;flex:none;display:grid;place-items:center;margin-right:12px}#p11 .p11-nm{display:block}
+#p11 .p11-ci>*{width:40px!important;height:40px!important;min-width:40px}
+#p11 .p11-nm b{display:flex;align-items:center;gap:4px;font-size:17px;font-weight:700;color:#f2f4f7}
+#p11 .p11-nm small{display:block;color:#7b818b;font-size:12px;margin-top:2px}
+#p11 .p11-pl{margin-left:auto;font-size:11px;color:#9aa0a9;background:#1c1f26;padding:6px 10px;border-radius:14px;font-weight:600}
+#p11 .p11-bg{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:8px}
+#p11 .p11-v{font-size:50px;font-weight:600;letter-spacing:-1px;line-height:1.15;min-width:0;overflow:hidden;white-space:nowrap;color:#f2f4f7}
+#p11 .p11-v.p11-e{color:#3b4049}
+#p11 .p11-v u{display:inline-block;width:3px;height:.76em;background:#e6b85c;vertical-align:-.08em;margin-left:3px;animation:p11b 1s steps(1) infinite}
+@keyframes p11b{50%{opacity:0}}
+#p11 .p11-o{font-size:34px;color:#e8eaee}#p11 .p11-o.p11-e{color:#3b4049}
+#p11 .p11-u{color:#6b717b;font-size:14px;flex:none}
+#p11 .p11-bl{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:13px;color:#6b717b;min-height:34px}
+#p11 .p11-hm{display:flex;gap:8px}
+#p11 .p11-hm button{background:#1c1f26;color:#e8eaee;font-weight:600;padding:7px 13px;border-radius:12px;font-size:12px;border:0;cursor:pointer}
+#p11 .p11-fl{width:40px;height:40px;border-radius:50%;margin:-10px auto -10px;position:relative;z-index:2;display:grid;place-items:center;background:#1a1d24;border:4px solid #0a0b0f;color:#e8eaee;padding:0;cursor:pointer}
+#p11 .p11-one{text-align:center;color:#6b717b;font-size:14px;margin-top:16px;min-height:18px}
+#p11 .p11-msg{text-align:center;font-size:13px;color:#ff6b78;min-height:18px;margin-top:6px;line-height:1.3}
+#p11 .p11-msg button{background:none;border:0;color:#6f9bff;font-weight:700;font-size:13px;padding:0 4px;cursor:pointer}
+#p11 .p11-kp{display:grid;grid-template-columns:repeat(3,1fr);margin:auto 0 2px}
+#p11 .p11-kp button{height:54px;background:none;border:0;color:#f2f4f7;font-size:28px;font-weight:500;cursor:pointer;border-radius:12px}
+#p11 .p11-kp button:active{background:#15171c}
+#p11 .p11-mk{display:flex;justify-content:space-between;margin:2px 2px 12px;font-size:14px;color:#9aa0a9;min-height:20px}
+#p11 .p11-mk button{background:none;border:0;color:#9aa0a9;font-size:14px;font-weight:500;padding:0;cursor:pointer}
+#p11 .p11-sl{height:62px;border-radius:31px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y;background:#0f1a33;border:1px solid #2a4a9c;color:#6f9bff}
+#p11 .p11-sf{position:absolute;left:0;top:0;bottom:0;width:0;background:#4d7cff22}
+#p11 .p11-sk{position:absolute;left:5px;top:5px;width:52px;height:52px;border-radius:50%;background:#4d7cff;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;touch-action:none}
+#p11 .p11-st{font-weight:700;font-size:16px;margin-left:52px}
+#p11 .p11-sl.p11-off{background:#14151a;border-color:#1d1f26;color:#6b717b}#p11 .p11-sl.p11-off .p11-sk{background:#262930;color:#6b717b}
+#p11 .p11-dw{position:absolute;left:0;right:0;bottom:0;z-index:3;background:#12141a;border-radius:24px 24px 0 0;padding:20px 22px calc(env(safe-area-inset-bottom,0px) + 24px);box-shadow:0 -20px 40px rgba(0,0,0,.5)}
+#p11 .p11-dw h3{margin:0 0 10px;font-size:17px;font-weight:700}
+#p11 .p11-dr{display:flex;justify-content:space-between;padding:9px 0;font-size:14px;color:#6b717b;gap:12px}#p11 .p11-dr b{color:#e8eaee;font-weight:600;text-align:right}
+#p11 .p11-sp{display:flex;gap:8px;margin-top:8px}#p11 .p11-sp button{flex:1;height:42px;border-radius:14px;border:1px solid #23262e;background:#161920;color:#cfd3d9;font-weight:600;font-size:14px;cursor:pointer}#p11 .p11-sp button.on{border-color:#4d7cff;color:#6f9bff;background:#0f1a33}
+#p11 .p11-dn{margin-top:14px;width:100%;height:50px;border-radius:16px;border:0;background:#1c1f26;color:#f2f4f7;font-weight:700;font-size:15px;cursor:pointer}
+@media (max-height:720px){#p11{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}#p11 .p11-c{padding:12px 16px;margin-top:10px}#p11 .p11-v{font-size:40px}#p11 .p11-kp button{height:44px;font-size:25px}#p11 .p11-sl{height:56px}#p11 .p11-sk{width:46px;height:46px}}
+</style>
+<script id="saturn-r338">
+/* r338: Swap sheet. Under it the swap page still does every check, quote and signature; this only shows the same numbers bigger and sends the
+   same taps (pick token, flip, Half/Max, amount, slippage, "Review swap"). Slide = tap "Review swap"; the page's own review still confirms. */
+(function(){'use strict';
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s),R=()=>document.getElementById('ts-root'),O=()=>document.getElementById('p11');
+const tx=s=>{const e=$(s);return e?e.textContent.trim():''};
+const CH='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const FL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M8 20l-3-3M8 20l3-3M16 20V4M16 4l-3 3M16 4l3 3"/></svg>';
+let det=false,D=null,sig='';
+const amtEl=()=>$('#ts-root #amt');
+const live=()=>{const r=R(),a=amtEl();return !!(r&&a&&a.isConnected)};
+function side(v){const b=$('#ts-root [data-ts="pick"][data-v="'+v+'"]');if(!b)return{sym:'',net:'',coin:''};const bb=b.querySelector('.sw-at b'),sm=b.querySelector('.sw-at small'),c=b.firstElementChild;
+ return{sym:bb?[...bb.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()||bb.textContent.trim():'',net:sm?sm.textContent.trim():'',coin:c&&!c.classList.contains('sw-at')?c.outerHTML:''}}
+function setAmt(v){const a=amtEl();if(!a)return;a.value=v;a.dispatchEvent(new Event('input',{bubbles:true}))}
+function key(k){const a=amtEl();if(!a)return;let v=a.value||'';
+ if(k==='b')v=v.slice(0,-1);else if(k==='.'){if(v.includes('.'))return;v=v===''?'0.':v+'.'}else{if(v==='0')v='';v+=k}
+ if(v.replace('.','').length>14)return;setAmt(v);paint()}
+function build(){const r=R();if(!r||O())return;const o=document.createElement('div');o.id='p11';
+ o.innerHTML=`<div class="p11-gr" id="p11g" aria-label="Close"><i></i></div><h2>Swap</h2>
+<div class="p11-c"><div class="p11-r"><button type="button" class="p11-tk" data-q="pickf"><span class="p11-ci" id="p11cf"></span><span class="p11-nm"><b><span id="p11sf"></span>${CH}</b><small id="p11nf"></small></span></button><span class="p11-pl">You pay</span></div>
+<div class="p11-bg"><div class="p11-v p11-e" id="p11a"></div><div class="p11-u" id="p11uf"></div></div>
+<div class="p11-bl"><span id="p11b">Balance …</span><span class="p11-hm"><button type="button" data-q="half">Half</button><button type="button" data-q="max">Max</button></span></div></div>
+<button type="button" class="p11-fl" data-q="flip" aria-label="Switch direction">${FL}</button>
+<div class="p11-c"><div class="p11-r"><button type="button" class="p11-tk" data-q="pickt"><span class="p11-ci" id="p11ct"></span><span class="p11-nm"><b><span id="p11st"></span>${CH}</b><small id="p11nt"></small></span></button><span class="p11-pl">You receive</span></div>
+<div class="p11-bg"><div class="p11-v p11-o p11-e" id="p11o">—</div><div class="p11-u" id="p11ut"></div></div></div>
+<div class="p11-one" id="p11r"></div><div class="p11-msg" id="p11m"></div>
+<div class="p11-kp">${['1','2','3','4','5','6','7','8','9','.','0','b'].map(k=>`<button type="button" data-k="${k}" aria-label="${k==='b'?'Delete':k}">${k==='b'?'⌫':k}</button>`).join('')}</div>
+<div class="p11-mk"><span id="p11f"></span><button type="button" data-q="det">Order details ${CH}</button></div>
+<div class="p11-sl p11-off" id="p11sl" aria-label="Slide to swap"><span class="p11-sf"></span><span class="p11-sk">»</span><span class="p11-st" id="p11t">Enter an amount</span></div>`;
+ r.appendChild(o)}
+function detail(){const o=O();if(!o)return;let w=o.querySelector('.p11-dw');
+ if(!det){if(w)w.remove();return}
+ const rows=[...document.querySelectorAll('#ts-root #sw-dt .ts-r')].map(r=>{const s=r.querySelector('span'),b=r.querySelector('b');if(!s||!b||/slippage/i.test(s.textContent))return'';const sel=b.querySelector('select');return `<div class="p11-dr"><span>${E(s.textContent)}</span><b>${E(sel?sel.value:b.textContent)}</b></div>`}).join('');
+ const sl=$('#ts-root #slip'),cur=sl?sl.value:'',opts=sl?[...sl.options].map(x=>x.value):[];
+ const h=`<h3>Order details</h3>${rows}<div class="p11-dr"><span>Slippage</span><b>${E(cur)}</b></div>${opts.length?`<div class="p11-sp">${opts.map(x=>`<button type="button" data-q="slip" data-v="${E(x)}"${x===cur?' class="on"':''}>${E(x)}</button>`).join('')}</div>`:''}<button type="button" class="p11-dn" data-q="det">Done</button>`;
+ if(!w){w=document.createElement('div');w.className='p11-dw';o.appendChild(w)}
+ if(w.dataset.s!==h){w.dataset.s=h;w.innerHTML=h}}
+function paint(){const o=O();if(!o)return;const a=amtEl();if(a&&document.activeElement===a)a.blur();
+ const f=side('from'),t=side('to'),v=a?a.value:'';const set=(id,h)=>{const e=document.getElementById(id);if(e&&e.dataset.s!==h){e.dataset.s=h;e.innerHTML=h}};
+ set('p11cf',f.coin);set('p11ct',t.coin);set('p11sf',E(f.sym));set('p11st',E(t.sym));set('p11nf',E(f.net));set('p11nt',E(t.net));
+ const am=document.getElementById('p11a');const sh=v?E(v)+'<u></u>':'0<u></u>';if(am){am.classList.toggle('p11-e',!v);set('p11a',sh);am.style.fontSize=v.length>11?'30px':v.length>8?'38px':''}
+ set('p11uf',E(tx('#ts-root #sw-usdf')));set('p11ut',E(tx('#ts-root #sw-usdt')));
+ const out=tx('#ts-root #sw-out')||'—',oe=document.getElementById('p11o');if(oe){oe.classList.toggle('p11-e',out==='—'||out==='…');set('p11o',E(out));oe.style.fontSize=out.length>11?'24px':out.length>8?'28px':''}
+ set('p11b','Balance '+E(tx('#ts-root #sw-bal')||'…'));
+ const rt=tx('#ts-root #sw-rate');set('p11r',rt&&rt!=='—'?E(rt):'');
+ set('p11f',E(tx('#ts-root #sw-fee2')));
+ const msg=$('#ts-root #ts-msg'),mt=msg?msg.textContent.trim():'',bad=msg&&/bad/.test(msg.className),rb=$('#ts-root #xs-retry'),rv=rb&&!rb.hidden;
+ const me=document.getElementById('p11m');if(me){const h=(mt?E(mt):'')+(rv?' <button type="button" data-q="retry">Retry</button>':'');me.style.color=bad||!mt?'':'#9aa0a9';set('p11m',h)}
+ const go=$('#ts-root #ts-go'),on=!!(go&&!go.disabled&&!go.hidden),sl=document.getElementById('p11sl'),tt=document.getElementById('p11t');
+ if(sl){sl.classList.toggle('p11-off',!on);sl.setAttribute('aria-disabled',on?'false':'true')}
+ if(tt&&!D)tt.textContent=on?'Slide to swap':!v||parseFloat(v)===0?'Enter an amount':bad&&mt?'Can’t swap yet':'Getting a quote…';
+ detail()}
+function sync(){const r=R();if(!r){return}
+ let o=O();if(live()){if(!o){build();o=O()}if(o){o.hidden=false;document.documentElement.classList.add('p11-lock');paint()}}
+ else if(o){o.hidden=true;det=false;const w=o.querySelector('.p11-dw');if(w)w.remove()}}
+function click(sel){const b=$('#ts-root '+sel);if(b)b.click()}
+function closeAll(){click('.sw-bk')||click('[data-ts="close"]')}
+document.addEventListener('click',e=>{const o=O();if(!o||o.hidden||!o.contains(e.target))return;
+ const k=e.target.closest('[data-k]');if(k){key(k.dataset.k);return}
+ const q=e.target.closest('[data-q]');if(!q)return;const a=q.dataset.q;
+ if(a==='pickf')click('[data-ts="pick"][data-v="from"]');else if(a==='pickt')click('[data-ts="pick"][data-v="to"]');
+ else if(a==='flip')click('[data-ts="flip"]');else if(a==='half')click('[data-ts="swhalf"]');else if(a==='max')click('[data-ts="swmax"]');
+ else if(a==='retry')click('#xs-retry');else if(a==='det'){det=!det;paint()}
+ else if(a==='slip'){const s=$('#ts-root #slip');if(s){s.value=q.dataset.v;s.dispatchEvent(new Event('change',{bubbles:true}))}paint()}
+ setTimeout(sync,60)},true);
+/* pointer: slide to swap, and drag the grab handle / empty area down to close */
+document.addEventListener('pointerdown',e=>{const o=O();if(!o||o.hidden||!o.contains(e.target))return;const t=e.target;
+ const sk=t.closest('.p11-sk');if(sk){const sl=o.querySelector('#p11sl');if(sl.classList.contains('p11-off'))return;const max=sl.clientWidth-sk.offsetWidth-10;D={m:'s',x0:e.clientX,id:e.pointerId,k:sk,f:sl.querySelector('.p11-sf'),t:o.querySelector('#p11t'),max};try{sk.setPointerCapture(e.pointerId)}catch(x){};return}
+ if(t.closest('.p11-gr')||!t.closest('button,.p11-dw,.p11-sl,.p11-kp')){D={m:'g',y0:e.clientY,id:e.pointerId,dy:0,tap:!!t.closest('.p11-gr'),rt:o}}},true);
+document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;
+ if(D.m==='s'){const dx=Math.max(0,Math.min(D.max,e.clientX-D.x0));D.k.style.transform='translateX('+dx+'px)';D.f.style.width=(dx+57)+'px';D.t.style.opacity=String(Math.max(0,1-dx/(D.max*.6)))}
+ else{D.dy=Math.max(0,e.clientY-D.y0);D.rt.style.transition='none';D.rt.style.transform=D.dy>4?'translateY('+D.dy+'px)':''}},true);
+function endD(e,cancel){if(!D||(e&&e.pointerId!==D.id))return;const o=D;D=null;
+ if(o.m==='s'){const cur=parseFloat((o.k.style.transform.match(/translateX\(([\d.]+)px/)||[0,0])[1]);o.k.style.transition='transform .18s';
+  if(!cancel&&cur>=o.max*.88){o.k.style.transform='translateX('+o.max+'px)';o.f.style.width='100%';click('#ts-go');setTimeout(()=>{if(O()){o.k.style.transform='';o.f.style.width='0';o.t.style.opacity='1';sync()}},700)}
+  else{o.k.style.transform='';o.f.style.width='0';o.t.style.opacity='1'}}
+ else{if(!cancel&&(o.dy>110||(o.tap&&o.dy<8)))closeAll();o.rt.style.transition='transform .2s';o.rt.style.transform=''}}
+document.addEventListener('pointerup',e=>endD(e,false),true);document.addEventListener('pointercancel',e=>endD(e,true),true);
+let raf=0;const mo=new MutationObserver(m=>{if(m.every(x=>x.target&&x.target.closest&&x.target.closest('#p11')))return;cancelAnimationFrame(raf);raf=requestAnimationFrame(sync)});
+const start=()=>{mo.observe(document.body,{childList:true,subtree:true});setInterval(()=>{if(O()&&!O().hidden)paint()},250)};
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+
 </body></html>
