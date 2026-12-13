@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r350';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r351';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -9964,9 +9964,9 @@ function snMain(err){
   <h1 class="sn-h"><span data-i="1" style="--d:2.1s">Every</span> <span data-i="1" style="--d:2.28s">market.</span><br><span class="sn-g" data-i="1" style="--d:2.55s">One</span> <span class="sn-g" data-i="1" style="--d:2.73s">wallet.</span></h1>
   </div><div class="sn-act">
    <button type="button" class="sn-b wh" data-i="1" style="--d:3.2s" data-act="onbgoogle"><i>${SO_GOOGLE}</i><span>${I18T('Continue with Google')}</span></button>
-   <button type="button" class="sn-b dk" data-i="1" style="--d:3.4s" data-act="onbsn" data-v="wal"><i>${soI('wallet',20,1.8)}</i><span>${I18T('Connect wallet')}</span></button>
-   <button type="button" class="sn-more" data-i="1" style="--d:3.6s" data-act="onbsn" data-v="more">${I18T('More ways to')} <b>${I18T('sign in')}</b></button>
-   <p class="sn-fine" data-i="1" style="--d:3.8s">By continuing, you confirm you are 18 or older and agree to the <span>Terms of Service</span> and <span>Privacy Policy</span>.</p>
+   
+   <button type="button" class="sn-more" data-i="1" style="--d:3.4s" data-act="onbsn" data-v="more">${I18T('More ways to')} <b>${I18T('sign in')}</b></button>
+   <p class="sn-fine" data-i="1" style="--d:3.6s">By continuing, you confirm you are 18 or older and agree to the <span>Terms of Service</span> and <span>Privacy Policy</span>.</p>
   </div>
  <div class="sn-err" id="onb-err" role="alert">${esc(ONB.err)}</div>
  <div class="sn-scrim" data-act="onbsn" data-v=""></div>
