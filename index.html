@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r354';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r355';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -3653,8 +3653,8 @@ html body .ct .ct-btn{font-weight:700}
 .sn-b[aria-busy]{opacity:.7}
 .sn-more{background:none;border:0;color:#a89d86;font:500 14.5px Inter,system-ui,sans-serif;padding:10px;cursor:pointer}
 .sn-more b{color:#e6b85c;font-weight:600}
-.sn-fine{margin:14px 6px 0;text-align:center;font-size:11.5px;line-height:1.5;color:#7d745f}
-.sn-fine span{color:#c9a24f}
+.sn-fine{margin:14px 6px 0;text-align:center;font-size:11.5px;line-height:1.5;color:#fff}
+.sn-fine span{color:#fff}
 .sn-err{position:absolute;left:20px;right:20px;top:calc(env(safe-area-inset-top) + 14px);z-index:30;text-align:center;font-size:13px;color:#ffb4a8;background:#2a1410cc;border:1px solid #5a2a22;border-radius:12px;padding:10px 12px}
 .sn-err:empty{display:none}
 .sn-scrim{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
