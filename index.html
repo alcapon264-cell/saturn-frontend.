@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r357';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r358';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -10252,7 +10252,7 @@ async function onbAction(a,el){
  else if(a==='onbother'){await saturnLogout()}}
 const calmMotion=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 function soBrandHeader(){try{document.querySelectorAll('header .logo i').forEach((i,n)=>{i.innerHTML=soPlanet('h'+n,64,false)})}catch(e){}}
-function onbBoot(){soBrandHeader();ONB.hadPending=!!WalletService._pending;onbRender();onbEvaluate();setTimeout(()=>{ONB.waitDone=true;onbEvaluate()},2500);setTimeout(()=>{ONB.authWaitDone=true;onbEvaluate()},8000);setTimeout(()=>{const sp=document.querySelector('#onb .so-cine');if(sp)sp.classList.add('out');setTimeout(()=>{ONB.splashDone=true;onbEvaluate()},sp?420:0)},calmMotion()?1100:3200)} // returning external-wallet users get a short grace period before the sign-in screen
+function onbBoot(){soBrandHeader();ONB.hadPending=!!WalletService._pending;onbRender();onbEvaluate();setTimeout(()=>{ONB.waitDone=true;onbEvaluate()},2500);setTimeout(()=>{ONB.authWaitDone=true;onbEvaluate()},2500);setTimeout(()=>{const sp=document.querySelector('#onb .so-cine');if(sp)sp.classList.add('out');setTimeout(()=>{ONB.splashDone=true;onbEvaluate()},sp?420:0)},calmMotion()?1100:3200)} // returning external-wallet users get a short grace period before the sign-in screen
 /*ONB-END*/
 WalletService.on(onbEvaluate);AuthService.on(onbEvaluate);
 onbBoot();
