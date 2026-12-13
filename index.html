@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r351';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r352';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -3722,6 +3722,37 @@ html body .ct .ct-btn{font-weight:700}
 .sn-mr{background:#151515;border:1px solid #262626;color:#fff}
 .sn-mg[aria-busy],.sn-mr[aria-busy]{opacity:.6}
 .sn-mf{margin:18px 8px 0;text-align:center;font-size:12px;color:#6e6e6e;line-height:1.5}.sn-mf u{color:#9a9a9a;text-decoration:none}
+</style>
+<style id="saturn-r352-css">
+.so[data-s=import]>*:not(.sn3),.so[data-s=key]>*:not(.sn3){display:none}
+.sn3{position:fixed;inset:0;z-index:5;background:#0b0b0b;color:#fff;display:flex;flex-direction:column;font-family:Inter,-apple-system,system-ui,sans-serif;overflow:hidden}
+.sn3 *{box-sizing:border-box}
+.sn3-top{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 14px) 16px 0}
+.sn3-top .so-back{position:static;width:42px;height:42px;border-radius:50%;background:#151515;border:1px solid #262626;color:#fff;display:flex;align-items:center;justify-content:center;margin:0}
+.sn3-top i{width:42px}
+.sn3-lg{width:44px;height:44px;border-radius:14px;background:linear-gradient(160deg,#1e1e1e,#121212);border:1px solid #2c2c2c;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 #ffffff18}
+.sn3-body{flex:1;overflow-y:auto;padding:26px 20px 16px;-webkit-overflow-scrolling:touch}
+.sn3 h1{margin:0 0 8px;font-size:32px;font-weight:700;letter-spacing:-.025em;color:#fff}
+.sn3-sub{margin:0 0 24px;color:#8a8a8a;font-size:15.5px;line-height:1.45}
+.sn3-seg{display:flex;background:#141414;border:1px solid #242424;border-radius:16px;padding:4px;margin-bottom:18px}
+.sn3-seg button{flex:1;background:none;border:0;padding:12px 0;border-radius:12px;font:600 15px Inter,system-ui,sans-serif;color:#7a7a7a;cursor:pointer}
+.sn3-seg button.on{background:#262626;color:#fff;box-shadow:inset 0 1px 0 #ffffff14}
+.sn3-fld{border-radius:22px;background:#141414;border:1px solid #2a2a2a;padding:18px 18px 14px;display:flex;flex-direction:column;min-height:210px}
+.sn3-fld:focus-within{border-color:#4a4a4a}
+.sn3-ta{flex:1;min-height:110px;width:100%;background:none;border:0;outline:0;resize:none;color:#fff;font:400 17px/1.45 Inter,system-ui,sans-serif;padding:0}
+.sn3-ta::placeholder{color:#666}
+.sn3-ta.mask{-webkit-text-security:disc;text-security:disc}
+.sn3-row{margin-top:10px;display:flex;align-items:center;justify-content:space-between}
+.sn3-cnt{color:#6a6a6a;font-size:13px;font-weight:600}
+.sn3-chips{display:flex;gap:8px}
+.sn3-chips button{display:flex;align-items:center;gap:6px;background:#1f1f1f;border:1px solid #2e2e2e;border-radius:12px;padding:9px 13px;font:600 14px Inter,system-ui,sans-serif;color:#e6e6e6;cursor:pointer}
+.sn3-note{margin-top:14px;display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:#101010;border:1px solid #1e1e1e;color:#7e7e7e;font-size:13px;line-height:1.45}
+.sn3-note b{display:block;color:#e8e8e8;font-size:14px;margin-bottom:1px}
+.sn3-note svg{flex:none}
+.sn3 .so-err{margin-top:12px}
+.sn3-foot{padding:10px 20px calc(env(safe-area-inset-bottom) + 24px)}
+.sn3-cta{width:100%;height:58px;border-radius:20px;border:0;background:linear-gradient(180deg,#fff,#efe9dc);color:#111;font:700 17px Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 30px rgba(255,255,255,.12),inset 0 1px 0 #fff;cursor:pointer}
+.sn3-cta[aria-busy]{opacity:.7}
 </style>
 </head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
@@ -9888,7 +9919,7 @@ void main(){
 
 let SO_N=0;
 const soRnd=i=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
-const SO_IC={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',chart:'<path d="M6 20v-8M12 20V5M18 20v-5"/>',rocket:'<path d="M12 3c3 2 5 5.5 5 9l-2.5 3h-5L7 12c0-3.5 2-7 5-9z"/><circle cx="12" cy="10" r="1.6"/><path d="M9.5 15l-2 4.5 3.2-1.2M14.5 15l2 4.5-3.2-1.2"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',bolt:'<path d="M13 2.5L5 13.5h6.5l-1 8 8-11H12z"/>',users:'<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.2c2.6.3 4.5 2.2 4.5 5"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',chev:'<path d="M9 6l6 6-6 6"/>',chevd:'<path d="M6 9l6 6 6-6"/>',back:'<path d="M15 6l-6 6 6 6"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/>',shield:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',paste:'<rect x="6" y="5" width="12" height="16" rx="2.5"/><path d="M9 5V4h6v1M9 11h6M9 15h4"/>'};
+const SO_IC={eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',chart:'<path d="M6 20v-8M12 20V5M18 20v-5"/>',rocket:'<path d="M12 3c3 2 5 5.5 5 9l-2.5 3h-5L7 12c0-3.5 2-7 5-9z"/><circle cx="12" cy="10" r="1.6"/><path d="M9.5 15l-2 4.5 3.2-1.2M14.5 15l2 4.5-3.2-1.2"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',bolt:'<path d="M13 2.5L5 13.5h6.5l-1 8 8-11H12z"/>',users:'<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.2c2.6.3 4.5 2.2 4.5 5"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',chev:'<path d="M9 6l6 6-6 6"/>',chevd:'<path d="M6 9l6 6 6-6"/>',back:'<path d="M15 6l-6 6 6 6"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/>',shield:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',paste:'<rect x="6" y="5" width="12" height="16" rx="2.5"/><path d="M9 5V4h6v1M9 11h6M9 15h4"/>'};
 const soI=(n,s=20,sw=1.7)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${SO_IC[n]}</svg>`;
 const SO_GOOGLE='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#63f7ae" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 // Metallic Saturn illustration (vector, resolution independent). `k` must be unique within one render.
@@ -10033,6 +10064,7 @@ async function snNext(el){if(SNS.busy)return;const st=SNS.st,e=$('#sns-e');const
   if(r&&r.http===200&&r.ok){try{localStorage.removeItem('sat-pref')}catch(x){}snFinish();return}
   const m={invalid_code:'That code isn’t valid',code_not_found:'Code not found',cannot_refer_self:'You can’t use your own code',already_referred:'You already used a code'};msg(m[r&&r.error]||'Couldn’t apply the code. Try again, or skip.')}}
 document.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.id)return;
+ if(t.id==='onb-phrase'){const c=$('#onb-cnt'),n=t.value.trim()?t.value.trim().split(/\s+/).length:0;if(c)c.textContent=n+(n===1?' word':' words');return}
  if(t.id==='sns-u'){t.value=t.value.toLowerCase().replace(/[^a-z0-9_]/g,'');const g=$('#sns-go');if(g)g.disabled=!/^[a-z0-9_]{3,20}$/.test(t.value);const e=$('#sns-e');if(e)e.textContent=''}
  else if(t.id==='sns-r'){t.value=t.value.toUpperCase().replace(/[^A-Z0-9]/g,'');const g=$('#sns-go');if(g)g.disabled=!t.value;const e=$('#sns-e');if(e)e.textContent=''}});
 function soView(v){const err=`<div class="so-err" id="onb-err" role="alert">${esc(ONB.err)}</div>`,mode=ONB.mode;
@@ -10047,15 +10079,15 @@ function soView(v){const err=`<div class="so-err" id="onb-err" role="alert">${es
   <div class="so-wchips">${W.map(w=>`<button type="button" class="so-wchip" data-act="onbwal" data-v="${w}"><i class="wm">${walletMark(w)}</i><span>${w}</span></button>`).join('')}</div>
   <div class="so-wmore"><button type="button" class="so-lk" data-act="onbext">${I18T('More wallets')}</button><span aria-hidden="true">·</span><button type="button" class="so-lk" data-act="onbimport">${I18T('Import a wallet')}</button></div>${err}</div>
   <div class="so-grow"></div><div class="so-foot">${soI('shield',14,1.8)}${I18T('Saturn never holds your keys.')}</div></div>`}
- if(v==='import'||v==='key'){const ph=v==='import',tr='Your keys are encrypted locally<br>and never shared.';
-  return`<div class="so-top">${soBackBtn('onbback')}</div><div style="margin-top:12px">${soBrand()}</div><h1 class="so-title" style="margin-top:clamp(18px,4vh,34px)">Import a wallet</h1><p class="so-sub">Use your existing wallet to access Saturn.</p>
-  <div class="so-tabs" role="tablist"><button type="button" role="tab" class="so-tab" aria-selected="${ph}" data-act="onbimport">Recovery phrase</button><button type="button" role="tab" class="so-tab" aria-selected="${!ph}" data-act="onbkey">Private key</button></div>
-  <div class="so-field"><input id="${ph?'onb-phrase':'onb-key'}" class="so-inp" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="${ph?'Recovery phrase (12 or 24 words)':'Paste your private key'}" aria-label="${ph?'Secret Recovery Phrase':'Private key'}">
-  <div class="so-facts"><button type="button" class="so-mini" data-act="onbpaste" aria-label="Paste from clipboard">${soI('paste',15,1.8)}Paste</button><button type="button" class="so-mini" id="onb-tog" data-act="onbshow">Show</button></div></div>${err}
-  <div style="margin-top:18px"><button type="button" class="so-btn" data-act="${ph?'onbimportgo':'onbkeygo'}">${soContinueHtml()}</button></div>
-  <div class="so-note">${soI('lock',14,1.8)}<span>Checked on this device only. Never sent anywhere and never saved — you re-enter it next time. Only import on a device you trust.</span></div>
-  <div class="so-deco" style="min-height:120px">${soPlanet('a'+(++SO_N),400,true)}</div>`}
- if(v==='confirm'){const k=ONB.pend&&ONB.pend.kind==='key';
+ if(v==='import'||v==='key'){const ph=v==='import';
+  return`<div class="sn3"><div class="sn3-top">${soBackBtn('onbback')}<div class="sn3-lg"><img alt="" width="30" src="${SN_WM}"></div><i></i></div>
+  <div class="sn3-body"><h1>Import a wallet</h1><p class="sn3-sub">Use your existing wallet to access Saturn.</p>
+  <div class="sn3-seg" role="tablist"><button type="button" role="tab" class="${ph?'on':''}" aria-selected="${ph}" data-act="onbimport">Recovery phrase</button><button type="button" role="tab" class="${ph?'':'on'}" aria-selected="${!ph}" data-act="onbkey">Private key</button></div>
+  <div class="sn3-fld"><textarea id="${ph?'onb-phrase':'onb-key'}" class="sn3-ta mask" rows="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="${ph?'Enter your 12 or 24 word phrase':'Paste your private key'}" aria-label="${ph?'Secret Recovery Phrase':'Private key'}"></textarea>
+  <div class="sn3-row"><span class="sn3-cnt" id="onb-cnt">${ph?'0 words':''}</span><div class="sn3-chips"><button type="button" data-act="onbpaste" aria-label="Paste from clipboard">${soI('paste',16,1.8)}<span>Paste</span></button><button type="button" id="onb-tog" data-act="onbshow">${soI('eye',16,1.8)}<span>Show</span></button></div></div></div>${err}
+  <div class="sn3-note">${soI('shield',18,1.7)}<div><b>Stays on this device</b>Checked here only. Never sent or saved.</div></div></div>
+  <div class="sn3-foot"><button type="button" class="sn3-cta" data-act="${ph?'onbimportgo':'onbkeygo'}">${soContinueHtml()}</button></div></div>`}
+  if(v==='confirm'){const k=ONB.pend&&ONB.pend.kind==='key';
   return`<div class="so-top">${soBackBtn('onbback')}</div><div style="margin-top:12px">${soBrand()}</div><h1 class="so-title" style="margin-top:clamp(18px,4vh,34px)">Confirm your wallet</h1><p class="so-sub">${k?'This is the public address of the private key you entered.':'This is the first account (m/44\'/501\'/0\'/0\') of your phrase.'} Check that it matches the address in your other wallet.</p>
   <div class="so-addr">${esc(ONB.pend&&ONB.pend.address||'')}</div>${err}<div style="margin-top:18px"><button type="button" class="so-btn" data-act="onbconfirm">Use this wallet</button></div>
   <div class="so-note">${k?'Different address? Double-check you copied the right key.':'Different address? Your wallet may use another derivation path or a passphrase — those are not supported here.'}</div>
@@ -10167,7 +10199,7 @@ async function soAction(a,el){
  case'onbback':{const k=ONB.pend&&ONB.pend.kind;onbWipe();soGo(ONB.view==='confirm'?(k==='key'?'key':'import'):ONB.view==='acct'?'main':'acct');return true}
  case'onbimport':case'onbkey':{const t=a==='onbimport'?'import':'key';if(ONB.view!==t){onbWipe();soGo(t)}return true}
  case'onbpaste':{const i=$('#onb-phrase')||$('#onb-key');if(!i)return true;
-  try{const t=await navigator.clipboard.readText();if(t){i.value=t;ONB.err='';const e=$('#onb-err');if(e)e.textContent=''}}catch(e){onbErr('Couldn’t read the clipboard. Paste into the field manually.')}
+  try{const t=await navigator.clipboard.readText();if(t){i.value=t;i.dispatchEvent(new Event('input',{bubbles:true}));ONB.err='';const e=$('#onb-err');if(e)e.textContent=''}}catch(e){onbErr('Couldn’t read the clipboard. Paste into the field manually.')}
   return true} // the text goes only into the existing input; it is not stored, sent or logged here
  case'onbwal':await soWallet(el.dataset.v,el);return true;
  case'onbsnext':await snNext(el);return true;
@@ -10197,7 +10229,7 @@ async function onbAction(a,el){
  else if(a==='onbkey'){ONB.view='key';ONB.err='';onbRender()}
  else if(a==='onbext'){ONB.err='';openWM()}
  else if(a==='onbback'){const k=ONB.pend&&ONB.pend.kind;onbWipe();ONB.view=ONB.view==='confirm'?(k==='key'?'key':'import'):'main';ONB.err='';$('#onb').dataset.v='';onbRender()}
- else if(a==='onbshow'){const i=$('#onb-phrase')||$('#onb-key'),t=$('#onb-tog');if(i){const h=i.type==='password';i.type=h?'text':'password';if(t)t.textContent=h?'Hide':'Show'}}
+ else if(a==='onbshow'){const i=$('#onb-phrase')||$('#onb-key'),t=$('#onb-tog');if(i){const h=i.classList.contains('mask');i.classList.toggle('mask',!h);const l=t&&t.querySelector('span');if(l)l.textContent=h?'Hide':'Show'}}
  else if(a==='onbimportgo'){if(ONB.busy)return;const i=$('#onb-phrase');if(!i)return;const words=normPhrase(i.value);
   if(words.length!==12&&words.length!==24){onbErr('Enter all 12 or 24 words of your Secret Recovery Phrase.');return}
   ONB.busy=true;el.disabled=true;el.setAttribute('aria-busy','true');el.textContent='Checking…';let r;
