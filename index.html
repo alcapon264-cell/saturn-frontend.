@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r341';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r342';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -3672,6 +3672,39 @@ html body .ct .ct-btn{font-weight:700}
 .sn-w[aria-busy]{opacity:.6}
 .sn-x{width:100%;background:none;border:0;color:#8f8672;font:500 15px Inter,system-ui,sans-serif;padding:12px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.sn *{animation:none!important}[data-i]{opacity:1!important}.sn-limb{opacity:1}}
+</style>
+<style id="saturn-r342-css">
+.so[data-s=steps]>*:not(.sn2){display:none}
+.sn2{position:fixed;inset:0;z-index:5;background:#0b0a08 radial-gradient(ellipse 80% 40% at 50% 0,#e6b85c22,transparent 70%);color:#fff;display:flex;flex-direction:column;font-family:Inter,-apple-system,system-ui,sans-serif;overflow:hidden}
+.sn2-top{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 14px 8px}
+.sn2-bk,.sn2-sk{background:none;border:0;color:#cfc6b0;font:500 15px Inter,system-ui,sans-serif;width:64px;height:40px;cursor:pointer;display:flex;align-items:center}
+.sn2-sk{justify-content:flex-end;color:#e6b85c}
+.sn2-mk{width:30px;height:30px}
+.sn2-body{flex:1;overflow-y:auto;padding:22px 20px 16px;-webkit-overflow-scrolling:touch}
+.sn2 h1{margin:0 0 8px;font-size:30px;font-weight:700;letter-spacing:-.02em;background:linear-gradient(180deg,#fff,#f1e6cc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sn2 p{margin:0 0 22px;color:#8f8672;font-size:14.5px;line-height:1.45}
+.sn2-in{display:flex;align-items:center;gap:8px;height:58px;border-radius:18px;border:1px solid #2c2415;background:linear-gradient(180deg,#1a160f,#120f0a);padding:0 16px;box-shadow:inset 0 1px 0 #ffffff10}
+.sn2-in:focus-within{border-color:#e6b85c88}
+.sn2-in b{color:#e6b85c;font-size:19px}
+.sn2-in input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:600 18px Inter,system-ui,sans-serif}
+.sn2-pa{background:#e6b85c1f;border:1px solid #e6b85c55;color:#e6b85c;border-radius:10px;font:600 13px Inter,system-ui,sans-serif;padding:7px 12px;cursor:pointer}
+.sn2-e{min-height:20px;margin:10px 4px 0;color:#ff9a8a;font-size:13px}
+.sn2-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.sn2-chips button{background:#1a160f;border:1px solid #2c2415;color:#e8dcc0;border-radius:99px;padding:8px 14px;font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
+.sn2-hint{color:#7d745f;font-size:12.5px;margin-top:14px}
+.sn2-row{display:flex;align-items:center;gap:10px;padding:12px;margin-bottom:10px;border-radius:18px;border:1px solid #2c2415;background:linear-gradient(180deg,#1a160f,#120f0a);box-shadow:inset 0 1px 0 #ffffff10}
+.sn2-rk{font-style:normal;width:20px;text-align:center;color:#e6b85c;font-weight:700;font-size:14px}
+.sn2-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;flex:none}
+.sn2-nm{flex:1;min-width:0}.sn2-nm b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sn2-nm span{font-size:11.5px;color:#8f8672}
+.sn2-pl{text-align:right;font-weight:700;font-size:14px}.sn2-pl span{display:block;font-size:10.5px;color:#7d745f;font-weight:500}
+.sn2-pl.up{color:#2fd27a}.sn2-pl.dn{color:#ff6a4d}
+.sn2-f{background:#e6b85c;color:#14110a;border:0;border-radius:99px;font:700 13px Inter,system-ui,sans-serif;padding:8px 13px;cursor:pointer;flex:none}
+.sn2-f.on{background:transparent;color:#e6b85c;border:1px solid #e6b85c66}
+.sn2-more{display:block;margin:14px auto 0;background:none;border:0;color:#e6b85c;font:600 14.5px Inter,system-ui,sans-serif;padding:10px;cursor:pointer}
+.sn2-foot{padding:10px 20px calc(env(safe-area-inset-bottom) + 20px)}
+.sn2-cta{width:100%;height:58px;border-radius:20px;border:0;font:700 17px Inter,system-ui,sans-serif;color:#1a1204;background:linear-gradient(180deg,#f8d98a,#e6b85c 55%,#d3a043);box-shadow:0 10px 28px rgba(230,184,92,.25),inset 0 1px 0 #fff6;cursor:pointer;position:relative;overflow:hidden}
+.sn2-cta:disabled{background:#251f13;color:#6b6250;box-shadow:none;cursor:default}
+.sn2-cta[aria-busy]{opacity:.7}
 </style>
 </head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
@@ -9689,7 +9722,7 @@ function soEng(on){ONB.eng=!!on;try{on?sessionStorage.setItem(SO_ENG_KEY,'1'):se
 // Which screen is showing. Every branch is driven by real state (auth session, wallet, Privy wallet setup, account-data load).
 function onbViewNow(){if(!ONB.ready)return'splash';
  const pv=PrivyWalletService,has=!!WalletService.address,u=AuthService.user;
- if(has&&ONB.eng){if(!ONB.done&&(ONB.slow||(u&&ONB.data==='fail')))return'perr';return ONB.done?'success':'wait'}
+ if(has&&ONB.eng){if(!ONB.done&&(ONB.slow||(u&&ONB.data==='fail')))return'perr';return ONB.done?snGate():'wait'}
  if(u&&!has){if(pv.state==='error'||ONB.slow)return'perr';
   if(pv.state==='working'||(pv.state==='idle'&&isPrivyConfigured(PRIVY_CONFIG)))return ONB.eng?'wait':'splash'} // restoring a saved session on load: keep the splash, never flash the login
  if(!ONB.splashDone)return'splash';
@@ -9939,6 +9972,52 @@ function snStart(el){cancelAnimationFrame(SN_RAF);const root=el.querySelector('.
   if(++n%90===0)det();
   if(!calm)SN_RAF=requestAnimationFrame(loop)};
  SN_RAF=requestAnimationFrame(loop)}
+
+/* r342 post-login steps: username -> follow top traders -> referral. Only for Google/Privy accounts without a username yet; every step uses the app's real calls. */
+const SNS={chk:null,fin:false,st:'user',rows:null,all:false,msg:'',busy:false};
+const snKey=()=>'sat-onb-st-'+(WalletService.address||'');
+function snMark(){try{localStorage.setItem(snKey(),'1')}catch(e){}}
+function snGate(){if(!AuthService.user||!WalletService.address)return'success';
+ try{if(localStorage.getItem(snKey()))return'success'}catch(e){}
+ if(SNS.fin||SNS.chk==='yes')return'success';if(SNS.chk==='no')return'steps';
+ if(!SNS.chk){SNS.chk='load';const a=WalletService.address;
+  (async()=>{let r;try{r=await SocialData.profile(a,true)}catch(e){r={st:'unavailable'}}
+   if(SNS.chk!=='load')return;const has=r.st==='ok'&&r.profile&&r.profile.username;SNS.chk=r.st==='ok'&&!has?'no':'yes';if(SNS.chk==='yes')snMark();onbEvaluate()})();
+  setTimeout(()=>{if(SNS.chk==='load'){SNS.chk='yes';onbEvaluate()}},5000)}
+ return'wait'}
+function snFinish(){SNS.fin=true;snMark();onbEvaluate()}
+function snGo(st){SNS.st=st;SNS.msg='';SNS.busy=false;const e=$('#onb');if(e)e.dataset.v='';onbRender();
+ if(st==='follow'&&!SNS.rows)snLoadTraders()}
+async function snLoadTraders(){try{const r=await fetch('https://saturn-perps-staging.onrender.com/v1/champions?kind=trader&period=30d&limit=7',{headers:{accept:'application/json'},cache:'no-store'});const j=r.ok?await r.json():null;
+  SNS.rows=j&&j.ok===true&&Array.isArray(j.rows)?j.rows.filter(x=>x&&SATURN_WALLET_ADDR.test(x.wallet)&&x.wallet!==WalletService.address).slice(0,7):[]}catch(e){SNS.rows=[]}
+ if(SNS.st!=='follow'||ONB.view==='x')return;if(!SNS.rows.length){snGo('ref');return}snGo('follow')}
+const snHue=w=>{let h=0;for(let i=0;i<w.length;i++)h=(h*31+w.charCodeAt(i))%360;return h};
+const snTop=(n)=>`<div class="sn2-top"><button type="button" class="sn2-bk" data-act="onbsback" aria-label="Back" ${n===0?'style="visibility:hidden"':''}>${soI('back',22,2)}</button><div class="sn2-mk">${soPlanet('sk'+(++SO_N),30,false)}</div><button type="button" class="sn2-sk" data-act="onbsskip">Skip</button></div>`;
+function snSteps(){const st=SNS.st,w=WalletService.address||'',x=(w.toLowerCase().replace(/[^a-z0-9]/g,'')+'0000').slice(0,4);
+ const cta=(t,a,dis)=>`<button type="button" class="sn2-cta" id="sns-go" data-act="${a}"${dis?' disabled':''}><span>${t}</span></button>`;
+ if(st==='user'){const sg=['sat_'+x,'orbit_'+x,'trader_'+x];
+  return`<div class="sn2">${snTop(0)}<div class="sn2-body"><h1>Create your username</h1><p>This is how other traders will find you.</p><div class="sn2-in"><b>@</b><input id="sns-u" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="username" aria-label="Username"></div><div class="sn2-e" id="sns-e" role="alert"></div><div class="sn2-chips">${sg.map(v=>`<button type="button" data-act="onbssug" data-v="${v}">@${v}</button>`).join('')}</div><div class="sn2-hint">3–20 characters: letters, numbers and _</div></div><div class="sn2-foot">${cta('Continue','onbsnext',true)}</div></div>`}
+ if(st==='follow'){const rows=SNS.rows||[],vis=SNS.all?rows:rows.slice(0,5);
+  const nm=r=>{let n='';try{n=(window.SatSpace&&SatSpace.name&&SatSpace.name(r.wallet))||''}catch(e){}return n||short(r.wallet)};
+  const list=vis.map((r,i)=>{const on=socIsFw(r.wallet),v=Number(r.value)||0,h=snHue(r.wallet);return`<div class="sn2-row"><i class="sn2-rk">${i+1}</i><i class="sn2-av" style="background:linear-gradient(135deg,hsl(${h} 60% 55%),hsl(${(h+50)%360} 60% 35%))">${esc(nm(r).slice(0,1).toUpperCase())}</i><div class="sn2-nm"><b>${esc(nm(r))}</b><span>${r.trades||0} trades · ${r.winRate||0}% wins</span></div><div class="sn2-pl ${v>=0?'up':'dn'}">${v>=0?'+':'-'}$${Math.abs(Math.round(v)).toLocaleString('en-US')}<span>30d</span></div><button type="button" class="sn2-f${on?' on':''}" data-act="onbsfollow" data-w="${r.wallet}" aria-pressed="${on}">${on?'Following':'Follow'}</button></div>`}).join('');
+  return`<div class="sn2">${snTop(1)}<div class="sn2-body"><h1>Follow top traders</h1><p>Best 30-day results on Saturn. Follow to see their moves.</p>${list||'<div class="sn2-hint">Loading top traders…</div>'}${!SNS.all&&rows.length>5?'<button type="button" class="sn2-more" data-act="onbsmore">Show more</button>':''}</div><div class="sn2-foot">${cta('Continue','onbsnext')}</div></div>`}
+ return`<div class="sn2">${snTop(2)}<div class="sn2-body"><h1>Enter referral code</h1><p>Got an invite from a friend? Add it now.</p><div class="sn2-in"><input id="sns-r" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Referral code" aria-label="Referral code"><button type="button" class="sn2-pa" data-act="onbspaste">Paste</button></div><div class="sn2-e" id="sns-e" role="alert"></div><button type="button" class="sn2-more" data-act="onbsnoref">I don’t have one</button></div><div class="sn2-foot">${cta('Finish setup','onbsnext',true)}</div></div>`}
+async function snNext(el){if(SNS.busy)return;const st=SNS.st,e=$('#sns-e');const msg=t=>{if(e)e.textContent=t};
+ if(st==='follow'){snGo('ref');return}
+ if(st==='user'){const i=$('#sns-u'),u=i?i.value.trim().toLowerCase():'';if(!/^[a-z0-9_]{3,20}$/.test(u)){msg('Use 3–20 letters, numbers or _');return}
+  SNS.busy=true;el.disabled=true;el.setAttribute('aria-busy','true');msg('');let r;try{r=await SocialData.publishProfile({wallet:WalletService.address,username:u,displayName:u,bio:'',avatar:''})}catch(x){r={st:'unavailable'}}
+  SNS.busy=false;if(SNS.st!=='user')return;
+  if(r.st==='ok'){try{R18.adopt({name:u,user:u,bio:'',avatar:''})}catch(x){}snGo('follow');return}
+  el.disabled=false;el.removeAttribute('aria-busy');
+  msg(r.st==='invalid'?(r.field==='username'||/taken|exist/i.test(r.error||'')?'That username is taken. Try another.':(r.error||'That username can’t be used.')):'Couldn’t save it right now. Try again, or skip and set it later in your profile.');return}
+ if(st==='ref'){const i=$('#sns-r'),c=i?i.value.trim():'';if(!c){snFinish();return}
+  SNS.busy=true;el.disabled=true;el.setAttribute('aria-busy','true');msg('');let r=null;try{r=await SyncService._post('/api/rewards',{action:'referral-apply',wallet:WalletService.address,code:c},true)}catch(x){}
+  SNS.busy=false;el.disabled=false;el.removeAttribute('aria-busy');
+  if(r&&r.http===200&&r.ok){try{localStorage.removeItem('sat-pref')}catch(x){}snFinish();return}
+  const m={invalid_code:'That code isn’t valid',code_not_found:'Code not found',cannot_refer_self:'You can’t use your own code',already_referred:'You already used a code'};msg(m[r&&r.error]||'Couldn’t apply the code. Try again, or skip.')}}
+document.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.id)return;
+ if(t.id==='sns-u'){t.value=t.value.toLowerCase().replace(/[^a-z0-9_]/g,'');const g=$('#sns-go');if(g)g.disabled=!/^[a-z0-9_]{3,20}$/.test(t.value);const e=$('#sns-e');if(e)e.textContent=''}
+ else if(t.id==='sns-r'){t.value=t.value.toUpperCase().replace(/[^A-Z0-9]/g,'');const g=$('#sns-go');if(g)g.disabled=!t.value;const e=$('#sns-e');if(e)e.textContent=''}});
 function soView(v){const err=`<div class="so-err" id="onb-err" role="alert">${esc(ONB.err)}</div>`,mode=ONB.mode;
  if(v==='splash')return`<div class="so-sp so-cine" data-act="onbsplash"><canvas class="so-gl3" aria-hidden="true"></canvas><div class="so-cine-fb">${soPlanet('a'+(++SO_N),420,true)}</div><div class="so-cine-lock"><div class="so-cine-logo">${soTile(76)}</div><div class="so-sp-word">SATURN</div><div class="so-sp-tag">TRADE · LAUNCH · CONNECT</div></div><div class="so-sp-foot"><div class="so-sp-note">${I18T('Powering creators on Solana')}</div></div></div>`;
  if(v==='main')return snMain(err);
@@ -9973,6 +10052,7 @@ function soView(v){const err=`<div class="so-err" id="onb-err" role="alert">${es
   <div class="so-steps" role="status" aria-live="polite">${steps}</div></div>
   <div style="flex:1;min-height:20px"></div>
   ${bad?`<div style="display:flex;flex-direction:column;gap:10px"><button type="button" class="so-btn" data-act="onbretry">Try again</button>${has?'<button type="button" class="so-btn ghost" data-act="onbskipdata">Continue anyway</button>':''}<button type="button" class="so-link" data-act="onbother">Use another option</button></div>`:'<div class="so-bot"><div class="so-prog" aria-hidden="true"><i></i></div></div>'}`}
+ if(v==='steps')return snSteps();
  if(v==='success')return`<div class="so-top">${soBrand()}</div><div class="so-hero"><div class="so-okring"><svg viewBox="0 0 260 260" aria-hidden="true"><defs><linearGradient id="sock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9e2a2"/><stop offset="1" stop-color="#d09a38"/></linearGradient><radialGradient id="socf" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#151515"/><stop offset="1" stop-color="#060606"/></radialGradient></defs><circle class="cf" cx="130" cy="130" r="64" fill="url(#socf)" stroke="url(#sock)" stroke-width="2.5"/><circle cx="130" cy="130" r="86" fill="none" stroke="rgba(232,184,80,.18)"/><path class="ck" d="M104 132 L123 151 L158 112" fill="none" stroke="url(#sock)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 130l3-7 3 7 7 3-7 3-3 7-3-7-7-3z" fill="#e8b850"/><path d="M226 124l2.5-6 2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5z" fill="#e8b850" opacity=".85"/></svg></div></div>
   <div class="so-bot" style="margin-bottom:auto"><h1 class="so-h1" style="font-size:clamp(28px,8.4vw,33px)">Welcome to Saturn!</h1><p class="so-p" style="max-width:30ch">Your account is ready. Let’s launch, trade and grow together.</p></div><div style="flex:1;min-height:24px"></div>${soNext('onbdone','Continue')}`;
  return''}
@@ -9999,7 +10079,7 @@ function soLoadData(){if(ONB.data!=='idle')return;const u=AuthService.user;if(!u
  ONB.data='load';const uid=u.uid;
  Promise.resolve().then(()=>SyncService.account()).then(r=>{if(!AuthService.user||AuthService.user.uid!==uid)return;ONB.data=r&&r.ok?'ok':'fail';onbEvaluate()}).catch(()=>{ONB.data='fail';onbEvaluate()})}
 function soClearTimer(){clearTimeout(ONB._t);ONB._t=0}
-function soReset(){soEng(false);ONB.done=false;ONB.data='idle';ONB.slow=false;ONB.more=false;ONB.shown=false;soClearTimer()}
+function soReset(){SNS.chk=null;SNS.fin=false;SNS.st='user';SNS.rows=null;SNS.all=false;SNS.busy=false;soEng(false);ONB.done=false;ONB.data='idle';ONB.slow=false;ONB.more=false;ONB.shown=false;soClearTimer()}
 // Decides when "Connecting you to Saturn" is finished (real states only) and arms a 25 s watchdog so nobody is stuck on an endless animation.
 function soProgress(){const u=AuthService.user,has=!!WalletService.address;
  if(ONB.eng&&u&&has&&ONB.data==='idle')soLoadData();
@@ -10073,6 +10153,14 @@ async function soAction(a,el){
   try{const t=await navigator.clipboard.readText();if(t){i.value=t;ONB.err='';const e=$('#onb-err');if(e)e.textContent=''}}catch(e){onbErr('Couldn’t read the clipboard. Paste into the field manually.')}
   return true} // the text goes only into the existing input; it is not stored, sent or logged here
  case'onbwal':await soWallet(el.dataset.v,el);return true;
+ case'onbsnext':await snNext(el);return true;
+ case'onbsskip':{if(SNS.st==='user')snGo('follow');else if(SNS.st==='follow')snGo('ref');else snFinish();return true}
+ case'onbsback':{if(SNS.st==='ref')snGo('follow');else if(SNS.st==='follow')snGo('user');return true}
+ case'onbssug':{const i=$('#sns-u');if(i){i.value=el.dataset.v;i.dispatchEvent(new Event('input',{bubbles:true}))}return true}
+ case'onbsmore':SNS.all=true;snGo('follow');return true;
+ case'onbsfollow':{const w=el.dataset.w;FOL.toggle(w);setTimeout(()=>{const on=socIsFw(w);el.classList.toggle('on',on);el.textContent=on?'Following':'Follow';el.setAttribute('aria-pressed',on)},60);return true}
+ case'onbspaste':{try{const t=await navigator.clipboard.readText(),i=$('#sns-r');if(t&&i){i.value=t.trim();i.dispatchEvent(new Event('input',{bubbles:true}))}}catch(e){}return true}
+ case'onbsnoref':snFinish();return true;
  case'onbsn':{const r=$('#onb .sn');if(r)r.dataset.sh=el.dataset.v||'';return true}
  case'onbgoogle':await soGoogle(el);return true;
  case'onbretry':{const u=AuthService.user,has=!!WalletService.address;ONB.slow=false;if(ONB.data==='fail')ONB.data='idle';soClearTimer();
