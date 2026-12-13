@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r365';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r366';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -13245,7 +13245,7 @@ const XS_TIMEOUT_MS=25000; // a hung backend must end in a clear, retryable erro
 async function xsFetch(sw,raw){
  /* r337: SwapKit first; anything but a wallet/auth problem falls back to LI.FI */
  try{return await xsFetchP(sw,raw,'swapkit')}
- catch(e){if(e&&(e.k==='auth'||e.k==='wallet'))throw e;console.warn('[Saturn swap] SwapKit unavailable, trying LI.FI:',e&&e.k||e&&e.message||e);return await xsFetchP(sw,raw,'lifi')}}
+ catch(e){if(e&&(e.k==='auth'||e.k==='wallet'))throw e;console.warn('[Saturn swap] SwapKit unavailable, trying LI.FI:',e&&e.k||e&&e.message||e);const sm=(e&&e.m)?String(e.m).replace(/^No route for this swap\. Try a few dollars or more\.\s*/,'').slice(0,90):'';try{return await xsFetchP(sw,raw,'lifi')}catch(e2){if(e2&&e2.k==='noroute'&&sm&&e2.m)e2.m=e2.m.replace(/\s*\[.*$/,'')+' SwapKit '+sm;throw e2}}}
 async function xsFetchP(sw,raw,prov){
  const X=SaturnEVM,f=sw.from,t=sw.to,fa=xsSrc(sw),ta=xsDst(sw);
  if(!fa||!ta)throw{k:'wallet',m:'The wallet for this route isn\u2019t connected.'};
