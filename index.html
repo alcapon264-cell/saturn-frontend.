@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r334';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r335';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 </head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
@@ -27964,7 +27964,7 @@ html body #rvm .rv-sl.sell .ts-slk{background:#ff5c63 no-repeat center/26px 26px
 #px9-dock .px9-ord,#px9-dock .px9-btns small{display:none!important}
 #px9-dock .px9-btns button{min-height:64px}
 
-#px10{position:fixed;inset:0;z-index:300;background:#0a0b0f;color:#f2f4f7;font-family:var(--font,-apple-system,Inter,Helvetica,sans-serif);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 40px) 22px calc(env(safe-area-inset-bottom,0px) + 22px);max-width:720px;margin:0 auto;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
+#px10{touch-action:none;position:fixed;inset:0;z-index:300;background:#0a0b0f;color:#f2f4f7;font-family:var(--font,-apple-system,Inter,Helvetica,sans-serif);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 40px) 22px calc(env(safe-area-inset-bottom,0px) + 22px);max-width:720px;margin:0 auto;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
 #px10 *{box-sizing:border-box}
 #px10 .p10-gr{position:absolute;top:0;left:0;right:0;height:34px;display:grid;place-items:center;cursor:pointer}
 #px10 .p10-gr i{width:44px;height:4px;border-radius:2px;background:#33363c;display:block}
@@ -28100,17 +28100,18 @@ function sk(){return document.querySelector('#px10 .p10-sk')}
 document.addEventListener('pointerdown',e=>{const t=e.target;if(!ST.open||!t.closest)return;
  const k=t.closest('#px10 .p10-sk');if(k){if(!canGo())return;e.preventDefault();const b=k.parentNode,r=b.getBoundingClientRect();D={m:'s',b,k,x0:e.clientX,max:r.width-k.offsetWidth-10,id:e.pointerId,f:b.querySelector('.p10-sf'),t:b.querySelector('.p10-st')};try{k.setPointerCapture(e.pointerId)}catch(x){}k.style.transition='none';return}
  const tr=t.closest('#px10 .p10-tr');if(tr){e.preventDefault();D={m:'l',tr,id:e.pointerId};try{tr.setPointerCapture(e.pointerId)}catch(x){}lv(e)}
- const g=t.closest('#px10 .p10-gr');if(g){D={m:'g',y0:e.clientY,id:e.pointerId,g}}},true);
+ const rt=t.closest('#px10');if(rt&&!t.closest('button,input,.p10-tr,.p10-sk,.p10-od,.p10-tpw,.p10-sl,.p10-in .p10-r,.p10-av .p10-mx')||t.closest('#px10 .p10-gr')){D={m:'g',y0:e.clientY,id:e.pointerId,dy:0,tap:!!t.closest('#px10 .p10-gr'),rt:root()}}},true);
 function lv(e){const r=D.tr.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),mx=maxL(),v=Math.round(1+f*(mx-1));if(v!==ST.lev){ST.lev=v;ST.msg='';paint();pushSoon()}}
 document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;
  if(D.m==='s'){const dx=Math.max(0,Math.min(D.max,e.clientX-D.x0));D.k.style.transform='translateX('+dx+'px)';D.f.style.width=(dx+59)+'px';D.t.style.opacity=String(Math.max(0,1-dx/(D.max*.6)))}
- else if(D.m==='l')lv(e)},true);
+ else if(D.m==='l')lv(e);
+ else if(D.m==='g'&&D.rt){D.dy=Math.max(0,e.clientY-D.y0);D.rt.style.transition='none';D.rt.style.transform=D.dy>4?'translateY('+D.dy+'px)':''}},true);
 function endD(e,cancel){if(!D||(e&&e.pointerId!==D.id))return;const o=D;D=null;
  if(o.m==='s'){const cur=parseFloat((o.k.style.transform.match(/translateX\(([\d.]+)px/)||[0,0])[1]);o.k.style.transition='transform .18s';
   if(!cancel&&cur>=o.max*.88){o.k.style.transform='translateX('+o.max+'px)';o.f.style.width='100%';setTimeout(()=>{if(root()){o.k.style.transform='';o.f.style.width='0';o.t.style.opacity='1'}},500);go()}
   else{o.k.style.transform='';o.f.style.width='0';o.t.style.opacity='1'}}
  else if(o.m==='l'){clearTimeout(ST.pt);push()}
- else if(o.m==='g'&&!cancel&&(e.clientY-o.y0>60||Math.abs(e.clientY-o.y0)<8))closeSheet()}
+ else if(o.m==='g'&&o.rt){if(!cancel&&(o.dy>110||(o.tap&&o.dy<8)))closeSheet();else{o.rt.style.transition='transform .2s';o.rt.style.transform=''}}}
 document.addEventListener('pointerup',e=>endD(e,false),true);document.addEventListener('pointercancel',e=>endD(e,true),true);
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-px9side]'):null;
  if(t&&!ST.open&&onTrade()){if(openSheet(t.dataset.px9side)){e.preventDefault();e.stopImmediatePropagation()}return}
