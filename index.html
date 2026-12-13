@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r332';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r333';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 </head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
@@ -27978,7 +27978,7 @@ html body #rvm .rv-sl.sell .ts-slk{background:#ff5c63 no-repeat center/26px 26px
 #px10 .p10-md{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding-top:10px}
 #px10 .p10-ps{text-align:center;font-size:14px;color:#6b717b}#px10 .p10-ps b{color:#e8eaee;font-weight:500;margin-left:5px}
 #px10 .p10-am{text-align:center;margin:6px 0 4px;min-height:clamp(64px,11vh,92px)}
-#px10 .p10-am .p10-v{font-family:Georgia,'Times New Roman',serif;font-size:clamp(56px,10.4vh,84px);font-weight:700;letter-spacing:-2px;line-height:1.1;white-space:nowrap}
+#px10 .p10-am .p10-v{font-family:var(--font,-apple-system,Inter,Helvetica,sans-serif);font-size:clamp(56px,10.4vh,84px);font-weight:600;letter-spacing:-1px;font-variant-numeric:lining-nums;line-height:1.1;white-space:nowrap}
 #px10 .p10-am .p10-v.p10-z{color:#4a4f58}
 #px10 .p10-am .p10-v u{display:inline-block;width:3px;height:.74em;background:#e6b85c;vertical-align:-.1em;margin-left:5px;border-radius:2px;animation:px10b 1s steps(1) infinite}
 @keyframes px10b{50%{opacity:0}}
