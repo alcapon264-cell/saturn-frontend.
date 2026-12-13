@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r329';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r330';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 </head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
@@ -27996,7 +27996,7 @@ html body #rvm .rv-sl.sell .ts-slk{background:#ff5c63 no-repeat center/26px 26px
 #px10 .p10-mk .p10-m{color:#e6b85c}#px10 .p10-mk .p10-o{color:#9aa0a9;font-weight:500;background:none;border:0;font:500 15px var(--font,sans-serif);padding:0;cursor:pointer}
 #px10 .p10-sl{height:64px;border-radius:32px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y;flex:none;background:#10261f;border:1px solid #1f5a44;color:#63f7ae}
 #px10.p10-short{--p10c:#ff6b78}#px10.p10-short .p10-sl{background:#2a1316;border-color:#6b2a31;color:#ff6b78}
-#px10 .p10-sl.p10-off{opacity:.45}
+#px10 .p10-sl.p10-off,#px10.p10-short .p10-sl.p10-off{background:#14151a;border-color:#1d1f26;color:#6b717b}#px10 .p10-sl.p10-off .p10-sk{background:#262930;color:#6b717b;cursor:default}#px10 .p10-av .p10-red{color:#ff6b78}
 #px10 .p10-sf{position:absolute;left:0;top:0;bottom:0;width:0;background:currentColor;opacity:.16;pointer-events:none}
 #px10 .p10-sk{position:absolute;left:5px;top:5px;bottom:5px;width:54px;border-radius:27px;background:var(--p10c,#63f7ae);display:grid;place-items:center;color:#06120c;font:700 23px/1 var(--font,sans-serif);touch-action:none;cursor:grab}
 #px10 .p10-st{padding-left:48px;font-weight:700;font-size:17px;pointer-events:none;text-align:center;line-height:1.2}
@@ -28031,12 +28031,12 @@ function avail(){const p=PX();if(!p||!p.fund||!p.fund.ok)return null;const d=p.d
 function calc(){const p=PX(),m=mk();if(!p||!m)return{};const mg=parseFloat(ST.amt);let c={};try{c=SP().calc({side:ST.side,lev:ST.lev,margin:mg,price:m.price,mmr:m.mmr})||{}}catch(x){}return{c,mg,price:m.price}}
 function push(){const p=PX();if(!p)return;p.draft.lev=ST.lev;const i=$('#px-margin');if(i){i.value=ST.amt;i.dispatchEvent(new Event('input',{bubbles:true}))}}
 function pushSoon(){clearTimeout(ST.pt);ST.pt=setTimeout(push,140)}
+function fin(){const av=avail(),{c,mg}=calc();const short=av!=null&&mg>0&&mg>av+0.005;return{av,short,need:short?mg-av:0,small:!!(mg>0&&c&&num(c.size)&&c.size<MIN)}}
 function reason(){const rv=$('#px-review');if(!rv)return'Order entry is not ready yet.';const p=PX(),{c,mg}=calc();
  if(p&&(p._entry||p.intent))return'';
  if(!(mg>0))return'';
- if(c&&num(c.size)&&c.size<MIN)return'Minimum position is '+usd(MIN,0)+'. Yours is '+usd(c.size)+'.';
  if(rv.disabled){const er=($('#px-err')||{}).textContent;return(er||'').trim()}return''}
-function canGo(){const rv=$('#px-review'),p=PX(),{c,mg}=calc();return!!(rv&&!rv.disabled&&rv.dataset.act!=='wallet'&&p&&!p._entry&&!p.intent&&mg>0&&c&&num(c.size)&&c.size>=MIN&&!ST.busy)}
+function canGo(){const rv=$('#px-review'),p=PX(),{c,mg}=calc();return!!(rv&&!rv.disabled&&rv.dataset.act!=='wallet'&&p&&!p._entry&&!p.intent&&mg>0&&c&&num(c.size)&&c.size>=MIN&&!fin().short&&!ST.busy)}
 const root=()=>document.getElementById('px10');
 function build(){const r=document.createElement('div');r.id='px10';r.setAttribute('role','dialog');r.setAttribute('aria-modal','true');r.setAttribute('aria-label','Order');
  r.innerHTML=`<div class="p10-gr" data-k="x" aria-label="Close"><i></i></div>
@@ -28060,12 +28060,12 @@ function paint(){const r=root();if(!r)return;const m=mk();if(!m){return}const {c
  kn.textContent=ST.lev+'x';kn.style.left='clamp(0px,calc('+(f*100)+'% - 26px),calc(100% - 52px))';fl.style.width='clamp(26px,'+(f*100)+'%,calc(100% - 26px))';
  set('p10q',c&&num(c.liq)&&c.liq>0?pf(c.liq):'—');
  const p=PX(),d=p.draft;set('p10r',d.tp!==''||d.sl!==''?[d.tp!==''?'TP '+d.tp:'',d.sl!==''?'SL '+d.sl:''].filter(Boolean).join(' · '):'Add SL/TP');
- const av=avail();set('p10m','Min '+usd(MIN,0)+' position'+(c&&num(c.fee)?' · Fee ≈ '+usd(c.fee):''));
+ const F=fin(),av=F.av;set('p10m',F.short?usd(F.need)+' margin needed':'Min '+usd(MIN,0)+' position'+(c&&num(c.fee)?' · Fee ≈ '+usd(c.fee):''));const pm=document.getElementById('p10m');if(pm)pm.classList.toggle('p10-red',F.short||F.small);
  const x=document.getElementById('p10x');const xt=av==null?'Balance loading…':usd(av)+' · Max';if(x.textContent!==xt)x.textContent=xt;
  const ok=canGo(),rs=ST.msg||reason(),sl=document.getElementById('p10sl'),st=document.getElementById('p10st');
  set('p10n',rs);const rv=$('#px-review'),busyTxt=ST.busy?'Checking your wallet…':(p&&p._entry)?'Checking your wallet…':(p&&p.intent)?'Waiting for your deposit…':'';
- const lb=busyTxt||(ok||!rs&&mg>0?'Slide to '+(ST.side==='long'?'long ':'short ')+B:mg>0?'Slide to '+(ST.side==='long'?'long ':'short ')+B:'Enter an amount');
- if(st.textContent!==lb)st.textContent=lb;sl.classList.toggle('p10-off',!ok);
+ const lb=busyTxt||(!(mg>0)?'Enter an amount':F.short?'Insufficient funds':F.small?'Minimum '+usd(MIN,0)+' position':'Slide to '+(ST.side==='long'?'long ':'short ')+B);
+ if(st.textContent!==lb)st.textContent=lb;sl.classList.toggle('p10-off',!ok&&!busyTxt);
  const od=document.getElementById('p10od');if(od){const fee=c&&num(c.fee)?usd(c.fee):'—';const rows=[['Entry','≈ '+pf(price)+' (market)'],['Margin',mg>0?usd(mg):'—'],['Position size',sz?usd(sz):'—'],['Leverage',ST.lev+'x'],['Liquidation',c&&num(c.liq)&&c.liq>0?pf(c.liq):'—'],['Fee',fee],['Max slippage',((d.slip||100)/100)+'%']];const hh=rows.map(x=>'<div><span>'+x[0]+'</span><b>'+E(x[1])+'</b></div>').join('');if(od.dataset.k!==hh){od.dataset.k=hh;od.innerHTML=hh}}}
 function openSheet(side){const p=PX(),m=mk();if(!p||!m||ST.open)return false;const rv=$('#px-review');if(!rv||rv.dataset.act==='wallet'||/not available/i.test(rv.textContent))return false;if(p.sheetOpen||p.intent||p._entry)return false;
  const sb=$('#app .px-seg3 [data-v="'+side+'"]');if(sb&&!sb.classList.contains('on'))sb.click();
