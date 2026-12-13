@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r370';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r371';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -7521,7 +7521,7 @@ function wxShortMsg(r,hadSig){const t=String(r&&r.t||'');if(r&&r.k==='unknown')r
  if(/reach the Solana|too slow|network/i.test(t)&&!hadSig)return'Network error. Try again. Nothing was sent.';
  if(/blockhash|expired/i.test(t))return hadSig?'It may still go through. Check status before trying again.':'Transaction expired. Try again. Nothing was sent.';
  return hadSig?'Transaction failed. Your SOL was not sent.':'Withdrawal failed. Try again. Nothing was sent.'}
-const wxWhy=m=>{const x=scrubDiag(m).replace(/\s+/g,' ').trim();return x&&x.length<=140?' ('+x.replace(/[.\s]+$/,'')+')':''}; // the real (URL/token-scrubbed) reason, so a failure is never just a generic line
+const wxWhy=m=>{const x=scrubDiag(m).replace(/\s+/g,' ').trim();return x?' ('+(x.length<=140?x:x.slice(0,130)+'\u2026').replace(/[.\s]+$/,'')+')':''}; // the real (URL/token-scrubbed) reason, so a failure is never just a generic line
 const WX={mode:null,addr:null,poll:null,base:null,bal:null,minRent:null,dep:{st:'',sig:null,delta:0n},
  wd:{step:'form',to:'',amt:'',err:'',busy:false,sig:null,rv:null,res:null}};
 const wxLabel=()=>({privy:'Saturn Wallet',imported:'Imported wallet (this session only)',external:(WalletService.wallet&&WalletService.wallet.name)||'External wallet'})[walletKind()||'external'];
