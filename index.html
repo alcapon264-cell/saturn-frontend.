@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r366';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r367';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -7359,8 +7359,17 @@ function setMkStatus(m){LiveMarket.note=m||null;LiveMarket.paint()}
 /* ===== (r50) the old History dashboard was removed; confirmed trades stay in HistStore and appear under You → Activity ===== */
 /* ===== Portfolio: current holdings + analytics (analytics use real balances, live prices and Saturn's own confirmed-trade records) ===== */
 const PA={range:'all'};const PA_RANGES=[['24h','24H',864e5],['7d','7D',6048e5],['30d','30D',2592e6],['all','All time',0]];
+/* r367: the total also counts the native coins (ETH, BNB, POL) held on the EVM networks, so Solana and EVM show as ONE balance */
+let EVMUSD=0,EVMUSD_AT=0,EVMUSD_BUSY=false;const EVM_PXC={};
+async function evmPrice(sym){const M={ETH:['ethereum','0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'],WETH:['ethereum','0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'],BNB:['bsc','0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c'],POL:['polygon','0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270'],MATIC:['polygon','0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270']}[String(sym||'').toUpperCase()];if(!M)return null;
+ const c=EVM_PXC[M[1]];if(c&&Date.now()-c.t<300000)return c.p;
+ try{const r=await fetch('https://api.dexscreener.com/tokens/v1/'+M[0]+'/'+M[1],{cache:'no-store'});if(!r.ok)return c?c.p:null;const a=await r.json();if(!Array.isArray(a))return c?c.p:null;let b=null;a.forEach(x=>{const p=Number(x&&x.priceUsd),l=Number(x&&x.liquidity&&x.liquidity.usd)||0;if(p>0&&(!b||l>b.l))b={p,l}});if(b){EVM_PXC[M[1]]={p:b.p,t:Date.now()};return b.p}}catch(e){}return c?c.p:null}
+async function loadEvmUsd(force){if(EVMUSD_BUSY||(!force&&Date.now()-EVMUSD_AT<90000))return;if(!window.SaturnWd||!WalletService.address)return;EVMUSD_BUSY=true;
+ try{const h=await SaturnWd.holdings();let t=0;for(const c of (h&&h.coins||[])){if(!c||c.k==='sol'||!c.pos)continue;const n=parseFloat(String(c.t||'0').replace(/,/g,''));if(!(n>0))continue;const p=await evmPrice(c.s);if(p>0)t+=n*p}
+  EVMUSD_AT=Date.now();if(Math.abs(t-EVMUSD)>0.0005){EVMUSD=t;try{window.YouPaint&&YouPaint()}catch(e){}}}catch(e){}finally{EVMUSD_BUSY=false}}
+setTimeout(()=>loadEvmUsd(true),5000);setInterval(()=>{if(document.visibilityState==='visible')loadEvmUsd(false)},120000);
 function pfTotals(){const solOk=SolBal.st==='ok'&&!!SOLUSD,solN=SolBal.st==='ok'?Number(rawToStr(SolBal.raw,9)):null,ok=PF.st==='ok',pr=ok?PF.rows.filter(r=>r.val!=null):[],tv=pr.reduce((a,r)=>a+r.val,0);
- return{solN,solUsd:solOk?solN*SOLUSD:null,tokUsd:ok?tv:null,total:ok&&(pr.length||solOk)?tv+(solOk?solN*SOLUSD:0):null,unpriced:ok?PF.rows.length-pr.length:0,priced:pr}}
+ return{solN,solUsd:solOk?solN*SOLUSD:null,tokUsd:ok?tv:null,total:ok&&(pr.length||solOk)?tv+(solOk?solN*SOLUSD:0)+EVMUSD:null,unpriced:ok?PF.rows.length-pr.length:0,priced:pr}}
 function paUnreal(){const w=WalletService.address;if(PF.st!=='ok'||!SOLUSD)return null;let pl=0,cost=0,n=0;
  PF.rows.forEach(r=>{if(!r.t||r.t.price==null)return;const b=posBasis(w,r.mint,r.raw);if(!b)return;const v=Number(rawToStr(r.raw,r.dec))*r.t.price/SOLUSD,c=Number(b.cost)/1e9;pl+=v-c;cost+=c;n++});
  return{pl:n?pl:null,cost,n,of:PF.rows.length}}
