@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r333';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r334';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 </head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
@@ -27970,6 +27970,7 @@ html body #rvm .rv-sl.sell .ts-slk{background:#ff5c63 no-repeat center/26px 26px
 #px10 .p10-gr i{width:44px;height:4px;border-radius:2px;background:#33363c;display:block}
 #px10 .p10-tp{display:flex;align-items:center;gap:12px;margin-top:4px}
 #px10 .p10-ic{width:48px;height:48px;border-radius:50%;background:#16181c;display:grid;place-items:center;font:700 18px var(--font,sans-serif);color:#e6b85c;flex:none}
+#px10 .p10-ic{overflow:hidden}#px10 .p10-ic img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 #px10 .p10-nm b{font-size:20px;font-weight:700;display:block;line-height:1.15}
 #px10 .p10-nm b span{font-size:11px;padding:2px 8px;border-radius:7px;margin-left:7px;vertical-align:2px}
 #px10.p10-long .p10-nm b span{background:rgba(99,247,174,.14);color:#63f7ae}#px10.p10-short .p10-nm b span{background:rgba(255,107,120,.14);color:#ff6b78}
@@ -28055,7 +28056,7 @@ function build(){const r=document.createElement('div');r.id='px10';r.setAttribut
  document.body.appendChild(r);return r}
 function paint(){const r=root();if(!r)return;const m=mk();if(!m){return}const {c,mg,price}=calc(),mx=maxL();if(ST.lev>mx)ST.lev=mx;if(ST.lev<1)ST.lev=1;
  r.className='p10-'+ST.side;const set=(id,t)=>{const e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t},B=base();
- set('p10i',B.slice(0,1));set('p10b',ST.side==='long'?'Long':'Short');const nb=document.getElementById('p10b');
+ {const ie=document.getElementById('p10i'),ld=document.querySelector('#app .px-th img,#app .px-thn img,#app .px-lg img'),src=(typeof m.icon==='string'&&/^https:\/\//.test(m.icon)?m.icon:'')||(ld&&/^https:\/\//.test(ld.src)?ld.src:''),key=src+'|'+B;if(ie&&ie.dataset.k!==key){ie.dataset.k=key;ie.textContent=B.slice(0,1);if(src){const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.onload=()=>{if(ie.dataset.k===key){ie.textContent='';ie.appendChild(im)}};im.src=src}}}set('p10b',ST.side==='long'?'Long':'Short');const nb=document.getElementById('p10b');
  const nm=document.querySelector('#px10 .p10-nm b');if(nm&&nm.firstChild&&nm.firstChild.nodeType===3){if(nm.firstChild.textContent!==B)nm.firstChild.textContent=B}else if(nm){nm.insertBefore(document.createTextNode(B),nm.firstChild)}
  set('p10s','Perp · up to '+mx+'x');set('p10p',pf(price));
  const sz=c&&num(c.size)?c.size:null;set('p10z',sz?'Position size  '+(price>0?(sz/price).toLocaleString('en-US',{maximumFractionDigits:price>=1000?4:price>=1?3:0})+' '+B+' ':'')+'('+usd(sz,sz>=100?0:2)+')':'Position size  —');
