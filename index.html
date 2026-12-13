@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r338';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r339';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 </head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
@@ -7611,6 +7611,18 @@ function wdAct(a,el){const w=WX.wd;if(w.busy||w.chk||w.step!=='form')return;wdSy
  else if(a==='wdrcp'){const r=wdRcps().find(x=>x.id===v);if(r){w.rcp=r.id;w.to=r.addr;w.newMode=false;w.err=''}}
  else if(a==='wdnew'){w.rcp='';w.to='';w.newMode=true;w.err=''}
  wxRender();if(a==='wdnew')setTimeout(()=>{const i=document.getElementById('wx-to');if(i&&i.type!=='hidden')i.focus()},0)}
+/* r339: used by the Withdraw sheet. holdings() only READS balances (no signing, nothing is sent); select() switches the page to a coin's network exactly like picking it in the network menu. */
+window.SaturnWd=Object.freeze({
+ async holdings(){const L=wdNets(),X=window.SaturnEVM,coins=[],miss=[];
+  try{if(X){await X.Cfg.load();if(X.Wallet.usable())await X.Wallet.peek()}}catch(e){}
+  await Promise.all(L.map(async n=>{try{
+   if(!n.evm){const b=await wxBal('confirmed');coins.push({k:n.k,n:n.n,s:n.s,c:n.c,d:9,t:fmtL(b),pos:b>0n,px:SOLUSD>0?SOLUSD:null});return}
+   const g=wdEvmOk(n.k);if(!g.ok){if(g.wait)miss.push(n.k);return} /* not usable for this wallet/network: simply not listed */
+   const b=await X.nativeBal(n.k,X.Wallet.addr);coins.push({k:n.k,n:n.n,s:n.s,c:n.c,d:18,t:fmtU(b,18),pos:b>0n,px:null})}
+   catch(e){miss.push(n.k)}}));
+  coins.sort((x,y)=>L.findIndex(n=>n.k===x.k)-L.findIndex(n=>n.k===y.k));return{coins,miss}},
+ select(k){const w=WX.wd;if(!w||WX.mode!=='withdraw'||w.step!=='form'||w.busy||w.chk||!wdNets().some(x=>x.k===k))return false;
+  const fk=v=>({closest:()=>({dataset:{v}})});wdAct('wdpick',fk(k));if((WX.wd.asset||'native')!=='native')wdAct('wdasset',fk('native'));return true}});
 async function wdContinue(){const w=WX.wd;if(w.busy||w.chk)return;wdSync();const n=wdNet(w),setErr=m=>{w.err=m;const e=document.getElementById('wx-err');if(e)e.textContent=m},btn=document.querySelector('.wdp-go');
  if(w.sv&&!w.rcp&&!(w.nm||'').trim()){setErr('Add a name to save this recipient, or untick Save.');return}
  w.chk=true;if(btn){btn.disabled=true;btn.textContent='Preparing…'}
@@ -28258,6 +28270,162 @@ function endD(e,cancel){if(!D||(e&&e.pointerId!==D.id))return;const o=D;D=null;
 document.addEventListener('pointerup',e=>endD(e,false),true);document.addEventListener('pointercancel',e=>endD(e,true),true);
 let raf=0;const mo=new MutationObserver(m=>{if(m.every(x=>x.target&&x.target.closest&&x.target.closest('#p11')))return;cancelAnimationFrame(raf);raf=requestAnimationFrame(sync)});
 const start=()=>{mo.observe(document.body,{childList:true,subtree:true});setInterval(()=>{if(O()&&!O().hidden)paint()},250)};
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+
+<style id="saturn-r339-css">
+/* r339: Withdraw sheet. Coin list (only coins you hold), then amount + address + blue slide. It mirrors and drives the Withdraw page underneath. */
+#p12{touch-action:none;position:fixed;inset:0;z-index:2500;background:#0a0b0f;color:#f2f4f7;font-family:var(--font,-apple-system,Inter,Helvetica,sans-serif);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 44px) 22px calc(env(safe-area-inset-bottom,0px) + 22px);max-width:720px;margin:0 auto;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
+#p12[hidden]{display:none}
+#p12 *{box-sizing:border-box}
+#p12 button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+#p12 .p12-gr{position:absolute;top:0;left:0;right:0;height:34px;display:grid;place-items:center;cursor:pointer}
+#p12 .p12-gr i{width:44px;height:4px;border-radius:2px;background:#33363c;display:block}
+#p12 .p12-hd{display:flex;align-items:center;gap:6px;margin-top:6px}
+#p12 .p12-bk{width:38px;height:38px;margin-left:-8px;border-radius:50%;border:0;background:none;color:#f2f4f7;display:grid;place-items:center;cursor:pointer;padding:0}
+#p12 h2{margin:0;font:700 21px/1.2 var(--font,-apple-system,Inter,sans-serif);color:#f2f4f7;text-transform:none;letter-spacing:0}
+#p12 .p12-sch{margin-top:16px;display:flex;align-items:center;gap:10px;background:#12141a;border-radius:16px;padding:0 16px;height:52px;color:#6b717b}
+#p12 .p12-sch input{flex:1;min-width:0;background:none;border:0;outline:0;color:#f2f4f7;font:500 16px var(--font,-apple-system,Inter,sans-serif);-webkit-user-select:text;user-select:text}
+#p12 .p12-sch input::placeholder{color:#6b717b}
+#p12 .p12-sec{font-size:12px;color:#7b818b;font-weight:600;margin-top:20px}
+#p12 .p12-ls{overflow-y:auto;flex:1;margin:0 -6px;padding:0 6px;touch-action:pan-y}
+#p12 .p12-li{display:flex;align-items:center;gap:12px;padding:14px 0;width:100%;background:none;border:0;color:inherit;text-align:left;cursor:pointer}
+#p12 .p12-cn{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;overflow:hidden;background:#222}
+#p12 .p12-cn img{width:100%;height:100%;object-fit:cover;display:block}
+#p12 .p12-nm b{display:block;font-size:17px;font-weight:700}#p12 .p12-nm small{display:block;color:#7b818b;font-size:12px;margin-top:2px}
+#p12 .p12-rt{margin-left:auto;text-align:right}#p12 .p12-rt b{display:block;font-size:16px;font-weight:600}#p12 .p12-rt small{display:block;color:#6b717b;font-size:12px;margin-top:2px}
+#p12 .p12-em{text-align:center;margin-top:60px}#p12 .p12-em b{display:block;font-size:17px;font-weight:700}#p12 .p12-em span{display:block;color:#7b818b;font-size:15px;margin-top:8px}
+#p12 .p12-nt{color:#7b818b;font-size:13px;margin:10px 0;line-height:1.4}#p12 .p12-nt button{background:none;border:0;color:#6f9bff;font-weight:700;font-size:13px;padding:0 4px;cursor:pointer}
+#p12 .p12-c{background:#12141a;border-radius:24px;padding:16px 18px;margin-top:16px}
+#p12 .p12-r{display:flex;align-items:center;gap:12px}
+#p12 .p12-tk{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;color:inherit;text-align:left;cursor:pointer}
+#p12 .p12-nm b span{display:inline-block;vertical-align:middle;margin-left:4px;color:#9aa0a9}
+#p12 .p12-pl{margin-left:auto;font-size:11px;color:#9aa0a9;background:#1c1f26;padding:6px 10px;border-radius:14px;font-weight:600}
+#p12 .p12-bg{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:8px}
+#p12 .p12-v{font-size:50px;font-weight:600;letter-spacing:-1px;line-height:1.15;min-width:0;overflow:hidden;white-space:nowrap}
+#p12 .p12-v.p12-e{color:#3b4049}
+#p12 .p12-v u{display:inline-block;width:3px;height:.76em;background:#e6b85c;vertical-align:-.08em;margin-left:3px;animation:p12b 1s steps(1) infinite}
+@keyframes p12b{50%{opacity:0}}
+#p12 .p12-u{color:#6b717b;font-size:14px;flex:none}
+#p12 .p12-bl{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:13px;color:#6b717b;min-height:34px;gap:8px}
+#p12 .p12-hm{display:flex;gap:8px}
+#p12 .p12-hm button{background:#1c1f26;color:#e8eaee;font-weight:600;padding:7px 13px;border-radius:12px;font-size:12px;border:0;cursor:pointer}
+#p12 .p12-lb{font-size:12px;color:#7b818b;font-weight:600}
+#p12 .p12-ad{display:flex;align-items:center;gap:10px;margin-top:8px}
+#p12 .p12-ad input{flex:1;min-width:0;background:none;border:0;outline:0;color:#e8eaee;font:500 15px var(--font,-apple-system,Inter,sans-serif);-webkit-user-select:text;user-select:text;text-overflow:ellipsis}
+#p12 .p12-ad input::placeholder{color:#4d535c}
+#p12 .p12-pa{flex:none;font-size:12px;font-weight:700;color:#6f9bff;background:#0f1a33;padding:8px 13px;border-radius:12px;border:0;cursor:pointer}
+#p12 .p12-rc{display:flex;gap:8px;margin-top:10px;overflow-x:auto;touch-action:pan-x}
+#p12 .p12-rc button{flex:none;background:#1c1f26;border:1px solid #1c1f26;color:#cfd3d9;font-weight:600;font-size:13px;padding:7px 12px;border-radius:14px;cursor:pointer}
+#p12 .p12-rc button.on{border-color:#4d7cff;color:#6f9bff;background:#0f1a33}
+#p12 .p12-fe{display:flex;justify-content:space-between;font-size:13px;color:#6b717b;margin-top:16px}#p12 .p12-fe b{color:#cfd3d9;font-weight:600}
+#p12 .p12-tl{background:none;border:0;color:#6f9bff;font-size:13px;font-weight:600;padding:0;margin-top:10px;text-align:left;cursor:pointer}
+#p12 .p12-msg{text-align:center;font-size:13px;color:#ff6b78;min-height:18px;margin-top:6px;line-height:1.3}
+#p12 .p12-kp{display:grid;grid-template-columns:repeat(3,1fr);margin:auto 0 8px}
+#p12 .p12-kp button{height:54px;background:none;border:0;color:#f2f4f7;font-size:28px;font-weight:500;cursor:pointer;border-radius:12px}
+#p12 .p12-kp button:active{background:#15171c}
+#p12 .p12-sl{height:62px;border-radius:31px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y;background:#0f1a33;border:1px solid #2a4a9c;color:#6f9bff}
+#p12 .p12-sf{position:absolute;left:0;top:0;bottom:0;width:0;background:#4d7cff22}
+#p12 .p12-sk{position:absolute;left:5px;top:5px;width:52px;height:52px;border-radius:50%;background:#4d7cff;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;touch-action:none}
+#p12 .p12-st{font-weight:700;font-size:16px;margin-left:52px}
+#p12 .p12-sl.p12-off{background:#14151a;border-color:#1d1f26;color:#6b717b}#p12 .p12-sl.p12-off .p12-sk{background:#262930;color:#6b717b}
+@media (max-height:720px){#p12{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}#p12 .p12-c{padding:12px 16px;margin-top:10px}#p12 .p12-v{font-size:40px}#p12 .p12-kp button{height:44px;font-size:25px}#p12 .p12-sl{height:56px}#p12 .p12-sk{width:46px;height:46px}}
+</style>
+<script id="saturn-r339">
+/* r339: Withdraw sheet. Under it the Withdraw page still does every check, fee estimate, review and signature; this shows the coins you hold on each
+   network, then sends the same taps and fills the same fields (network, amount, address, Half/Max, "Review withdrawal"). Sliding = tapping "Review
+   withdrawal"; the page's own review still asks you to confirm. Balances are only read; nothing is sent from here. */
+(function(){'use strict';
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s),O=()=>document.getElementById('p12'),WXE=()=>document.getElementById('wx');
+const TWL='https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/',NL={sol:'solana',eth:'ethereum',base:'base',arb:'arbitrum',poly:'polygon',bsc:'smartchain'};
+const BK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+const SR='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+const CH='<span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>';
+let stage='list',coins=null,miss=[],busyH=false,sess=null,q='',sel=null,D=null;
+const live=()=>!!(WXE()&&document.getElementById('wx-amt')&&!document.getElementById('wdp-ta'));
+const cn=c=>{const lg=NL[c.k],L=E((c.k==='sol'?'◎':(c.n[0]||'?')));return `<span class="p12-cn" style="background:${E(c.c)}">${lg?`<img src="${TWL}${lg}/info/logo.png" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="var p=this.parentNode;this.remove();p.textContent='${L}'">`:L}</span>`};
+function load(){if(busyH||!window.SaturnWd)return;busyH=true;const my=sess;coins=null;miss=[];paint();
+ window.SaturnWd.holdings().then(r=>{if(sess!==my)return;coins=r.coins;miss=r.miss}).catch(()=>{if(sess!==my)return;coins=[];miss=['all']}).finally(()=>{busyH=false;if(sess===my)paint()})}
+function build(){if(O())return;const o=document.createElement('div');o.id='p12';document.body.appendChild(o);o.innerHTML='<div class="p12-gr" id="p12g" data-q="gr" aria-label="Back"><i></i></div><div id="p12b" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>'}
+function skeleton(){const b=document.getElementById('p12b');if(!b||b.dataset.st===stage)return false;b.dataset.st=stage;
+ if(stage==='list'){b.innerHTML=`<div class="p12-hd"><button type="button" class="p12-bk" data-q="close" aria-label="Back">${BK}</button><h2>Select a coin to send</h2></div>
+<div class="p12-sch">${SR}<input id="p12s" type="text" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search for coins" aria-label="Search for coins"></div><div class="p12-ls" id="p12ls"></div>`;return true}
+ b.innerHTML=`<div class="p12-hd"><button type="button" class="p12-bk" data-q="back" aria-label="Back to coins">${BK}</button><h2>Withdraw</h2></div>
+<div class="p12-c"><div class="p12-r"><button type="button" class="p12-tk" data-q="back" aria-label="Change coin"><span id="p12ci"></span><span class="p12-nm"><b><span style="margin:0" id="p12sy"></span>${CH}</b><small id="p12nn"></small></span></button><span class="p12-pl">You send</span></div>
+<div class="p12-bg"><div class="p12-v p12-e" id="p12a"></div><div class="p12-u" id="p12uf"></div></div>
+<div class="p12-bl"><span id="p12bal">Balance …</span><span class="p12-hm"><button type="button" data-q="half">Half</button><button type="button" data-q="max">Max</button></span></div></div>
+<div class="p12-c"><div class="p12-lb">To address</div><div id="p12ad" class="p12-ad"></div><div id="p12rc" class="p12-rc" hidden></div></div>
+<div class="p12-fe"><span>Network fee</span><b id="p12fe"></b></div><button type="button" class="p12-tl" id="p12tl" data-q="tok" hidden>Send an ERC-20 token instead</button>
+<div class="p12-msg" id="p12m"></div>
+<div class="p12-kp">${['1','2','3','4','5','6','7','8','9','.','0','b'].map(k=>`<button type="button" data-k="${k}" aria-label="${k==='b'?'Delete':k}">${k==='b'?'⌫':k}</button>`).join('')}</div>
+<div class="p12-sl p12-off" id="p12sl" aria-label="Slide to withdraw"><span class="p12-sf"></span><span class="p12-sk">»</span><span class="p12-st" id="p12t">Enter an amount</span></div>`;return true}
+const set=(id,h)=>{const e=document.getElementById(id);if(e&&e.dataset.s!==h){e.dataset.s=h;e.innerHTML=h}return e};
+function paintList(){const ls=document.getElementById('p12ls');if(!ls)return;let h='';
+ if(coins===null)h='<div class="p12-em"><b>Checking your wallet…</b><span>Looking for coins on every network.</span></div>';
+ else{const t=q.trim().toLowerCase(),have=coins.filter(c=>c.pos),shown=have.filter(c=>!t||(c.s+' '+c.n).toLowerCase().includes(t));
+  if(!have.length)h='<div class="p12-em"><b>No coins in your wallet</b><span>Deposit to get started.</span></div>';
+  else if(!shown.length)h='<div class="p12-em"><b>No match</b><span>Try another name.</span></div>';
+  else h='<div class="p12-sec">Your coins</div>'+shown.map(c=>{const u=c.px&&isFinite(parseFloat(c.t))?'$'+(parseFloat(c.t)*c.px).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'';return `<button type="button" class="p12-li" data-q="pick" data-v="${E(c.k)}">${cn(c)}<span class="p12-nm"><b>${E(c.s)}</b><small>${E(c.n)}</small></span><span class="p12-rt"><b>${E(c.t)}</b>${u?`<small>${u}</small>`:''}</span></button>`}).join('');
+  h+=`<div class="p12-nt">${have.length?'Only coins you hold are shown, on every network.':''}${miss.length?` Couldn’t read ${miss.length===1&&miss[0]==='all'?'your wallet':miss.length+' network'+(miss.length>1?'s':'')}. <button type="button" data-q="retry">Retry</button>`:''}</div>`}
+ if(ls.dataset.s!==h){ls.dataset.s=h;ls.innerHTML=h}}
+function paintSheet(){const c=sel||{k:'sol',n:'Solana',s:'SOL',c:'#9945ff',d:9};const a=document.getElementById('wx-amt'),v=a?a.value:'';
+ set('p12ci',cn(c));set('p12sy',E(c.s));set('p12nn',E(c.n));
+ const am=document.getElementById('p12a');if(am){am.classList.toggle('p12-e',!v);set('p12a',(v?E(v):'0')+'<u></u>');am.style.fontSize=v.length>11?'30px':v.length>8?'38px':''}
+ const us=(document.getElementById('wv-usd')||{}).textContent||'',mm=/≈\s*(\$[\d,.,]+)/.exec(us);set('p12uf',mm&&v?E(mm[1]):'');
+ const av=(document.getElementById('wdp-av')||{}).textContent||'';const bm=/^\s*([\d,.]+)/.exec(av);set('p12bal',bm?'Balance '+E(bm[1])+' '+E(c.s):av&&!/Loading/i.test(av)?E(av):'Balance …');
+ const t=document.getElementById('wx-to'),hid=t&&t.type==='hidden',ad=document.getElementById('p12ad');
+ if(ad){const want=hid?'h':'i';if(ad.dataset.m!==want){ad.dataset.m=want;ad.innerHTML=hid?'<span id="p12sh" style="flex:1;min-width:0;font-size:15px;color:#e8eaee;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button type="button" class="p12-pa" data-q="chg">Change</button>':'<input id="p12to" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste wallet address" aria-label="Recipient address"><button type="button" class="p12-pa" data-q="paste">Paste</button>'}
+  if(hid){const sh=document.getElementById('p12sh'),d=document.querySelector('#wx .wdp-sel');if(sh)sh.textContent=d?d.textContent.replace(/\s+/g,' ').trim():(t.value||'')}
+  else{const i=document.getElementById('p12to');if(i&&t&&document.activeElement!==i&&i.value!==t.value)i.value=t.value}}
+ const rcs=[...document.querySelectorAll('#wx .wdp-rcs .wdp-rc')],rc=document.getElementById('p12rc');
+ if(rc){const h=rcs.map(b=>`<button type="button" class="${b.classList.contains('on')?'on':''}" data-q="rc" data-id="${E(b.dataset.v||'')}" data-n="${b.classList.contains('wdp-newb')?'1':''}">${E(b.textContent.trim())}</button>`).join('');rc.hidden=!rcs.length;if(rc.dataset.s!==h){rc.dataset.s=h;rc.innerHTML=h}}
+ set('p12fe',E(((document.querySelector('#wx .wv-fee b')||{}).textContent||'').trim()));
+ const tl=document.getElementById('p12tl');if(tl)tl.hidden=!(c.k!=='sol'&&document.querySelector('#wx [data-act="wdasset"][data-v="token"]'));
+ const er=((document.getElementById('wx-err')||{}).textContent||'').trim();set('p12m',E(er));
+ const go=$('#wx .wdp-go'),sl=document.getElementById('p12sl'),tt=document.getElementById('p12t'),busy=!!(go&&go.disabled),addr=(hid?t.value:(document.getElementById('p12to')||{}).value||'').trim(),num=parseFloat(v),okA=isFinite(num)&&num>0,on=!!go&&!busy&&okA&&!!addr;
+ if(sl)sl.classList.toggle('p12-off',!on);if(tt&&!D)tt.textContent=busy?'Preparing…':!okA?'Enter an amount':!addr?'Enter an address':'Slide to withdraw'}
+function paint(){const o=O();if(!o)return;skeleton();if(stage==='list')paintList();else paintSheet()}
+function sync(){const w=WXE();
+ if(!w){const o=O();if(o)o.remove();stage='list';coins=null;miss=[];sess=null;sel=null;q='';return}
+ if(sess!==w){sess=w;stage='list';coins=null;miss=[];sel=null;q='';busyH=false}
+ const o=O();
+ if(live()){if(!o)build();const e=O();e.hidden=false;if(stage==='list'&&coins===null&&!busyH)load();else paint()}
+ else if(o)o.hidden=true}
+function inp(v){const a=document.getElementById('wx-amt');if(!a)return;a.value=v;a.dispatchEvent(new Event('input',{bubbles:true}))}
+function keyIn(k){const a=document.getElementById('wx-amt');if(!a)return;let v=a.value||'';const d=sel?sel.d:9;
+ if(k==='b')v=v.slice(0,-1);else if(k==='.'){if(v.includes('.'))return;v=v===''?'0.':v+'.'}
+ else{if(v==='0')v='';const di=v.indexOf('.');if(di>=0&&v.length-di-1>=d)return;if(v.replace('.','').length>24)return;v+=k}
+ inp(v);paint()}
+function click(s){const b=$('#wx '+s);if(b)b.click();return !!b}
+document.addEventListener('click',e=>{const o=O();if(!o||o.hidden||!o.contains(e.target))return;
+ const k=e.target.closest('[data-k]');if(k){keyIn(k.dataset.k);return}
+ const b=e.target.closest('[data-q]');if(!b)return;const a=b.dataset.q;
+ if(a==='close')click('[data-act="wxclose"]');
+ else if(a==='gr'){if(stage==='sheet'){stage='list';paint()}else click('[data-act="wxclose"]')}
+ else if(a==='back'){stage='list';const s=document.getElementById('p12s');paint()}
+ else if(a==='retry'){busyH=false;coins=null;load()}
+ else if(a==='pick'){const c=(coins||[]).find(x=>x.k===b.dataset.v);if(c&&window.SaturnWd&&window.SaturnWd.select(c.k)){sel=c;stage='sheet';setTimeout(()=>{sync();paint()},30)}}
+ else if(a==='half')click('[data-act="wdpct"][data-v="50"]');
+ else if(a==='max')click('[data-act="wxmax"]');
+ else if(a==='paste')click('[data-act="wdpaste"]');
+ else if(a==='chg')click('[data-act="wdnew"]');
+ else if(a==='rc'){if(b.dataset.n)click('[data-act="wdnew"]');else click('[data-act="wdrcp"][data-v="'+b.dataset.id.replace(/"/g,'')+'"]')}
+ else if(a==='tok')click('[data-act="wdasset"][data-v="token"]');
+ setTimeout(sync,60)},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t||!O())return;
+ if(t.id==='p12s'){q=t.value;paint()}
+ else if(t.id==='p12to'){const r=document.getElementById('wx-to');if(r&&r.type!=='hidden'){r.value=t.value.trim();r.dispatchEvent(new Event('input',{bubbles:true}))}}},true);
+document.addEventListener('pointerdown',e=>{const o=O();if(!o||o.hidden||!o.contains(e.target))return;const t=e.target;
+ const sk=t.closest('.p12-sk');if(sk){const sl=o.querySelector('#p12sl');if(sl.classList.contains('p12-off'))return;D={m:'s',x0:e.clientX,id:e.pointerId,k:sk,f:sl.querySelector('.p12-sf'),t:o.querySelector('#p12t'),max:sl.clientWidth-sk.offsetWidth-10};try{sk.setPointerCapture(e.pointerId)}catch(x){}}},true);
+document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;const dx=Math.max(0,Math.min(D.max,e.clientX-D.x0));D.k.style.transform='translateX('+dx+'px)';D.f.style.width=(dx+57)+'px';D.t.style.opacity=String(Math.max(0,1-dx/(D.max*.6)))},true);
+function endD(e,cancel){if(!D||(e&&e.pointerId!==D.id))return;const o=D;D=null;const cur=parseFloat((o.k.style.transform.match(/translateX\(([\d.]+)px/)||[0,0])[1]);o.k.style.transition='transform .18s';
+ if(!cancel&&cur>=o.max*.88){o.k.style.transform='translateX('+o.max+'px)';o.f.style.width='100%';click('.wdp-go');setTimeout(()=>{if(O()){o.k.style.transform='';o.f.style.width='0';o.t.style.opacity='1';sync()}},700)}
+ else{o.k.style.transform='';o.f.style.width='0';o.t.style.opacity='1'}}
+document.addEventListener('pointerup',e=>endD(e,false),true);document.addEventListener('pointercancel',e=>endD(e,true),true);
+let raf=0;const mo=new MutationObserver(m=>{if(m.every(x=>x.target&&x.target.closest&&x.target.closest('#p12')))return;cancelAnimationFrame(raf);raf=requestAnimationFrame(sync)});
+const start=()=>{mo.observe(document.body,{childList:true,subtree:true});setInterval(()=>{const o=O();if(o&&!o.hidden&&stage==='sheet')paint()},250)};
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
 </script>
