@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r331';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r332';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 </head><body class="onb-on">
 <div id="onb" role="main" aria-live="polite"><noscript>Saturn needs JavaScript to run.</noscript></div>
@@ -27960,6 +27960,10 @@ html body #rvm .rv-sl .ts-slk{left:4px!important;top:4px!important;bottom:4px!im
 html body #rvm .rv-sl.sell .ts-slk{background:#ff5c63 no-repeat center/26px 26px url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a0507' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14M13 6l6 6-6 6'/></svg>")!important}
 </style>
 <style id="saturn-r328-css">
+/* r332: the amount and leverage are chosen in the Long/Short sheet, so the inline box and its numbers under Long/Short are gone */
+#px9-dock .px9-ord,#px9-dock .px9-btns small{display:none!important}
+#px9-dock .px9-btns button{min-height:64px}
+
 #px10{position:fixed;inset:0;z-index:300;background:#0a0b0f;color:#f2f4f7;font-family:var(--font,-apple-system,Inter,Helvetica,sans-serif);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 40px) 22px calc(env(safe-area-inset-bottom,0px) + 22px);max-width:720px;margin:0 auto;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
 #px10 *{box-sizing:border-box}
 #px10 .p10-gr{position:absolute;top:0;left:0;right:0;height:34px;display:grid;place-items:center;cursor:pointer}
