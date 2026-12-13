@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r363';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r364';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -28427,9 +28427,9 @@ addEventListener('hashchange',()=>{if(ST.open)closeSheet()});
 #p11 .p11-kp{display:grid;grid-template-columns:repeat(3,1fr);margin:auto 0 2px}
 #p11 .p11-kp button{height:54px;background:none;border:0;color:#f2f4f7;font-size:28px;font-weight:500;cursor:pointer;border-radius:12px}
 #p11 .p11-kp button:active{background:#15171c}
-#p11 .p11-mk{display:flex;justify-content:space-between;margin:2px 2px 12px;font-size:14px;color:#9aa0a9;min-height:20px}
+#p11 .p11-mk{flex:0 0 auto;display:flex;justify-content:space-between;margin:2px 2px 12px;font-size:14px;color:#9aa0a9;min-height:20px}
 #p11 .p11-mk button{background:none;border:0;color:#9aa0a9;font-size:14px;font-weight:500;padding:0;cursor:pointer}
-#p11 .p11-sl{height:62px;border-radius:31px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y;background:#0f1a33;border:1px solid #2a4a9c;color:#6f9bff}
+#p11 .p11-sl{flex:0 0 auto;height:62px;border-radius:31px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y;background:#0f1a33;border:1px solid #2a4a9c;color:#6f9bff}
 #p11 .p11-sf{position:absolute;left:0;top:0;bottom:0;width:0;background:#4d7cff22}
 #p11 .p11-sk{position:absolute;left:5px;top:5px;width:52px;height:52px;border-radius:50%;background:#4d7cff;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;touch-action:none}
 #p11 .p11-st{font-weight:700;font-size:16px;margin-left:52px}
@@ -28439,6 +28439,7 @@ addEventListener('hashchange',()=>{if(ST.open)closeSheet()});
 #p11 .p11-dr{display:flex;justify-content:space-between;padding:9px 0;font-size:14px;color:#6b717b;gap:12px}#p11 .p11-dr b{color:#e8eaee;font-weight:600;text-align:right}
 #p11 .p11-sp{display:flex;gap:8px;margin-top:8px}#p11 .p11-sp button{flex:1;height:42px;border-radius:14px;border:1px solid #23262e;background:#161920;color:#cfd3d9;font-weight:600;font-size:14px;cursor:pointer}#p11 .p11-sp button.on{border-color:#4d7cff;color:#6f9bff;background:#0f1a33}
 #p11 .p11-dn{margin-top:14px;width:100%;height:50px;border-radius:16px;border:0;background:#1c1f26;color:#f2f4f7;font-weight:700;font-size:15px;cursor:pointer}
+@media (max-height:810px){#p11 .p11-kp button{height:46px;font-size:26px}#p11 .p11-v{font-size:44px}}
 @media (max-height:720px){#p11{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}#p11 .p11-c{padding:12px 16px;margin-top:10px}#p11 .p11-v{font-size:40px}#p11 .p11-kp button{height:44px;font-size:25px}#p11 .p11-sl{height:56px}#p11 .p11-sk{width:46px;height:46px}}
 </style>
 <script id="saturn-r338">
