@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r424';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r425';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29247,7 +29247,7 @@ const plane="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
 const css=`
 html{--t5s:env(safe-area-inset-top,0px)}
 ${P}{display:flex!important;flex-direction:column!important;align-items:stretch!important;grid-template-areas:none!important;padding:0 20px calc(var(--sat-mobile-nav-h,72px) + var(--sat-mobile-safe,0px) + 90px)!important;margin:0!important;max-width:none!important;background:#0b0c10!important;position:relative!important;overflow-x:clip!important}
-${P}::before{content:""!important;display:block!important;position:absolute!important;z-index:0!important;left:0!important;right:0!important;top:0!important;bottom:auto!important;height:128px!important;border-radius:0!important;pointer-events:none!important;-webkit-mask:none!important;mask:none!important;filter:none!important;background:radial-gradient(80% 150% at 75% 15%,#765c26 0%,#46361a 50%,#2c2314 100%)!important;opacity:1!important}
+${P}::before{content:""!important;display:block!important;position:absolute!important;z-index:0!important;left:0!important;right:0!important;top:0!important;bottom:auto!important;height:128px!important;border-radius:0!important;pointer-events:none!important;-webkit-mask:none!important;mask:none!important;filter:none!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 126'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='80%25'%3E%3Cstop offset='0' stop-color='%23f3dca0'/%3E%3Cstop offset='.55' stop-color='%23b98a3e'/%3E%3Cstop offset='1' stop-color='%234a3414'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg transform='rotate(-14 115 63)'%3E%3Cellipse cx='115' cy='63' rx='105' ry='18' fill='none' stroke='%23e8c97a' stroke-opacity='.55' stroke-width='5'/%3E%3Ccircle cx='115' cy='63' r='42' fill='url(%23g)'/%3E%3Cpath d='M10 63a105 18 0 0 0 210 0' fill='none' stroke='%23f3dca0' stroke-width='5'/%3E%3C/g%3E%3C/svg%3E") 62px 36px/120px 66px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 393 128'%3E%3Ccircle cx='15' cy='35' r='1' fill='%23fff' fill-opacity='.7'/%3E%3Ccircle cx='60' cy='100' r='0.6' fill='%23fff' fill-opacity='.5'/%3E%3Ccircle cx='130' cy='30' r='1' fill='%23fff' fill-opacity='.6'/%3E%3Ccircle cx='190' cy='105' r='0.6' fill='%23fff' fill-opacity='.5'/%3E%3Ccircle cx='215' cy='38' r='0.6' fill='%23fff' fill-opacity='.6'/%3E%3Ccircle cx='255' cy='95' r='1' fill='%23fff' fill-opacity='.4'/%3E%3Ccircle cx='100' cy='60' r='0.5' fill='%23fff' fill-opacity='.5'/%3E%3Ccircle cx='300' cy='70' r='0.6' fill='%23fff' fill-opacity='.4'/%3E%3Ccircle cx='350' cy='100' r='1' fill='%23fff' fill-opacity='.5'/%3E%3Ccircle cx='375' cy='20' r='0.6' fill='%23fff' fill-opacity='.5'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat,radial-gradient(80% 150% at 75% 15%,#5a4720 0%,#33291a 55%,#1c170f 100%)!important;opacity:1!important}
 ${P}::after{content:none!important;display:none!important}
 ${P}>.pr-bar{position:absolute!important;left:0!important;right:0!important;top:calc(var(--t5s) + 7px)!important;margin:0!important;padding:0 20px!important;height:40px!important;display:flex!important;justify-content:space-between!important;align-items:center!important;z-index:6!important;background:none!important;order:0!important}
 ${P}>.pr-bar::after{display:none!important}
@@ -29328,6 +29328,10 @@ ${P} #tr3-s1>.t5op{flex:1 1 0;min-width:0;text-align:center}
 ${P} #tr3-s1>.t5op b{display:block;font:600 17px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em;color:#fff;white-space:nowrap}
 ${P} #tr3-s1>.t5op b.g{color:#59d9a5}${P} #tr3-s1>.t5op b.r{color:#ff6b6b}
 ${P} #tr3-s1>.t5op span{display:block;font:400 12px/1.2 Inter,system-ui,sans-serif;color:#6f7285;margin-top:5px}
+${P} #pr-head .pr-bio{display:block!important;margin:6px 0 0!important;padding:0!important;font:400 14px/1.35 Inter,system-ui,sans-serif!important;color:#8d90a2!important;max-width:100%!important;-webkit-line-clamp:3;display:-webkit-box!important;-webkit-box-orient:vertical;overflow:hidden}
+${P} #pr-head .t5info{margin-top:7px;font:400 13px/1.3 Inter,system-ui,sans-serif;color:#6f7285}
+${P} #pr-head .pr-id{position:relative!important}
+${P} #pr-head .t5dot{position:absolute;left:54px;top:54px;width:16px;height:16px;border-radius:50%;background:#59d9a5;box-shadow:0 0 0 3px #0b0c10;z-index:3}
 ${P}>.pr-lk{display:none!important}
 ${P}.t5-act #tr3-s3 .tr3-chips,${P}.t5-act #tr3-s3 .tr3-rows{display:none!important}
 ${P}.t5-act>#pu-body{display:block!important;order:8!important;margin-top:10px!important}
@@ -29337,6 +29341,14 @@ let st=document.getElementById('t5-css');if(!st){st=document.createElement('styl
 function wire(){const pr=document.querySelector('.prf.tr2.tr3');if(!pr)return;const oc=pr.querySelector('#tr3-s3 .tr3-oc');
  if(oc){let b=oc.querySelector('[data-t5a]');if(!b){b=document.createElement('button');b.type='button';b.setAttribute('data-t5a','1');b.textContent='Activity';oc.appendChild(b)}
   const act=pr.classList.contains('t5-act');b.classList.toggle('on',act);if(act)oc.querySelectorAll('[data-tr3o]').forEach(x=>x.classList.remove('on'))}
+
+ /* info line (chain · trades) and online dot (traded within the last hour) */
+ const nmEl=pr.querySelector('#pr-head .pr-nm'),idEl=pr.querySelector('#pr-head .pr-id');
+ if(nmEl){let inf=nmEl.querySelector('.t5info');if(!inf){inf=document.createElement('div');inf.className='t5info';nmEl.appendChild(inf)}
+  const chain=((pr.querySelector('#pr-head .tr2-tags')||{}).textContent||'Solana').trim(),tb=pr.querySelector('#tr3-s1 .tr3-score>div:nth-child(3) b'),tn=tb&&!tb.querySelector('.tr3-skl')?tb.textContent.trim():'';
+  const tx=chain+(/^\d+$/.test(tn)?' \u00b7 '+tn+(tn==='1'?' trade':' trades'):'');if(inf.textContent!==tx)inf.textContent=tx}
+ if(idEl){let on=false;try{const m=/^#\/u\/([^/?]+)/.exec(location.hash),P=m&&SOC.pf[m[1]],tr=P&&P.trades;if(tr&&tr.length){let t=0;for(const x of tr)if((x.time||0)>t)t=x.time;if(t&&t<1e12)t*=1000;on=t>0&&Date.now()-t<3600000}}catch(e){}
+  let d=idEl.querySelector('.t5dot');if(on&&!d){d=document.createElement('i');d.className='t5dot';d.setAttribute('aria-label','Active now');idEl.appendChild(d)}else if(!on&&d)d.remove()}
  /* Open P&L moves into the stats row (the old spot beside the balance collided with the range pills) */
  const s1=pr.querySelector('#tr3-s1'),src=pr.querySelector('#tr3-lead .tr3-op b[data-tr3="op"]');
  if(s1){let t=s1.querySelector(':scope>.t5op');if(src&&/\d/.test(src.textContent)){if(!t){t=document.createElement('div');t.className='t5op';t.innerHTML='<b></b><span>Open P&amp;L</span>';s1.insertBefore(t,s1.firstChild)}
