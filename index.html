@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r477';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r478';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -12320,16 +12320,16 @@ const ui={sheet:null,st:null,act(){if(this.actEl)this.renderAct()},
  openAct(){const el=this.shell('<div class="cp-ac" id="cp-ac"></div>','Copy activity');el.dataset.k='act';this.actEl=el;this.renderAct();socEnsureTokens(LED.mine().map(e=>e.mint)).then(()=>this.renderAct())},
  renderAct(){const box=document.getElementById('cp-ac');if(!box)return;const c=me();
   if(!c){box.innerHTML='<div class="cp-hd"><div><h2>Copy activity</h2><p>Connect a wallet to see your copy trades.</p></div><button type="button" class="cp-x" data-cp="close" aria-label="Close">×</button></div>';return}
-  const cfgs=CFG.list().filter(x=>x.enabled),L=LED.mine(),pend=L.filter(e=>e.status==='pending'),rest=L.filter(e=>e.status!=='pending').slice(0,25);
+  const cfgs=CFG.list().slice().sort((x,y)=>(y.enabled?1:0)-(x.enabled?1:0)||(y.updatedAt||0)-(x.updatedAt||0)),L=LED.mine(),pend=L.filter(e=>e.status==='pending'),rest=L.filter(e=>e.status!=='pending').slice(0,25);
   const item=(e,act)=>{const buy=e.side==='buy',t=tick(e.mint),who=nm(e.trader),mine=buy?fmt(e.amtSol)+' SOL':'matching share of your position';
    const st={pending:'Waiting for you',executing:'Waiting for your wallet…',submitted:'Confirming…',confirmed:'Confirmed',failed:'Failed',skipped:'Skipped',dismissed:'Dismissed',expired:'Expired',unknown:'Needs checking'}[e.status]||e.status;
    const links=[`<a target="_blank" rel="noopener" href="${esc(hTx(e.sig))}">Their trade ↗</a>`,e.copySig?`<a target="_blank" rel="noopener" href="${esc(hTx(e.copySig))}">Your trade ↗</a>`:''].filter(Boolean).join(' · ');
-   return `<div class="cp-it" data-k="${esc(e.key)}"><div class="t1"><span><span class="${buy?'up':'dn'}">${buy?'Bought':'Sold'}</span> ${esc(t)}</span><span>${esc(st)}</span></div><div class="t2">${esc(who)} ${buy?'spent':'received'} ${fmt(e.tSol)} SOL${e.tTime?' · '+esc(agoSec(e.tTime)):''}${act?`<br>You’d ${buy?'spend':'sell'} ${esc(mine)}`:''}${e.reason?`<br>${esc(e.reason)}`:''}<br>${links}</div>
+   return `<div class="cp-it" data-k="${esc(e.key)}"><div class="t1"><span><span class="${buy?'up':'dn'}">${buy?'Bought':'Sold'}</span> ${esc(t)}</span><span class="cp3-st ${esc(e.status)}">${esc(st)}</span></div><div class="t2">${esc(who)} ${buy?'spent':'received'} ${fmt(e.tSol)} SOL${e.tTime?' · '+esc(agoSec(e.tTime)):''}${act?`<br>You’d ${buy?'spend':'sell'} ${esc(mine)}`:''}${e.reason?`<br>${esc(e.reason)}`:''}<br>${links}</div>
    ${act?`<div class="bt"><button type="button" data-cp="dismiss" data-k="${esc(e.key)}">Skip</button><button type="button" class="pri" data-cp="approve" data-k="${esc(e.key)}" ${busy.size?'disabled':''}>Approve in wallet</button></div>`:''}
    ${e.status==='failed'&&e.retry&&!e.copySig?`<div class="bt"><button type="button" data-cp="dismiss" data-k="${esc(e.key)}">Dismiss</button><button type="button" class="pri" data-cp="retry" data-k="${esc(e.key)}">Try again</button></div>`:''}</div>`};
   box.innerHTML=`<div class="cp-hd"><div><h2>Copy activity</h2><p>${esc(FOL.ident(c).n)}</p></div><button type="button" class="cp-x" data-cp="close" aria-label="Close">×</button></div>
   <h3>Waiting for you</h3>${pend.length?pend.map(e=>item(e,true)).join(''):'<div class="cp-empty">Nothing waiting. Saturn checks the traders you copy about every 20 seconds while it’s open.</div>'}
-  <h3>Copying</h3>${cfgs.length?cfgs.map(x=>`<div class="cp-it"><div class="t1"><span>${esc(nm(x.trader))}</span><button type="button" class="cp-chip" data-cp="open" data-w="${esc(x.trader)}">Manage</button></div><div class="t2">${fmt(x.amt)} SOL per trade · ${x.mode==='both'?'buys &amp; sells':'buys only'} · daily ${fmt(x.daily)} · max/token ${fmt(x.maxTok)} · slippage ${fmt(x.slip)}%</div></div>`).join(''):'<div class="cp-empty">You aren’t copying anyone with this wallet.</div>'}
+  <h3>Copying</h3>${cfgs.length?cfgs.map(x=>`<div class="cp3-cr"><button type="button" class="cp3-cm" data-cp="open" data-w="${esc(x.trader)}" aria-label="Manage copying ${esc(nm(x.trader))}">${socAv(x.trader,44)}<span><b>${esc(nm(x.trader))}</b><em>${fmt(x.amt)} SOL per buy · ${x.mode==='both'?'Buys &amp; sells':'Buys only'}</em></span></button><button type="button" class="cp3-sw${x.enabled?' on':''}" role="switch" aria-checked="${!!x.enabled}" aria-label="Copy ${esc(nm(x.trader))}" data-cp="tog" data-w="${esc(x.trader)}"><i></i></button></div>`).join(''):'<div class="cp-empty">You aren’t copying anyone with this wallet.</div>'}
   <h3>Recent</h3>${rest.length?rest.map(e=>item(e,false)).join(''):'<div class="cp-empty">No copy trades yet.</div>'}`}};
 /* ---------- You page: another view of the SAME saved configs (no second system) ---------- */
 function youPerf(w){try{const P=SOC.pf[w];if(P&&Array.isArray(P.trades)&&P.trades.length){const A=prCalc(P.trades,P.hold||[]);if(A.closed.length>0)return Math.round(A.wins/A.closed.length*100)+'% win rate'}}catch(e){}return ''}
@@ -12356,7 +12356,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
  if(a==='open'){e.preventDefault();ui.openCopy(el.dataset.w)}
  else if(a==='close'){ui.close()}
  else if(a==='activity'){ui.openAct()}
- else if(a==='tog'){e.preventDefault();youToggle(el.dataset.w)}
+ else if(a==='tog'){e.preventDefault();Promise.resolve(youToggle(el.dataset.w)).then(()=>{if(ui.actEl)ui.renderAct()},()=>{})}
  else if(a==='amt'&&s){ui.readInputs();s.amt=+el.dataset.v;s.msg='';ui.renderCopy(true)}
  else if(a==='mode'&&s){ui.readInputs();s.mode=el.dataset.v;ui.renderCopy(true)}
  else if(a==='step'&&s){ui.readInputs();const k=PRESETS.indexOf(+s.amt),n=Math.max(0,Math.min(PRESETS.length-1,(k<0?PRESETS.indexOf(0.25):k)+(+el.dataset.d||0)));s.amt=PRESETS[n];s.msg='';ui.renderCopy(true)}
@@ -29833,5 +29833,35 @@ html body #cp-sheet .cp-note.warn{color:#ff6a4d}
 html body #cp-sheet .cp-link{display:block;margin:14px 0 0;padding:6px 0;color:#19e068;font-weight:500;font-size:14px}
 html body #cp-sheet .cp-fine{margin:10px 0 0;color:#575b66;font-size:12px;line-height:1.5}
 html body #cp-sheet .cp2-dn{display:block;width:100%;height:60px;margin-top:26px;border:0;border-radius:30px;background:rgba(255,255,255,.06);color:#c9ccd6;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+</style>
+<style id="saturn-r478-act">
+html body #cp-sheet .cp-ac .cp-hd{align-items:flex-start;margin-top:22px}
+html body #cp-sheet .cp-ac .cp-hd h2{font-family:inherit;font-size:22px;font-weight:600;letter-spacing:0;text-transform:none;color:#fff;line-height:1.15}
+html body #cp-sheet .cp-ac .cp-hd p{margin:4px 0 0;font-size:13px;font-weight:500;color:#6b6f7a}
+html body #cp-sheet .cp-ac .cp-x{position:static;width:34px;height:34px;background:none;color:#6b6f7a;font-size:24px}
+html body #cp-sheet .cp-ac h3{margin:34px 0 4px;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:#6b6f7a}
+html body #cp-sheet .cp-ac .cp-empty{font-size:14px;font-weight:500;line-height:1.5;color:#575b66;padding:10px 0}
+html body #cp-sheet .cp-ac .cp-it{padding:13px 0;border:0}
+html body #cp-sheet .cp-ac .cp-it .t1{font-size:15px;font-weight:600;align-items:center}
+html body #cp-sheet .cp-ac .cp-it .up{color:#19e068}html body #cp-sheet .cp-ac .cp-it .dn{color:#ff6a4d}
+html body #cp-sheet .cp-ac .cp-it .cp3-st{font-size:13px;font-weight:500;color:#6b6f7a}
+html body #cp-sheet .cp-ac .cp-it .cp3-st.confirmed{color:#19e068}
+html body #cp-sheet .cp-ac .cp-it .cp3-st.failed,html body #cp-sheet .cp-ac .cp-it .cp3-st.expired{color:#ff6a4d}
+html body #cp-sheet .cp-ac .cp-it .cp3-st.pending,html body #cp-sheet .cp-ac .cp-it .cp3-st.executing,html body #cp-sheet .cp-ac .cp-it .cp3-st.submitted{color:#e8b84d}
+html body #cp-sheet .cp-ac .cp-it .t2{font-size:12.5px;font-weight:500;line-height:1.5;color:#575b66}
+html body #cp-sheet .cp-ac .cp-it .t2 a{color:#6b6f7a}
+html body #cp-sheet .cp-ac .cp-it .bt{gap:10px;margin-top:12px}
+html body #cp-sheet .cp-ac .cp-it .bt button{height:46px;border-radius:23px;background:rgba(255,255,255,.06);color:#9a9eaa;font-size:15px;font-weight:600}
+html body #cp-sheet .cp-ac .cp-it .bt button.pri{background:linear-gradient(180deg,#27d462,#0fc04f);color:#fff}
+html body #cp-sheet .cp-ac .cp3-cr{display:flex;align-items:center;gap:14px;padding:12px 0}
+html body #cp-sheet .cp-ac .cp3-cm{flex:1;min-width:0;display:flex;align-items:center;gap:14px;background:none;border:0;padding:0;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+html body #cp-sheet .cp-ac .cp3-cm img,html body #cp-sheet .cp-ac .cp3-cm .sv{flex:none;width:44px;height:44px;border-radius:50%;display:block;object-fit:cover}
+html body #cp-sheet .cp-ac .cp3-cm span{min-width:0}
+html body #cp-sheet .cp-ac .cp3-cm b{display:block;font-size:16px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #cp-sheet .cp-ac .cp3-cm em{display:block;font-style:normal;font-size:13px;font-weight:500;color:#6b6f7a;margin-top:3px}
+html body #cp-sheet .cp-ac .cp3-sw{flex:none;position:relative;width:46px;height:28px;border:0;border-radius:14px;background:rgba(255,255,255,.1);padding:0;cursor:pointer;transition:background .2s}
+html body #cp-sheet .cp-ac .cp3-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+html body #cp-sheet .cp-ac .cp3-sw.on{background:#19e068}
+html body #cp-sheet .cp-ac .cp3-sw.on i{transform:translateX(18px)}
 </style>
 </body></html>
