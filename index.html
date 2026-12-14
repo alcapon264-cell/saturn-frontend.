@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r466';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r467';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29675,13 +29675,13 @@ async function perpHist(sc,force){const tf=sc.tf,mint=sc.mint,SP=window.SaturnPe
 #sat-ic-sh .hd{width:52px;height:5px;border-radius:3px;background:rgba(255,255,255,.14);margin:12px 0 0}
 #sat-ic-sh .big{flex:1;display:grid;place-items:center;width:100%}
 #sat-ic-sh .big img{width:min(72vw,320px);height:min(72vw,320px);border-radius:50%;object-fit:cover;display:block}
-html body .px-th .px-lg{cursor:pointer}
+html body .px-th .px-lg,html body .token-identity .av,html body .pr-id>img.r18-av{cursor:pointer}
 </style>
 <script id="saturn-r466-icsheet">(function(){try{
 function close(){var s=document.getElementById('sat-ic-sh');if(!s)return;s.classList.remove('on');setTimeout(function(){s.remove()},260)}
 function open(src){close();var s=document.createElement('div');s.id='sat-ic-sh';s.innerHTML='<div class="pn"><div class="hd"></div><div class="big"><img alt=""></div></div>';s.querySelector('img').src=src;document.body.appendChild(s);requestAnimationFrame(function(){requestAnimationFrame(function(){s.classList.add('on')})});
 s.addEventListener('click',function(e){if(!e.target.closest('.big img'))close()});
 var y0=null,pn=s.querySelector('.pn');pn.addEventListener('touchstart',function(e){y0=e.touches[0].clientY},{passive:true});pn.addEventListener('touchmove',function(e){if(y0==null)return;var d=e.touches[0].clientY-y0;if(d>0){pn.style.transition='none';pn.style.transform='translateY('+d+'px)'}},{passive:true});pn.addEventListener('touchend',function(e){if(y0==null)return;var d=e.changedTouches[0].clientY-y0;y0=null;pn.style.transition='';pn.style.transform='';if(d>80)close()})}
-document.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('#app .px-th .px-lg');if(!l)return;var i=l.querySelector('img');if(!i||!i.src)return;e.preventDefault();e.stopPropagation();open(i.src)},true);
+document.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('#app .px-th .px-lg,#app .token-identity .av,#app .pr-id>img.r18-av');if(!l)return;var i=l.tagName==='IMG'?l:l.querySelector('img');if(!i||!i.src)return;e.preventDefault();e.stopPropagation();open(i.src)},true);
 addEventListener('hashchange',close)}catch(e){}})();</script>
 </body></html>
