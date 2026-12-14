@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r411';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r412';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -10645,6 +10645,13 @@ function y2Rw(){try{rwWant()}catch(e){}
  +row('creator','<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/>','Creator rewards','Token launch fees',pumpReady?fmtSol(CL.est.claimable)+' SOL':(d&&ccl>0n?sol(ccl):'—'),crOk?g('Ready'):'')
  +row('referrals','<circle cx="9" cy="8" r="3.4"/><path d="M3 20c0-3.6 2.7-5.6 6-5.6s6 2 6 5.6"/><path d="M17 5.5a3.2 3.2 0 0 1 0 6M18 14.6c2.2.6 3.5 2.4 3.5 5"/>','Referrals','Invite friends',rf?esc(String(rf.referred)):'—',rf?'joined':'')
  +row('achievements','<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M9 20h6M12 14v6"/>','Achievements','Collect your badges',ready?'1':'0',ready?g('ready'):'checked in')}
+window.__y2Sheet=function(){const w=WalletService.address,u=location.href.split('#')[0]+'#/u/'+w,P=(window.R18&&R18.prof&&R18.prof())||{},nm=P.name||(P.user?'@'+P.user:'My Saturn profile');let av='';try{av=socAv(w,64)}catch(e){}
+  document.querySelectorAll('.y2-shs').forEach(x=>x.remove());
+  const o=document.createElement('div');o.className='y2-shs';o.innerHTML='<div class="y2-shb"></div><div class="y2-shd" role="dialog" aria-label="Share profile"><i class="y2-shg"></i><div class="y2-shc"><span class="y2-sha">'+av+'</span><b>'+esc(nm)+'</b>'+(P.user?'<em>@'+esc(P.user)+'</em>':'')+(P.bio?'<p>'+esc(P.bio)+'</p>':'')+'<small>'+esc(u.replace(/^https?:\/\//,''))+'</small></div><div class="y2-shr"><button type="button" data-q="copy">Copy link</button><button type="button" data-q="send" class="p">Share…</button></div></div>';
+  document.body.appendChild(o);const cl=()=>o.remove();
+  o.addEventListener('click',async e=>{if(e.target.classList.contains('y2-shb')||e.target===o){cl();return}const q=e.target.closest('[data-q]');if(!q)return;
+   if(q.dataset.q==='copy'){try{await navigator.clipboard.writeText(u);toast('Link copied')}catch(x){toast('Copy failed')}cl();return}
+   if(navigator.share){try{await navigator.share({title:nm+' on Saturn',url:u})}catch(x){}cl()}else{try{await navigator.clipboard.writeText(u);toast('Link copied')}catch(x){toast('Copy failed')}cl()}})};
 function y2Html(w,rw){if(window.__y2T){Y2T=window.__y2T;window.__y2T=null}let nm='',bio='';try{const P=R18.prof()||{};nm=P.name||(P.user?'@'+P.user:'');bio=P.bio||''}catch(e){}if(!nm){try{nm=SatSpace.name(w)}catch(e){}}if(!nm)nm=short(w);
  let av='';try{av=socAv(w,76)}catch(e){}
  const fc=k=>{let n='0';try{n=FOL.cnt(w,k)}catch(e){}return '<button type="button" class="y2-fc" data-fol="'+k+'" data-w="'+esc(w)+'"><b data-fc="'+k+'" data-w="'+esc(w)+'">'+esc(String(n))+'</b> '+(k==='followers'?'Followers':'Following')+'</button>'};
@@ -10676,13 +10683,14 @@ window.Portfolio=function(){const w=WalletService.address,x=xp(),l=lvl(x),sk=str
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-y2t],[data-y2r],[data-y2="share"]');if(!t)return;const y=t.closest('.yo2');if(!y)return;
  if(t.dataset.y2t){Y2T=t.dataset.y2t;y.dataset.t=Y2T;y.querySelectorAll('[data-y2t]').forEach(b=>b.classList.toggle('on',b===t));try{YouPaint()}catch(x){}return}
  if(t.dataset.y2r){Y2R=t.dataset.y2r;try{YouPaint()}catch(x){}return}
- if(t.dataset.y2==='share'){const w=WalletService.address,u=location.href.split('#')[0]+'#/u/'+w,P=(window.R18&&R18.prof&&R18.prof())||{},nm=P.name||(P.user?'@'+P.user:'My Saturn profile');let av='';try{av=socAv(w,64)}catch(e){}
-  document.querySelectorAll('.y2-shs').forEach(x=>x.remove());
-  const o=document.createElement('div');o.className='y2-shs';o.innerHTML='<div class="y2-shb"></div><div class="y2-shd" role="dialog" aria-label="Share profile"><i class="y2-shg"></i><div class="y2-shc"><span class="y2-sha">'+av+'</span><b>'+esc(nm)+'</b>'+(P.user?'<em>@'+esc(P.user)+'</em>':'')+(P.bio?'<p>'+esc(P.bio)+'</p>':'')+'<small>'+esc(u.replace(/^https?:\/\//,''))+'</small></div><div class="y2-shr"><button type="button" data-q="copy">Copy link</button><button type="button" data-q="send" class="p">Share…</button></div></div>';
-  document.body.appendChild(o);const cl=()=>o.remove();
-  o.addEventListener('click',async e=>{if(e.target.classList.contains('y2-shb')||e.target===o){cl();return}const q=e.target.closest('[data-q]');if(!q)return;
-   if(q.dataset.q==='copy'){try{await navigator.clipboard.writeText(u);toast('Link copied')}catch(x){toast('Copy failed')}cl();return}
-   if(navigator.share){try{await navigator.share({title:nm+' on Saturn',url:u})}catch(x){}cl()}else{try{await navigator.clipboard.writeText(u);toast('Link copied')}catch(x){toast('Copy failed')}cl()}})}
+ if(t.dataset.y2==='share'){const w=WalletService.address;if(!w||!window.__satShareCard){window.__y2Sheet();return}
+  const ld=document.createElement('div');ld.style.cssText='position:fixed;inset:0;z-index:300;background:#0b0c10;display:grid;place-items:center;color:#9aa0b0;font:600 16px system-ui';ld.textContent='Preparing your card…';document.body.appendChild(ld);
+  const back=()=>{try{history.replaceState(history.state,'','#/portfolio')}catch(e){location.hash='#/portfolio'}try{route(true)}catch(e){}};
+  try{history.replaceState(history.state,'','#/u/'+encodeURIComponent(w));route(true)}catch(e){ld.remove();window.__y2Sheet();return}
+  let n=0;const tk=setInterval(()=>{n++;let d=null;try{d=window.__satShareCard.data()}catch(e){}
+   if(d){clearInterval(tk);let ok=false;try{ok=window.__satShareCard.open()}catch(e){}ld.remove();
+    if(ok){window.__scBack=back}else{back();setTimeout(()=>window.__y2Sheet(),400)}return}
+   if(n>40){clearInterval(tk);ld.remove();back();setTimeout(()=>window.__y2Sheet(),400)}},300)}
 });
 
 /* r106: empty community state (Saturn mark, "No messages yet"). Pure markup; the message flow is untouched. */
@@ -22775,7 +22783,7 @@ async function out(kind){if(!ST.cv)return;const b=await blob();if(!b){try{toast(
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share(kind==='share'?{files:[f],text:'My trading on Saturn',url}:{files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
  if(kind==='share'&&navigator.share){try{await navigator.share({title:'Saturn',url});return}catch(e){if(e&&e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);try{toast('Picture saved')}catch(e){}}
-function close(){if(!ST.el)return;const el=ST.el;el.classList.remove('in');el.classList.add('out');setTimeout(()=>el.remove(),260);ST.el=null;cancelAnimationFrame(RAF);document.documentElement.style.overflow='';try{if(history.state&&history.state.sat==='sc')history.back()}catch(e){}}
+function close(){if(!ST.el)return;const el=ST.el;const bk=window.__scBack;window.__scBack=null;if(bk)setTimeout(bk,180);el.classList.remove('in');el.classList.add('out');setTimeout(()=>el.remove(),260);ST.el=null;cancelAnimationFrame(RAF);document.documentElement.style.overflow='';try{if(history.state&&history.state.sat==='sc')history.back()}catch(e){}}
 function open(){const w=curW();if(!w)return;try{const X=window.__satTr3;if(X&&X.w===w&&X.M&&X.M.ex&&!ST.el)ST.per='30d'}catch(e){}try{if(typeof prHide==='function'&&prHide(w,'p'))return false}catch(e){}
  const d=document.createElement('div');d.id='sc215';d.setAttribute('role','dialog');d.setAttribute('aria-label','Share card');
  d.innerHTML='<div class="sc-top"><button type="button" class="sc-x" aria-label="Close">✕</button><b>Share card</b><button type="button" class="sc-per">7D</button></div><div class="sc-stage"></div><button type="button" class="sc-rep">\u25b6 Replay</button>'
