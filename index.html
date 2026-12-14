@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r462';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r463';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -24474,6 +24474,7 @@ SChart.mount=function(t){const r=_m.apply(this,arguments);
 /* ===== r119: global navigation hidden inside Perps Trade / Positions (state set from the route by syncGlobalNav) ===== */
 html[data-px-nonav] nav.rn{display:none!important}
 html[data-px-nonav] .pxr{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+html body .pxr:has(#px-mlist){padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));min-height:0}   /* r463: the markets list ends just above the bottom bar, not a screen away */
 /* ===== r119: Positions status line ===== */
 .px-pst{margin:12px 0 0;font-size:12.5px;color:var(--mu)}.px-pst.ok{color:var(--g)}
 .px-tpb{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}.px-tpc{padding:5px 10px;border-radius:10px;font:600 13px var(--font)}.px-tpc.g{background:rgba(99,247,174,.14);color:var(--g)}.px-tpc.r{background:rgba(255,107,120,.14);color:var(--r)}   /* r232 */
