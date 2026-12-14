@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r429';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r431';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29335,7 +29335,6 @@ ${P} #pr-head .t5info{margin-top:7px;font:400 13px/1.3 Inter,system-ui,sans-seri
 ${P} #pr-head .pr-id{position:relative!important}
 ${P} #pr-head .t5dot{position:absolute;left:54px;top:54px;width:16px;height:16px;border-radius:50%;background:#59d9a5;box-shadow:0 0 0 3px #0b0c10;z-index:3}
 ${P}>.pr-lk{display:none!important}
-html.sat-prf210,html.sat-prf210 body,html.sat-prf210 #app,html.sat-prf210 .shell,html.sat-prf210 .cont,html.sat-prf210 main{background:#0b0c10!important}
 html.sat-prf210 #pr-cv212,html.sat-prf210 body::before,html.sat-prf210 body::after{display:none!important}
 ${P}.t5-act #tr3-s3 .tr3-chips,${P}.t5-act #tr3-s3 .tr3-rows{display:none!important}
 ${P}.t5-act>#pu-body{display:block!important;order:8!important;margin-top:10px!important}
