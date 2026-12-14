@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r416';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r417';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -10127,6 +10127,7 @@ function soView(v){const err=`<div class="so-err" id="onb-err" role="alert">${es
   <div class="so-bot" style="margin-bottom:auto"><h1 class="so-h1" style="font-size:clamp(28px,8.4vw,33px)">Welcome to Saturn!</h1><p class="so-p" style="max-width:30ch">Your account is ready. Let’s launch, trade and grow together.</p></div><div style="flex:1;min-height:24px"></div>${soNext('onbdone','Continue')}`;
  return''}
 function onbRender(){const el=$('#onb');if(!el||!ONB.active)return;const v=onbViewNow();
+ if(v==='success'&&ONB.eng){onbLeave();return} // r417: the Welcome screen never shows; go straight into Saturn
  if(((v==='import'&&$('#onb-phrase'))||(v==='key'&&$('#onb-key')))&&el.dataset.v===v){const e=$('#onb-err');if(e)e.textContent=ONB.err;return} // never rebuild the form while the user is typing
  if(['main','acct','import','key','confirm'].includes(v))ONB.shown=true; // the user has been shown a choice: any wallet that arrives from now on was chosen by them
  SO_N=0;const html=`<div class="so" data-s="${v}" dir="${SaturnI18n.dir()}">${soStars()}${soView(v)}</div>`;
