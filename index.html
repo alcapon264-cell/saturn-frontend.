@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r441';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r442';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -10906,7 +10906,13 @@ window.R18={prof:()=>D.prof,adopt:p=>{if(!p||!(p.name||p.user||p.bio||p.avatar))
 /* r245 every trader gets a searchable name automatically (kept until they change it) */
 (function(){const W=['nova','riven','kairo','zane','nyx','vex','orion','juno','milo','niko','rogue','echo','aero','vanta','zen','axel','luna','koda','atlas','briar','dax','finn','hale','jax','kian','onyx','pax','rex','sage','wren','blaze','cruz','ember','flint','jett','knox','neon','pike','rune','slate','vesper','fox','lyra','orbit','prism','sonic','talon','raven'];let busy=false,tries=0;
 const h=s=>{let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x},mk=(w,a)=>{const x=h(w+'|'+a);return W[x%W.length]+'_'+(x>>>8).toString(36).slice(0,4).padEnd(4,'0')};
-async function go(){if(busy||tries>=6)return;try{if(typeof SocialData==='undefined'||!SocialData.profilesOn()||!AuthService.user)return;const w=socMe();if(!w)return;if(!(SyncService.wallets||[]).includes(w))return;busy=true;
+async function go(){if(busy||tries>=6)return;try{if(typeof SocialData==='undefined'||!SocialData.profilesOn()||!AuthService.user)return;const w=socMe();if(!w)return;
+ if(!(SyncService.wallets||[]).includes(w)){
+  /* r442 the Saturn wallet is linked to the account automatically (silent signature, embedded wallet only), so the profile can be published and other people see your name and photo */
+  if(window.__lkTry>=3||!(PrivyWalletService.state==='ready'&&SATURN_WALLET_KIND.get(WalletService.wallet)==='privy'))return;
+  busy=true;try{const a=await SyncService.account();if(!(a&&a.ok&&Array.isArray(a.wallets)))return;if(a.wallets.includes(w))return;window.__lkTry=(window.__lkTry||0)+1;const L=await SyncService.linkWallet();if(!(L&&L.ok))return}catch(e){return}finally{busy=false}
+  if(!(SyncService.wallets||[]).includes(w))return}
+ busy=true;
  const g=await SocialData.profile(w,true);if(g.st!=='ok')return;const q=g.profile;if(q&&(q.username||q.displayName)&&!D.profPend)return;tries++;const L=D.prof||{},lu=/^[a-z0-9_]{3,20}$/.test(L.user||'')?L.user:'',ln=(L.name||'').slice(0,24);
  if(lu||ln){const r0=await SocialData.publishProfile({wallet:w,username:lu||(/^[a-z0-9_]{3,20}$/.test(ln.toLowerCase())?ln.toLowerCase():''),displayName:ln||lu,bio:L.bio||(q&&q.bio)||'',avatar:L.avatar?await socSmallAvatar(L.avatar):(q&&q.avatar)||''});if(r0.st==='ok'){D.profPend=false;save();try{route(true)}catch(e){}return}if(!(r0.st==='invalid'&&r0.field==='username'))return}
  for(let a=0;a<6;a++){const u=mk(w,tries*7+a),r=await SocialData.publishProfile({wallet:w,username:u,displayName:u,bio:(q&&q.bio)||'',avatar:(q&&q.avatar)||''});
