@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r385';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r386';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -10055,7 +10055,7 @@ function snGate(){if(!AuthService.user||!WalletService.address)return'success';
 function snFinish(){SNS.fin=true;snMark();onbEvaluate()}
 function snGo(st){SNS.st=st;SNS.msg='';SNS.busy=false;const e=$('#onb');if(e)e.dataset.v='';onbRender();
  if(st==='follow'&&!SNS.rows)snLoadTraders()}
-async function snLoadTraders(){try{const r=await fetch('https://saturn-perps-staging.onrender.com/v1/champions?kind=trader&period=30d&limit=7',{headers:{accept:'application/json'},cache:'no-store'});const j=r.ok?await r.json():null;
+async function snLoadTraders(){try{const r=await fetch('https://saturn-perps-staging.onrender.com/v1/champions?kind=traders&period=30d&limit=7',{headers:{accept:'application/json'},cache:'no-store'});const j=r.ok?await r.json():null;
   SNS.rows=j&&j.ok===true&&Array.isArray(j.rows)?j.rows.filter(x=>x&&SATURN_WALLET_ADDR.test(x.wallet)&&x.wallet!==WalletService.address).slice(0,7):[]}catch(e){SNS.rows=[]}
  if(SNS.st!=='follow'||ONB.view==='x')return;if(!SNS.rows.length){snGo('ref');return}snGo('follow')}
 const snHue=w=>{let h=0;for(let i=0;i<w.length;i++)h=(h*31+w.charCodeAt(i))%360;return h};
@@ -22055,7 +22055,7 @@ const t4ico={chev:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
 const t4k=n=>{n=Math.abs(n);return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'K':n>=1e3?(n/1e3).toFixed(1)+'K':String(Math.round(n))};
 const t4txt=(root,sel)=>{const n=root&&root.querySelector(sel);return n?n.textContent.trim():''};
 function t4Load(w){const t=Date.now();if(T4.sgBusy||T4.sg&&t-T4.sgAt<300000)return;T4.sgBusy=1;
- fetch('https://saturn-perps-staging.onrender.com/v1/champions?kind=trader&period=30d&limit=12',{headers:{accept:'application/json'},referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(j=>{T4.sg=j&&j.ok===true&&Array.isArray(j.rows)?j.rows.filter(x=>x&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x.wallet)):null;T4.sgAt=Date.now()-(T4.sg?0:285000)}).catch(()=>{T4.sg=null;T4.sgAt=Date.now()-285000}).finally(()=>{T4.sgBusy=0;try{const w2=curW();if(w2)t4(w2)}catch(x){}})}
+ fetch('https://saturn-perps-staging.onrender.com/v1/champions?kind=traders&period=30d&limit=12',{headers:{accept:'application/json'},referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(j=>{T4.sg=j&&j.ok===true&&Array.isArray(j.rows)?j.rows.filter(x=>x&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x.wallet)):null;T4.sgAt=Date.now()-(T4.sg?0:285000)}).catch(()=>{T4.sg=null;T4.sgAt=Date.now()-285000}).finally(()=>{T4.sgBusy=0;try{const w2=curW();if(w2)t4(w2)}catch(x){}})}
 function t4Chart(pr,M){const W=Math.max(300,Math.round(pr.clientWidth||393)),H=100,u=su()||1;let pts=[];try{pts=M?series(M):[]}catch(x){pts=[]}
  const dots=`<defs><pattern id="t4d" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#fff" fill-opacity=".10"/></pattern></defs><rect y="6" width="${W}" height="${H-6}" fill="url(#t4d)"/>`;
  if(pts.length<2)return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${dots}<line x1="0" x2="${W-8}" y1="${H/2}" y2="${H/2}" stroke="#e6b85c" stroke-width="3" stroke-linecap="round"/><circle cx="${W-8}" cy="${H/2}" r="7" fill="#e6b85c"/></svg>`;
@@ -22081,7 +22081,7 @@ function t4(w){const pr=document.querySelector('.prf.tr3');if(!pr||!w)return;if(
  if((!wrv||wrv==='—')&&M){try{const X=!M.ex&&window.__chTr&&window.__chTr[w];if(M.exWr!=null)wrv=M.exWr+'%';else if(M.c30&&M.c30.length)wrv=Math.round(M.c30.filter(r=>r.real>0).length/M.c30.length*100)+'%';else if(X&&X.winRate!=null)wrv=String(X.winRate)+'%';
   if(!pf||pf==='—'){const rl=M.exReal!=null?M.exReal:(M.c30&&M.c30.length?M.c30.reduce((a,r)=>a+r.real,0):null);if(rl!=null)pf=money(rl);else if(X&&X.value!=null&&su()>0)pf=money(X.value/su())}}catch(x){}}
  const lbl=({'last 24 hours':'in 24h','last 7 days':'in 7d','last 30 days':'in 30d','last 90 days':'in 90d'})[t4txt(pr,'#tr3-s1 .tr3-sh small')]||'overall',pcls=sc[0]&&sc[0].querySelector('b.r')?'r':'g';
- top.querySelector('.t4-wr').innerHTML=wrv&&wrv!=='—'?`${t4ico.wr}<b>${e(wrv)}</b><span>win rate</span>${pf&&pf!=='—'?`<u>·</u><b class="${pcls}">${e(pf)}</b><span>${lbl}</span>`:''}`:'';
+ top.querySelector('.t4-wr').innerHTML=!(wrv&&wrv!=='—')?(M||P&&Array.isArray(P.trades)?`${t4ico.wr}<span>No closed trades in 30d yet</span>`:''):`${t4ico.wr}<b>${e(wrv)}</b><span>win rate</span>${pf&&pf!=='—'?`<u>·</u><b class="${pcls}">${e(pf)}</b><span>${lbl}</span>`:''}`;
  /* buttons proxy the real ones */
  const fw=pr.querySelector('#cp-row .pu-fw,.pr-fl .pu-fw'),on=!!fw&&(fw.classList.contains('on')||fw.getAttribute('aria-pressed')==='true'),msg=pr.querySelector('#cp-row .pr-msg,.pr-msg'),cp=pr.querySelector('#cp-row .cp-btn');
  const bt=top.querySelector('.t4-bt'),bh=`${w===me?'':`<button type="button" class="f${on?' on':''}" data-t4a="fw">${on?'Following '+t4ico.chev:'Follow'}</button>`}${msg?'<button type="button" class="m" data-t4a="msg">Message</button>':''}${cp?`<button type="button" class="c" data-t4a="cp" aria-label="Copy trade">${t4ico.cp}</button>`:''}`;if(bt._h!==bh){bt.innerHTML=bh;bt._h=bh}
