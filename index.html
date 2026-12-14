@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r407';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r408';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -9392,8 +9392,12 @@ function socTokenSection(t){if(!t||!t.id)return'';
  return `<section class="soc-tok" id="soc-tok" aria-label="Community"><div class="soc-tok-c">${R18.cm(t.id)}</div></section>`}
 
 /* ---- Portfolio → Rewards control; Rewards back link ---- */
-function RewardsPage(){const sub=(location.hash.slice(2).split('/')[1]||'').split('?')[0],T={creator:'Creator rewards',cashback:'Trading cashback',achievements:'Achievements',referrals:'Referrals'},t=T[sub]||'Rewards';
- return `<div class="rh-wrap rx${T[sub]?' rs-'+sub:' rx-hubw'}"><div class="rh-hd">${T[sub]?'<a class="rh-back" href="#/rewards" aria-label="Back">\u2039</a>':''}<h1>${t}</h1></div>`+RewardsBase()+'</div>'}
+function RewardsPage(){let sub=(location.hash.slice(2).split('/')[1]||'').split('?')[0];const T={creator:'Creator rewards',cashback:'Trading cashback',achievements:'Achievements',referrals:'Referrals'};
+ if(!T[sub]){sub='achievements';try{history.replaceState(history.state,'','#/rewards/achievements')}catch(e){}}
+ const t=T[sub],P=[['cashback','Cashback'],['creator','Creator'],['referrals','Referrals'],['achievements','Achievements']];
+ const nav='<nav class="rh-tabs" style="display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;scrollbar-width:none">'+P.map(p=>'<a href="#/rewards/'+p[0]+'" data-rwtab="1" style="flex:none;padding:8px 14px;border-radius:999px;font:600 14px/1 inherit;text-decoration:none;background:'+(p[0]===sub?'#fff':'rgba(255,255,255,.08)')+';color:'+(p[0]===sub?'#000':'#cfcfd6')+'">'+p[1]+'</a>').join('')+'</nav>';
+ return `<div class="rh-wrap rx rs-${sub}"><div class="rh-hd"><a class="rh-back" href="#/" data-rwback="1" aria-label="Back">\u2039</a><h1>${t}</h1></div>`+nav+RewardsBase()+'</div>'}
+if(!window.__rwNavH){window.__rwNavH=1;document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-rwback],a[data-rwtab]');if(!a)return;e.preventDefault();if(a.dataset.rwtab){location.replace(a.getAttribute('href'));try{route(true)}catch(x){}}else{if(history.length>1)history.back();else location.hash='#/'}},true)}
 
 /* ---- interactions (separate delegated listener; existing handlers untouched) ---- */
 document.addEventListener('click',e=>{
