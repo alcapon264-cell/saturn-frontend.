@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r467';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r468';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -24546,14 +24546,14 @@ html body .pxr:has(#px-mlist){padding-bottom:calc(104px + env(safe-area-inset-bo
 </style>
 <script id="saturn-fee-policy">
 /* r131 GLOBAL SATURN PERPS FEE POLICY — the single source of truth in the app (mirrors Saturn-perps-data src/fee-policy.js; the test suite checks both).
- *   0.06% (6 basis points) of EXECUTED notional, per executed side, on every Perps market, chain and venue.
+ *   0.1% (10 basis points) of EXECUTED notional, per executed side, on every Perps market, chain and venue.
  * Adapters never define a Saturn rate: they read this object. A venue missing from VENUES (any future integration) still resolves to
- * exactly 0.06%; it only reports that it cannot collect it yet, so the app shows "Not charged" instead of pretending.
+ * exactly 0.1%; it only reports that it cannot collect it yet, so the app shows "Not charged" instead of pretending.
  * Venue-native fees, funding, borrow, price impact and network costs are separate and are never part of this number. */
 (function () {
   'use strict';
   if (window.SaturnPerpsFee) return;
-  const BPS = 6;
+  const BPS = 10;
   const VENUES = Object.freeze({
     'hyperliquid': Object.freeze({ mechanism: 'hyperliquid-builder-code', cap: 0.001 }),
     'hyperliquid:xyz': Object.freeze({ mechanism: 'hyperliquid-builder-code', cap: 0.001 }),
@@ -24564,12 +24564,12 @@ html body .pxr:has(#px-mlist){padding-bottom:calc(104px + env(safe-area-inset-bo
   const RATE = BPS / 10000;
   function feeFor(venue) {
     const v = VENUES[venue] || null, mechanism = v ? v.mechanism : null;
-    return Object.freeze({ venue: String(venue), bps: BPS, rate: RATE, percent: '0.06%', mechanism, supported: !!mechanism && (!v.cap || RATE <= v.cap),
+    return Object.freeze({ venue: String(venue), bps: BPS, rate: RATE, percent: '0.1%', mechanism, supported: !!mechanism && (!v.cap || RATE <= v.cap),
       limitation: mechanism ? null : (v && v.limitation) || 'Not charged on this market yet: Saturn has no way to collect its fee on this venue.' });
   }
   const marketVenue = sym => MARKET_VENUES[String(sym || '').replace(/-PERP$/, '').toUpperCase()] || null;
   window.SaturnPerpsFee = Object.freeze({
-    bps: BPS, rate: RATE, percent: '0.06%', hlBuilderTenthsBp: BPS * 10, VENUES, MARKET_VENUES,
+    bps: BPS, rate: RATE, percent: '0.1%', hlBuilderTenthsBp: BPS * 10, VENUES, MARKET_VENUES,
     feeFor, marketVenue, feeForMarket: sym => feeFor(marketVenue(sym) || 'unknown:' + sym),
     feeOnExecuted: n => { const x = Number(n); return isFinite(x) && x > 0 ? x * RATE : 0 }   /* executed notional only: unfilled = 0, partial = proportional */
   });
