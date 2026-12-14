@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r459';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r460';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -25014,7 +25014,7 @@ function clearAccountUi(why){PX.fund=null;PX._ac=null;PX._plist=null;PX._last=nu
 function depStatusHtml(insufficient,V){const I=PX.intent,M=PX._depMsg;
  if(I)return `<div class="px-depst" role="status">Waiting for a confirmed on-chain deposit to your Saturn wallet. Your trade stays selected: <b>${h(I.market)} ${h(I.side==='long'?'Long':'Short')} · ${h(String(I.lev))}x</b>, ${h(fmtUsd(I.needUsd,2))} collateral. Close the deposit screen to cancel. Nothing is submitted by a deposit.</div>`;
  if(M)return `<div class="px-depst ${M.bad?'bad':M.ok?'ok':''}" role="status">${h(M.msg)}</div>`;
- if(insufficient){if(V&&V!==PX.provider&&typeof V.insufficientNote==='function')return `<p class="px-note px-dep4">${h(V.insufficientNote(PX.fund))}</p>`;return `<p class="px-note px-dep4">Add ${h(PX.draft.asset)} first. Nothing opens until you confirm.</p>`}
+ if(insufficient)return ''   /* r460: the long 'You have about $0.00 to trade with…' paragraph is no longer shown under the chart */
  return''}
 const redrawTrade=()=>{try{if(PX._m&&q('#px-review'))drawTrade(PX._m,PX._ac)}catch(e){}};
 async function startEntry(){
