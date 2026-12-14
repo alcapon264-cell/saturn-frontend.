@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r469';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r470';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -28713,11 +28713,11 @@ const MIN=10,E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&
 const usd=(v,d)=>'$'+(+v).toLocaleString('en-US',{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d});
 const pf=v=>!num(v)?'—':'$'+v.toLocaleString('en-US',{minimumFractionDigits:v>=1?2:4,maximumFractionDigits:v>=1000?2:v>=1?3:6});
 const onTrade=()=>/^#\/perps\/trade/.test(location.hash);
-const mk=()=>{const p=PX();return p&&p._m||null};
+const mk=()=>{const p=PX();return p&&p._m||null};const lpx=m=>{try{const s=window.SaturnPerps,P=s&&s.provider,lp=P&&P.livePrice&&P.livePrice(String(m.symbol||m.sym||'').replace(/-PERP$/,'').toUpperCase());if(lp&&isFinite(lp.price)&&lp.price>0&&(lp.state==='live'||lp.state==='stale'))return lp.price}catch(e){}return m.price};
 const maxL=()=>{const m=mk();return m&&num(m.maxLeverage)&&m.maxLeverage>=1?Math.floor(m.maxLeverage):20};
 const base=()=>{const m=mk();return m?String(m.base||m.symbol.split('-')[0]).replace(/^[a-z]+:/,''):''};
 function avail(){const p=PX();if(!p||!p.fund||!p.fund.ok)return null;const d=p.draft,r=p.fund.rows&&p.fund.rows[d.asset];if(!r)return null;const v=(r.spendUsd!=null&&d.asset!=='USDC')?r.spendUsd:r.spend;return num(v)?v:null}
-function calc(){const p=PX(),m=mk();if(!p||!m)return{};const mg=parseFloat(ST.amt);let c={};try{c=SP().calc({side:ST.side,lev:ST.lev,margin:mg,price:m.price,mmr:m.mmr})||{}}catch(x){}return{c,mg,price:m.price}}
+function calc(){const p=PX(),m=mk();if(!p||!m)return{};const mg=parseFloat(ST.amt);let c={};try{c=SP().calc({side:ST.side,lev:ST.lev,margin:mg,price:lpx(m),mmr:m.mmr})||{}}catch(x){}return{c,mg,price:lpx(m)}}
 function push(){const p=PX();if(!p)return;p.draft.lev=ST.lev;const i=$('#px-margin');if(i){i.value=ST.amt;i.dispatchEvent(new Event('input',{bubbles:true}))}}
 function pushSoon(){clearTimeout(ST.pt);ST.pt=setTimeout(push,140)}
 function fin(){const av=avail(),{c,mg}=calc();const short=av!=null&&mg>0&&mg>av+0.005;return{av,short,need:short?mg-av:0,small:!!(mg>0&&c&&num(c.size)&&c.size<MIN)}}
