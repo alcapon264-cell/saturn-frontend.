@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r432';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r433';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29344,8 +29344,7 @@ let st=document.getElementById('t5-css');if(!st){st=document.createElement('styl
 function cmp(t){const m=/^([+\u2212-]?)\$([\d,]+(?:\.\d+)?)$/.exec(String(t||'').trim());if(!m)return t;const n=parseFloat(m[2].replace(/,/g,''));if(!(n>=10000))return t;const f=n>=1e9?[n/1e9,'B']:n>=1e6?[n/1e6,'M']:[n/1e3,'K'];return m[1]+'$'+(f[0]>=100?f[0].toFixed(f[1]==='K'?0:1):f[0].toFixed(f[1]==='K'?1:2)).replace(/\.0+$/,'')+f[1]}
 function wire(){const pr=document.querySelector('.prf.tr2.tr3');if(!pr)return;
  pr.querySelectorAll('#tr3-s1 .tr3-score b').forEach(b=>{if(b.children.length)return;const t=b.textContent,c=cmp(t);if(c!==t)b.textContent=c});const oc=pr.querySelector('#tr3-s3 .tr3-oc');
- if(oc){let b=oc.querySelector('[data-t5a]');if(!b){b=document.createElement('button');b.type='button';b.setAttribute('data-t5a','1');b.textContent='Activity';oc.appendChild(b)}
-  const act=pr.classList.contains('t5-act');b.classList.toggle('on',act);if(act)oc.querySelectorAll('[data-tr3o]').forEach(x=>x.classList.remove('on'))}
+ if(oc){const b=oc.querySelector('[data-t5a]');if(b)b.remove();pr.classList.remove('t5-act')}
 
  /* info line (chain · trades) and online dot (traded within the last hour) */
  const nmEl=pr.querySelector('#pr-head .pr-nm'),idEl=pr.querySelector('#pr-head .pr-id');
