@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r452';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r453';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -24111,12 +24111,15 @@ async function load(force){const P=SP.provider,sym=C.sym;if(!P||typeof P.candles
  if(!force&&C.at&&Date.now()-C.at<15000&&C.dtf===C.tf)return;C.busy=true;const my=++C.req;
  try{const r=await P.candles(sym,tf,C.tf==='live'?90:200);if(my!==C.req||sym!==C.sym)return;const step=STEP[tf],m=new Map();
   for(const c of Array.isArray(r)?r:[])if(c&&[c.t,c.o,c.h,c.l,c.c].every(num)&&c.l>0&&c.h>=c.l&&c.status!=='forming'&&c.t%step===0)m.set(c.t,{t:c.t,o:c.o,h:c.h,l:c.l,c:c.c});
-  C.data=[...m.values()].sort((a,b)=>a.t-b.t);C.dtf=C.tf;C.at=Date.now();C.err=null}
+  C.data=[...m.values()].sort((a,b)=>a.t-b.t);
+  /* r453 no scattered candles: a minute with no trade becomes a flat candle at the previous close, so every slot is filled and spacing is even */
+  if(C.data.length>1){const f=[];for(let i=0;i<C.data.length;i++){const c=C.data[i];if(i){const p=f[f.length-1];for(let t=p.t+step;t<c.t&&f.length<2000;t+=step)f.push({t,o:p.c,h:p.c,l:p.c,c:p.c})}f.push(c)}C.data=f}
+  C.dtf=C.tf;C.at=Date.now();C.err=null}
  catch(x){if(!C.data.length)C.err='Chart data is not available right now.'}finally{C.busy=false;draw()}}
 function live(){const P=SP.provider;try{const lp=P&&P.livePrice&&P.livePrice(C.sym);if(lp&&num(lp.price)&&lp.price>0&&(lp.state==='live'||lp.state==='stale'))return lp.price}catch(x){}const m=PX._m&&PX._m.symbol===C.sym?PX._m:(PX._mall||[]).find(x=>x&&x.symbol===C.sym);return m&&num(m.price)?m.price:null}
 function series(){const now=Date.now()/1000,lp=live();let pts;
  if(C.tf==='live'){pts=C.data.map(c=>({t:c.t+60,v:c.c,c}));const last=pts.length?pts[pts.length-1].t:0;for(const k of C.ticks)if(k.t>last)pts.push({t:k.t,v:k.v})}
- else{pts=C.data.map(c=>({t:c.t,v:c.c,c}));if(lp&&pts.length){const st=STEP[C.tf],b=Math.floor(now/st)*st,l=pts[pts.length-1];if(b>l.t)pts.push({t:b,v:lp,c:{t:b,o:l.v,h:Math.max(l.v,lp),l:Math.min(l.v,lp),c:lp},forming:true});else l.v=lp}}
+ else{pts=(C.type==='candle'?C.data.slice(-70):C.data).map(c=>({t:c.t,v:c.c,c}));if(lp&&pts.length){const st=STEP[C.tf],b=Math.floor(now/st)*st,l=pts[pts.length-1];if(b>l.t)pts.push({t:b,v:lp,c:{t:b,o:l.v,h:Math.max(l.v,lp),l:Math.min(l.v,lp),c:lp},forming:true});else l.v=lp}}
  return pts}
 function draw(){C.raf=0;const w=C.host;if(!w||!w.isConnected)return;const cv=C.cv,wrap=cv.parentNode,W=wrap.clientWidth||340,H=250,dpr=Math.min(3,devicePixelRatio||1);
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px'}
@@ -24131,7 +24134,7 @@ function draw(){C.raf=0;const w=C.host;if(!w||!w.isConnected)return;const cv=C.c
  for(let i=0;i<3;i++){const v=hi-(hi-lo)*(i+.5)/3;g.fillText(fmtA(v),W-6,Y(v)+3)}
  g.textAlign='center';const nT=3;for(let i=0;i<nT;i++){const t=t0+(t1-t0)*(i+.5)/nT;g.fillText(fmtT(t,C.tf==='live'?'1m':C.tf),X(t),H-8)}
  const step=C.tf==='live'?60:STEP[C.tf],gapOk=(a,b)=>b.t-a.t<=step*2.5+5;
- if(cand){const bw=Math.max(2,Math.min(9,(x1-x0)/pts.length*.6));for(const p of pts){const c=p.c;if(!c)continue;const u=c.c>=c.o,x=X(p.t);g.strokeStyle=g.fillStyle=u?'#63f7ae':'#ff5d6c';g.beginPath();g.moveTo(x,Y(c.h));g.lineTo(x,Y(c.l));g.lineWidth=1;g.stroke();const a=Y(Math.max(c.o,c.c)),b=Y(Math.min(c.o,c.c));g.fillRect(x-bw/2,a,bw,Math.max(1,b-a))}}
+ if(cand){const bw=Math.max(3,Math.min(10,(x1-x0)/pts.length*.68));for(const p of pts){const c=p.c;if(!c)continue;const u=c.c>=c.o,x=X(p.t);g.strokeStyle=g.fillStyle=u?'#63f7ae':'#ff5d6c';g.beginPath();g.moveTo(x,Y(c.h));g.lineTo(x,Y(c.l));g.lineWidth=1.5;g.stroke();const a=Y(Math.max(c.o,c.c)),b=Y(Math.min(c.o,c.c));g.fillRect(x-bw/2,a,bw,Math.max(2,b-a))}}
  else{/* area under each continuous run, then the line */
   const runs=[pts];   /* r190: one continuous line through the recorded prices (missed samples made the chart look cut into strips) */
   const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,`rgba(${col},.30)`);gr.addColorStop(1,`rgba(${col},0)`);
