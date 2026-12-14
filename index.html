@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r456';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r457';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -24122,8 +24122,8 @@ async function load(force){const P=SP.provider,sym=C.sym;if(!P||typeof P.candles
  catch(x){if(!C.data.length)C.err='Chart data is not available right now.'}finally{C.busy=false;draw()}}
 function live(){const P=SP.provider;try{const lp=P&&P.livePrice&&P.livePrice(C.sym);if(lp&&num(lp.price)&&lp.price>0&&(lp.state==='live'||lp.state==='stale'))return lp.price}catch(x){}const m=PX._m&&PX._m.symbol===C.sym?PX._m:(PX._mall||[]).find(x=>x&&x.symbol===C.sym);return m&&num(m.price)?m.price:null}
 function series(){const now=Date.now()/1000,lp=live();let pts;
- if(C.tf==='live'){pts=C.data.map(c=>({t:c.t+60,v:c.c,c}));const last=pts.length?pts[pts.length-1].t:0;for(const k of C.ticks)if(k.t>last)pts.push({t:k.t,v:k.v})}
- else{pts=(C.type==='candle'?C.data.slice(-48):C.data).map(c=>({t:c.t,v:c.c,c}));if(lp&&pts.length){const st=STEP[C.tf],b=Math.floor(now/st)*st,l=pts[pts.length-1];if(b>l.t)pts.push({t:b,v:lp,c:{t:b,o:l.v,h:Math.max(l.v,lp),l:Math.min(l.v,lp),c:lp},forming:true});else l.v=lp}}
+ if(C.tf==='live'){pts=C.data.map(c=>({t:c.t+60,v:c.c,c}));const last=pts.length?pts[pts.length-1].t:0;for(const k of C.ticks)if(k.t>last)pts.push({t:k.t,v:k.v});if(pts.length>70){const k=Math.ceil(pts.length/60),o=[];for(let i=0;i<pts.length;i+=k)o.push(pts[i]);if(o[o.length-1]!==pts[pts.length-1])o.push(pts[pts.length-1]);pts=o}}
+ else{pts=(C.type==='candle'?C.data.slice(-30):C.data.slice(-60)).map(c=>({t:c.t,v:c.c,c}));if(lp&&pts.length){const st=STEP[C.tf],b=Math.floor(now/st)*st,l=pts[pts.length-1];if(b>l.t)pts.push({t:b,v:lp,c:{t:b,o:l.v,h:Math.max(l.v,lp),l:Math.min(l.v,lp),c:lp},forming:true});else l.v=lp}}
  return pts}
 function draw(){C.raf=0;const w=C.host;if(!w||!w.isConnected)return;const cv=C.cv,wrap=cv.parentNode,W=wrap.clientWidth||340,H=C.tall?400:250,dpr=Math.min(3,devicePixelRatio||1);
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px'}
@@ -24140,12 +24140,13 @@ function draw(){C.raf=0;const w=C.host;if(!w||!w.isConnected)return;const cv=C.c
  if(C.grid!==false){g.strokeStyle='rgba(232,184,77,.15)';g.lineWidth=1;gx.forEach(t=>{const x=Math.round(X(t))+.5;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke()});const ym=Math.round(Y((hi+lo)/2))+.5;g.strokeStyle='rgba(232,184,77,.12)';g.beginPath();g.moveTo(x0,ym);g.lineTo(x1,ym);g.stroke();g.strokeStyle='rgba(232,184,77,.15)';g.beginPath();g.moveTo(x0,y1+.5);g.lineTo(x1,y1+.5);g.stroke()}
  g.textAlign='center';gx.forEach(t=>g.fillText(fmtT(t,C.tf==='live'?'1m':C.tf),X(t),H-10));
  const step=C.tf==='live'?60:STEP[C.tf],gapOk=(a,b)=>b.t-a.t<=step*2.5+5;
- if(cand){const bw=Math.max(4,Math.min(13,(x1-x0)/pts.length*.62));g.lineCap='round';for(const p of pts){const c=p.c;if(!c)continue;const u=c.c>=c.o,x=X(p.t),cc=u?'#59d9a5':'#ff6b6b';g.strokeStyle=g.fillStyle=cc;g.beginPath();g.moveTo(x,Y(c.h));g.lineTo(x,Y(c.l));g.lineWidth=2;g.stroke();const a=Y(Math.max(c.o,c.c)),b=Y(Math.min(c.o,c.c)),hh=Math.max(3,b-a);g.beginPath();if(g.roundRect)g.roundRect(x-bw/2,a,bw,hh,2.5);else g.rect(x-bw/2,a,bw,hh);g.fill()}g.lineCap='butt'}
+ if(cand){const bw=Math.max(5,Math.min(16,(x1-x0)/pts.length*.58));g.lineCap='round';for(const p of pts){const c=p.c;if(!c)continue;const u=c.c>=c.o,x=X(p.t),cc=u?'#59d9a5':'#ff6b6b';g.strokeStyle=g.fillStyle=cc;g.beginPath();g.moveTo(x,Y(c.h));g.lineTo(x,Y(c.l));g.lineWidth=2;g.stroke();const a=Y(Math.max(c.o,c.c)),b=Y(Math.min(c.o,c.c)),hh=Math.max(3,b-a);g.beginPath();if(g.roundRect)g.roundRect(x-bw/2,a,bw,hh,2.5);else g.rect(x-bw/2,a,bw,hh);g.fill()}g.lineCap='butt'}
  else{/* area under each continuous run, then the line */
   const runs=[pts];   /* r190: one continuous line through the recorded prices (missed samples made the chart look cut into strips) */
   const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,`rgba(${col},.30)`);gr.addColorStop(1,`rgba(${col},0)`);
-  for(const r of runs){if(r.length<2)continue;g.beginPath();g.moveTo(X(r[0].t),y1);r.forEach(p=>g.lineTo(X(p.t),Y(p.v)));g.lineTo(X(r[r.length-1].t),y1);g.closePath();g.fillStyle=gr;g.fill();
-   g.beginPath();r.forEach((p,i)=>i?g.lineTo(X(p.t),Y(p.v)):g.moveTo(X(p.t),Y(p.v)));g.lineJoin='round';g.lineCap='round';g.strokeStyle=`rgba(${col},.22)`;g.lineWidth=6;g.stroke();g.strokeStyle=`rgb(${col})`;g.lineWidth=2.4;g.stroke()}}
+  const sm=(r,mv)=>{const P=r.map(p=>[X(p.t),Y(p.v)]);if(mv)g.moveTo(P[0][0],P[0][1]);else g.lineTo(P[0][0],P[0][1]);for(let i=1;i<P.length-1;i++){g.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2)}g.lineTo(P[P.length-1][0],P[P.length-1][1])};
+  for(const r of runs){if(r.length<2)continue;g.beginPath();g.moveTo(X(r[0].t),y1);sm(r,false);g.lineTo(X(r[r.length-1].t),y1);g.closePath();g.fillStyle=gr;g.fill();
+   g.beginPath();sm(r,true);g.lineJoin='round';g.lineCap='round';g.strokeStyle=`rgba(${col},.22)`;g.lineWidth=7;g.stroke();g.strokeStyle=`rgb(${col})`;g.lineWidth=3;g.stroke()}}
  const L=pts[pts.length-1],lx=X(L.t),ly=Y(L.v);
  if(Math.abs(Y((hi+lo)/2)-ly)>18){g.font='600 11px ui-monospace,Menlo,monospace';g.fillStyle='#6f7285';g.textAlign='right';g.fillText(fmtA((hi+lo)/2),W-6,Y((hi+lo)/2)+4)}
  g.setLineDash([5,5]);g.strokeStyle=`rgba(${col},.8)`;g.lineWidth=1.6;g.beginPath();g.moveTo(0,ly);g.lineTo(x1+4,ly);g.stroke();g.setLineDash([]);
