@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r408';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r409';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -9392,12 +9392,10 @@ function socTokenSection(t){if(!t||!t.id)return'';
  return `<section class="soc-tok" id="soc-tok" aria-label="Community"><div class="soc-tok-c">${R18.cm(t.id)}</div></section>`}
 
 /* ---- Portfolio → Rewards control; Rewards back link ---- */
-function RewardsPage(){let sub=(location.hash.slice(2).split('/')[1]||'').split('?')[0];const T={creator:'Creator rewards',cashback:'Trading cashback',achievements:'Achievements',referrals:'Referrals'};
- if(!T[sub]){sub='achievements';try{history.replaceState(history.state,'','#/rewards/achievements')}catch(e){}}
- const t=T[sub],P=[['cashback','Cashback'],['creator','Creator'],['referrals','Referrals'],['achievements','Achievements']];
- const nav='<nav class="rh-tabs" style="display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;scrollbar-width:none">'+P.map(p=>'<a href="#/rewards/'+p[0]+'" data-rwtab="1" style="flex:none;padding:8px 14px;border-radius:999px;font:600 14px/1 inherit;text-decoration:none;background:'+(p[0]===sub?'#fff':'rgba(255,255,255,.08)')+';color:'+(p[0]===sub?'#000':'#cfcfd6')+'">'+p[1]+'</a>').join('')+'</nav>';
- return `<div class="rh-wrap rx rs-${sub}"><div class="rh-hd"><a class="rh-back" href="#/" data-rwback="1" aria-label="Back">\u2039</a><h1>${t}</h1></div>`+nav+RewardsBase()+'</div>'}
-if(!window.__rwNavH){window.__rwNavH=1;document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-rwback],a[data-rwtab]');if(!a)return;e.preventDefault();if(a.dataset.rwtab){location.replace(a.getAttribute('href'));try{route(true)}catch(x){}}else{if(history.length>1)history.back();else location.hash='#/'}},true)}
+function RewardsPage(){const sub=(location.hash.slice(2).split('/')[1]||'').split('?')[0];const T={creator:'Creator rewards',cashback:'Trading cashback',achievements:'Achievements',referrals:'Referrals'};
+ if(!T[sub]){window.__y2T='rw';try{history.replaceState(history.state,'','#/portfolio')}catch(e){location.hash='#/portfolio'}try{setTimeout(()=>route(true),0)}catch(e){}return ''}
+ return `<div class="rh-wrap rx rs-${sub}"><div class="rh-hd"><a class="rh-back" href="#/portfolio" data-rwback="1" aria-label="Back">\u2039</a><h1>${T[sub]}</h1></div>`+RewardsBase()+'</div>'}
+if(!window.__rwNavH){window.__rwNavH=1;document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-rwback]');if(!a)return;e.preventDefault();window.__y2T='rw';location.hash='#/portfolio'},true)}
 
 /* ---- interactions (separate delegated listener; existing handlers untouched) ---- */
 document.addEventListener('click',e=>{
@@ -10647,7 +10645,7 @@ function y2Rw(){try{rwWant()}catch(e){}
  +row('creator','<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/>','Creator rewards','Token launch fees',pumpReady?fmtSol(CL.est.claimable)+' SOL':(d&&ccl>0n?sol(ccl):'—'),crOk?g('Ready'):'')
  +row('referrals','<circle cx="9" cy="8" r="3.4"/><path d="M3 20c0-3.6 2.7-5.6 6-5.6s6 2 6 5.6"/><path d="M17 5.5a3.2 3.2 0 0 1 0 6M18 14.6c2.2.6 3.5 2.4 3.5 5"/>','Referrals','Invite friends',rf?esc(String(rf.referred)):'—',rf?'joined':'')
  +row('achievements','<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M9 20h6M12 14v6"/>','Achievements','Collect your badges',ready?'1':'0',ready?g('ready'):'checked in')}
-function y2Html(w,rw){let nm='',bio='';try{const P=R18.prof()||{};nm=P.name||(P.user?'@'+P.user:'');bio=P.bio||''}catch(e){}if(!nm){try{nm=SatSpace.name(w)}catch(e){}}if(!nm)nm=short(w);
+function y2Html(w,rw){if(window.__y2T){Y2T=window.__y2T;window.__y2T=null}let nm='',bio='';try{const P=R18.prof()||{};nm=P.name||(P.user?'@'+P.user:'');bio=P.bio||''}catch(e){}if(!nm){try{nm=SatSpace.name(w)}catch(e){}}if(!nm)nm=short(w);
  let av='';try{av=socAv(w,76)}catch(e){}
  const fc=k=>{let n='0';try{n=FOL.cnt(w,k)}catch(e){}return '<button type="button" class="y2-fc" data-fol="'+k+'" data-w="'+esc(w)+'"><b data-fc="'+k+'" data-w="'+esc(w)+'">'+esc(String(n))+'</b> '+(k==='followers'?'Followers':'Following')+'</button>'};
  const tab=(k,l)=>'<button type="button" role="tab" data-y2t="'+k+'" class="'+(Y2T===k?'on':'')+'">'+l+'</button>';
