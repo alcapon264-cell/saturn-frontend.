@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r476';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r477';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -12290,28 +12290,31 @@ const ui={sheet:null,st:null,act(){if(this.actEl)this.renderAct()},
   const go=!c?`<button type="button" class="cp-go" data-act="wallet">Connect wallet to start</button>`:`<button type="button" class="cp-go" data-cp="start" ${s.busy?'disabled':''}>${s.busy?'Starting…':old?'Save changes':'Start copying'}</button>`;
   const realTxt=s.cl>0&&isFinite(s.real)?(s.real>=0?'+':'\u2212')+fmt(Math.abs(s.real))+' SOL':'\u2014',realCls=s.cl>0&&isFinite(s.real)?(s.real>=0?'up':'dn'):'';
   const ia=PRESETS.indexOf(s.amt),limTxt=fmt(s.daily)+' SOL a day \u00b7 '+fmt(s.maxTok)+' SOL a token \u00b7 '+fmt(s.slip)+'% slippage';
-  const ix=ia<0?1:ia,usdTxt=typeof SOLUSD==='number'&&SOLUSD>0?'≈ $'+(s.amt*SOLUSD).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' each buy':'per buy they make';
-  const bits=[];if(s.cl>0&&isFinite(s.real))bits.push(`<span class="${realCls}">${realTxt} realized</span>`);if(s.wp!=null)bits.push(`<span>${s.wp}% win</span>`);if(s.copiers!=null)bits.push(`<span>${s.copiers} cop${s.copiers===1?'y':'ies'}</span>`.replace(/cop(y|ies)/,s.copiers===1?'copier':'copiers'));
+  const usdTxt=typeof SOLUSD==='number'&&SOLUSD>0?'≈ $'+(s.amt*SOLUSD).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
+  const bits=[];if(s.wp!=null)bits.push(`<span>${s.wp}% win</span>`);if(s.cl>0&&isFinite(s.real))bits.push(`<span class="${realCls}">${realTxt}</span>`);if(s.copiers!=null)bits.push(`<span>${s.copiers} copier${s.copiers===1?'':'s'}</span>`);
   const slLbl=s.busy?'Starting…':old?'Slide to save changes':'Slide to start copying';
   const slide=!c?`<button type="button" class="cp-go" data-act="wallet">Connect wallet to start</button>`:`<div class="cp2-sl ${s.busy?'busy':''}"><button type="button" class="cp2-kn" aria-label="${slLbl}" ${s.busy?'disabled':''}>»</button><span>${slLbl}</span></div>`;
-  const html=`<button type="button" class="cp-x" data-cp="close" aria-label="Close">×</button>
-  <div class="cp2-hd"><span class="cp2-av">${socAv(s.w,72)}</span><div><small>Copy trade</small><h2>${esc(i)}</h2>${bits.length?`<div class="cp2-sts">${bits.join('')}</div>`:''}</div></div>
+  const err=`<div class="cp-err" role="alert">${esc(s.msg||'')}</div>`;
+  const html=s.view==='set'?`<div class="cp2-set"><button type="button" class="cp2-bk" data-cp="back" aria-label="Back"><i>‹</i>More settings</button>
+  <div class="cp2-ar"><span>Approval</span><div class="cp2-tg" role="radiogroup" aria-label="Approval"><button type="button" class="${s.exec==='auto'?'':'on'}" role="radio" aria-checked="${s.exec!=='auto'}" data-cp="exec" data-v="ask">Ask me</button><button type="button" class="${s.exec==='auto'?'on':''}" role="radio" aria-checked="${s.exec==='auto'}" ${isPrivyWallet()?'':'aria-disabled="true"'} data-cp="exec" data-v="auto">Auto</button></div></div>
+  ${s.exec==='auto'?`<label class="cp-opt"><input type="checkbox" data-cpa="1" ${s.autoOk?'checked':''}><span>I understand my Saturn Wallet will approve each copy trade automatically — only within the limits below, while Saturn is open. I can switch back to “Ask me” at any time.</span></label>`:''}
+  <div class="cp-rows">${row('daily','Daily limit','SOL',s.daily)}${row('maxTok','Max per token','SOL',s.maxTok)}${row('slip','Slippage','%',s.slip)}</div>
+  <p class="cp-note ${s.autoMsg?'warn':''}">${s.autoMsg?esc(s.autoMsg):isPrivyWallet()?(s.exec==='auto'?'Auto works only inside these limits. If your Saturn Wallet can’t sign without a prompt, nothing is sent and the trade waits for you.':'Ask me: you approve every trade in your wallet.'):'Auto works only with your Saturn Wallet. '+esc((WalletService.wallet&&WalletService.wallet.name)||'Your wallet')+' will keep asking for every signature.'}</p>
+  ${err}${c?`<button type="button" class="cp-link" data-cp="activity">Copy activity</button>`:''}
+  <p class="cp-fine"><span>Saturn never holds your keys. Copying doesn’t guarantee profit.</span></p></div>
+  <button type="button" class="cp2-dn" data-cp="back">Done</button>`
+  :`<button type="button" class="cp-x" data-cp="close" aria-label="Close">×</button>
+  <div class="cp2-hd"><span class="cp2-av">${socAv(s.w,60)}</span><div><h2>${esc(i)}</h2>${bits.length?`<div class="cp2-sts">${bits.join('<i>·</i>')}</div>`:''}</div></div>
+  <div class="cp2-cap">Each time they buy, I buy</div>
   <div class="cp2-am"><button type="button" data-cp="step" data-d="-1" aria-label="Less" ${ia<=0?'disabled':''}>−</button><div class="cp2-big"><b>${fmt(s.amt)}</b><span>SOL</span></div><button type="button" data-cp="step" data-d="1" aria-label="More" ${ia>=PRESETS.length-1?'disabled':''}>+</button></div>
   <div class="cp2-usd">${esc(usdTxt)}</div>
-  <div class="cp2-sd" style="--f:${ix/(PRESETS.length-1)}"><input type="range" class="cp2-rg" min="0" max="${PRESETS.length-1}" step="1" value="${ix}" data-cps="1" aria-label="Amount per buy"><div class="cp2-lb">${PRESETS.map(a=>`<button type="button" class="${a===s.amt?'on':''}" data-cp="amt" data-v="${a}">${a}</button>`).join('')}</div></div>
-  <div class="cp2-seg" role="radiogroup" aria-label="Copy"><button type="button" class="${s.mode==='buys'?'on':''}" role="radio" aria-checked="${s.mode==='buys'}" data-cp="mode" data-v="buys">Buys only</button><button type="button" class="${s.mode==='both'?'on':''}" role="radio" aria-checked="${s.mode==='both'}" data-cp="mode" data-v="both">Buys &amp; sells</button></div>
-  <button type="button" class="cp2-more" data-cp="lim" aria-expanded="${!!s.lim}">More settings <i>${s.lim?'⌄':'›'}</i></button>
-  ${s.lim?`<div class="cp2-adv"><div class="cp-k">Approval</div><div class="cp2-seg" role="radiogroup" aria-label="Approval"><button type="button" class="${s.exec==='auto'?'':'on'}" role="radio" aria-checked="${s.exec!=='auto'}" data-cp="exec" data-v="ask">Ask me</button><button type="button" class="${s.exec==='auto'?'on':''}" role="radio" aria-checked="${s.exec==='auto'}" ${isPrivyWallet()?'':'aria-disabled="true"'} data-cp="exec" data-v="auto">Auto</button></div>
-  ${s.exec==='auto'?`<label class="cp-opt"><input type="checkbox" data-cpa="1" ${s.autoOk?'checked':''}><span>I understand my Saturn Wallet will approve each copy trade automatically — only within the limits below, while Saturn is open. I can switch back to “Ask me” at any time.</span></label>`:''}
-  <p class="cp-note ${s.autoMsg?'warn':''}">${s.autoMsg?esc(s.autoMsg):isPrivyWallet()?(s.exec==='auto'?(LED.mine().some(e=>e.auto&&e.status==='confirmed')?'Auto-approve has signed and confirmed a trade on this device. Limits, slippage and the network pre-check still apply to every trade.':'Not verified yet: your first auto trade will show whether your Saturn Wallet signs without a prompt. If it can’t, nothing is sent and the trade waits for you.'):'Auto-approve is optional and off by default. It works only with your Saturn Wallet.'):'Auto-approve works only with your Saturn Wallet. '+esc((WalletService.wallet&&WalletService.wallet.name)||'Your wallet')+' will keep asking for every signature.'}</p>
-  <div class="cp-rows">${row('daily','Daily limit','SOL',s.daily)}${row('maxTok','Max per token','SOL',s.maxTok)}${row('slip','Slippage','%',s.slip)}</div></div>`:`<div class="cp2-meta"><div><span>Max per day</span><b>${fmt(s.daily)} SOL</b></div><div><span>Max per token</span><b>${fmt(s.maxTok)} SOL</b></div><div><span>Approval</span><b>${s.exec==='auto'?'Auto':'Ask me'}</b></div></div>`}
-  <div class="cp-ft"><div class="cp-err" role="alert">${esc(s.msg||'')}</div>${slide}${old?`<button type="button" class="cp-stop" data-cp="stop">Stop copying</button>`:''}
-  ${c?`<button type="button" class="cp-link" data-cp="activity">Copy activity</button>`:''}
-  <p class="cp-fine"><span>Saturn never holds your keys. Copying doesn’t guarantee profit.</span></p></div>`;
+  <div class="cp2-tabs" role="radiogroup" aria-label="Copy"><button type="button" class="${s.mode==='buys'?'on':''}" role="radio" aria-checked="${s.mode==='buys'}" data-cp="mode" data-v="buys">Buys only</button><button type="button" class="${s.mode==='both'?'on':''}" role="radio" aria-checked="${s.mode==='both'}" data-cp="mode" data-v="both">Buys &amp; sells</button></div>
+  <button type="button" class="cp2-more" data-cp="more">More settings ›</button>
+  ${err}${slide}${old?`<button type="button" class="cp2-stop" data-cp="stop">Stop copying</button>`:''}`;
   if(!this.sheet||this.sheet.dataset.k!=='copy'){const el=this.shell(html,'Copy trade settings');el.dataset.k='copy'}else this.sheet.querySelector('.cp-pn').innerHTML='<i class="cp-grab"></i>'+html;
   const pn=this.sheet.querySelector('.cp-pn');pn.scrollTop=keepScroll},
  readInputs(){const s=this.st;if(!s||!this.sheet)return;this.sheet.querySelectorAll('[data-cpi]').forEach(i=>{s[i.dataset.cpi]=i.value})},
- async doStart(){const s=this.st;if(!s||s.busy)return;this.readInputs();const r=validate(s);if(r.err){s.msg=r.err;if(/limit|Max per|Slippage/.test(r.err))s.lim=true;this.renderCopy();return}
+ async doStart(){const s=this.st;if(!s||s.busy)return;this.readInputs();const r=validate(s);if(r.err){s.msg=r.err;if(/limit|Max per|Slippage/.test(r.err)){s.lim=true;s.view='set'}this.renderCopy();return}
   s.busy=true;s.msg='';this.renderCopy();
   try{await start(s.w,s);this.close();ui.mount();toast('Copying '+nm(s.w)+(s.exec==='auto'?' — Auto-approve is on (Saturn Wallet)':' — you’ll approve each trade in your wallet'))}catch(e){s.busy=false;s.msg=(e&&e.message)||'Couldn’t start copying.';this.renderCopy()}},
  openAct(){const el=this.shell('<div class="cp-ac" id="cp-ac"></div>','Copy activity');el.dataset.k='act';this.actEl=el;this.renderAct();socEnsureTokens(LED.mine().map(e=>e.mint)).then(()=>this.renderAct())},
@@ -12357,6 +12360,8 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
  else if(a==='amt'&&s){ui.readInputs();s.amt=+el.dataset.v;s.msg='';ui.renderCopy(true)}
  else if(a==='mode'&&s){ui.readInputs();s.mode=el.dataset.v;ui.renderCopy(true)}
  else if(a==='step'&&s){ui.readInputs();const k=PRESETS.indexOf(+s.amt),n=Math.max(0,Math.min(PRESETS.length-1,(k<0?PRESETS.indexOf(0.25):k)+(+el.dataset.d||0)));s.amt=PRESETS[n];s.msg='';ui.renderCopy(true)}
+ else if(a==='more'&&s){s.view='set';ui.renderCopy();const pn=ui.sheet&&ui.sheet.querySelector('.cp-pn');if(pn)pn.scrollTop=0}
+ else if(a==='back'&&s){ui.readInputs();s.view='';ui.renderCopy()}
  else if(a==='lim'&&s){ui.readInputs();s.lim=!s.lim;ui.renderCopy(true)}
  else if(a==='exec'&&s){ui.readInputs();if(el.dataset.v==='auto'){if(isPrivyWallet()){s.exec='auto';s.autoMsg=''}else{s.exec='ask';s.autoMsg='Auto-approve works only with your Saturn Wallet. '+((WalletService.wallet&&WalletService.wallet.name)||'Your wallet')+' will keep asking for every signature.'}}else{s.exec='ask';s.autoOk=false;s.autoMsg=''}ui.renderCopy(true)}
  else if(a==='start'){ui.doStart()}
@@ -12377,9 +12382,6 @@ ensurePoll();ui.pill();
 }catch(err){try{console.warn('[Saturn copy trading]',err)}catch(e){}}})();
 // r476: Copy sheet slide-to-start + amount slider (live DOM update so dragging never re-renders)
 (function(){const sheet=()=>document.getElementById('cp-sheet');
- document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.cps)return;const s=window.CopyTrade&&CopyTrade.ui.st;if(!s)return;const P=[0.1,0.25,0.5,1,2],v=P[+t.value];if(v==null)return;s.amt=v;s.msg='';const sd=t.closest('.cp2-sd'),root=sheet();if(sd)sd.style.setProperty('--f',(+t.value)/(P.length-1));
-  if(root){const b=root.querySelector('.cp2-big b');if(b)b.textContent=String(+v.toFixed(v<1?4:3));const u=root.querySelector('.cp2-usd');if(u&&typeof SOLUSD==='number'&&SOLUSD>0)u.textContent='≈ $'+(v*SOLUSD).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' each buy';
-   root.querySelectorAll('.cp2-lb button').forEach((x,j)=>x.classList.toggle('on',j===+t.value));const st=root.querySelectorAll('.cp2-am>button');if(st[0])st[0].disabled=+t.value<=0;if(st[1])st[1].disabled=+t.value>=P.length-1}});
  let d=null;
  document.addEventListener('pointerdown',e=>{const k=e.target.closest&&e.target.closest('.cp2-kn');if(!k||k.disabled)return;const sl=k.parentNode;d={k,sl,x:e.clientX,max:Math.max(1,sl.clientWidth-k.offsetWidth-14),dx:0,id:e.pointerId};try{k.setPointerCapture(e.pointerId)}catch(x){}k.style.transition='none';e.preventDefault()});
  document.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;d.dx=Math.max(0,Math.min(d.max,e.clientX-d.x));d.k.style.transform='translateX('+d.dx+'px)';d.sl.style.setProperty('--sp',String(d.dx/d.max))});
@@ -29782,53 +29784,54 @@ html body #ob9 .hn .lx{position:absolute;right:calc(34*var(--u));background:none
 html body #ob9 .bt button.off{opacity:.28;box-shadow:none;pointer-events:none}
 html body #ob9 .tw{display:none!important}
 </style>
-<style id="saturn-r476-cp">
-html body #cp-sheet .cp-pn{background:#09090e;border-radius:30px 30px 0 0;padding:10px 24px calc(26px + env(safe-area-inset-bottom,0px));box-shadow:none}
-html body #cp-sheet .cp-x{position:absolute;right:20px;top:22px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.07);color:#c9ccd6;font-size:20px;display:grid;place-items:center;padding:0}
-html body #cp-sheet .cp2-hd{display:flex;align-items:center;gap:16px;margin:14px 0 0;padding-right:44px}
-html body #cp-sheet .cp2-av{flex:none;width:72px;height:72px;border-radius:50%;box-shadow:0 0 38px rgba(25,224,104,.30);display:block}
-html body #cp-sheet .cp2-av img,html body #cp-sheet .cp2-av .sv{width:72px;height:72px;border-radius:50%;display:block;object-fit:cover}
+<style id="saturn-r477-cp">
+html body #cp-sheet .cp-pn{background:#09090e;border-radius:30px 30px 0 0;padding:10px 28px calc(30px + env(safe-area-inset-bottom,0px));box-shadow:none}
+html body #cp-sheet .cp-x{position:absolute;right:20px;top:22px;width:34px;height:34px;border-radius:50%;background:none;color:#6b6f7a;font-size:24px;display:grid;place-items:center;padding:0}
+html body #cp-sheet .cp2-hd{display:flex;align-items:center;gap:16px;margin:22px 0 0;padding-right:40px}
+html body #cp-sheet .cp2-av{flex:none;width:60px;height:60px;border-radius:50%;box-shadow:0 0 30px rgba(25,224,104,.22);display:block}
+html body #cp-sheet .cp2-av img,html body #cp-sheet .cp2-av .sv{width:60px;height:60px;border-radius:50%;display:block;object-fit:cover}
 html body #cp-sheet .cp2-hd>div{min-width:0}
-html body #cp-sheet .cp2-hd small{display:block;color:#6b6f7a;font-size:13px;font-weight:600}
-html body #cp-sheet .cp2-hd h2{margin:2px 0 0;font-weight:800;font-size:24px;line-height:1.1;font-family:inherit;color:#fff;overflow-wrap:anywhere;letter-spacing:0;text-transform:none}
-html body #cp-sheet .cp2-sts{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:7px;font-size:13px;font-weight:700;color:#6b6f7a}
-html body #cp-sheet .cp2-sts .up{color:#19e068}html body #cp-sheet .cp2-sts .dn{color:#ff5a3a}
-html body #cp-sheet .cp2-am{display:flex;align-items:center;justify-content:space-between;margin-top:34px}
-html body #cp-sheet .cp2-am>button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.07);color:#c9ccd6;font-size:26px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
+html body #cp-sheet .cp2-hd h2{margin:0;font-family:inherit;font-size:20px;font-weight:600;line-height:1.15;color:#fff;overflow-wrap:anywhere;letter-spacing:0;text-transform:none}
+html body #cp-sheet .cp2-sts{display:flex;flex-wrap:wrap;gap:3px 8px;margin-top:5px;font-size:13px;font-weight:500;color:#6b6f7a}
+html body #cp-sheet .cp2-sts i{font-style:normal;opacity:.6}
+html body #cp-sheet .cp2-sts .up{color:#19e068}html body #cp-sheet .cp2-sts .dn{color:#ff6a4d}
+html body #cp-sheet .cp2-cap{text-align:center;margin-top:76px;font-size:13px;font-weight:500;color:#6b6f7a}
+html body #cp-sheet .cp2-am{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+html body #cp-sheet .cp2-am>button{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:#9a9eaa;font-size:22px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
 html body #cp-sheet .cp2-am>button:disabled{opacity:.3}
 html body #cp-sheet .cp2-big{text-align:center;white-space:nowrap}
-html body #cp-sheet .cp2-big b{font-weight:800;font-size:72px;line-height:1;font-family:inherit;letter-spacing:-2px;color:#fff;font-variant-numeric:tabular-nums}
-html body #cp-sheet .cp2-big span{font-size:22px;font-weight:800;color:#19e068;margin-left:6px}
-html body #cp-sheet .cp2-usd{text-align:center;color:#6b6f7a;font-size:13px;font-weight:600;margin-top:8px}
-html body #cp-sheet .cp2-sd{margin-top:40px;--f:.25}
-html body #cp-sheet .cp2-rg{-webkit-appearance:none;appearance:none;display:block;height:30px;margin:0 0 0 calc(10% - 12px);width:calc(80% + 24px);background:transparent;cursor:pointer;touch-action:pan-y}
-html body #cp-sheet .cp2-rg::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#0fc04f,#27d462) 0/calc(12px + (100% - 24px)*var(--f)) 100% no-repeat,rgba(255,255,255,.08)}
-html body #cp-sheet .cp2-rg::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 6px rgba(25,224,104,.25),0 4px 14px rgba(0,0,0,.5)}
-html body #cp-sheet .cp2-rg::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.08)}
-html body #cp-sheet .cp2-rg::-moz-range-progress{height:6px;border-radius:3px;background:#19e068}
-html body #cp-sheet .cp2-rg::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 6px rgba(25,224,104,.25)}
-html body #cp-sheet .cp2-rg:focus{outline:none}
-html body #cp-sheet .cp2-lb{display:flex;margin-top:4px}
-html body #cp-sheet .cp2-lb button{flex:1;height:34px;border:0;background:none;color:#5d616c;font-weight:700;font-size:14px;line-height:1;font-family:inherit;cursor:pointer;padding:0}
-html body #cp-sheet .cp2-lb button.on{color:#19e068}
-html body #cp-sheet .cp2-seg{display:flex;padding:4px;border-radius:24px;background:rgba(255,255,255,.05);margin-top:34px}
-html body #cp-sheet .cp2-seg button{flex:1;height:46px;border:0;border-radius:20px;background:transparent;color:#6b6f7a;font-weight:700;font-size:16px;line-height:1;font-family:inherit;cursor:pointer;padding:0}
-html body #cp-sheet .cp2-seg button.on{background:rgba(25,224,104,.16);color:#19e068;font-weight:800}
-html body #cp-sheet .cp2-more{display:block;margin:26px auto 0;background:none;border:0;color:#8b8f9b;font-weight:700;font-size:16px;line-height:1;font-family:inherit;cursor:pointer;padding:6px 10px}
-html body #cp-sheet .cp2-adv{margin-top:8px}
-html body #cp-sheet .cp2-adv .cp-k{margin:14px 0 0;color:#6b6f7a}
-html body #cp-sheet .cp2-adv .cp2-seg{margin-top:8px}
-html body #cp-sheet .cp-opt input{accent-color:#19e068}
-html body #cp-sheet .cp2-meta{margin-top:22px}
-html body #cp-sheet .cp2-meta>div{display:flex;justify-content:space-between;margin-top:12px;font-size:14px;font-weight:600;color:#6b6f7a}
-html body #cp-sheet .cp2-meta b{color:#c9ccd6;font-weight:700}
-html body #cp-sheet .cp2-sl{position:relative;height:66px;border-radius:33px;background:rgba(25,224,104,.14);display:flex;align-items:center;justify-content:center;padding-left:40px;margin-top:26px;overflow:hidden;user-select:none;-webkit-user-select:none;--sp:0}
-html body #cp-sheet .cp2-sl span{font-size:18px;font-weight:800;color:#19e068;opacity:calc(1 - var(--sp)*1.2);pointer-events:none}
-html body #cp-sheet .cp2-kn{position:absolute;left:7px;top:7px;width:52px;height:52px;border-radius:50%;border:0;background:linear-gradient(180deg,#27d462,#0fc04f);box-shadow:0 4px 18px rgba(15,192,79,.55);color:#fff;font-weight:800;font-size:22px;line-height:1;font-family:inherit;touch-action:none;cursor:grab;padding:0}
+html body #cp-sheet .cp2-big b{font-family:inherit;font-size:60px;font-weight:600;line-height:1;letter-spacing:-1.5px;color:#fff;font-variant-numeric:tabular-nums}
+html body #cp-sheet .cp2-big span{font-size:18px;font-weight:500;color:#19e068;margin-left:6px}
+html body #cp-sheet .cp2-usd{text-align:center;color:#575b66;font-size:13px;font-weight:500;margin-top:12px;min-height:16px}
+html body #cp-sheet .cp2-tabs{display:flex;justify-content:center;gap:34px;margin-top:64px}
+html body #cp-sheet .cp2-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:#575b66;font-family:inherit;font-size:16px;font-weight:500;padding:0 0 8px;cursor:pointer}
+html body #cp-sheet .cp2-tabs button.on{color:#fff;border-bottom-color:#19e068}
+html body #cp-sheet .cp2-more{display:block;margin:52px auto 0;background:none;border:0;color:#6b6f7a;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;padding:6px 10px}
+html body #cp-sheet .cp-err{margin:10px 0 0;color:#ff6a4d;font-size:13px;text-align:center}
+html body #cp-sheet .cp2-sl{position:relative;height:60px;border-radius:30px;background:rgba(25,224,104,.12);display:flex;align-items:center;justify-content:center;padding-left:36px;margin-top:30px;overflow:hidden;user-select:none;-webkit-user-select:none;--sp:0}
+html body #cp-sheet .cp2-sl span{font-size:16px;font-weight:600;color:#19e068;opacity:calc(1 - var(--sp)*1.2);pointer-events:none}
+html body #cp-sheet .cp2-kn{position:absolute;left:6px;top:6px;width:48px;height:48px;border-radius:50%;border:0;background:linear-gradient(180deg,#27d462,#0fc04f);box-shadow:0 4px 16px rgba(15,192,79,.5);color:#fff;font-family:inherit;font-size:20px;font-weight:600;line-height:1;touch-action:none;cursor:grab;padding:0}
 html body #cp-sheet .cp2-sl.busy{opacity:.7}
-html body #cp-sheet .cp-go{height:66px;border-radius:33px;background:linear-gradient(180deg,#27d462,#0fc04f)!important;color:#fff!important;box-shadow:0 4px 18px rgba(15,192,79,.45);font-size:18px;font-weight:800;margin-top:26px}
-html body #cp-sheet .cp-stop{background:rgba(255,255,255,.06);color:#ff5a3a}
-html body #cp-sheet .cp-link{color:#19e068}
-html body #cp-sheet .cp-ft{position:static;background:none;border:0;box-shadow:none;margin:0;padding:0}
+html body #cp-sheet .cp-go{height:60px;border-radius:30px;background:linear-gradient(180deg,#27d462,#0fc04f)!important;color:#fff!important;font-size:16px;font-weight:600;margin-top:30px;box-shadow:none}
+html body #cp-sheet .cp2-stop{display:block;margin:14px auto 0;background:none;border:0;color:#ff6a4d;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;padding:6px 10px;box-shadow:none;height:auto;width:auto}
+html body #cp-sheet .cp2-bk{display:flex;align-items:center;gap:10px;margin:30px 0 0;background:none;border:0;color:#fff;font-family:inherit;font-size:20px;font-weight:600;padding:0;cursor:pointer}
+html body #cp-sheet .cp2-bk i{font-style:normal;color:#6b6f7a;font-size:28px;font-weight:400;line-height:1}
+html body #cp-sheet .cp2-ar{display:flex;align-items:center;justify-content:space-between;padding:22px 0 6px;font-size:16px;font-weight:500;color:#9a9eaa;margin-top:18px}
+html body #cp-sheet .cp2-tg{display:flex;gap:16px}
+html body #cp-sheet .cp2-tg button{background:none;border:0;color:#575b66;font-family:inherit;font-size:16px;font-weight:500;padding:0;cursor:pointer}
+html body #cp-sheet .cp2-tg button.on{color:#19e068}
+html body #cp-sheet .cp-rows{margin-top:6px}
+html body #cp-sheet .cp-r{display:flex;align-items:center;justify-content:space-between;min-height:62px;border:0;font-size:16px;font-weight:500;color:#9a9eaa}
+html body #cp-sheet .cp-r span,html body #cp-sheet .cp-r input{color:#fff;font-weight:500;font-size:16px}
+html body #cp-sheet .cp-r label{font-size:16px;font-weight:500}
+html body #cp-sheet .cp-r input{width:70px}
+html body #cp-sheet .cp-fine{text-align:left}
+html body #cp-sheet .cp-opt{margin:10px 0 0;border:0;background:rgba(255,255,255,.05);font-size:12.5px;color:#9a9eaa}
+html body #cp-sheet .cp-opt input{accent-color:#19e068}
+html body #cp-sheet .cp-note{margin:10px 0 0;color:#575b66;font-size:12.5px;line-height:1.5;font-weight:500}
+html body #cp-sheet .cp-note.warn{color:#ff6a4d}
+html body #cp-sheet .cp-link{display:block;margin:14px 0 0;padding:6px 0;color:#19e068;font-weight:500;font-size:14px}
+html body #cp-sheet .cp-fine{margin:10px 0 0;color:#575b66;font-size:12px;line-height:1.5}
+html body #cp-sheet .cp2-dn{display:block;width:100%;height:60px;margin-top:26px;border:0;border-radius:30px;background:rgba(255,255,255,.06);color:#c9ccd6;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
 </style>
 </body></html>
