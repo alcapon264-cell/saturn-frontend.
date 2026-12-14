@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r453';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r454';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -24114,6 +24114,8 @@ async function load(force){const P=SP.provider,sym=C.sym;if(!P||typeof P.candles
   C.data=[...m.values()].sort((a,b)=>a.t-b.t);
   /* r453 no scattered candles: a minute with no trade becomes a flat candle at the previous close, so every slot is filled and spacing is even */
   if(C.data.length>1){const f=[];for(let i=0;i<C.data.length;i++){const c=C.data[i];if(i){const p=f[f.length-1];for(let t=p.t+step;t<c.t&&f.length<2000;t+=step)f.push({t,o:p.c,h:p.c,l:p.c,c:p.c})}f.push(c)}C.data=f}
+  /* r454 every candle opens where the previous one closed (continuous chart, no floating bars) */
+  for(let i=1;i<C.data.length;i++){const p=C.data[i-1],c=C.data[i];c.o=p.c;if(c.o>c.h)c.h=c.o;if(c.o<c.l)c.l=c.o}
   C.dtf=C.tf;C.at=Date.now();C.err=null}
  catch(x){if(!C.data.length)C.err='Chart data is not available right now.'}finally{C.busy=false;draw()}}
 function live(){const P=SP.provider;try{const lp=P&&P.livePrice&&P.livePrice(C.sym);if(lp&&num(lp.price)&&lp.price>0&&(lp.state==='live'||lp.state==='stale'))return lp.price}catch(x){}const m=PX._m&&PX._m.symbol===C.sym?PX._m:(PX._mall||[]).find(x=>x&&x.symbol===C.sym);return m&&num(m.price)?m.price:null}
