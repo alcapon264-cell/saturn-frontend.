@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r474';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r475';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -27510,7 +27510,7 @@ function connect(){if(!O.on||!O.coin)return;let w;try{w=new WebSocket('wss://api
  w.onclose=()=>{if(O.ws===w){O.ws=null;if(O.on)setTimeout(connect,Math.min(15000,1000*Math.pow(2,O.retry++)))}};w.onerror=()=>{try{w.close()}catch(e){}}}
 function close(){clearInterval(O.ot);O.on=false;root.classList.remove('on');document.documentElement.style.overflow='';const w=O.ws;O.ws=null;if(w)try{w.close()}catch(e){}}
 function open(){const sym=symNow();if(!sym)return;const coin=coinOf(sym);if(!coin)return;
- O.sel=null;O.orders=[];O.sym=sym;O.coin=coin;O.bids=[];O.asks=[];O.mark=null;O.hot=null;O.n=4;O.on=true;
+ O.sel=null;O.recenter=true;O.orders=[];O.sym=sym;O.coin=coin;O.bids=[];O.asks=[];O.mark=null;O.hot=null;O.n=4;O.on=true;
  $('ob9t').textContent=sym;$('ob9s').textContent='Order book · Hyperliquid';$('ob9sz').textContent='SIZE ('+sym.replace(/-PERP$/,'')+')';root.classList.add('on');document.documentElement.style.overflow='hidden';
  const S=PXs(),D=S&&S.draft||{};document.querySelector('#ob9 .bt .l').textContent='Long';
  document.querySelector('#ob9 .bt .s').textContent='Short';
@@ -27537,8 +27537,8 @@ function tween(){if(O.tw||!O.on)return;O.tw=requestAnimationFrame(function f(){O
  if(more)O.tw=requestAnimationFrame(f)})}
 function draw(){const B=$('ob9b');if(!B)return;gp();
  if(!O.bids.length||!O.asks.length){if(B.dataset.nr){B.dataset.nr='';B.innerHTML=''}if(!B.firstChild)B.innerHTML='<div class="ms">Loading the live order book…</div>';return}
- const NR=Math.max(4,Math.min(12,Math.floor((B.clientHeight-8-92*(Math.min(innerWidth,430)/590))/2/(50*(Math.min(innerWidth,430)/590)))));
- if(B.dataset.nr!==String(NR)){B.dataset.nr=String(NR);B.innerHTML='';const f=document.createDocumentFragment();for(let i=0;i<NR;i++)f.appendChild(rowEl('a'));const md=document.createElement('div');md.className='omd';md.innerHTML='<div class="mp"><b></b><i class="ld"></i></div><div class="c">Mark <em></em><br>Spread <u></u></div>';f.appendChild(md);for(let i=0;i<NR;i++)f.appendChild(rowEl('b'));B.appendChild(f)}
+ const NR=20;
+ if(B.dataset.nr!==String(NR)){B.dataset.nr=String(NR);B.innerHTML='';const f=document.createDocumentFragment();for(let i=0;i<NR;i++)f.appendChild(rowEl('a'));const md=document.createElement('div');md.className='omd';md.innerHTML='<div class="mp"><b></b><i class="ld"></i></div><div class="c">Mark <em></em><br>Spread <u></u></div>';f.appendChild(md);for(let i=0;i<NR;i++)f.appendChild(rowEl('b'));B.appendChild(f);O.recenter=true}
  const asks=O.asks.slice(0,NR),bids=O.bids.slice(0,NR),bb=O.bids[0].p,ba=O.asks[0].p,mid=(bb+ba)/2,t=tickOf(O.n,mid),d=decOf(t),pd=Math.max(d,2);
  const cum=a=>{let c=0;return a.map(x=>(c+=x.p*x.s))};const ca=cum(asks),cb=cum(bids),mx=Math.max(ca[ca.length-1]||1,cb[cb.length-1]||1);
  const R=B.children;
@@ -27548,12 +27548,13 @@ function draw(){const B=$('ob9b');if(!B)return;gp();
  const mt=mid.toLocaleString('en-US',{minimumFractionDigits:pd>d?pd:d,maximumFractionDigits:pd>d?pd:d});rollMid(mb,mt);
  em.style.color=mk==null?'#828282':up?'#63f7ae':'#ff6a73';const et=mk==null?'—':(up?'▲ ':'▼ ')+mk.toFixed(pd);if(em.textContent!==et)em.textContent=et;su.textContent=(ba-bb).toFixed(Math.max(d,2));
  const tb=cb[cb.length-1]||0,ta=ca[ca.length-1]||0,bp=Math.round(tb/(tb+ta||1)*100);
+ if(O.recenter&&B.children.length>NR){const md2=B.children[NR];if(B.clientHeight>0){O.recenter=false;B.scrollTop=md2.offsetTop+md2.offsetHeight/2-B.clientHeight/2}}
  $('ob9bu').textContent='Buyers '+bp+'%';$('ob9bw').style.width=bp+'%';$('ob9se').textContent=(100-bp)+'% Sellers'}
 function mgn(){const S=PXs(),D=S&&S.draft||{};const m=parseFloat(D.margin);return{lev:+D.lev||1,margin:m>0?m:0,size:m>0?m*(+D.lev||1):0}}
 function syncBt(){const bt=$('ob9bt'),h=$('ob9h'),g=mgn(),S=O.sel;
  if(!S){bt.innerHTML='<button type="button" class="l" data-ob="long">Long</button><button type="button" class="s" data-ob="short">Short</button>';h.textContent='Tap a price to place a limit order';return}
- const long=S.side==='long';bt.innerHTML='<button type="button" class="'+(long?'l':'s')+'" data-ob="place" style="width:100%">Limit '+(long?'Long':'Short')+' @ '+S.p+'<small>'+g.lev+'x · $'+Math.round(g.size).toLocaleString('en-US')+' · waits until the price is reached</small></button>';
- h.textContent='Tap the price again to go back to instant orders'}
+ const long=S.side==='long';bt.innerHTML='<button type="button" class="l'+(long?'':' off')+'" '+(long?'data-ob="place"':'disabled')+'>Long</button><button type="button" class="s'+(long?' off':'')+'" '+(long?'disabled':'data-ob="place"')+'>Short</button>';
+ h.innerHTML='<span class="lm">Limit at '+S.p.toLocaleString('en-US',{maximumFractionDigits:8})+'</span><button type="button" class="lx" data-ob="unsel" aria-label="Clear">✕</button>'}
 async function loadOrders(){if(!O.on)return;const H=window.SaturnHL&&window.SaturnHL.provider;if(!H||typeof H.openOrders!=='function')return;let L=[];try{L=await H.openOrders(O.sym)}catch(e){return}if(!O.on)return;O.orders=L;drawOrders()}
 function drawOrders(){const e=$('ob9o');if(!e)return;if(!O.orders.length){e.innerHTML='';return}const base=String(O.sym||'').replace(/-PERP$/,'');
  e.innerHTML='<div class="oh">YOUR ORDERS</div>'+O.orders.slice(0,3).map(o=>'<div class="or"><span><b style="color:'+(o.side==='long'?'#63f7ae':'#ff6a73')+'">'+(o.side==='long'?'Long':'Short')+'</b> '+sizeT(o.sz)+' '+esc(base)+' @ '+o.px+'</span><button type="button" data-ob="cancel" data-oid="'+esc(o.oid)+'">Cancel</button></div>').join('')+(O.orders.length>3?'<div class="oh">+'+(O.orders.length-3)+' more</div>':'')}
@@ -27563,7 +27564,8 @@ document.addEventListener('click',ev=>{const t=ev.target&&ev.target.closest&&ev.
  const k=t.dataset.ob;
  if(k==='gt'){$('ob9g').classList.toggle('open');return}
  if(k==='close'){close();return}
- if(k==='g'){const n=+t.dataset.n;$('ob9g').classList.remove('open');if(n===O.n)return;sub(false);O.n=n;O.bids=[];O.asks=[];sub(true);paint();return}
+ if(k==='unsel'){O.hot=null;O.sel=null;$('ob9tw').style.display='none';syncBt();draw();return}
+ if(k==='g'){const n=+t.dataset.n;$('ob9g').classList.remove('open');if(n===O.n)return;O.recenter=true;sub(false);O.n=n;O.bids=[];O.asks=[];sub(true);paint();return}
  if(k==='px'){const side=t.classList.contains('b')?'long':'short',p=t.dataset.p,key=t.dataset.k;
   if(O.hot===key){O.hot=null;O.sel=null;$('ob9tw').style.display='none'}else{O.hot=key;O.sel={p:+p,side};const g=mgn();const e=$('ob9tw');e.textContent='Limit '+(side==='long'?'Long':'Short')+' · '+g.lev+'x · $'+Math.round(g.size).toLocaleString('en-US')+' @ '+p;e.style.display='block'}
   syncBt();draw();return}
@@ -29752,5 +29754,16 @@ html body #ob9 .gp .gm{display:none;position:absolute;right:0;top:calc(64*var(--
 html body #ob9 .gp.open .gm{display:block}
 html body #ob9 .gp .gm button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:calc(14*var(--u));padding:calc(14*var(--u)) calc(18*var(--u));font:700 calc(22*var(--u)) -apple-system,Helvetica,Arial,sans-serif;color:#c9ccd6;cursor:pointer}
 html body #ob9 .gp .gm button.on{background:rgba(232,184,77,.14);color:#e8b84d}
+</style>
+<style id="saturn-r475-scroll">
+/* r475 order book scrolls through 20 levels per side; the middle price sticks to the top or bottom edge */
+html body #ob9 .bk{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative}
+html body #ob9 .bk::-webkit-scrollbar{display:none}
+html body #ob9 .omd{position:sticky;top:0;bottom:0;z-index:4;background:#08080c}
+html body #ob9 .hn{display:flex;align-items:center;justify-content:center;position:relative;min-height:calc(46*var(--u))}
+html body #ob9 .hn .lm{color:#e8b84d;font-weight:700;font-size:calc(21*var(--u))}
+html body #ob9 .hn .lx{position:absolute;right:calc(34*var(--u));background:none;border:0;color:#8a8e99;font-size:calc(26*var(--u));padding:calc(8*var(--u));cursor:pointer}
+html body #ob9 .bt button.off{opacity:.28;box-shadow:none;pointer-events:none}
+html body #ob9 .tw{display:none!important}
 </style>
 </body></html>
