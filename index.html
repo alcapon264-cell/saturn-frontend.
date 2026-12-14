@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r436';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r437';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29332,7 +29332,7 @@ ${P} #tr3-s1>.t5op b{animation:none!important;transition:none!important;text-sha
 ${P} #tr3-s1>.t5op b.g{color:#59d9a5}${P} #tr3-s1>.t5op b.r{color:#ff6b6b}
 ${P} #tr3-s1>.t5op span{display:block;font:400 12px/1.2 Inter,system-ui,sans-serif;color:#6f7285;margin-top:5px}
 ${P} #pr-head .pr-bio{display:block!important;margin:6px 0 0!important;padding:0!important;font:400 14px/1.35 Inter,system-ui,sans-serif!important;color:#8d90a2!important;max-width:100%!important;-webkit-line-clamp:3;display:-webkit-box!important;-webkit-box-orient:vertical;overflow:hidden}
-${P} #pr-head .t5info{margin-top:7px;font:400 13px/1.3 Inter,system-ui,sans-serif;color:#6f7285}
+${P} #pr-head .t5info{margin-top:12px;font:400 13px/1.3 Inter,system-ui,sans-serif;color:#8d90a2;display:flex;gap:14px;flex-wrap:nowrap;white-space:nowrap}${P} #pr-head .t5info span{display:flex;align-items:center;gap:6px}${P} #pr-head .t5info svg{width:16px;height:16px;stroke:#6f7285;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}${P} #pr-head .t5info b{color:#fff;font-weight:600}${P} #pr-head .t5ch{font:600 11px/1 Inter,system-ui,sans-serif;color:#8d90a2;background:#171922;border-radius:6px;padding:4px 7px;margin-left:8px;vertical-align:middle;letter-spacing:0}
 ${P} #pr-head .pr-id{position:relative!important}
 ${P} #pr-head .t5dot{position:absolute;left:54px;top:54px;width:16px;height:16px;border-radius:50%;background:#59d9a5;box-shadow:0 0 0 3px #0b0c10;z-index:3}
 ${P}>.pr-lk{display:none!important}
@@ -29369,7 +29369,17 @@ function wire(){const pr=document.querySelector('.prf.tr2.tr3');if(!pr)return;
  const nmEl=pr.querySelector('#pr-head .pr-nm'),idEl=pr.querySelector('#pr-head .pr-id');
  if(nmEl){let inf=nmEl.querySelector('.t5info');if(!inf){inf=document.createElement('div');inf.className='t5info';nmEl.appendChild(inf)}
   const chs=[...pr.querySelectorAll('#pr-head .tr2-tags span')].filter(x=>!x.classList.contains('g')),chain=((chs[0]||{}).textContent||'Solana').trim(),tb=pr.querySelector('#tr3-s1 .tr3-score>div:nth-child(3) b'),tn=tb&&!tb.querySelector('.tr3-skl')?tb.textContent.trim():'';
-  const tx=chain+(/^\d+$/.test(tn)?' \u00b7 '+tn+(tn==='1'?' trade':' trades'):'');if(inf.textContent!==tx)inf.textContent=tx}
+  const h1=nmEl.querySelector('h1');if(h1){let ch=h1.querySelector('.t5ch');if(!ch){ch=document.createElement('span');ch.className='t5ch';h1.appendChild(ch)}if(ch.textContent!==chain)ch.textContent=chain}
+  let hold=null,first=null,full=false;try{const m=/^#\/u\/([^/?]+)/.exec(location.hash),w=m&&m[1],P=w&&SOC.pf[w],tr=P&&Array.isArray(P.trades)?P.trades:null;
+   if(tr&&tr.length){const by={},hs=[];[...tr].sort((x,y)=>(x.time||0)-(y.time||0)).forEach(x=>{if(!x||!x.mint||!x.time)return;let t=x.time>1e12?x.time/1000:x.time;if(first==null||t<first)first=t;const c=by[x.mint]||(by[x.mint]={e:0,s:0,t0:null});
+     if(x.side==='buy'&&x.tokenAmt>0){if(c.t0==null)c.t0=t;c.e+=x.tokenAmt}else if(x.side==='sell'&&x.tokenAmt>0&&c.t0!=null){c.s+=x.tokenAmt;if(c.e-c.s<=c.e*0.02){if(t>=c.t0)hs.push(t-c.t0);c.e=0;c.s=0;c.t0=null}}});
+    if(hs.length){hs.sort((x,y)=>x-y);hold=hs[Math.floor(hs.length/2)]}}
+   try{const i=window.__satHistInfo&&window.__satHistInfo(w);full=!!(i&&i.done)}catch(e){}}catch(e){}
+  const ico=p=>'<svg viewBox="0 0 24 24">'+p+'</svg>',fh=s=>s<3600?Math.max(1,Math.round(s/60))+'m':s<86400?Math.floor(s/3600)+'h'+(Math.round(s%3600/60)?' '+Math.round(s%3600/60)+'m':''):Math.floor(s/86400)+'d '+Math.round(s%86400/3600)+'h';
+  let tx='';if(hold!=null)tx+='<span>'+ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')+'<b>'+fh(hold)+'</b> avg hold</span>';
+  if(/^\d+$/.test(tn))tx+='<span>'+ico('<path d="M7 7h12l-3-3M17 17H5l3 3"/>')+'<b>'+tn+'</b> '+(tn==='1'?'trade':'trades')+'</span>';
+  if(full&&first)tx+='<span>'+ico('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>')+new Date(first*1000).toLocaleDateString('en-US',{month:'short',year:'numeric'})+'</span>';
+  if(inf._h!==tx){inf._h=tx;inf.innerHTML=tx}}
  if(idEl){let on=false;try{const m=/^#\/u\/([^/?]+)/.exec(location.hash),P=m&&SOC.pf[m[1]],tr=P&&P.trades;if(tr&&tr.length){let t=0;for(const x of tr)if((x.time||0)>t)t=x.time;if(t&&t<1e12)t*=1000;on=t>0&&Date.now()-t<3600000}}catch(e){}
   let d=idEl.querySelector('.t5dot');if(on&&!d){d=document.createElement('i');d.className='t5dot';d.setAttribute('aria-label','Active now');idEl.appendChild(d)}else if(!on&&d)d.remove()}
  /* Open P&L moves into the stats row (the old spot beside the balance collided with the range pills) */
