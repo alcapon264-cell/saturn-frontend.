@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r389';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r390';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -22113,13 +22113,13 @@ function t4(w){const pr=document.querySelector('.prf.tr3');if(!pr||!w)return;if(
   if(ac._h!==ah){ac.innerHTML=ah;ac._h=ah}}
  /* copy trade bar */
  let bar=document.getElementById('t4-cp');if(!bar){bar=document.createElement('div');bar.id='t4-cp';bar.setAttribute('role','button');bar.innerHTML='<b>Copy trade</b><span></span><i>'+t4ico.cp.replace('currentColor','#e6b85c')+'</i>';document.body.appendChild(bar)}
- bar.querySelector('span').textContent='Mirror '+name.split(' ')[0]+'’s next trades automatically';bar.classList.toggle('on',!!cp&&w!==me)}
+ const cpOn=!!cp&&cp.classList.contains('on');bar.dataset.cp='open';bar.dataset.w=w;bar.querySelector('b').textContent=cpOn?'Copying · Manage':'Copy trade';bar.querySelector('span').textContent=cpOn?'Tap to change or stop copying '+name.split(' ')[0]:'Mirror '+name.split(' ')[0]+'’s next trades automatically';bar.classList.toggle('on',!!cp&&w!==me)}
 let t4Paint=paint;paint=function(w){t4Paint(w);try{t4(w)}catch(x){}};
 document.addEventListener('click',ev=>{const t=ev.target&&ev.target.closest?ev.target:null;if(!t)return;const w=curW();if(!w)return;
  const tb=t.closest('[data-t4]');if(tb){ev.preventDefault();T4.tab=tb.dataset.t4;if(T4.tab==='open'||T4.tab==='closed'){T.open=T4.tab==='open';SNAP.k=''}paint(w);return}
  const ax=t.closest('[data-t4x]');if(ax){ev.preventDefault();T4.dis.add(ax.dataset.t4x);t4(w);return}
  const ab=t.closest('[data-t4a]');if(ab){ev.preventDefault();const pr=document.querySelector('.prf.tr3');if(!pr)return;const k=ab.dataset.t4a,real=k==='fw'?pr.querySelector('#cp-row .pu-fw,.pr-fl .pu-fw'):k==='msg'?pr.querySelector('#cp-row .pr-msg,.pr-msg'):k==='addr'?pr.querySelector('.pr-bar .pr-ic[data-act="copy"]'):pr.querySelector('#cp-row .cp-btn');if(real){real.click();setTimeout(()=>{try{t4(w)}catch(x){}},80)}return}
- if(t.closest('#t4-cp')){ev.preventDefault();const real=document.querySelector('.prf.tr3 #cp-row .cp-btn');if(real)real.click()}},true);
+},true);
 /* the copy-trade bar belongs to the trader page only */
 setInterval(()=>{const b=document.getElementById('t4-cp');if(b&&!document.querySelector('.prf.tr4'))b.classList.remove('on');const w=curW();if(w&&document.querySelector('.prf.tr3')&&!document.querySelector('.prf.tr4 #t4-top'))try{t4(w)}catch(x){}},700);
 
