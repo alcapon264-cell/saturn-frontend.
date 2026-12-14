@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r478';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r479';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -11691,20 +11691,21 @@ const FOL=window.FOL={c:{},unk:{},q:[],busy:false,lastPull:0,sheet:null,opt:{},g
   if(!this.ok(r)){const link=this.needsLink(r),f=SyncService._fail;return{st:'unavailable',http:r?r.http:0,link,msg:link?'This wallet isn\u2019t linked to your Saturn account yet, so this list can\u2019t be shown.':f==='network'?'Couldn\u2019t reach the Saturn server. Check your connection and try again.':r&&r.http===401?'Sign in to Saturn to see this list.':r&&r.http>=500?'The Saturn server had a problem. Please try again later.':'Saturn\u2019s server didn\u2019t respond.'}}
   const l=this.norm(kind,w,r);return l?{st:'ok',wallets:l}:{st:'unavailable',http:r.http,msg:'The Saturn server sent a list in an unexpected format.'}},
  refresh(){document.querySelectorAll('[data-fc]').forEach(e=>{e.textContent=String(this.cnt(e.dataset.w,e.dataset.fc))});
-  document.querySelectorAll('.pu-fw[data-w]').forEach(b=>{const on=SOC.fw.includes(b.dataset.w);b.classList.toggle('on',on);b.textContent=on?'Following':'Follow';b.setAttribute('aria-pressed',on)});
+  document.querySelectorAll('.pu-fw[data-w]').forEach(b=>{const on=SOC.fw.includes(b.dataset.w),fb=!on&&!!b.closest('#fol-sheet[data-k="followers"]');b.classList.toggle('on',on);b.textContent=on?'Following':fb?'Follow back':'Follow';b.setAttribute('aria-pressed',on)});
   try{Inbox.syncFb()}catch(e){}try{Chat.profileSoon()}catch(e){}},
  ident(w){const me=w===socMe(),P=me?R18.prof():null,rp=me?null:SOC.rp[w],dn=me?P.name:rp&&rp.displayName,un=me?P.user:rp&&rp.username;
   return{n:dn||(un?'@'+un:WP.def(w)),s:dn&&un?'@'+un:''}},
- row(w){const i=this.ident(w);return `<div class="fol-r" data-w="${esc(w)}"><a class="fol-lk" href="#/u/${esc(w)}" data-fol="go">${socAv(w,44)}<div class="fol-n2"><b>${esc(i.n)}</b><span class="mu">${esc(i.s)}</span></div></a>${socFollowBtn(w)}</div>`},
+ row(w){const i=this.ident(w);return `<div class="fol-r" data-w="${esc(w)}"><a class="fol-lk" href="#/u/${esc(w)}" data-fol="go">${socAv(w,52)}<div class="fol-n2"><b>${esc(i.n)}</b><span class="mu">${esc(i.s)}</span></div></a>${this.sheet&&this.sheet.dataset.k==='followers'?socFollowBtn(w).replace('>Follow<','>Follow back<'):socFollowBtn(w)}</div>`},
  close(){if(this.sheet){this.sheet.remove();this.sheet=null;document.documentElement.style.overflow=''}},
- async open(kind,w){this.close();const el=document.createElement('div');el.id='fol-sheet';this.sheet=el;
-  el.innerHTML=`<div class="fol-bk" data-fol="close"></div><div class="fol-pn" role="dialog" aria-label="${kind==='followers'?'Followers':'Following'}"><div class="fol-hd"><button type="button" data-fol="close" aria-label="Close">‹</button><b>${kind==='followers'?'Followers':'Following'}</b><span class="fol-n" data-fc="${kind}" data-w="${esc(w)}">${this.cnt(w,kind)}</span></div><div class="fol-bd"><div class="fol-em">Loading…</div></div></div>`;
-  document.body.appendChild(el);document.documentElement.style.overflow='hidden';
-  const res=await this.list(kind,w);if(this.sheet!==el)return;const bd=el.querySelector('.fol-bd');
+ async open(kind,w){const keep=!!(this.sheet&&this.sheet.dataset.w===w);let el;if(keep)el=this.sheet;else{this.close();el=document.createElement('div');el.id='fol-sheet';el.dataset.w=w;this.sheet=el}
+  el.dataset.k=kind;const tab=(k,l)=>`<button type="button" class="fol-tb${k===kind?' on':''}" role="tab" aria-selected="${k===kind}" data-fol="${k}" data-w="${esc(w)}">${l} <span data-fc="${k}" data-w="${esc(w)}">${this.cnt(w,k)}</span></button>`;
+  const inner=`<div class="fol-hd"><button type="button" data-fol="close" aria-label="Back">‹</button><b>${esc(this.ident(w).n)}</b></div><div class="fol-tabs" role="tablist">${tab('following','Following')}${tab('followers','Followers')}</div><div class="fol-bd"><div class="fol-em">Loading…</div></div>`;
+  if(keep)el.querySelector('.fol-pn').innerHTML=inner;else{el.innerHTML=`<div class="fol-bk" data-fol="close"></div><div class="fol-pn" role="dialog" aria-label="Followers and following">${inner}</div>`;document.body.appendChild(el);document.documentElement.style.overflow='hidden'}
+  const res=await this.list(kind,w);if(this.sheet!==el||el.dataset.k!==kind)return;const bd=el.querySelector('.fol-bd');
   if(res.st==='stale')return;
   if(res.st!=='ok'){bd.innerHTML=`<div class="fol-em"><b>Couldn’t load ${kind}</b>${esc(res.msg||'Saturn’s server didn’t respond.')}</div>`;return}
   if(!res.wallets.length){bd.innerHTML=`<div class="fol-em"><b>${kind==='followers'?'0 followers':'Not following anyone'}</b>${kind==='followers'?'When people follow this profile they’ll show up here.':'Profiles followed will show up here.'}</div>`;return}
-  const ws=res.wallets.slice(0,200);bd.innerHTML=ws.map(x=>this.row(x)).join('');
+  const ws=res.wallets.slice(0,200);bd.innerHTML=ws.map(x=>this.row(x)).join('');this.refresh();
   if(kind==='followers'&&w===socMe()){const c=this.c[w];if(c&&c.srv&&res.wallets.length<200&&c.followers!==res.wallets.length){try{console.warn('[Saturn] follower count ('+c.followers+') and list ('+res.wallets.length+') disagree; the server counts are shown unchanged')}catch(e){}}} // r80.3: the list no longer raises the count; counts come only from /api/follow-counts
   if(SocialData.profilesOn()){let i=0;const run=async()=>{while(i<ws.length){const x=ws[i++];if(x===socMe()||x in SOC.rp)continue;await SocialData.profile(x);if(this.sheet!==el)return;const r=el.querySelector('.fol-r[data-w="'+x+'"]');if(r){const t=document.createElement('div');t.innerHTML=this.row(x);r.replaceWith(t.firstElementChild)}}};run();run();run()}}
 };
@@ -29863,5 +29864,24 @@ html body #cp-sheet .cp-ac .cp3-sw{flex:none;position:relative;width:46px;height
 html body #cp-sheet .cp-ac .cp3-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
 html body #cp-sheet .cp-ac .cp3-sw.on{background:#19e068}
 html body #cp-sheet .cp-ac .cp3-sw.on i{transform:translateX(18px)}
+</style>
+<style id="saturn-r479-fol">
+html body #fol-sheet .fol-pn{background:#09090e;border-radius:30px 30px 0 0;padding:0 24px env(safe-area-inset-bottom,0)}
+html body #fol-sheet .fol-hd{border:0;padding:22px 0 0;gap:12px;font-size:20px}
+html body #fol-sheet .fol-hd b{font-weight:600;font-size:20px;color:#fff}
+html body #fol-sheet .fol-hd button{color:#6b6f7a;font-size:30px;font-weight:400;padding:0 4px;min-height:0}
+html body #fol-sheet .fol-tabs{display:flex;gap:30px;margin-top:22px}
+html body #fol-sheet .fol-tb{background:none;border:0;border-bottom:2px solid transparent;padding:0 0 8px;color:#575b66;font-family:inherit;font-size:16px;font-weight:500;cursor:pointer}
+html body #fol-sheet .fol-tb span{font-size:14px;color:#6b6f7a}
+html body #fol-sheet .fol-tb.on{color:#fff;border-bottom-color:#d9a04a}
+html body #fol-sheet .fol-bd{padding:8px 0 16px}
+html body #fol-sheet .fol-r{gap:14px;padding:12px 0}
+html body #fol-sheet .fol-lk{gap:14px}
+html body #fol-sheet .fol-n2 b{font-size:16px;font-weight:600;color:#fff}
+html body #fol-sheet .fol-n2 span{font-size:13px;font-weight:500;color:#6b6f7a;margin-top:3px}
+html body #fol-sheet .pu-fw{flex:none;min-height:0;height:38px;padding:0 18px;border-radius:14px;border:0;box-shadow:none;background:linear-gradient(180deg,#b27a2a,#85581d);color:#fff4dc;font-size:14px;font-weight:600}
+html body #fol-sheet .pu-fw.on{background:rgba(255,255,255,.07);color:#9a9eaa}
+html body #fol-sheet .fol-em{color:#575b66;font-weight:500}
+html body #fol-sheet .fol-em b{color:#fff;font-weight:600}
 </style>
 </body></html>
