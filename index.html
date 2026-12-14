@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r428';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r429';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29335,7 +29335,8 @@ ${P} #pr-head .t5info{margin-top:7px;font:400 13px/1.3 Inter,system-ui,sans-seri
 ${P} #pr-head .pr-id{position:relative!important}
 ${P} #pr-head .t5dot{position:absolute;left:54px;top:54px;width:16px;height:16px;border-radius:50%;background:#59d9a5;box-shadow:0 0 0 3px #0b0c10;z-index:3}
 ${P}>.pr-lk{display:none!important}
-html.sat-prf210,html.sat-prf210 body,html.sat-prf210 #app,html.sat-prf210 .shell,html.sat-prf210 main{background:#0b0c10!important}
+html.sat-prf210,html.sat-prf210 body,html.sat-prf210 #app,html.sat-prf210 .shell,html.sat-prf210 .cont,html.sat-prf210 main{background:#0b0c10!important}
+html.sat-prf210 #pr-cv212,html.sat-prf210 body::before,html.sat-prf210 body::after{display:none!important}
 ${P}.t5-act #tr3-s3 .tr3-chips,${P}.t5-act #tr3-s3 .tr3-rows{display:none!important}
 ${P}.t5-act>#pu-body{display:block!important;order:8!important;margin-top:10px!important}
 `;
@@ -29348,7 +29349,7 @@ function wire(){const pr=document.querySelector('.prf.tr2.tr3');if(!pr)return;co
  /* info line (chain · trades) and online dot (traded within the last hour) */
  const nmEl=pr.querySelector('#pr-head .pr-nm'),idEl=pr.querySelector('#pr-head .pr-id');
  if(nmEl){let inf=nmEl.querySelector('.t5info');if(!inf){inf=document.createElement('div');inf.className='t5info';nmEl.appendChild(inf)}
-  const chain=((pr.querySelector('#pr-head .tr2-tags')||{}).textContent||'Solana').trim(),tb=pr.querySelector('#tr3-s1 .tr3-score>div:nth-child(3) b'),tn=tb&&!tb.querySelector('.tr3-skl')?tb.textContent.trim():'';
+  const chs=[...pr.querySelectorAll('#pr-head .tr2-tags span')].filter(x=>!x.classList.contains('g')),chain=((chs[0]||{}).textContent||'Solana').trim(),tb=pr.querySelector('#tr3-s1 .tr3-score>div:nth-child(3) b'),tn=tb&&!tb.querySelector('.tr3-skl')?tb.textContent.trim():'';
   const tx=chain+(/^\d+$/.test(tn)?' \u00b7 '+tn+(tn==='1'?' trade':' trades'):'');if(inf.textContent!==tx)inf.textContent=tx}
  if(idEl){let on=false;try{const m=/^#\/u\/([^/?]+)/.exec(location.hash),P=m&&SOC.pf[m[1]],tr=P&&P.trades;if(tr&&tr.length){let t=0;for(const x of tr)if((x.time||0)>t)t=x.time;if(t&&t<1e12)t*=1000;on=t>0&&Date.now()-t<3600000}}catch(e){}
   let d=idEl.querySelector('.t5dot');if(on&&!d){d=document.createElement('i');d.className='t5dot';d.setAttribute('aria-label','Active now');idEl.appendChild(d)}else if(!on&&d)d.remove()}
