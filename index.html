@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r461';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r462';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -24709,6 +24709,7 @@ function mList(all){const qv=(PX.mq||'').trim().toUpperCase(),cats=mCats(all),ca
  if(cat[0]==='gain')L=L.slice().sort((a,b)=>b.change24h-a.change24h);
  else if(cat[0]==='lose')L=L.slice().sort((a,b)=>a.change24h-b.change24h);
  else if(L.every(m=>num(m.volume24h)))L=L.slice().sort((a,b)=>b.volume24h-a.volume24h);   /* by volume only when every row has a real figure; otherwise the service's order */
+ if(cat[0]==='all'&&!qv){const gi=L.findIndex(m=>mBase(m)==='GOLD');if(gi>=0&&gi!==3&&L.length>3){L=L.slice();const g=L.splice(gi,1)[0];L.splice(3,0,g)}}   /* r462: Gold sits at number 4 */
  return L.length?L.map(mRow).join(''):`<p class="px-note px-c" style="margin-top:34px">${qv?'No market matches “'+h(PX.mq)+'”.':'No markets in this category right now.'}</p>`}
 function mChips(all){const cats=mCats(all),cur=(cats.find(x=>x[0]===PX.mcat)||cats[0])[0];
  return cats.map(([k,l])=>`<button type="button" data-px="mcat" data-v="${k}" class="${cur===k?'on':''}" aria-pressed="${cur===k}">${l}</button>`).join('')}
