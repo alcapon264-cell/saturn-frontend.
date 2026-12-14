@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r455';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r456';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -24145,7 +24145,7 @@ function draw(){C.raf=0;const w=C.host;if(!w||!w.isConnected)return;const cv=C.c
   const runs=[pts];   /* r190: one continuous line through the recorded prices (missed samples made the chart look cut into strips) */
   const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,`rgba(${col},.30)`);gr.addColorStop(1,`rgba(${col},0)`);
   for(const r of runs){if(r.length<2)continue;g.beginPath();g.moveTo(X(r[0].t),y1);r.forEach(p=>g.lineTo(X(p.t),Y(p.v)));g.lineTo(X(r[r.length-1].t),y1);g.closePath();g.fillStyle=gr;g.fill();
-   g.beginPath();r.forEach((p,i)=>i?g.lineTo(X(p.t),Y(p.v)):g.moveTo(X(p.t),Y(p.v)));g.lineJoin='round';g.lineCap='round';g.strokeStyle=`rgba(${col},.3)`;g.lineWidth=9;g.stroke();g.strokeStyle=`rgb(${col})`;g.lineWidth=3;g.stroke()}}
+   g.beginPath();r.forEach((p,i)=>i?g.lineTo(X(p.t),Y(p.v)):g.moveTo(X(p.t),Y(p.v)));g.lineJoin='round';g.lineCap='round';g.strokeStyle=`rgba(${col},.22)`;g.lineWidth=6;g.stroke();g.strokeStyle=`rgb(${col})`;g.lineWidth=2.4;g.stroke()}}
  const L=pts[pts.length-1],lx=X(L.t),ly=Y(L.v);
  if(Math.abs(Y((hi+lo)/2)-ly)>18){g.font='600 11px ui-monospace,Menlo,monospace';g.fillStyle='#6f7285';g.textAlign='right';g.fillText(fmtA((hi+lo)/2),W-6,Y((hi+lo)/2)+4)}
  g.setLineDash([5,5]);g.strokeStyle=`rgba(${col},.8)`;g.lineWidth=1.6;g.beginPath();g.moveTo(0,ly);g.lineTo(x1+4,ly);g.stroke();g.setLineDash([]);
@@ -24787,7 +24787,7 @@ function drawTrade(m,acct){
  if(onchain&&!(PX.fund&&PX.fund.ok)&&!PX._fundBusy&&/^#\/perps\/trade/.test(location.hash)&&typeof V.funds==='function'){   /* no balance yet (or the last read failed): read it now and keep retrying every 4 s, showing the real reason */
   PX._fundBusy=true;const sy=m.symbol,wl=w;V.funds(true,m).then(f=>{if(PX._m&&PX._m.symbol===sy&&curWallet()===wl)PX.fund=f}).catch(e=>{PX.fund={ok:false,message:(e&&e.message)||'Your balance could not be read right now.'}}).finally(()=>{PX._fundBusy=false;const ok=PX.fund&&PX.fund.ok;setTimeout(()=>{if(PX._m&&PX._m.symbol===sy&&/^#\/perps\/trade/.test(location.hash))try{drawTrade(PX._m,PX._ac)}catch(x){}},ok?0:4000)})}
  if(onchain){const F=PX.fund&&PX.fund.ok?PX.fund:null,r=fundRow();
-  if(!F)errs.push((PX.fund&&PX.fund.message)||(PX._fundBusy||!PX.fund?'':'Your wallet balances could not be read yet. Saturn is retrying.'));
+  if(!F){const fm=PX.fund&&PX.fund.message;errs.push(fm?(/to trade with/.test(fm)?'':fm):(PX._fundBusy||!PX.fund?'':'Your wallet balances could not be read yet. Saturn is retrying.'))}
   else if(!r)needDep=true;
   else if(r.price==null||r.spendUsd==null)errs.push('There is no live '+d.asset+' price to size this.');
   else if(margin>0&&margin>r.spendUsd+0.005)needDep=true}
