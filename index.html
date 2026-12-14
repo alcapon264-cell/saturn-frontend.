@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r472';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r473';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29734,5 +29734,12 @@ html body #ob9 .bt button{height:calc(82*var(--u));border-radius:calc(28*var(--u
 html body #ob9 .bt .l{background:linear-gradient(180deg,#27d462,#0fc04f);box-shadow:0 6px 22px rgba(15,192,79,.45)}
 html body #ob9 .bt .s{background:linear-gradient(180deg,#ff6a3d,#ff5122);box-shadow:0 6px 22px rgba(255,81,34,.45)}
 html body #ob9 .bt small{color:#fff}
+</style>
+<style id="saturn-r473-cp">
+/* r473 Copy trade is green, same as Long */
+html body .cp-btn:not(.on),html body .prf .cp-btn:not(.on){background:linear-gradient(180deg,#27d462,#0fc04f);color:#fff;box-shadow:0 6px 22px rgba(15,192,79,.4)}
+html body .cp-btn:not(.on) svg,html body .prf .cp-btn:not(.on) svg{color:#fff;stroke:currentColor}
+html body #t4-cp{background:linear-gradient(180deg,#27d462,#0fc04f);color:#fff;box-shadow:0 8px 30px rgba(15,192,79,.35)}
+html body #t4-cp span{opacity:.85}
 </style>
 </body></html>
