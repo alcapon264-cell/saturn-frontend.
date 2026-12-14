@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r431';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r432';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29296,8 +29296,8 @@ ${P} #tr3-s2 .tr3-lc{margin:14px 0 0!important;height:100px!important;background
 ${P} #tr3-s1{order:6!important;min-width:0!important;max-width:100%!important;padding:0!important;margin:26px 0 0!important;border:0!important;background:none!important}
 ${P} #tr3-s1 .tr3-sh{display:none!important}
 ${P} #tr3-s1 .tr3-score{display:flex!important;justify-content:space-between!important;gap:6px!important;margin:0!important}
-${P} #tr3-s1 .tr3-score>div{flex:1 1 0;min-width:0;text-align:center}
-${P} #tr3-s1 .tr3-score b{font:600 17px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:-.01em!important;color:#fff!important}
+${P} #tr3-s1 .tr3-score>div{flex:1 1 0;min-width:0;text-align:center;padding:0 3px}
+${P} #tr3-s1 .tr3-score b{font:600 16px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:-.01em!important;color:#fff!important}
 ${P} #tr3-s1 .tr3-score b.g{color:#59d9a5!important}${P} #tr3-s1 .tr3-score b.r{color:#ff6b6b!important}
 ${P} #tr3-s1 .tr3-score span{font:400 12px/1.2 Inter,system-ui,sans-serif!important;color:#6f7285!important;margin-top:5px!important}
 ${P} #tr3-s3{order:7!important;min-width:0!important;max-width:100%!important;padding:0!important;margin:26px 0 0!important;border:0!important;background:none!important}
@@ -29327,7 +29327,7 @@ ${P} #tr3-s2 .tr3-end,${P} #tr3-s2 .tr3-z,${P} #tr3-s2 .tr3-ax{display:none!impo
 ${P} #tr3-s1{display:flex!important;align-items:flex-start!important;gap:6px!important}
 ${P} #tr3-s1 .tr3-score{flex:3 1 0!important;min-width:0}
 ${P} #tr3-s1>.t5op{flex:1 1 0;min-width:0;text-align:center}
-${P} #tr3-s1>.t5op b{animation:none!important;transition:none!important;text-shadow:none!important;display:block;font:600 17px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em;color:#fff;white-space:nowrap}
+${P} #tr3-s1>.t5op b{animation:none!important;transition:none!important;text-shadow:none!important;display:block;font:600 16px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em;color:#fff;white-space:nowrap}
 ${P} #tr3-s1>.t5op b.g{color:#59d9a5}${P} #tr3-s1>.t5op b.r{color:#ff6b6b}
 ${P} #tr3-s1>.t5op span{display:block;font:400 12px/1.2 Inter,system-ui,sans-serif;color:#6f7285;margin-top:5px}
 ${P} #pr-head .pr-bio{display:block!important;margin:6px 0 0!important;padding:0!important;font:400 14px/1.35 Inter,system-ui,sans-serif!important;color:#8d90a2!important;max-width:100%!important;-webkit-line-clamp:3;display:-webkit-box!important;-webkit-box-orient:vertical;overflow:hidden}
@@ -29341,7 +29341,9 @@ ${P}.t5-act>#pu-body{display:block!important;order:8!important;margin-top:10px!i
 `;
 let st=document.getElementById('t5-css');if(!st){st=document.createElement('style');st.id='t5-css';document.head.appendChild(st)}st.textContent=css;
 /* Activity tab beside Open / Closed: shows the trader's recent trades (the existing Activity list) */
-function wire(){const pr=document.querySelector('.prf.tr2.tr3');if(!pr)return;const oc=pr.querySelector('#tr3-s3 .tr3-oc');
+function cmp(t){const m=/^([+\u2212-]?)\$([\d,]+(?:\.\d+)?)$/.exec(String(t||'').trim());if(!m)return t;const n=parseFloat(m[2].replace(/,/g,''));if(!(n>=10000))return t;const f=n>=1e9?[n/1e9,'B']:n>=1e6?[n/1e6,'M']:[n/1e3,'K'];return m[1]+'$'+(f[0]>=100?f[0].toFixed(f[1]==='K'?0:1):f[0].toFixed(f[1]==='K'?1:2)).replace(/\.0+$/,'')+f[1]}
+function wire(){const pr=document.querySelector('.prf.tr2.tr3');if(!pr)return;
+ pr.querySelectorAll('#tr3-s1 .tr3-score b').forEach(b=>{if(b.children.length)return;const t=b.textContent,c=cmp(t);if(c!==t)b.textContent=c});const oc=pr.querySelector('#tr3-s3 .tr3-oc');
  if(oc){let b=oc.querySelector('[data-t5a]');if(!b){b=document.createElement('button');b.type='button';b.setAttribute('data-t5a','1');b.textContent='Activity';oc.appendChild(b)}
   const act=pr.classList.contains('t5-act');b.classList.toggle('on',act);if(act)oc.querySelectorAll('[data-tr3o]').forEach(x=>x.classList.remove('on'))}
 
@@ -29355,7 +29357,7 @@ function wire(){const pr=document.querySelector('.prf.tr2.tr3');if(!pr)return;co
  /* Open P&L moves into the stats row (the old spot beside the balance collided with the range pills) */
  const s1=pr.querySelector('#tr3-s1'),src=pr.querySelector('#tr3-lead .tr3-op b[data-tr3="op"]');
  if(s1){let t=s1.querySelector(':scope>.t5op');if(src&&/\d/.test(src.textContent)){if(!t){t=document.createElement('div');t.className='t5op';t.innerHTML='<b></b><span>Open P&amp;L</span>';s1.insertBefore(t,s1.firstChild)}
-   const b=t.querySelector('b'),now=Date.now();if(!b.textContent||now-(t._u||0)>2500){t._u=now;if(b.textContent!==src.textContent)b.textContent=src.textContent;const cl=/(^|\s)r(\s|$)/.test(src.className)?'r':'g';if(b.className!==cl)b.className=cl}}else if(!src&&t&&!t.querySelector('b').textContent)t.remove()}}
+   const b=t.querySelector('b'),now=Date.now();if(!b.textContent||now-(t._u||0)>2500){t._u=now;const c2=cmp(src.textContent);if(b.textContent!==c2)b.textContent=c2;const cl=/(^|\s)r(\s|$)/.test(src.className)?'r':'g';if(b.className!==cl)b.className=cl}}else if(!src&&t&&!t.querySelector('b').textContent)t.remove()}}
 function cents(){const v=document.querySelector('.prf.tr2.tr3 #tr3-lead .tr3-bv');if(!v||v.querySelector('i.t5c'))return;const m=/^(\$[\d,]+)(\.\d{2})$/.exec((v.textContent||'').trim());if(m&&v.children.length===0)v.innerHTML=m[1]+'<i class="t5c">'+m[2]+'</i>'}
 setInterval(()=>{wire();cents()},500);try{let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{wire();cents()}catch(e){}})}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 })();
