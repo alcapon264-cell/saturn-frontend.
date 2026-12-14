@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r415';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r416';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -11366,6 +11366,12 @@ const hxS=(n,d)=>n==null||!isFinite(n)?'—':(n>0?'+':n<0?'−':'')+Math.abs(n).
 function hxData(){const w=WalletService.address,recs=w?HistStore.list(w):[],P=histPositions(recs),pnl={};P.events.forEach(e=>{pnl[e.sig]=e});return{w,recs:recs.slice().sort((a,b)=>b.ts-a.ts),pnl,P}}
 function hxDayKey(ts){const d=new Date(ts);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}
 function hxAgo(ts){const s=(Date.now()-ts)/1e3;return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':new Date(ts).toLocaleDateString(undefined,{month:'short',day:'numeric'})}
+const HM={m:(()=>{try{return JSON.parse(localStorage.getItem('sat.hz.meta')||'{}')}catch(e){return{}}})(),q:new Set()};
+function hzMeta(mint){const v=HM.m[mint];if(v||HM.q.has(mint)||HM.q.size>40)return v||null;HM.q.add(mint);
+ fetch('https://saturn-perps-staging.onrender.com/v1/tok/meta?m='+encodeURIComponent(mint),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(j=>{const m=j&&j.meta&&j.meta[mint];if(!m)return;HM.m[mint]={s:m.symbol||'',n:m.name||'',i:/^https:\/\//.test(m.image||'')?m.image:''};try{localStorage.setItem('sat.hz.meta',JSON.stringify(HM.m))}catch(e){}
+  if(S.view==='history'){clearTimeout(HM.t);HM.t=setTimeout(()=>{try{route(true)}catch(e){}},400)}}).catch(()=>{});return null}
+const hzAmt=n=>{const a=Math.abs(n);return a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(2)+'K':a>=1?a.toFixed(2):a===0?'0':a>=0.0001?a.toFixed(4):a.toPrecision(2)};
+const hzIc=(mint,sym)=>{const m=mint?hzMeta(mint):null,l=((m&&m.s)||sym||'?')[0].toUpperCase();return '<span class="hz-c" style="background:#1c1f2a;color:#e8b84d;font-weight:600;font-size:18px;overflow:hidden">'+(m&&m.i?'<img src="'+esc(m.i)+'" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:44px;height:44px;object-fit:cover" onerror="this.remove()">':esc(l))+'</span>'};
 const HZ={w:'',t:0,busy:0,items:[]};
 function hzKey(w){return 'sat.hz.sol.'+w}
 function hzLoad(w){if(!w||HZ.busy||(HZ.w===w&&Date.now()-HZ.t<60000))return;HZ.busy=1;HZ.w=w;HZ.t=Date.now();
@@ -11387,7 +11393,7 @@ window.HistoryPage=function(){const D=hxData(),w=D.w;
  if(!w)return `<div class="hz">${hd}<p class="hz-n">Connect a wallet to see its Saturn-recorded history.</p></div>`;
  const items=[];hzLoad(w);const known=new Set(D.recs.map(r=>r.sig));
  D.recs.forEach(r=>{const buy=r.side==='buy',sol=Math.abs(hxSol(r.solDelta)||0),tk=r.tick||r.name||'Token';
-  items.push({ts:r.ts,href:'https://solscan.io/tx/'+encodeURIComponent(r.sig),ic:'<span class="hz-c" style="background:#1c1f2a;color:#e8b84d;font-weight:600;font-size:18px">'+esc(tk[0].toUpperCase())+'</span>',up:!buy,t:(buy?'Bought ':'Sold ')+esc(tk),sub:sol.toFixed(sol<1?3:2)+' SOL',amt:(buy?'+':'−')+hxTok(r)+' '+esc(tk),pos:buy})});
+  items.push({ts:r.ts,href:'https://solscan.io/tx/'+encodeURIComponent(r.sig),ic:hzIc(r.mint,tk),up:!buy,t:(buy?'Bought ':'Sold ')+esc(tk),sub:sol.toFixed(sol<1?3:2)+' SOL',amt:(buy?'+':'−')+hzAmt((()=>{try{return Math.abs(Number(BigInt(r.tokenDelta)))/Math.pow(10,Number(r.decimals)||0)}catch(e){return 0}})())+' '+esc(tk),pos:buy})});
  try{if(window.SaturnEVM)SaturnEVM.NETS.forEach(n=>{SaturnEVM.hist(n.key).forEach(x=>{if(!x||x.state!=='confirmed')return;
   const sd=String(x.side||'').toLowerCase(),out=sd==='sell'||sd==='send',lab={buy:'Bought',sell:'Sold',send:'Sent',receive:'Received'}[sd]||'Swapped',sym=x.sym||'Token';
   const eth=/^(eth|base|arb)$/.test(n.key);
@@ -11395,8 +11401,8 @@ window.HistoryPage=function(){const D=hxData(),w=D.w;
  HZ.items.forEach(x=>{if(known.has(x.sig)||!x.ts)return;const tk=x.tk||[],sd=Math.abs(x.d)<0.00001?0:x.d,href='https://solscan.io/tx/'+encodeURIComponent(x.sig);
   const sol='<span class="hz-c" style="background:#14161d"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 7h13l-2 2.6H4zM4 10.7h13l2 2.6H6zM6 15h13l-2 2.6H4z" fill="#59d9a5"/></svg></span>',sh=m=>m.slice(0,4)+'…'+m.slice(-4);
   if(!tk.length){if(!sd)return;const out=sd<0;items.push({ts:x.ts,href,ic:sol,up:out,t:(out?'Sent':'Received')+' SOL',sub:'Solana',amt:(out?'−':'+')+Math.abs(sd).toFixed(Math.abs(sd)<0.01?5:3)+' SOL',pos:!out});return}
-  if(tk.length===1&&!sd){const m=tk[0][0],v=tk[0][1],out=v<0;items.push({ts:x.ts,href,ic:'<span class="hz-c" style="background:#1c1f2a;color:#e8b84d;font-weight:600;font-size:16px">T</span>',up:out,t:(out?'Sent':'Received')+' token',sub:sh(m),amt:(out?'−':'+')+Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:4}),pos:!out});return}
-  const m=tk[0][0],v=tk[0][1];items.push({ts:x.ts,href,ic:'<span class="hz-sw">'+sol+'</span>',up:v<0,t:'Swapped',sub:sh(m),amt:(v<0?'−':'+')+Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:4})+(sd?'':''),pos:v>0})});
+  if(tk.length===1&&!sd){const m=tk[0][0],v=tk[0][1],out=v<0,mm=hzMeta(m),sy=(mm&&mm.s)||sh(m);items.push({ts:x.ts,href,ic:hzIc(m,''),up:out,t:(out?'Sent ':'Received ')+esc(sy),sub:(mm&&mm.n)?esc(mm.n):sh(m),amt:(out?'−':'+')+hzAmt(v)+' '+esc((mm&&mm.s)||''),pos:!out});return}
+  const m=tk[0][0],v=tk[0][1],mm=hzMeta(m),sy=(mm&&mm.s)||sh(m);items.push({ts:x.ts,href,ic:hzIc(m,''),up:v<0,t:'Swapped '+esc(sy),sub:'Solana',amt:(v<0?'−':'+')+hzAmt(v)+' '+esc((mm&&mm.s)||''),pos:v>0})});
  items.sort((p,q)=>q.ts-p.ts);
  let body='';
  if(!items.length)body=`<div class="hz-e"><b>No history yet</b><small>Confirmed trades Saturn records on this browser show up here.</small></div>`;
@@ -11414,7 +11420,7 @@ html body .hz-i u{position:absolute;right:-3px;bottom:-3px;width:19px;height:19p
 html body .hz-i u.u{background:#2a2118;color:#e8b84d}html body .hz-i u.d{background:#12261f;color:#59d9a5}
 html body .hz-t{flex:1;min-width:0}html body .hz-t b,html body .hz-a b{display:block;font-size:16px;font-weight:600;color:#fff}html body .hz-a b.g{color:#59d9a5}
 html body .hz-t em,html body .hz-a em{display:block;font-style:normal;color:#8e93a3;font-size:13.5px;margin-top:3px;font-weight:400}
-html body .hz-a{text-align:right;max-width:52%}html body .hz-a b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .hz-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body .hz-a{text-align:right;max-width:48%;flex:none}html body .hz-a b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body .hz-e{padding:60px 0;text-align:center;color:#8e93a3}html body .hz-e b{display:block;color:#fff;font-size:17px;margin-bottom:6px}
 html body .hz-n{margin:26px 0 0;color:#6f7585;font-size:12.5px;line-height:1.45;text-align:center}`;document.head.appendChild(st)})();
 function hxCsv(){const D=hxData();if(!D.w)return null;const q=v=>{let s=String(v==null?'':v);if(typeof v==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
