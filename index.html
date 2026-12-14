@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r399';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r400';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -9393,7 +9393,7 @@ function socTokenSection(t){if(!t||!t.id)return'';
 
 /* ---- Portfolio → Rewards control; Rewards back link ---- */
 function RewardsPage(){const sub=(location.hash.slice(2).split('/')[1]||'').split('?')[0],T={creator:'Creator rewards',cashback:'Trading cashback',achievements:'Achievements',referrals:'Referrals'},t=T[sub]||'Rewards';
- return `<div class="rh-wrap rx${T[sub]?'':' rx-hubw'}"><div class="rh-hd">${T[sub]?'<a class="rh-back" href="#/rewards" aria-label="Back">\u2039</a>':''}<h1>${t}</h1></div>`+RewardsBase()+'</div>'}
+ return `<div class="rh-wrap rx${T[sub]?' rs-'+sub:' rx-hubw'}"><div class="rh-hd">${T[sub]?'<a class="rh-back" href="#/rewards" aria-label="Back">\u2039</a>':''}<h1>${t}</h1></div>`+RewardsBase()+'</div>'}
 
 /* ---- interactions (separate delegated listener; existing handlers untouched) ---- */
 document.addEventListener('click',e=>{
@@ -10321,7 +10321,7 @@ const BAD=[['FIRST CHECK-IN','Check in once',()=>D.ci.length>=1],['FIRST TRADE',
 /* ===== Saturn Rewards (r42) — cashback + creator rewards come ONLY from the Saturn backend ledger (/api/rewards).
    Nothing monetary is stored or computed in this browser: balances, history, eligible volume and claim state are server values; the only
    local data here are XP/streak/check-ins ("this device") and the referral code. ===== */
-const RW={st:'idle',d:null,at:0,try:0,busy:false,claiming:'',msg:'',w:''};
+const RW={st:'idle',d:null,at:0,try:0,busy:false,claiming:'',msg:'',w:''};try{window.__satRW=RW}catch(e){}
 const RXA={open:false}; // Achievements list expansion (view state only)
 const rwBig=x=>{try{return BigInt(x==null?0:x)}catch(e){return 0n}};
 const fSol=l=>{const n=Number(rwBig(l))/1e9;if(!(n>0))return'0';if(n>=0.001)return n.toFixed(3);return n.toFixed(6).replace(/0+$/,'').replace(/\.$/,'')};
@@ -10348,6 +10348,7 @@ function rwWant(){const w=WalletService.address;if(!w||RW.busy)return;
  if(RW.w&&RW.w!==w){RW.st='idle';RW.d=null}
  const stale=RW.st==='ok'&&Date.now()-RW.at>30000,retry=RW.st!=='ok'&&RW.st!=='loading'&&Date.now()-RW.try>8000;
  if(RW.st==='idle'||stale||retry)setTimeout(()=>rwLoad(),0)}
+try{window.__satRwWant=rwWant}catch(e){}
 const RW_ERR={payouts_disabled:'Claims aren’t open yet.',treasury_insufficient:'The Saturn treasury can’t cover this payout right now. Your balance is safe — try again later.',nothing_to_claim:'Nothing to claim yet.',claim_in_progress:'A previous payout is still confirming. Check back in a moment.',daily_cap_reached:'Today’s payout limit has been reached. Try again tomorrow.',payout_unavailable:'Payouts are temporarily unavailable.',expired:'The payout didn’t land and was cancelled. Your balance is safe — try again.',tx_failed:'The payout failed on-chain and was cancelled. Your balance is safe.',wallet_not_linked:'Link this wallet to your account first.',no_linked_wallet:'Link this wallet to your account first.'};
 async function rwClaim(kind){
  const w=WalletService.address;if(!w||RW.claiming)return;RW.claiming=kind;RW.msg='';rwRefresh();
@@ -22372,25 +22373,35 @@ async function claim(){const w=WalletService.address;if(!w||RC.st!=='ready'||RC.
  RC.st='idle';RC.at=0;await scan(true)}
 /* r170: drawn in the original Trading cashback design (Ready to claim · Claim · status · two rows · footer) */
 function card(){const w=WalletService.address;
- const amtH=v=>{const n=String(v).length;return '<div class="rx-amt '+(n<=2?'a1':n<=4?'a2':n<=6?'a3':'a4')+'"><b>'+v+'</b><small>SOL</small></div>'};
- let amt='—',st='',btn='<button type="button" class="rx-cta" disabled>Claim</button>';
- if(!w){st='Connect a wallet to see your cashback';btn='<button type="button" class="rx-cta" data-act="wallet">Connect wallet</button>'}
- else if(RC.st==='loading'||RC.st==='idle')st='Checking your wallet…';
- else if(RC.st==='error'){st=RC.msg;btn='<button type="button" class="rx-cta" data-rc="scan">Try again</button>'}
- else if(RC.st==='empty'){amt='0';st='Nothing to claim yet'}
- else if(RC.st==='ready'){amt=sol(RC.tot);st='SOL left in empty token accounts from your trades';btn='<button type="button" class="rx-cta" data-rc="claim">Claim</button>'}
- else if(RC.st==='claiming'){amt=sol(RC.tot);st='Step '+RC.step+' of '+RC.steps+' — approve it in your wallet';btn='<button type="button" class="rx-cta" disabled>Claiming…</button>'}
- const sigs=RC.sigs.length?'<p class="rx-pst">'+RC.sigs.map((x,i)=>`<a href="https://solscan.io/tx/${e(x)}" target="_blank" rel="noopener noreferrer" style="color:#e8b95a;margin:0 6px">Step ${i+1} ↗</a>`).join('')+'</p>':'';
+ const RW=window.__satRW||{st:'idle',claiming:'',msg:''};try{window.__satRwWant&&window.__satRwWant()}catch(x){}
+ const d=RW.st==='ok'?RW.d:null,cb=d&&d.cashback?d.cashback:null,cfg=d?d.config:null;
+ const big=v=>{try{return BigInt(v||0)}catch(x){return 0n}};
+ const cl=cb?big(cb.claimable):0n,min=cfg?big(cfg.minClaimLamports):1000000n,payOn=!!(cfg&&cfg.payoutsEnabled),pend=!!(d&&d.claim);
+ const usd=l=>{try{return typeof SOLUSD!=='undefined'&&SOLUSD&&l>0n?'≈ $'+(Number(l)/1e9*SOLUSD).toFixed(2):''}catch(x){return''}};
+ let lab='Ready to claim',st='',btn='<button type="button" class="cb2-b" disabled>Claim</button>';
+ if(!w){lab='Cashback';st='Connect a wallet to see your cashback';btn='<button type="button" class="cb2-b on" data-act="wallet">Connect wallet</button>'}
+ else if(!d){const m={signin:'Sign in to see your cashback.',link:'Link this wallet to your Saturn account to see it.',error:'Cashback couldn’t be loaded right now.'}[RW.st];st=m||'Reading your cashback…';
+  if(RW.st==='error'||RW.st==='signin')btn='<button type="button" class="cb2-b on" data-r18="rwretry">Try again</button>';else if(RW.st==='link')btn='<button type="button" class="cb2-b on" data-r18="rwlink">Link wallet</button>'}
+ else if(RW.claiming==='cashback'){btn='<button type="button" class="cb2-b" disabled>Claiming…</button>'}
+ else if(pend){st='Your payout is confirming on Solana.';btn='<button type="button" class="cb2-b" disabled>Confirming…</button>'}
+ else if(!payOn){lab='Earned so far';st='Claims open soon. Your cashback keeps building.'}
+ else if(cl>0n&&cl>=min)btn='<button type="button" class="cb2-b on" data-r18="rwclaim" data-k="cashback">Claim</button>';
+ else st=cl>0n?'Minimum claim is '+sol(min)+' SOL':'Nothing to claim yet';
+ const shown=d?(!payOn?big(cb&&cb.earned):cl):0n,amt=d?(shown>0n?sol(shown):'0'):'—';
+ const rate=d&&cb&&cb.rateBps!=null?(Number(cb.rateBps)/100).toFixed(2)+'%':'0.30%';
+ const row=(l,v)=>'<div class="cb2-r"><span>'+l+'</span><b>'+v+'</b></div>';
+ const msg=(RW.msg?'<p class="cb2-m" role="status">'+e(RW.msg)+'</p>':'')+(st?'<p class="cb2-s" role="status">'+e(st)+'</p>':'');
+ // reclaim rent from empty token accounts (same scan + claim as before)
  const n=RC.st==='ready'||RC.st==='claiming'?RC.list.length:RC.st==='empty'?0:null;
- return `<div class="rx rx-det" id="rc-card"><section class="rx-hero rx-c"><div class="rx-k">Ready to claim</div>${amtH(amt)}${btn}${RC.msg&&RC.st!=='error'?`<p class="rx-msg" role="status">${e(RC.msg)}</p>`:''}<p class="rx-pst" role="status">${e(st)}</p>${sigs}</section>`
-  +`<div class="rx-kv2"><div><span>Empty accounts</span><b>${n==null?'—':n}</b></div><div><span>Unclaimed</span><b>${n==null?'—':sol(RC.tot)+' SOL'}</b></div>${(()=>{const c=window.__satCB;return c&&c.ok?`<div><span>Cashback earned</span><b>${e(c.earned)} SOL</b></div><div><span>Cashback available</span><b>${e(c.avail)} SOL</b></div>`:''})()}</div>`
-  +(()=>{try{const d=typeof RW!=='undefined'&&RW.st==='ok'?RW.d:null;if(!d||!d.config||!d.config.payoutsEnabled||!d.cashback)return'';
-   const cl=BigInt(d.cashback.claimable||0),min=BigInt(d.config.minClaimLamports||0),off=t=>'<button type="button" class="rx-cta" style="margin-top:14px" disabled>'+t+'</button>';
-   if(RW.claiming==='cashback')return off('Claiming cashback…');if(d.claim)return off('Cashback payout confirming…');if(cl<=0n||cl<min)return'';
-   return '<button type="button" class="rx-cta" style="margin-top:14px" data-r18="rwclaim" data-k="cashback">Claim cashback · '+sol(cl)+' SOL</button>'}catch(x){return''}})()
-  +'<p class="rx-foot">Trade <i>·</i> Cashback builds <i>·</i> Claim</p></div>'}
+ let rb='';if(w){if(RC.st==='ready')rb='<button type="button" class="cb2-b on sm" data-rc="claim">Reclaim '+sol(RC.tot)+' SOL</button>';else if(RC.st==='claiming')rb='<button type="button" class="cb2-b sm" disabled>Step '+RC.step+' of '+RC.steps+'</button>';else if(RC.st==='error')rb='<button type="button" class="cb2-b on sm" data-rc="scan">Try again</button>'}
+ const sigs=RC.sigs.length?'<p class="cb2-s">'+RC.sigs.map((x,i)=>`<a href="https://solscan.io/tx/${e(x)}" target="_blank" rel="noopener noreferrer">Step ${i+1} ↗</a>`).join(' · ')+'</p>':'';
+ return '<div class="cb2" id="rc-card"><div class="cb2-k">'+lab+'</div><div class="cb2-a">'+amt+'<small>SOL</small></div><div class="cb2-u">'+(shown>0n?usd(shown):'&nbsp;')+'</div>'+btn+msg
+  +'<div class="cb2-g">'+row('Earned so far',d&&cb?sol(big(cb.earned))+' SOL':'—')+row('Trades',d&&cb?e(String(cb.trades==null?0:cb.trades)):'—')+row('Volume',d&&cb&&cb.volume!=null?sol(big(cb.volume))+' SOL':'—')+'</div>'
+  +'<div class="cb2-h">Reclaim SOL</div><div class="cb2-g">'+row('Empty token accounts',n==null?'—':String(n))+row('SOL locked in them',n==null?'—':sol(RC.tot)+' SOL')+'</div>'+(RC.msg&&RC.st!=='error'?'<p class="cb2-m" role="status">'+e(RC.msg)+'</p>':'')+(rb?'<div class="cb2-rb">'+rb+'</div>':'')+sigs
+  +'<p class="cb2-f">You get '+rate+' of every trade back. It builds up here until you claim it to your wallet. Closing empty token accounts returns the SOL they hold to you.</p></div>'}
 function paint(){const el=document.getElementById('rc-card');if(el){el.outerHTML=card()}
  const hv=document.getElementById('rc-hub');if(hv)hv.textContent=RC.st==='ready'?sol(RC.tot)+' SOL':''}
+(function(){if(window.__cb2c)return;window.__cb2c=1;const st=document.createElement('style');st.id='cb2-css';st.textContent="\nhtml:has(.rs-cashback),html body:has(.rs-cashback),html body:has(.rs-cashback) .shell,html body:has(.rs-cashback) .cont{background:#0b0c10!important}\nhtml body .rh-wrap.rs-cashback .rh-hd{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:44px;margin:0 0 18px!important;padding:0!important}\nhtml body .rh-wrap.rs-cashback .rh-back{position:absolute!important;left:-4px!important;top:0!important;width:44px;height:44px;display:grid;place-items:center;font:400 34px/1 Inter,system-ui,sans-serif;color:#fff;text-decoration:none}\nhtml body .rh-wrap.rs-cashback .rh-hd h1{font:800 18px/1.2 Inter,system-ui,sans-serif!important;margin:0!important;color:#fff!important;letter-spacing:0!important;text-align:center!important}\nhtml body .cb2{padding:8px 0 120px;color:#fff;font-family:Inter,system-ui,sans-serif}\nhtml body .cb2-k{font:600 15px Inter,system-ui,sans-serif;color:#8d90a8;margin-top:6px}\nhtml body .cb2-a{font:800 44px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.8px;margin-top:6px;color:#fff;overflow-wrap:anywhere}\nhtml body .cb2-a small{font:700 18px Inter,system-ui,sans-serif;color:#8d90a8;margin-left:6px;letter-spacing:0}\nhtml body .cb2-u{font:600 15px Inter,system-ui,sans-serif;color:#8d90a8;margin-top:8px;min-height:20px}\nhtml body .cb2-b{display:flex;align-items:center;justify-content:center;width:100%;height:54px;margin-top:22px;border:0;border-radius:16px;background:#1a1c23;color:#6f7280;font:800 17px Inter,system-ui,sans-serif;cursor:default}\nhtml body .cb2-b.on{background:#59d9a5;color:#06241a;cursor:pointer}\nhtml body .cb2-b.on:active{transform:scale(.985)}\nhtml body .cb2-b.sm{height:46px;margin-top:14px;border-radius:14px;font-size:15.5px}\nhtml body .cb2-s,html body .cb2-m{margin:14px 0 0;text-align:center;font:600 14px/1.4 Inter,system-ui,sans-serif;color:#8d90a8}\nhtml body .cb2-m{color:#e6b85c}\nhtml body .cb2-s a{color:#e6b85c;text-decoration:none}\nhtml body .cb2-g{margin-top:22px}\nhtml body .cb2-r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;font:600 16px Inter,system-ui,sans-serif;color:#8d90a8}\nhtml body .cb2-r b{color:#fff;font-weight:700;text-align:right}\nhtml body .cb2-h{margin-top:30px;font:800 12px Inter,system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#6f7280}\nhtml body .cb2-h+.cb2-g{margin-top:6px}\nhtml body .cb2-f{margin:28px 8px 0;text-align:center;font:500 14.5px/1.5 Inter,system-ui,sans-serif;color:#6f7280}\n";document.head.appendChild(st)})();
 const RB=window.RewardsBase;window.RewardsBase=function(){const sub=(location.hash.slice(2).split('/')[1]||'').split('?')[0];
  if(sub==='cashback'){setTimeout(()=>scan(false),0);try{RB.apply(this,arguments)}catch(x){}return card()}
  let h=RB.apply(this,arguments);try{if(!sub&&typeof h==='string'){setTimeout(()=>scan(false),0);
