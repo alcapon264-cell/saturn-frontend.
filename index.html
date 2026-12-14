@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r442';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r443';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -10909,8 +10909,8 @@ const h=s=>{let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Ma
 async function go(){if(busy||tries>=6)return;try{if(typeof SocialData==='undefined'||!SocialData.profilesOn()||!AuthService.user)return;const w=socMe();if(!w)return;
  if(!(SyncService.wallets||[]).includes(w)){
   /* r442 the Saturn wallet is linked to the account automatically (silent signature, embedded wallet only), so the profile can be published and other people see your name and photo */
-  if(window.__lkTry>=3||!(PrivyWalletService.state==='ready'&&SATURN_WALLET_KIND.get(WalletService.wallet)==='privy'))return;
-  busy=true;try{const a=await SyncService.account();if(!(a&&a.ok&&Array.isArray(a.wallets)))return;if(a.wallets.includes(w))return;window.__lkTry=(window.__lkTry||0)+1;const L=await SyncService.linkWallet();if(!(L&&L.ok))return}catch(e){return}finally{busy=false}
+  if(window.__lkTry>=3||!(PrivyWalletService.state==='ready'&&['privy','imported'].includes(SATURN_WALLET_KIND.get(WalletService.wallet))))return;
+  busy=true;try{const a=await SyncService.account();if(!(a&&a.ok&&Array.isArray(a.wallets)))return;if(a.wallets.includes(w))return;window.__lkTry=(window.__lkTry||0)+1;const L=await SyncService.linkWallet();if(!(L&&L.ok)){try{toast('Profile sync: '+String((L&&L.message)||'could not link this wallet').slice(0,90))}catch(e){}return}}catch(e){try{toast('Profile sync failed')}catch(x){}return}finally{busy=false}
   if(!(SyncService.wallets||[]).includes(w))return}
  busy=true;
  const g=await SocialData.profile(w,true);if(g.st!=='ok')return;const q=g.profile;if(q&&(q.username||q.displayName)&&!D.profPend)return;tries++;const L=D.prof||{},lu=/^[a-z0-9_]{3,20}$/.test(L.user||'')?L.user:'',ln=(L.name||'').slice(0,24);
