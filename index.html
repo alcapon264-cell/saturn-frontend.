@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r396';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r397';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -10599,7 +10599,7 @@ function y2Html(w,rw){let nm='',bio='';try{const P=R18.prof()||{};nm=P.name||(P.
  +'<div class="y2-p y2-pc"><div id="y2-cl">'+y2Closed()+'</div></div>'
  +'<div class="y2-p y2-pa"><div id="yo-cp" class="yo-cp">'+(window.CopyTrade&&CopyTrade.youHtml?CopyTrade.youHtml():'')+'</div><div class="y2-sec">Activity</div><div id="yo-act">'+youAct()+'</div></div>'
  +'<div class="y2-p y2-pr">'+rw+rwl+'</div>'
- +'<div class="y2-ft"><button type="button" data-act="wallet">Switch wallet</button><button type="button" data-act="pfrefresh">Refresh</button></div></div>'}
+ +'</div>'}
 window.Portfolio=function(){const w=WalletService.address,x=xp(),l=lvl(x),sk=streak(),to=thr(l+1)-x;
  const rw='<a class="yo-rw" href="#/rewards"><span><b>Level '+l+'</b>'+(sk?' · '+sk+'-day streak':'')+' · '+to+' XP to next</span><em>Rewards ›</em><i class="yo-xb" aria-hidden="true"><i style="width:'+Math.max(2,Math.min(100,Math.round((x-thr(l))/(thr(l+1)-thr(l))*100)))+'%"></i></i></a>';
  if(!w)return '<div class="yo"><div class="yo-hd"><h1>You</h1></div><div class="yo-empty">Connect a wallet to see your balance, positions and activity.</div><div class="yo-acts"><button type="button" data-act="wallet">Connect wallet</button></div>'+rw+'<div class="yo-meta"><a href="#/settings">Settings</a></div></div>';
