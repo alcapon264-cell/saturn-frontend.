@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r457';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r458';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -23946,9 +23946,9 @@ function frame(ts){FL.raf=0;const col=FL.col;if(!col||!col.isConnected){FL.items
   const born=Math.min(1,age/.4),fade=Math.max(0,Math.min(1,(TOP+STEP*.9-d)/(STEP*1.6)));n.style.transform='translateY('+(-d).toFixed(2)+'px)';n.style.opacity=(born*fade).toFixed(3)}
  for(const[id,n]of FL.items)if(!keep.has(id)){FL.items.delete(id);FL.disp.delete(id);n.remove()}
  if(FL.items.size||L.trades.length)FL.raf=requestAnimationFrame(frame)}
-function paintLive(){const host=document.querySelector('#px-chart .px10-wrap')||document.querySelector('#px-chart .pxc-wrap');if(!host)return;
- let col=host.querySelector('.px9-fc');if(!col){col=document.createElement('div');col.className='px9-fc';col.setAttribute('aria-hidden','true');host.appendChild(col)}
- flow(col);const nowS=Date.now()/1000;
+function paintLive(){const host=document.querySelector('#px-chart #sc-cv')||document.querySelector('#px-chart .px10-wrap')||document.querySelector('#px-chart .pxc-wrap');if(!host)return;
+ if(host.id!=='sc-cv'){let col=host.querySelector('.px9-fc');if(!col){col=document.createElement('div');col.className='px9-fc';col.setAttribute('aria-hidden','true');host.appendChild(col)}
+ flow(col)}const nowS=Date.now()/1000;
  const w=L.trades.filter(x=>nowS-x.t<120);let B=0,S=0;w.forEach(x=>{if(x.side==='b')B+=x.usd;else S+=x.usd});
  const pr=document.getElementById('px9-mom');if(pr){if(!(B+S)){pr.hidden=true}else{pr.hidden=false;const sh=B/(B+S),n=Math.round(sh*10),long=sh>=.5;
   const hh=`${long?'LONG':'SHORT'} PRESSURE <span>${Array.from({length:10},(_,i)=>`<i class="${i<n?(long?'g':'r'):''}"></i>`).join('')}</span><em class="${long?'g':'r'}">${Math.round((long?sh:1-sh)*100)}%</em><small>last 2 min</small>`;if(pr.innerHTML!==hh)pr.innerHTML=hh}}}
@@ -24090,7 +24090,7 @@ addEventListener('hashchange',()=>{POS.at=0;setTimeout(all,0)});
    line / candle switch underneath. Data: the same Perps data service candles the old chart used (completed candles) plus the live price
    every second; nothing is filled in or smoothed — a gap in the data stays a gap. ===== */
 (function boot189(){'use strict';
-const SP=window.SaturnPerps;if(window.__satPx189)return;if(!SP||!SP.__state){if((boot189.n=(boot189.n||0)+1)<160)setTimeout(boot189,250);return}window.__satPx189=1;
+const SP=window.SaturnPerps;if(window.__satPx189||window.__satPxSCinit||typeof SChart!=='undefined')return;if(!SP||!SP.__state){if((boot189.n=(boot189.n||0)+1)<160)setTimeout(boot189,250);return}window.__satPx189=1;
 const PX=SP.__state,num=v=>typeof v==='number'&&isFinite(v);
 const TFS=[['live','Live'],['1m','1m'],['5m','5m'],['15m','15m'],['1h','1H'],['4h','4H']],STEP={'1m':60,'5m':300,'15m':900,'1h':3600,'4h':14400};
 const C={host:null,cv:null,sym:null,tf:'live',type:'line',data:[],ticks:[],at:0,busy:false,req:0,raf:0};
@@ -29585,6 +29585,81 @@ function open(x,P){if(ST.el)return;ST.x=x;ST.P=P;ST.style='pass';ST.hide=false;
 addEventListener('popstate',()=>{if(ST.el){ST.el.remove();ST.el=null;cancelAnimationFrame(ST.raf);document.documentElement.style.overflow=''}});
 addEventListener('hashchange',()=>{if(ST.el)close()});
 window.__satTradeShare=(x,P)=>{try{open(x,P);return true}catch(e){return false}};
+})();
+</script>
+
+<style id="saturn-r458-css">
+#px-chart.px-sc-on{background:none!important;border:0!important;padding:0!important;height:auto!important;min-height:0!important}
+#px-chart.px-sc-on>*:not(.px-tp){display:none!important}
+html body .px-tp .tp-cols,html body .px-tp .tp-main{display:block!important;margin:0!important;padding:0!important;gap:0!important;width:auto!important;max-width:none!important}
+html body .px-tp.tp.tp3{display:block!important;padding:0!important;gap:0!important;margin:0!important}
+html body .px-tp.tp3 #chart{margin-left:-20px!important;margin-right:-20px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+body:has(#px-chart.px-sc-on) #bm{display:none!important}
+html body .px-tp.tp3 #chart .sech,html body .px-tp.tp3 #chart #chgs,html body .px-tp #r83-price,html body .px-tp #r83-stats,html body .px-tp #r83-set,html body .px-tp #r83-full,html body .px-tp #sc-ov2{display:none!important}
+html body .px-tp.tp3 #chart #sc #scw{height:250px!important}
+#px-chart #sc-cv .px9-fc{top:8px;left:8px}
+html body .px-tp.tp3 #chart #sc .sc-empty{font:600 13px/1.4 Inter,system-ui,sans-serif}
+</style>
+<script id="saturn-r458-perpsc">
+/* r458: the perp page uses the token page's own chart (SChart / CanvasSChart): same drawing, gestures, timeframes and candle/line switch.
+   Only the data source differs: candles come from the Perps data service and live ticks from the live perp price. */
+(function(){'use strict';
+if(window.__satPxSCinit)return;window.__satPxSCinit=1;
+const num=v=>typeof v==='number'&&isFinite(v);
+const STEP={'1m':60,'5m':300,'15m':900,'1h':3600,'4h':14400};
+const CHIPS=[['Live','1s'],['1m','1m'],['5m','5m'],['15m','15m'],['1H','1h'],['4H','4h']];
+const PM={t:null,sym:null,iv:0,busy:false};
+const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const symNow=()=>{const m=/^#\/perps\/trade\/([^/?]+)/.exec(location.hash);return m?decodeURIComponent(m[1]):null};
+const isPerp=id=>typeof id==='string'&&id.indexOf('perp:')===0;
+function liveP(){const SP=window.SaturnPerps,P=SP&&SP.provider,sym=PM.sym;try{const lp=P&&P.livePrice&&P.livePrice(sym);if(lp&&num(lp.price)&&lp.price>0&&(lp.state==='live'||lp.state==='stale'))return lp.price}catch(e){}
+ try{const PX=SP&&SP.__state,m=PX&&(PX._m&&PX._m.symbol===sym?PX._m:(PX._mall||[]).find(x=>x&&x.symbol===sym));if(m&&num(m.price)&&m.price>0)return m.price}catch(e){}return null}
+function mkTok(sym){const base=sym.replace(/-PERP$/,'');return{id:'perp:'+sym,perp:true,symbol:base,sym:base,name:base+' Perp',price:liveP()||0,pair:true,chain:'sol',mc:null,liq:null,vol:null,chg:null,txns:{},vols:{}}}
+function install(){
+ const oc=SChart.cur;SChart.cur=function(){const t=PM.t;if(t&&this.mint===t.id)return t;return oc.apply(this,arguments)};
+ const oc2=CanvasSChart.cur;CanvasSChart.cur=function(){const t=PM.t;if(t&&this.mint===t.id)return t;return oc2.apply(this,arguments)};
+ const L0=SChart.loadHist;SChart.loadHist=function(f){if(isPerp(this.mint))return perpHist(this,f);return L0.apply(this,arguments)};
+ ['loadFollowed','backfillFollowed'].forEach(k=>{const o=SChart[k];if(typeof o==='function')SChart[k]=function(){if(isPerp(this.mint))return;return o.apply(this,arguments)}});
+ if(typeof window.chFmtP==='function'&&!window.__satPxFmt){window.__satPxFmt=1;const of=window.chFmtP;window.chFmtP=function(v){if(PM.t&&SChart.mint===PM.t.id&&num(v)){const a=Math.abs(v);return a>=1000?v.toLocaleString('en-US',{maximumFractionDigits:1}):a>=1?v.toFixed(2):a>=.01?v.toFixed(4):a>0?v.toPrecision(3):'0'}return of.apply(this,arguments)}}
+ new MutationObserver(()=>{if(PM.busy)return;const h=document.getElementById('px-chart');if(!h||!document.querySelector('#app .px-th'))return;const sym=symNow();if(!sym)return;
+  if(!h.querySelector('.px-tp #sc #scw')||!SChart.cv||!SChart.cv.isConnected||PM.sym!==sym)schedule()}).observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.px-tp [data-sc="tf"]');if(b)lss('sat-pxsc-tf',b.dataset.v)},true);
+ clearInterval(PM.iv);PM.iv=setInterval(tick,1000);schedule()}
+let sched=0;function schedule(){if(sched)return;sched=requestAnimationFrame(()=>{sched=0;try{mount()}catch(e){console.warn('perp chart',e)}})}
+function mount(){const host=document.getElementById('px-chart'),sym=symNow();if(!host||!sym||!document.querySelector('#app .px-th'))return;
+ if(host.querySelector('.px-tp #sc #scw')&&SChart.cv&&SChart.cv.isConnected&&PM.sym===sym)return;
+ PM.busy=true;try{
+  const want=lsg('sat-pxsc-tf')||'1m';
+  PM.sym=sym;PM.t=mkTok(sym);S.cur=PM.t;
+  let w=host.querySelector('.px-tp');if(w)w.remove();
+  w=document.createElement('div');w.className='tp tp3 px-tp';w.innerHTML='<div class="tp-cols"><div class="tp-main"><section class="box chart" id="chart"><div class="sc" id="sc"></div></section></div></div>';
+  host.appendChild(w);host.classList.add('px-sc-on');
+  SChart.stop();S.cur=PM.t;
+  CanvasSChart.hist={};CanvasSChart.histSt='idle';
+  SChart.mount(PM.t,true);
+  const tb=w.querySelector('#r83-tb .r83tf');if(tb)tb.innerHTML=CHIPS.map(([l,v])=>'<button type="button" data-sc="tf" data-v="'+v+'" aria-pressed="false">'+l+'</button>').join('');
+  const b=w.querySelector('[data-sc="tf"][data-v="'+(CHIPS.some(x=>x[1]===want)?want:'1m')+'"]');if(b&&SChart.tf!==b.dataset.v)b.click();else SChart.syncChips();
+  setTimeout(()=>{try{SChart.resize()}catch(e){}},60)
+ }finally{PM.busy=false}}
+function tick(){if(document.hidden||!PM.t||SChart.mint!==PM.t.id||!SChart.cv||!SChart.cv.isConnected)return;const p=liveP();if(!(p>0))return;PM.t.price=p;
+ try{const T=(window.__satPx185T&&window.__satPx185T())||[],ct=CanvasSChart.trades;for(const x of T){if(!x||ct.has(String(x.id)))continue;ct.set(String(x.id),{sig:String(x.id),side:x.side==='b'?'buy':'sell',time:x.t,sol:null,tok:null,usd:x.usd,pu:x.px||p,ps:null,wallet:null,src:'perp'})}if(ct.size>400){const k=ct.keys().next().value;ct.delete(k)}}catch(e){}
+ if(CanvasSChart.addTick(Math.floor(Date.now()/1000),p)){try{SChart.syncFromData(false)}catch(e){SChart.sched()}}}
+async function perpHist(sc,force){const tf=sc.tf,mint=sc.mint,SP=window.SaturnPerps,P=SP&&SP.provider,sym=PM.sym;clearTimeout(sc.histRetryT);
+ CanvasSChart.tf=tf;CanvasSChart.mode='price';
+ if(!STEP[tf]){CanvasSChart.histSt='ok';try{sc.syncFromData(true)}catch(e){sc.sched()}return}
+ const c=CanvasSChart.hist[tf];if(!force&&c&&Date.now()-c.at<15000){CanvasSChart.histSt=c.candles.length?'ok':'empty';try{sc.syncFromData(true)}catch(e){sc.sched()}return}
+ if(!P||typeof P.candles!=='function'||!sym){CanvasSChart.histSt='error';return}
+ CanvasSChart.histSt='loading';sc.sched();
+ try{const r=await P.candles(sym,tf,300);if(sc.mint!==mint||sc.tf!==tf)return;const step=STEP[tf],m=new Map();
+  for(const k of Array.isArray(r)?r:[])if(k&&[k.t,k.o,k.h,k.l,k.c].every(num)&&k.l>0&&k.h>=k.l&&k.status!=='forming'&&k.t%step===0)m.set(k.t,{t:k.t,o:k.o,h:k.h,l:k.l,c:k.c,v:null});
+  let arr=[...m.values()].sort((a,b)=>a.t-b.t);
+  if(arr.length>1){const f=[];for(let i=0;i<arr.length;i++){const k=arr[i];if(i){const p=f[f.length-1];for(let t=p.t+step;t<k.t&&f.length<2000;t+=step)f.push({t,o:p.c,h:p.c,l:p.c,c:p.c,v:null})}f.push(k)}arr=f}
+  for(let i=1;i<arr.length;i++){const p=arr[i-1],k=arr[i];k.o=p.c;if(k.o>k.h)k.h=k.o;if(k.o<k.l)k.l=k.o}
+  CanvasSChart.hist[tf]={at:Date.now(),candles:arr};CanvasSChart._cc=null;CanvasSChart._tv=(CanvasSChart._tv|0)+1;CanvasSChart.histSt=arr.length?'ok':'empty';CanvasSChart.histErr='';
+  try{sc.syncFromData(true)}catch(e){sc.sched()}}
+ catch(e){if(sc.mint!==mint)return;CanvasSChart.histSt='error';CanvasSChart.histErr='unavailable';sc.histRetryT=setTimeout(()=>{if(sc.mint===mint&&sc.tf===tf)sc.loadHist(true)},6000);sc.sched()}}
+(function wait(){if(typeof SChart!=='undefined'&&typeof CanvasSChart!=='undefined'&&window.SaturnPerps&&SaturnPerps.__state){try{install()}catch(e){console.warn('perp chart install',e)}return}
+ if((wait.n=(wait.n||0)+1)<240)setTimeout(wait,250)})();
 })();
 </script>
 
