@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r498';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r499';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29971,7 +29971,7 @@ if(window.top!==window){if(Q.get('pane')!=='list')return;H.classList.add('pane')
  document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-go]');if(g&&!(e.target.closest('a,button'))){e.preventDefault();e.stopImmediatePropagation();fwd('#/token/'+g.dataset.go);return}var a=e.target.closest&&e.target.closest('a[href^="#/token/"]');if(a){e.preventDefault();e.stopImmediatePropagation();fwd(a.getAttribute('href'))}},true);
  addEventListener('hashchange',function(){if(/^#\/token\//.test(location.hash)){fwd(location.hash);try{history.replaceState(null,'','#/');if(typeof route==='function')route(true)}catch(e){}}});
  return}
-var on=false,fr=null,mq=matchMedia('(min-width:960px) and (min-height:561px)');
+var on=false,fr=null,mq=matchMedia('(min-width:860px) and (min-height:521px)');
 function want(){return mq.matches&&/^#\/token\//.test(location.hash)&&!(typeof ONB!=='undefined'&&ONB.active)&&!document.body.classList.contains('onb-on')}
 function geom(){var gap=16,pw=Math.floor((innerWidth-gap*3)/2),fw=Math.min(600,Math.max(430,Math.round(pw/1.9)));return{gap:gap,pw:pw,fw:fw,s:pw/fw}}
 function size(){var g=geom();H.style.setProperty('--dpw',g.pw);H.style.setProperty('--dgap',g.gap);H.style.setProperty('--dfw',g.fw);H.style.setProperty('--ds',g.s);return g}
@@ -29981,4 +29981,5 @@ function leave(){if(!on)return;on=false;H.classList.remove('dual');restore();win
 function chk(){try{want()?enter():leave()}catch(e){try{console.error('dual',e)}catch(x){}}}
 addEventListener('hashchange',chk);addEventListener('resize',function(){if(on){var g=size();if(curW!==g.fw)apply(g.fw)}else chk()});(mq.addEventListener?mq.addEventListener('change',chk):mq.addListener(chk));
 setInterval(chk,1500);window.__satDual={chk:chk,get on(){return on}};setTimeout(chk,0)})();</script>
+<script id="saturn-r499-dbg">(function(){try{if(!/[?&]dbg\b/.test(location.search))return;var d=document.createElement('div');d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:2147483647;background:#000c;color:#59e3a5;font:11px monospace;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre';document.documentElement.appendChild(d);setInterval(function(){var o='?';try{o=typeof ONB!=='undefined'?ONB.active:'noONB'}catch(e){}d.textContent=(window.SATURN_BUILD||'?')+' '+innerWidth+'x'+innerHeight+' dpr'+devicePixelRatio+'\nhash '+location.hash.slice(0,12)+' onb '+o+' dual '+(window.__satDual?window.__satDual.on:'none')},700)}catch(e){}})();</script>
 </body></html>
