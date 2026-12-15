@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r549';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r550';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30874,7 +30874,10 @@ function paint(){const o=document.getElementById('gnw-new');if(!o)return;const f
  o.innerHTML=h;const i=fid?document.getElementById(fid):null;if(i){try{i.focus({preventScroll:true});const n=i.value.length;i.setSelectionRange(n,n)}catch(e){}}}
 async function load(){G.cand=null;paint();let me='';try{me=socMe()}catch(e){}let ok=false;
  try{const fw=(SOC.fw||[]).slice();const r=await SyncService._post('/api/follow-list',{wallet:me,kind:'followers'},true);const f=me&&r&&r.ok===true?FOL.norm('followers',me,r):null;
-  if(Array.isArray(f)){const set=new Set(f);(r.profiles||[]).forEach(p=>{if(p&&p.wallet)G.prof[p.wallet]=p});G.cand=fw.filter(w=>set.has(w)).slice(0,300);ok=true}}catch(e){}
+  if(Array.isArray(f)){const set=new Set(f);(r.profiles||[]).forEach(p=>{if(p&&p.wallet)G.prof[p.wallet]=p});
+   try{const r2=await SyncService._post('/api/follow-list',{wallet:me,kind:'following'},true),g=r2&&r2.ok===true?FOL.norm('following',me,r2):null;if(Array.isArray(g)){(r2.profiles||[]).forEach(p=>{if(p&&p.wallet&&!G.prof[p.wallet])G.prof[p.wallet]=p});g.forEach(w=>{if(!fw.includes(w))fw.push(w)})}}catch(e){}
+   try{(Inbox.raw||[]).forEach(x=>{if(x&&x.type==='mutual'&&x.from&&set.has(x.from)&&!fw.includes(x.from))fw.push(x.from)})}catch(e){}
+   G.cand=fw.filter(w=>set.has(w)).slice(0,300);ok=true}}catch(e){}
  if(!ok)G.cand=[];paint();setTimeout(paint,700);setTimeout(paint,1800)}
 window.SatGroupNew={ini,open(){if(!Inbox.uid()){try{toast('Sign in to create a group')}catch(e){}return}closeAll();Object.assign(G,{sel:[],cand:null,q:'',step:1,name:'',desc:'',busy:false,photo:null,prev:''});const o=document.createElement('div');o.className='gnw';o.id='gnw-new';document.body.appendChild(o);load()}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gnw-new [data-gn]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.gn;
