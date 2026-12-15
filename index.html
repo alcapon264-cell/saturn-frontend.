@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r527';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r528';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30637,7 +30637,7 @@ Inbox.paint=function(){_p.apply(this,arguments);
  const all=this.st==='ok'?this.items:[],un=c=>all.some(x=>!x.read&&(c==='all'?x.type!=='message':CAT[c].includes(x.type))),
   uall=all.filter(x=>x.type!=='message'&&!x.read).length;
  if(this.af!=='all'&&!CAT[this.af])this.af='all';
- const ch='<div class="ibx-ch">'+LB.map(([k,l])=>'<button type="button" data-af="'+k+'" class="'+(this.af===k?'on':'')+'">'+l+(un(k)?'<i></i>':'')+'</button>').join('')+'<button type="button" class="ra" data-ibx="markall"'+(uall?'':' disabled')+'>Read all</button></div>';
+ const ch='<div class="ibx-ch">'+LB.map(([k,l])=>'<button type="button" data-af="'+k+'" class="'+(this.af===k?'on':'')+'">'+l+(un(k)?'<i></i>':'')+'</button>').join('')+'</div>';
  const rl=el.querySelector('.ibx-rl');if(rl)rl.remove();
  seg.insertAdjacentHTML('afterend',ch);
  if(this.af!=='all'){const ok=CAT[this.af],byId={};all.forEach(x=>{byId[x.id]=x});
@@ -30666,5 +30666,79 @@ html body .ix-nm small{display:none}
 <script id="saturn-r526-small-js">
 (function(){'use strict';if(window.__satR526||typeof Inbox==='undefined')return;window.__satR526=1;
 const _r=Inbox.row;Inbox.row=function(x){const h=_r.apply(this,arguments);return typeof h==='string'?h.replace(' and you now follow each other. You can message them.',' followed you back'):h}})();
+</script>
+<style id="saturn-r528-inbox4">
+/* r528: final Inbox design: serif title, round + and gear, rounded tabs, text filters with a line, flat rows, uniform buttons, + menu */
+html body .ibx-top{display:flex;align-items:center;gap:10px;padding:0 16px;margin-top:2px}
+html body .ibx-top h1{flex:1;text-align:left;font:600 30px/1 var(--serif,Lora,Georgia,serif);letter-spacing:-.4px;margin:0 0 0 2px;color:#fff}
+html body .ibx-top .ibx-back{width:38px;height:42px;background:none!important;border-radius:0}
+html body .ibx-top .ibx-ib,html body .ibx-top .ibx-ib[data-ibx="plus"],html body .ibx-top .ibx-ib[data-ibx="gear"]{width:42px;height:42px;border-radius:50%;background:#17171b!important;box-shadow:none!important;display:grid;place-items:center;padding:0}
+html body .ibx-top .ibx-ib svg{width:21px;height:21px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html body .ibx-top .ibx-ib[data-ibx="plus"]{order:5}html body .ibx-top .ibx-ib[data-ibx="gear"]{order:6}
+html body .ibx-top .ibx-ib.open{background:#e1bb69!important}html body .ibx-top .ibx-ib.open svg{stroke:#1a1305}
+html body .ibx-seg{display:flex;gap:8px;padding:0 16px;margin-top:14px;border:0;overflow:visible}
+html body .ibx-seg button{flex:1;justify-content:center;height:44px;padding:0;border-radius:12px;background:#0f0f0f!important;color:#858585;font-size:15px;font-weight:600;gap:7px}
+html body .ibx-seg button.on{background:#1b1b20!important;color:#fff}
+html body .ibx-seg button.on:after{display:none!important}
+html body .ibx-seg button i.ibx-dt{background:#e1bb69}
+html body .ibx-ch{display:flex;align-items:center;gap:22px;height:40px;margin-top:10px;padding:0 20px;border-bottom:1px solid #2a2a30;overflow-x:auto}
+html body .ibx-ch button{flex:none;height:auto;padding:0;border-radius:0;background:none!important;color:#858585;font:600 14.5px/1 inherit;font-family:inherit;gap:6px}
+html body .ibx-ch button.on{color:#fff}
+html body .ibx-ch button i{background:#e1bb69}
+html body .ibx-tl{margin-top:6px}
+html body .ibx-it{padding:10px 14px;gap:13px;align-items:center}
+html body .ibx-it:after{left:75px;right:0;background:#26262b}
+html body .ibx-bd{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center}
+html body .ibx-t{grid-column:1;grid-row:1;font-size:16px;line-height:21px;font-weight:500;color:#fff;padding:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body .ibx-t b{font-weight:700}
+html body .ibx-m{grid-column:1;grid-row:2;font-size:12.5px;color:#9a9ca6;margin:2px 0 0;padding:0;display:flex;align-items:center;gap:6px}
+html body .ibx-it.un .ibx-m:after{width:7px;height:7px;background:#e1bb69}
+html body .ibx-act{grid-column:2;grid-row:1/3;align-self:center;justify-self:end;margin:0;width:96px;height:32px;line-height:32px;padding:0;text-align:center;border-radius:10px;font-size:13.5px;font-weight:700;background:#e1bb69;color:#1a1305}
+html body .ibx-act.d{background:#1d1d21;color:#e1bb69}
+html body .ibx-act.g{background:#e1bb69;color:#1a1305}
+html body .ibx-act.g.on,html body .ibx-act.g:disabled{background:#1d1d21;color:#9a9ca6}
+html body .ibx-nc{padding-left:16px;padding-right:16px}
+html body .ibx-pm{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.62)}
+html body .ibx-pmc{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 62px);width:272px;background:#17171b;border-radius:20px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+html body .ibx-pmi{display:flex;align-items:center;gap:13px;padding:11px 10px;width:100%;background:none;border:0;color:#fff;text-align:left;font-family:inherit;cursor:pointer}
+html body .ibx-pmi+.ibx-pmi{border-top:1px solid #222228}
+html body .ibx-pmi:disabled{opacity:.45}
+html body .ibx-pmi .ic{width:38px;height:38px;border-radius:12px;background:#222228;display:grid;place-items:center;flex:none}
+html body .ibx-pmi .ic svg{width:20px;height:20px;stroke:#e1bb69;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html body .ibx-pmi b{display:block;font-size:15px;font-weight:600}
+html body .ibx-pmi small{display:block;font-size:12.5px;font-weight:500;color:#8b8d97;margin-top:2px}
+</style>
+<script id="saturn-r528-inbox4-js">
+(function(){'use strict';
+if(window.__satR528||typeof Inbox==='undefined')return;window.__satR528=1;
+const PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/><path d="M19.4 13.5a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V19a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H5a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3h0a1.6 1.6 0 001-1.5V5a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8v0a1.6 1.6 0 001.5 1H19a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg>';
+const I={ch:'<svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 010 6"/><path d="M19 6.5a7.5 7.5 0 010 11"/></svg>',
+ gr:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><path d="M17 5v6M14 8h6"/></svg>',
+ iv:'<svg viewBox="0 0 24 24"><path d="M16 11a4 4 0 10-8 0"/><path d="M3 20c.8-4 4-6 9-6s8.2 2 9 6"/><path d="M19 4v5M16.5 6.5h5"/></svg>',
+ rd:'<svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/><path d="M3 12l4.5 4.5"/></svg>'};
+const _p=Inbox.paint;
+Inbox.paint=function(){_p.apply(this,arguments);
+ const el=document.getElementById('ibx');if(!el)return;
+ const c=el.querySelector('.ibx-ib[data-ibx="compose"]'),g=el.querySelector('.ibx-ib[data-ibx="gear"]');
+ if(c){c.dataset.ibx='plus';c.innerHTML=PLUS;c.setAttribute('aria-label','Create')}
+ if(g)g.innerHTML=GEAR};
+const close=()=>{const m=document.getElementById('ibx-pm');if(m)m.remove();document.querySelectorAll('.ibx-ib.open').forEach(b=>b.classList.remove('open'))};
+const open=btn=>{close();const u=(()=>{try{return Inbox.st==='ok'&&Inbox.unread()>0}catch(e){return false}})();
+ const it=(k,ic,t,s,dis)=>'<button type="button" class="ibx-pmi" data-pm="'+k+'"'+(dis?' disabled':'')+'><span class="ic">'+ic+'</span><span><b>'+t+'</b><small>'+s+'</small></span></button>';
+ const d=document.createElement('div');d.id='ibx-pm';d.className='ibx-pm';
+ d.innerHTML='<div class="ibx-pmc" role="menu">'+it('channel',I.ch,'New channel','Broadcast to your followers')+it('group',I.gr,'Create group','Chat with several traders')+it('invite',I.iv,'Invite friends','Share your referral link')+it('read',I.rd,'Mark all as read','Clear the unread dots',!u)+'</div>';
+ document.body.appendChild(d);btn.classList.add('open')};
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+ const b=t.closest('.ibx-ib[data-ibx="plus"]');if(b){e.preventDefault();e.stopImmediatePropagation();document.getElementById('ibx-pm')?close():open(b);return}
+ const m=t.closest('#ibx-pm');if(!m)return;e.preventDefault();e.stopImmediatePropagation();
+ const i=t.closest('.ibx-pmi');if(!i){close();return}
+ const k=i.dataset.pm;close();
+ if(k==='channel')toast('Channels are coming soon');
+ else if(k==='group')toast('Groups are coming soon');
+ else if(k==='invite')location.hash='#/rewards/referrals';
+ else if(k==='read')Inbox.markRead(null)},true);
+addEventListener('hashchange',close);
+})();
 </script>
 </body></html>
