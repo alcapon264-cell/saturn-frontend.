@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r490';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r491';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29915,4 +29915,5 @@ document.addEventListener('click',function(ev){var t=ev.target,b=t&&t.closest&&t
 var st=document.createElement('style');st.textContent='html.hd-w header .hd #hd-bal,#yo-bal{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}html.hd-w header .hd #hd-bal:active{opacity:.7}';document.head.appendChild(st);
 })();</script>
 <style id="saturn-r490-pdr">/* the menu squeezes the page toward the middle of the SCREEN, not the middle of the whole (very tall) page, so the content no longer drops down */html.pdr-open #app{transform-origin:left var(--pdy,50%)!important}</style>
+<style id="saturn-r491-nbar">html body #nbar .nb{width:auto!important;max-width:min(420px,calc(100vw - 24px))!important;min-width:0;padding:10px 16px 10px 12px;border:0!important}html body #nbar .nb-t{flex:0 1 auto!important}html body #nbar .nb-b{margin-left:6px}</style>
 </body></html>
