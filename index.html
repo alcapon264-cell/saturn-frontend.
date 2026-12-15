@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r494';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r495';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29952,4 +29952,33 @@ addEventListener('hashchange',close)})();</script>
 <style id="saturn-r494-rot">#rot{display:none}@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){#rot{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#060606;color:#fff;text-align:center;font-family:inherit;padding:20px}html.rot-on,html.rot-on body{overflow:hidden!important}#rot svg{width:54px;height:54px;color:#e1bb69;animation:rotp 2.4s ease-in-out infinite}#rot b{font-size:19px;font-weight:600}#rot span{font-size:14px;color:#7d7d86}@keyframes rotp{0%,25%{transform:rotate(90deg)}60%,100%{transform:rotate(0)}}@media(prefers-reduced-motion:reduce){#rot svg{animation:none}}}</style>
 <div id="rot" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg><b>Turn your phone upright</b><span>Saturn is made for portrait on phones. Tablets and computers can use wide screens.</span></div>
 <script id="saturn-r494-rot-js">(function(){try{var mq=matchMedia('(orientation:landscape) and (max-height:520px) and (pointer:coarse)');var f=function(){document.documentElement.classList.toggle('rot-on',mq.matches)};f();(mq.addEventListener?mq.addEventListener('change',f):mq.addListener(f));if(screen.orientation&&screen.orientation.lock&&matchMedia('(pointer:coarse) and (max-width:520px)').matches)screen.orientation.lock('portrait').catch(function(){})}catch(e){}})();</script>
+<style id="saturn-r495-dual">
+html.dual body{width:var(--dpw);margin-left:var(--dgap)!important;margin-right:0!important;min-width:0!important;position:relative}
+html.dual #app,html.dual main{max-width:none!important}
+html.dual .mbar,html.dual #tk3bar{left:var(--dgap)!important;right:auto!important;width:var(--dpw)!important;max-width:var(--dpw)!important;margin:0!important;transform:none!important}
+html.dual::after{content:"";position:fixed;top:0;bottom:0;left:calc(var(--dgap)*2 + var(--dpw) - var(--dgap)/2);width:1px;background:#16161a;z-index:5;pointer-events:none}
+#dpane{display:none}html.dual #dpane{display:block;position:fixed;top:0;height:100vh;height:100dvh;left:calc(var(--dgap)*2 + var(--dpw));width:var(--dpw);border:0;background:#060606;z-index:4}
+html.pane #sfs .sh{max-height:94vh}
+</style>
+<script id="saturn-r495-dual-js">(function(){
+var H=document.documentElement,Q=new URLSearchParams(location.search),orig=new Map(),curW=-1,obs=null;
+function rew(css,W){return css.replace(/@media([^{]*)\{/g,function(m,c){if(!/width/.test(c))return m;var o=c.replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/g,function(x,k,n){n=parseFloat(n);var t=k==='min'?W>=n:W<=n;return t?'(min-width:0px)':'(min-width:99999px)'});return '@media'+o+'{'})}
+function one(el,W){if(el.id==='saturn-r495-dual')return;if(!orig.has(el))orig.set(el,el.textContent);var t=orig.get(el);if(t.indexOf('@media')<0)return;el.textContent=rew(t,W)}
+function apply(W){curW=W;document.querySelectorAll('style').forEach(function(el){one(el,W)});if(!obs&&window.MutationObserver){obs=new MutationObserver(function(ms){if(curW<0)return;ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.tagName==='STYLE'&&!orig.has(n))one(n,curW)})})});obs.observe(document.head,{childList:true})}}
+function restore(){curW=-1;orig.forEach(function(t,el){if(el.isConnected)el.textContent=t});orig.clear()}
+if(window.top!==window){if(Q.get('pane')!=='list')return;H.classList.add('pane');apply(480);setTimeout(function(){apply(480)},1500);
+ function fwd(h){try{parent.location.hash=h}catch(e){}}
+ document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-go]');if(g&&!(e.target.closest('a,button'))){e.preventDefault();e.stopImmediatePropagation();fwd('#/token/'+g.dataset.go);return}var a=e.target.closest&&e.target.closest('a[href^="#/token/"]');if(a){e.preventDefault();e.stopImmediatePropagation();fwd(a.getAttribute('href'))}},true);
+ addEventListener('hashchange',function(){if(/^#\/token\//.test(location.hash)){fwd(location.hash);try{history.replaceState(null,'','#/');if(typeof route==='function')route(true)}catch(e){}}});
+ return}
+var on=false,fr=null,mq=matchMedia('(min-width:960px) and (min-height:561px)');
+function want(){return mq.matches&&/^#\/token\//.test(location.hash)&&!!(window.WalletService&&WalletService.address)}
+function geom(){var gap=16;return{gap:gap,pw:Math.floor((innerWidth-gap*3)/2)}}
+function size(){var g=geom();H.style.setProperty('--dpw',g.pw+'px');H.style.setProperty('--dgap',g.gap+'px');return g}
+function enter(){var g=size();if(!on){on=true;H.classList.add('dual');if(!fr){fr=document.createElement('iframe');fr.id='dpane';fr.title='Markets';fr.src=location.pathname+'?pane=list#/';document.body.appendChild(fr)}}
+ if(curW!==g.pw)apply(g.pw);window.dispatchEvent(new Event('resize'))}
+function leave(){if(!on)return;on=false;H.classList.remove('dual');restore();window.dispatchEvent(new Event('resize'))}
+function chk(){try{want()?enter():leave()}catch(e){}}
+addEventListener('hashchange',chk);addEventListener('resize',function(){if(on){var g=size();if(curW!==g.pw)apply(g.pw)}else chk()});(mq.addEventListener?mq.addEventListener('change',chk):mq.addListener(chk));
+setInterval(chk,1500);window.__satDual={chk:chk,get on(){return on}};setTimeout(chk,0)})();</script>
 </body></html>
