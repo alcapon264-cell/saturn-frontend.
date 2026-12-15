@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r553';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r554';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -10738,6 +10738,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.targ
  if(t.dataset.y2t){Y2T=t.dataset.y2t;y.dataset.t=Y2T;y.querySelectorAll('[data-y2t]').forEach(b=>b.classList.toggle('on',b===t));try{YouPaint()}catch(x){}return}
  if(t.dataset.y2r){Y2R=t.dataset.y2r;try{YouPaint()}catch(x){}return}
  if(t.dataset.y2==='share'){const w=WalletService.address;if(!w||!window.__satShareCard){window.__y2Sheet();return}
+  try{window.__scW=w;const d0=window.__satShareCard.data();if(d0&&window.__satShareCard.open()){window.__scBack=null;return}}catch(e){}window.__scW='';
   const ld=document.createElement('div');ld.style.cssText='position:fixed;inset:0;z-index:300;background:#0b0c10;display:grid;place-items:center;';ld.innerHTML='<i style="width:26px;height:26px;border-radius:50%;border:3px solid #26262b;border-top-color:#e1bb69;animation:y2sp .8s linear infinite"></i><style>@keyframes y2sp{to{transform:rotate(360deg)}}</style>';document.body.appendChild(ld);
   const back=()=>{try{history.replaceState(history.state,'','#/portfolio')}catch(e){location.hash='#/portfolio'}try{route(true)}catch(e){}};
   try{history.replaceState(history.state,'','#/u/'+encodeURIComponent(w));route(true)}catch(e){ld.remove();window.__y2Sheet();return}
@@ -22832,7 +22833,8 @@ const meW=()=>{try{return socMe()||''}catch(e){return''}};
 const fU=(v,sign)=>{const a=Math.abs(v),s=sign?(v<0?'−':'+'):(v<0?'−':'');return s+'$'+(a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e4?Math.round(a).toLocaleString('en-US'):a.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2}))};
 const fK=v=>{const a=Math.abs(v);return(v<0?'−':'')+'$'+(a>=1e6?(a/1e6).toFixed(1)+'M':a>=1e3?(a/1e3).toFixed(1)+'K':Math.round(a))};
 const fP=p=>p==null||!isFinite(p)?'—':(p<0?'−':'+')+Math.abs(p).toFixed(Math.abs(p)<100?1:0)+'%';
-function data(){const X=window.__satTr3,w=curW();if(!X||X.w!==w||!X.M)return null;const M=X.M,u=X.usd,now=Date.now()/1000,t0=now-(ST.per==='7d'?7:30)*86400;
+function data(){const D=data0();const w=(curW()||window.__scW||'');try{if(D&&D.w){const c=Object.assign({},D);const av=c.av;c.av=null;localStorage.setItem('sat-scd:'+D.w+':'+ST.per,JSON.stringify({t:Date.now(),d:c}));(window.__scAv=window.__scAv||{})[D.w]=av}else if(!D&&w&&window.__scW){const j=JSON.parse(localStorage.getItem('sat-scd:'+w+':'+ST.per)||'null');if(j&&Date.now()-j.t<6e5){const c=j.d;c.av=(window.__scAv||{})[w]||null;return c}}}catch(e){}return D}
+function data0(){const X=window.__satTr3,w=(curW()||window.__scW||'');if(!X||X.w!==w||!X.M)return null;const M=X.M,u=X.usd,now=Date.now()/1000,t0=now-(ST.per==='7d'?7:30)*86400;
  const P=M.P,cl=M.closed.filter(c=>(c.at||0)>=t0),trades=(P.trades||[]).filter(x=>(x.time||0)>=t0);
  const ex=!!M.ex,conv=sol=>u?sol*u:null,real=ex&&ST.per==='30d'&&M.exReal!=null?M.exReal:cl.reduce((a,c)=>a+(c.pnl||0),0),cost=cl.reduce((a,c)=>a+(c.pct?Math.abs(c.pnl/(c.pct/100)):0),0);
  const vol=trades.reduce((a,x)=>a+(Number(x.solAmt)||0),0),wins=cl.filter(c=>c.pnl>0).length,best=cl.slice().sort((a,b)=>b.pnl-a.pnl)[0]||null;
@@ -22916,17 +22918,17 @@ async function recVid(){if(ST.rec||!ST.el)return;const D=data();if(!D)return;
  await new Promise(r=>setTimeout(r,1200));try{mr.stop()}catch(e){}await done;
  ST.rec=false;if(sv){sv.disabled=false;sv.textContent='Save video'}
  const ext=/mp4/.test(mime)?'mp4':'webm',b=new Blob(chunks,{type:mime.split(';')[0]});if(!b.size)return fallback();
- const f=new File([b],'saturn-replay.'+ext,{type:b.type}),url=location.origin+location.pathname+'#/u/'+encodeURIComponent(curW());
+ const f=new File([b],'saturn-replay.'+ext,{type:b.type}),url=location.origin+location.pathname+'#/u/'+encodeURIComponent((curW()||window.__scW||''));
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'My trading on Saturn',url});return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);try{toast('Video saved')}catch(e){}}
 function blob(){return new Promise(r=>{try{ST.cv.toBlob(b=>r(b),'image/png')}catch(e){r(null)}})}
 async function out(kind){if(!ST.cv)return;const b=await blob();if(!b){try{toast('Could not make the picture.')}catch(e){}return}
- const f=new File([b],'saturn-'+ST.style+'.png',{type:'image/png'}),url=location.origin+location.pathname+'#/u/'+encodeURIComponent(curW());
+ const f=new File([b],'saturn-'+ST.style+'.png',{type:'image/png'}),url=location.origin+location.pathname+'#/u/'+encodeURIComponent((curW()||window.__scW||''));
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share(kind==='share'?{files:[f],text:'My trading on Saturn',url}:{files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
  if(kind==='share'&&navigator.share){try{await navigator.share({title:'Saturn',url});return}catch(e){if(e&&e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);try{toast('Picture saved')}catch(e){}}
-function close(){if(!ST.el)return;const el=ST.el;const bk=window.__scBack;window.__scBack=null;if(bk)setTimeout(bk,180);el.classList.remove('in');el.classList.add('out');setTimeout(()=>el.remove(),260);ST.el=null;cancelAnimationFrame(RAF);document.documentElement.style.overflow='';try{if(history.state&&history.state.sat==='sc')history.back()}catch(e){}}
-function open(){const w=curW();if(!w)return;try{const X=window.__satTr3;if(X&&X.w===w&&X.M&&X.M.ex&&!ST.el)ST.per='30d'}catch(e){}try{if(typeof prHide==='function'&&prHide(w,'p'))return false}catch(e){}
+function close(){if(!ST.el)return;window.__scW='';const el=ST.el;const bk=window.__scBack;window.__scBack=null;if(bk)setTimeout(bk,180);el.classList.remove('in');el.classList.add('out');setTimeout(()=>el.remove(),260);ST.el=null;cancelAnimationFrame(RAF);document.documentElement.style.overflow='';try{if(history.state&&history.state.sat==='sc')history.back()}catch(e){}}
+function open(){const w=(curW()||window.__scW||'');if(!w)return;try{const X=window.__satTr3;if(X&&X.w===w&&X.M&&X.M.ex&&!ST.el)ST.per='30d'}catch(e){}try{if(typeof prHide==='function'&&prHide(w,'p'))return false}catch(e){}
  const d=document.createElement('div');d.id='sc215';d.setAttribute('role','dialog');d.setAttribute('aria-label','Share card');
  d.innerHTML='<div class="sc-top"><button type="button" class="sc-x" aria-label="Close">✕</button><b>Share card</b><button type="button" class="sc-per">7D</button></div><div class="sc-stage"></div><button type="button" class="sc-rep">\u25b6 Replay</button>'
  +'<div class="sc-th"><button type="button" data-sc="pass"><i class="p"></i>Pass</button><button type="button" data-sc="poster"><i class="o"></i>Poster</button><button type="button" data-sc="receipt"><i class="r"></i>Receipt</button></div>'
@@ -22939,7 +22941,7 @@ function open(){const w=curW();if(!w)return;try{const X=window.__satTr3;if(X&&X.
 addEventListener('popstate',()=>{if(ST.el){ST.el.remove();ST.el=null;document.documentElement.style.overflow=''}});
 addEventListener('hashchange',()=>{if(ST.el)close()});
 /* the profile's Share button opens the studio (plain link share when the trader keeps P&L private or the record isn't loaded) */
-document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-r208="share"]');if(!b)return;const X=window.__satTr3;if(!X||X.w!==curW())return;
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-r208="share"]');if(!b)return;const X=window.__satTr3;if(!X||X.w!==(curW()||window.__scW||''))return;
  if(open()){e.preventDefault();e.stopImmediatePropagation()}},true);
 window.__satShareCard={open,data};
 })();
