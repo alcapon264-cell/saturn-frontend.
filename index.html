@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r535';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r536';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30840,7 +30840,10 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  const c=t.closest('[data-cx="ginfo"],[data-cx="gleave"]');if(c){e.preventDefault();e.stopImmediatePropagation();Chat.menu=false;Chat.paint();if(c.dataset.cx==='ginfo')info();else leave();return}
  const g=t.closest('[data-gn="close"]');if(g){e.preventDefault();const o=g.closest('.gnw');if(o)o.remove()}},true);
 /* ---- New group: choose people, then the name ---- */
-const G={sel:[],cand:null,q:'',step:1,name:'',busy:false,prof:{}};
+const G={sel:[],cand:null,q:'',step:1,name:'',busy:false,prof:{},photo:null,prev:''};
+const CAMI='<svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function cropJ(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,256,256);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',.82);res({d:d.split(',')[1],url:d})}catch(e){rej(e)}};im.onerror=()=>rej(new Error('img'));im.src=u})}
+document.addEventListener('change',async e=>{const t=e.target;if(!t||t.id!=='gnw-ph'||!t.files||!t.files[0])return;try{const o=await cropJ(t.files[0]);G.photo=o.d;G.prev=o.url;paint()}catch(x){try{toast('Couldn’t use that picture.')}catch(y){}}},true);
 const pe=w=>{const p=G.prof[w]||{};let d=p.displayName,u=p.username;if(!d&&!u){try{const q=Inbox.who(w);return q.pend?'…':q.n}catch(e){}}return d||(u?'@'+u:short(w))};
 const pav=w=>{const p=G.prof[w];try{if(p&&p.avatar)return Chat.img({wallet:w,avatar:p.avatar});return Inbox.av(w)}catch(e){return ''}};
 function paint(){const o=document.getElementById('gnw-new');if(!o)return;const foc=document.activeElement&&document.activeElement.tagName==='INPUT',fid=foc?document.activeElement.id:'';
@@ -30855,7 +30858,7 @@ function paint(){const o=document.getElementById('gnw-new');if(!o)return;const f
    +'<div class="gnw-lab2">Mutual follows'+(G.cand&&G.cand.length?' · '+G.cand.length:'')+'</div><div class="gnw-l">'+body+'</div><button type="button" class="gnw-cta" data-gn="next"'+(G.sel.length?'':' disabled')+'>'+(G.sel.length?'Next · '+G.sel.length+' selected':'Select people')+'</button>'}
  else{
   h='<div class="gnw-h"><button type="button" data-gn="prev" aria-label="Back">'+BACK+'</button><h2>Group details</h2></div>'
-   +'<div class="gnw-l"><div class="grp-av gnw-gp">'+esc(ini(G.name||'Group'))+'</div><div class="gnw-f"><input id="gnw-nm" maxlength="40" placeholder="Group name" value="'+esc(G.name)+'" autocomplete="off"><small id="gnw-ct">'+[...G.name].length+' / 40</small></div>'
+   +'<div class="gnw-l"><label class="grp-av gnw-gp gnw-pick" for="gnw-ph">'+(G.prev?'<img alt="" src="'+G.prev+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">':esc(ini(G.name||'Group')))+'<span class="gnw-cam">'+CAMI+'</span></label><input id="gnw-ph" type="file" accept="image/*" hidden><div class="gnw-addph">'+(G.prev?'Change photo':'Add photo')+'</div><div class="gnw-f"><input id="gnw-nm" maxlength="40" placeholder="Group name" value="'+esc(G.name)+'" autocomplete="off"><small id="gnw-ct">'+[...G.name].length+' / 40</small></div>'
    +'<div class="gnw-lab2">'+(G.sel.length+1)+' members</div><div class="gnw-r"><span class="ph"><span class="grp-av" style="width:46px;height:46px;font-size:15px">You</span></span><b>You<small>Owner</small></b></div>'+G.sel.map(w=>'<div class="gnw-r"><span class="ph">'+pav(w)+'</span><b>'+esc(pe(w))+un(w)+'</b></div>').join('')+'</div>'
    +'<button type="button" class="gnw-cta" data-gn="create"'+(G.name.trim()&&!G.busy?'':' disabled')+'>'+(G.busy?'Creating…':'Create group')+'</button>'}
  o.innerHTML=h;const i=fid?document.getElementById(fid):null;if(i){try{i.focus({preventScroll:true});const n=i.value.length;i.setSelectionRange(n,n)}catch(e){}}}
@@ -30863,7 +30866,7 @@ async function load(){G.cand=null;paint();let me='';try{me=socMe()}catch(e){}let
  try{const fw=(SOC.fw||[]).slice();const r=await SyncService._post('/api/follow-list',{wallet:me,kind:'followers'},true);const f=me&&r&&r.ok===true?FOL.norm('followers',me,r):null;
   if(Array.isArray(f)){const set=new Set(f);(r.profiles||[]).forEach(p=>{if(p&&p.wallet)G.prof[p.wallet]=p});G.cand=fw.filter(w=>set.has(w)).slice(0,300);ok=true}}catch(e){}
  if(!ok)G.cand=[];paint();setTimeout(paint,700);setTimeout(paint,1800)}
-window.SatGroupNew={ini,open(){if(!Inbox.uid()){try{toast('Sign in to create a group')}catch(e){}return}closeAll();Object.assign(G,{sel:[],cand:null,q:'',step:1,name:'',busy:false});const o=document.createElement('div');o.className='gnw';o.id='gnw-new';document.body.appendChild(o);load()}};
+window.SatGroupNew={ini,open(){if(!Inbox.uid()){try{toast('Sign in to create a group')}catch(e){}return}closeAll();Object.assign(G,{sel:[],cand:null,q:'',step:1,name:'',busy:false,photo:null,prev:''});const o=document.createElement('div');o.className='gnw';o.id='gnw-new';document.body.appendChild(o);load()}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gnw-new [data-gn]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.gn;
  if(a==='close'){const o=document.getElementById('gnw-new');if(o)o.remove()}
  else if(a==='pick'){const w=b.dataset.w,i=G.sel.indexOf(w);if(i>=0)G.sel.splice(i,1);else if(G.sel.length<49)G.sel.push(w);paint()}
@@ -30875,7 +30878,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.closest||!t.clo
  else if(t.id==='gnw-nm'){G.name=t.value;const c=document.getElementById('gnw-ct');if(c)c.textContent=[...G.name].length+' / 40';const b=document.querySelector('#gnw-new .gnw-cta');if(b)b.disabled=!G.name.trim()||G.busy}},true);
 async function create(){if(G.busy||!G.name.trim()||!G.sel.length)return;G.busy=true;paint();let r=null;
  try{r=await SyncService._post('/api/chat-group-create',{name:G.name.trim(),wallets:G.sel},true)}catch(e){}G.busy=false;
- if(Chat.okr(r)&&r.conversation){const o=document.getElementById('gnw-new');if(o)o.remove();Chat.list={st:'idle',items:[]};location.hash='#/chat/g-'+r.conversation;return}
+ if(Chat.okr(r)&&r.conversation){if(G.photo){try{const pr=await SyncService._post('/api/chat-group-edit',{conversation:r.conversation,photo:{d:G.photo}},true);if(Chat.okr(pr)){(window.__chp=window.__chp||{})[r.conversation]=G.prev}else toast('Group created. The picture couldn’t be added, try again from Edit.')}catch(e){}}const o=document.getElementById('gnw-new');if(o)o.remove();Chat.list={st:'idle',items:[]};location.hash='#/chat/g-'+r.conversation;return}
  paint();try{toast(r&&r.http===403?'Everyone must follow you back to join a group.':r&&r.http===400?'Check the group name and members.':'Couldn’t create the group. Try again.')}catch(e){}}
 addEventListener('hashchange',()=>{const o=document.getElementById('gnw-new');if(o)o.remove()});
 })();
@@ -30943,6 +30946,11 @@ html body .chx.chn .chx-l .chx-m.th{margin-left:0!important}
 .gm-add{padding:6px 0!important;gap:11px!important;font-size:15px!important}
 .gm-add i{width:38px!important;height:38px!important}.gm-add svg{width:18px!important;height:18px!important}
 html body .gnw-red{margin-top:18px!important;font-size:14px!important}
+.gnw-pick{position:relative;display:grid!important;place-items:center;overflow:visible;cursor:pointer}
+.gnw-pick img{position:absolute;inset:0}
+.gnw-cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;background:#17171b;border:3px solid #09090e;display:grid;place-items:center}
+.gnw-cam svg{width:16px;height:16px;stroke:#e1bb69;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gnw-addph{text-align:center;margin:10px 0 0;color:#e1bb69;font-weight:600;font-size:14px}
 .ed-cp{text-align:center;margin-top:12px;color:#e1bb69;font-weight:600;font-size:14px}
 .gm-r{display:flex;align-items:center;gap:13px;padding:9px 0;position:relative}
 .gm-r+.gm-r:before{content:"";position:absolute;left:59px;right:0;top:0;height:1px;background:#1f1f24}
