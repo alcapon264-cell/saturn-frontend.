@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r534';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r535';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30921,6 +30921,28 @@ html body .chx.chn .chx-l .chx-m.th{margin-left:0!important}
 .cd-lk{display:flex;align-items:center;gap:10px;height:48px;border-radius:12px;background:#0f0f0f;padding:0 14px;color:#e1bb69;font-weight:500;font-size:14.5px}
 .cd-lk span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cd-lk em{font-style:normal;font-weight:700;color:#fff;font-size:13.5px}
 .ed-ph{display:grid!important;cursor:pointer;overflow:hidden}.ed-ph svg{width:40px!important;height:40px!important}
+/* r535: smaller details pages */
+.cd-cov{height:170px!important}
+.cd-bar{padding-top:calc(env(safe-area-inset-top,0px) + 8px)!important}
+.cd-bar button{width:36px!important;height:36px!important}
+.cd-l{padding:20px 20px 40px!important}
+.cd-av,html body .cd-av.grp-av{width:64px!important;height:64px!important;border-width:3px!important}
+.cd-av svg{width:28px!important;height:28px!important}
+.cd-av.grp-av{background:linear-gradient(135deg,#e1bb69,#8a5a1c)!important;color:#1a1305!important;font-size:22px!important;display:grid!important;place-items:center}
+.cd-bt button{height:34px!important;border-radius:11px!important;padding:0 15px!important;font-size:13px!important}
+.cd-nm{margin-top:12px!important;font-size:22px!important}
+.cd-st{margin-top:14px!important;padding:10px 0!important;font-size:12.5px!important}
+.cd-st b{font-size:15px!important}
+.cd-lab{margin:16px 0 6px!important;font-size:10.5px!important}
+.cd-tx{font-size:14px!important}
+.cd-lk{height:42px!important;font-size:13.5px!important}
+.gm-r{padding:6px 0!important;gap:11px!important}
+.gm-r .ph,.gm-r .ph>*{width:38px!important;height:38px!important}
+.gm-r b{font-size:15px!important}.gm-r small{font-size:11.5px!important}
+.gm-r+.gm-r:before{left:49px!important}
+.gm-add{padding:6px 0!important;gap:11px!important;font-size:15px!important}
+.gm-add i{width:38px!important;height:38px!important}.gm-add svg{width:18px!important;height:18px!important}
+html body .gnw-red{margin-top:18px!important;font-size:14px!important}
 .ed-cp{text-align:center;margin-top:12px;color:#e1bb69;font-weight:600;font-size:14px}
 .gm-r{display:flex;align-items:center;gap:13px;padding:9px 0;position:relative}
 .gm-r+.gm-r:before{content:"";position:absolute;left:59px;right:0;top:0;height:1px;background:#1f1f24}
