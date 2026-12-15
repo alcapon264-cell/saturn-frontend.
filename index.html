@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r554';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r555';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -22936,14 +22936,14 @@ function open(){const w=(curW()||window.__scW||'');if(!w)return;try{const X=wind
  +'<div class="sc-act"><button type="button" class="sc-save">Save image</button><button type="button" class="sc-share">Share</button></div>';
  d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.preventDefault();
   if(t.classList.contains('sc-x'))return close();if(t.dataset.sc){if(ST.style!==t.dataset.sc){ST.style=t.dataset.sc;ST.vid=false;draw(true)}return}if(t.classList.contains('sc-rep')){if(ST.rec)return;ST.vid=true;draw(6500);return}if(t.classList.contains('sc-per')){ST.per=ST.per==='7d'?'30d':'7d';ST.vid=false;draw(true);return}
-  if(t.classList.contains('sc-sw')){ST.hide=!ST.hide;ST.vid=false;draw(true);return}if(t.classList.contains('sc-save'))return ST.vid?recVid():out('save');if(t.classList.contains('sc-share'))return out('share')});
+  if(t.classList.contains('sc-sw')){ST.hide=!ST.hide;ST.vid=false;draw(true);return}if(t.classList.contains('sc-save'))return ST.vid?recVid():out('save');if(t.classList.contains('sc-share'))return(window.__scSendOpen&&window.__scSendOpen())||out('share')});
  document.body.appendChild(d);ST.el=d;document.documentElement.style.overflow='hidden';try{history.pushState({sat:'sc'},'',location.href)}catch(e){}requestAnimationFrame(()=>d.classList.add('in'));setTimeout(()=>draw(true),180);return true}
 addEventListener('popstate',()=>{if(ST.el){ST.el.remove();ST.el=null;document.documentElement.style.overflow=''}});
 addEventListener('hashchange',()=>{if(ST.el)close()});
 /* the profile's Share button opens the studio (plain link share when the trader keeps P&L private or the record isn't loaded) */
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-r208="share"]');if(!b)return;const X=window.__satTr3;if(!X||X.w!==(curW()||window.__scW||''))return;
  if(open()){e.preventDefault();e.stopImmediatePropagation()}},true);
-window.__satShareCard={open,data};
+window.__satShareCard={open,data,out,cv:()=>ST.cv,per:()=>ST.per,url:()=>location.origin+location.pathname+'#/u/'+encodeURIComponent((curW()||window.__scW||''))};
 })();
 </script>
 <script id="saturn-r160-pulse">
@@ -31481,6 +31481,103 @@ function scan(){try{if(Inbox.st!=='ok'||!Array.isArray(Inbox.raw))return;const a
   window.notify&&window.notify({kind:'ok',title:n+(back?' followed you back':' followed you'),sub:back?'You can message now':'Tap to open Activity',ms:5000,go:()=>{try{Inbox.tab='activity'}catch(e){}location.hash='#/inbox';try{if(S.view==='inbox')Inbox.paint()}catch(e){}}})})}catch(e){}}
 const _l=Inbox.load;Inbox.load=async function(){const r=await _l.apply(this,arguments);scan();return r};
 setInterval(()=>{try{if(document.hidden||!Inbox.uid()||S.view==='inbox')return;Inbox.load({noFollowSync:true})}catch(e){}},25000);
+})();
+</script>
+<style id="saturn-r555-send-css">
+#sd-ov{position:fixed;inset:0;z-index:3100}
+#sd-ov .sd-bg{position:absolute;inset:0;background:rgba(0,0,0,.62);opacity:0;transition:opacity .3s}
+#sd-ov.in .sd-bg{opacity:1}
+#sd-ov .sd-sh{position:absolute;left:0;right:0;bottom:0;max-height:88vh;height:min(86vh,740px);background:#111114;border:1px solid #1f1f24;border-bottom:0;border-radius:24px 24px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom,0px)}
+#sd-ov.in .sd-sh{transform:none}
+#sd-ov .sd-hd{display:block;width:36px;height:4px;border-radius:2px;background:#33333a;margin:8px auto 0}
+#sd-ov .sd-top{display:flex;align-items:center;gap:14px;padding:16px 18px 0}
+#sd-ov .sd-top img{width:66px;height:46px;border-radius:8px;object-fit:cover;flex:none}
+#sd-ov .sd-top div{flex:1;min-width:0}
+#sd-ov .sd-top h3{margin:0;font-family:var(--serif,Lora,Georgia,serif);font-weight:600;font-size:20px;color:#fff;letter-spacing:-.2px}
+#sd-ov .sd-top small{display:block;margin-top:3px;font-size:12px;color:#8b8d97;font-weight:400}
+#sd-ov .sd-x{width:30px;height:30px;border-radius:50%;border:0;background:#1d1d21;padding:0;display:grid;place-items:center;flex:none}
+#sd-ov .sd-x svg{width:14px;height:14px;stroke:#9a9ca6;stroke-width:2.4;fill:none;stroke-linecap:round}
+#sd-ov .sd-s{display:flex;align-items:center;gap:10px;height:36px;margin:14px 18px 0;padding:0 14px;border-radius:18px;background:#18181c}
+#sd-ov .sd-s svg{width:16px;height:16px;stroke:#6b6f7a;stroke-width:2.2;fill:none;stroke-linecap:round;flex:none}
+#sd-ov .sd-s input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font-family:inherit;font-size:16px;font-weight:400}
+#sd-ov .sd-l{flex:1;min-height:0;overflow-y:auto;padding:4px 12px 8px;-webkit-overflow-scrolling:touch}
+#sd-ov .sd-lab{margin:12px 6px 4px;font-size:10.5px;font-weight:600;letter-spacing:.6px;color:#6b6f7a}
+#sd-ov .sd-nt{padding:26px 8px;text-align:center;font-size:13px;color:#6b6f7a}
+#sd-ov .sd-r{display:flex;align-items:center;gap:13px;width:100%;padding:6px 8px;border:0;border-radius:15px;background:none;text-align:left;font-family:inherit;color:#fff}
+#sd-ov .sd-r.on{background:#18181c}
+#sd-ov .sd-a,#sd-ov .sd-a>*{width:44px;height:44px;border-radius:50%;flex:none;object-fit:cover}
+#sd-ov .sd-a{display:block;overflow:hidden}
+#sd-ov .sd-g{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#e1bb69,#8a5a1c);font-weight:700;font-size:15px;color:#1a1305}
+#sd-ov .sd-n{flex:1;min-width:0}
+#sd-ov .sd-n b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sd-ov .sd-n small{display:block;margin-top:2px;font-size:11.5px;color:#8b8d97;font-weight:400}
+#sd-ov .sd-c{width:17px;height:17px;border-radius:50%;border:1.5px solid #3a3a42;display:grid;place-items:center;flex:none;margin-right:6px;box-sizing:content-box;padding:0}
+#sd-ov .sd-r.on .sd-c{background:#e1bb69;border-color:#e1bb69}
+#sd-ov .sd-c svg{width:11px;height:11px;stroke:#1a1305;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#sd-ov .sd-q{display:flex;justify-content:space-around;padding:8px 18px 12px}
+#sd-ov .sd-q button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#8b8d97;font-family:inherit;font-size:10.5px;font-weight:400}
+#sd-ov .sd-q span{width:34px;height:34px;border-radius:50%;background:#18181c;display:grid;place-items:center}
+#sd-ov .sd-q svg{width:16px;height:16px;stroke:#b9bac2;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#sd-ov .sd-cm{display:flex;gap:10px;align-items:center;padding:12px 18px 14px;border-top:1px solid #1b1b20}
+#sd-ov .sd-cm input{flex:1;min-width:0;height:39px;border-radius:20px;border:0;outline:0;background:#18181c;padding:0 16px;color:#fff;font-family:inherit;font-size:16px;font-weight:400}
+#sd-ov .sd-sn{height:39px;min-width:66px;padding:0 14px;border-radius:20px;border:0;background:#26262b;color:#6b6f7a;font-family:inherit;font-weight:600;font-size:14px;white-space:nowrap}
+#sd-ov .sd-sn.on{background:#e1bb69;color:#1a1305}
+#sd-ov .sd-sn:disabled{opacity:.9}
+</style>
+<script id="saturn-r555-send-js">
+(function(){'use strict';if(window.__satR555)return;window.__satR555=1;
+const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),$=id=>document.getElementById(id);
+const T=m=>{try{toast(m)}catch(e){}};
+const BK='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',SR='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+ LK='<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>',
+ SV='<svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',MR='<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',CK='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
+let ST={sel:[],q:'',msg:'',busy:false,rows:[]};
+const ini=n=>{const q=String(n||'').trim().split(/\s+/).filter(Boolean);return((q[0]?[...q[0]][0]:'?')+(q[1]?[...q[1]][0]:'')).toUpperCase()};
+function rows(){const out=[],seen=new Set();const L=(Chat.list&&Chat.list.st==='ok')?Chat.list.items:[];
+ L.forEach(c=>{if(c.channel)return;if(c.group){out.push({k:c.conversation,g:1,conv:c.conversation,n:(c.group&&c.group.name)||'Group',h:'Group'});return}
+  const w=c.peer&&c.peer.wallet;if(!w||seen.has(w))return;seen.add(w);out.push({k:w,w,n:Chat.name(c.peer),h:c.peer.username?'@'+c.peer.username:'',p:c.peer})});
+ try{(Inbox.raw||[]).forEach(x=>{if(x.type==='mutual'&&x.from&&!seen.has(x.from)){seen.add(x.from);const i=Inbox.who(x.from);out.push({k:x.from,w:x.from,n:(i&&i.n)||'Trader',h:'',p:{wallet:x.from},m:1})}})}catch(e){}
+ return out}
+function av(r){if(r.g)return '<span class="sd-g">'+E(ini(r.n))+'</span>';try{return Chat.img(r.p)||'<span class="sd-g">'+E(ini(r.n))+'</span>'}catch(e){return '<span class="sd-g">'+E(ini(r.n))+'</span>'}}
+function thumb(){try{const cv=window.__satShareCard.cv(),c=document.createElement('canvas');c.width=132;c.height=92;const g=c.getContext('2d');g.drawImage(cv,0,0,132,92);return c.toDataURL('image/jpeg',.7)}catch(e){return ''}}
+function paint(){const o=$('sd-ov');if(!o)return;const q=ST.q.trim().toLowerCase(),a=ST.rows.filter(r=>!q||r.n.toLowerCase().includes(q)||(r.h||'').toLowerCase().includes(q)),n=ST.sel.length;
+ const row=r=>{const on=ST.sel.includes(r.k);return '<button type="button" class="sd-r'+(on?' on':'')+'" data-sd="pick" data-k="'+E(r.k)+'"><span class="sd-a">'+av(r)+'</span><span class="sd-n"><b>'+E(r.n)+'</b>'+(r.h?'<small>'+E(r.h)+'</small>':'')+'</span><i class="sd-c">'+(on?CK:'')+'</i></button>'};
+ const rec=a.filter(r=>!r.m),mu=a.filter(r=>r.m);
+ const list=a.length?(rec.length?'<div class="sd-lab">RECENT</div>'+rec.map(row).join(''):'')+(mu.length?'<div class="sd-lab">MUTUAL FOLLOWS</div>'+mu.map(row).join(''):''):'<div class="sd-nt">'+(ST.rows.length?'No one matches.':(Chat.list&&Chat.list.st==='ok'?'No chats yet. Follow people back to message them.':'Loading…'))+'</div>';
+ const keep=document.activeElement&&document.activeElement.id,v=ST.q,m=ST.msg;
+ o.innerHTML='<div class="sd-bg" data-sd="close"></div><div class="sd-sh"><i class="sd-hd"></i><div class="sd-top"><img alt="" src="'+thumb()+'"><div><h3>Send card</h3><small>Trader Pass · '+((window.__satShareCard.per&&window.__satShareCard.per()||'7d').toUpperCase().replace('D',' days').replace(' DAYS',' days'))+'</small></div><button type="button" class="sd-x" data-sd="close" aria-label="Close">'+BK+'</button></div>'
+  +'<label class="sd-s">'+SR+'<input id="sd-q" placeholder="Search people you follow" value="'+E(v)+'" autocomplete="off"></label><div class="sd-l">'+list+'</div>'
+  +'<div class="sd-q"><button type="button" data-sd="copy"><span>'+LK+'</span>Copy link</button><button type="button" data-sd="save"><span>'+SV+'</span>Save image</button><button type="button" data-sd="more"><span>'+MR+'</span>More apps</button></div>'
+  +'<div class="sd-cm"><input id="sd-m" maxlength="200" placeholder="Add a message…" value="'+E(m)+'" autocomplete="off"><button type="button" class="sd-sn'+(n?' on':'')+'" data-sd="send"'+(n&&!ST.busy?'':' disabled')+'>'+(ST.busy?'Sending…':n?'Send '+n:'Send')+'</button></div></div>';
+ if(keep==='sd-q'||keep==='sd-m'){const i=$(keep);if(i){try{i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}}}
+async function jpeg(){const cv=window.__satShareCard.cv();if(!cv)return null;for(const[s,q]of[[1080,.86],[900,.8],[720,.75],[560,.7]]){const k=Math.min(1,s/Math.max(cv.width,cv.height)),w=Math.max(1,Math.round(cv.width*k)),h=Math.max(1,Math.round(cv.height*k)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#0b0b0b';g.fillRect(0,0,w,h);g.drawImage(cv,0,0,w,h);
+  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));if(b&&b.size*1.34<690000){const d=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(b)});return{d,w,h}}}return null}
+async function sendAll(){if(ST.busy||!ST.sel.length)return;ST.busy=true;paint();const img=await jpeg();if(!img){ST.busy=false;paint();T('Couldn’t use the card picture.');return}
+ const txt=ST.msg.trim(),ok=[],bad=[];
+ for(const k of ST.sel){const r=ST.rows.find(x=>x.k===k);if(!r)continue;try{let conv=r.conv;if(!conv){const o=await SyncService._post('/api/chat-open',{wallet:r.w},true);if(!Chat.okr(o)||!o.conversation)throw 0;conv=o.conversation}
+  const a=await SyncService._post('/api/chat-send',{conversation:conv,cid:Chat.cid(),image:img},true);if(!Chat.okr(a))throw a;
+  if(txt){try{await SyncService._post('/api/chat-send',{conversation:conv,cid:Chat.cid(),text:txt},true)}catch(e){}}
+  ok.push({r,conv})}catch(e){bad.push(r)}}
+ ST.busy=false;
+ if(!ok.length){paint();T(bad.length===1&&bad[0].m!==undefined&&!bad[0].g?'Couldn’t send. You both need to follow each other to message.':'Couldn’t send the card. Try again.');return}
+ const o=$('sd-ov');if(o)o.remove();try{Chat.loadList(true)}catch(e){}
+ const f=ok[0].r,title=ok.length===1?'Sent to '+f.n:ok.length===2?'Sent to '+f.n+' and '+ok[1].r.n:'Sent to '+ok.length+' people';
+ window.notify&&window.notify({kind:'ok',title,sub:bad.length?bad.length+' didn’t go through':'Tap to open chat',ms:5000,go:()=>{location.hash=f.g?'#/chat/g-'+f.conv:'#/chat/'+f.w}});
+ if(bad.length)T(bad.length+' didn’t go through')}
+window.__scSendOpen=function(){if(!window.__satShareCard||!window.__satShareCard.cv()){return false}
+ if(!Inbox.uid()){T('Sign in to send cards in chat');return true}
+ ST={sel:[],q:'',msg:'',busy:false,rows:rows()};let o=$('sd-ov');if(o)o.remove();o=document.createElement('div');o.id='sd-ov';document.body.appendChild(o);paint();requestAnimationFrame(()=>o.classList.add('in'));
+ if(!ST.rows.length||!(Chat.list&&Chat.list.st==='ok')){try{Chat.loadList(true).then(()=>{ST.rows=rows();paint()})}catch(e){}}
+ return true};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sd]');if(!b||!$('sd-ov')||!$('sd-ov').contains(b))return;e.preventDefault();e.stopPropagation();const a=b.dataset.sd;
+ if(a==='close'){const o=$('sd-ov');if(o){o.classList.remove('in');setTimeout(()=>o.remove(),240)}}
+ else if(a==='pick'){const k=b.dataset.k,i=ST.sel.indexOf(k);if(i>=0)ST.sel.splice(i,1);else if(ST.sel.length<5)ST.sel.push(k);else T('Up to 5 people at a time');paint()}
+ else if(a==='send')sendAll();
+ else if(a==='copy'){const u=window.__satShareCard.url();try{navigator.clipboard.writeText(u).then(()=>T('Link copied'),()=>T('Couldn’t copy the link'))}catch(x){T('Couldn’t copy the link')}}
+ else if(a==='save'){try{window.__satShareCard.out('save')}catch(x){}}
+ else if(a==='more'){try{window.__satShareCard.out('share')}catch(x){}}},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t||!$('sd-ov')||!$('sd-ov').contains(t))return;if(t.id==='sd-q'){ST.q=t.value;paint()}else if(t.id==='sd-m'){ST.msg=t.value}},true);
+addEventListener('hashchange',()=>{const o=$('sd-ov');if(o)o.remove()});
 })();
 </script>
 </body></html>
