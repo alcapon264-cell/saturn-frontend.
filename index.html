@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r538';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r539';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30524,15 +30524,16 @@ Inbox.sum=function(x){try{if(x.type==='follow'||x.type==='mutual'||x.type==='tra
   if(x.type==='admin')return String(x.title||'Saturn')+(x.text?' · '+x.text:'');if(x.type==='welcome')return 'Welcome to Saturn'}catch(e){}return ''};
 const sys=(col,ic,name,items,tab)=>{if(!items.length)return '';const un=items.filter(x=>!x.read).length,a=items.slice(0,2).map(x=>'<div class="ix-l1">'+esc(String(Inbox.sum(x)).slice(0,90))+'</div>').join('');
  return '<div class="ix-r'+(un?' un':'')+'" data-ibx="tab" data-k="'+tab+'"><div class="ix-av" style="background:'+col+'">'+svg(ic)+'</div><div class="ix-tx"><div class="ix-nm">'+name+'</div>'+a+'</div><div class="ix-rt"><span class="ix-tm">'+(items[0].ts?Inbox.ago(items[0].ts):'')+'</span>'+(un?'<span class="ix-bg">'+(un>99?'99+':un)+'</span>':'')+'</div></div>'};
-const chatRows=()=>{const L=Chat.list;if(!L||L.st==='idle'){setTimeout(()=>Chat.loadList(),0);return '<div class="ibx-note">Loading…</div>'}
- if(L.st==='loading')return '<div class="ibx-note">Loading…</div>';if(L.st==='signin')return '<div class="ibx-note">Sign in to see your messages.</div>';
+const SK=()=>{let h='<div class="ix-sk" aria-busy="true">';for(let k=0;k<6;k++)h+='<div class="ix-skr"><i></i><span><b style="width:'+(38+((k*17)%30))+'%"></b><b style="width:'+(58+((k*23)%30))+'%"></b></span></div>';return h+'</div>'};
+const chatRows=()=>{const L=Chat.list;if(!L||L.st==='idle'){setTimeout(()=>Chat.loadList(),0);return SK()}
+ if(L.st==='loading')return SK();if(L.st==='signin')return '<div class="ibx-note">Sign in to see your messages.</div>';
  if(L.st==='error')return '<div class="ibx-note">Messages are unavailable right now. <button type="button" class="ibx-act d" data-cx="reload">Try again</button></div>';
  return L.items.map(c=>'<a class="ix-r'+(c.unread?' un':'')+'" href="#/chat/'+(c.group?(c.channel?'c-':'g-')+esc(c.conversation):esc(c.peer.wallet))+'"><span class="ibx-av">'+(c.channel?'<span class="ch-av"'+(c.photo?' data-chp="'+esc(c.conversation)+'"':'')+'><svg viewBox="0 0 24 24"><path d="M4 10v4l3 .5L16 19V5L7 9.5 4 10z"/><path d="M19 9.5a3.5 3.5 0 010 5M7 14.5l1 4"/></svg></span>':c.group?'<span class="grp-av"'+(c.photo?' data-chg="1" data-chp="'+esc(c.conversation)+'"':'')+'>'+esc(window.SatGroupNew?SatGroupNew.ini(c.group.name):'G')+'</span>':Chat.img(c.peer))+'</span><div class="ix-tx"><div class="ix-nm">'+esc(c.group?c.group.name:Chat.name(c.peer))+(!c.group&&c.peer.username?'<small>@'+esc(c.peer.username)+'</small>':'')+'</div><div class="ix-l1">'+(c.last.mine?Chat.tickSvg(c.peerReadAt&&c.peerReadAt>=c.last.t,' chx-lt')+' ':'')+(c.group&&!c.channel&&c.last.by&&!c.last.mine?esc(c.last.by)+': ':'')+esc(c.last.text)+'</div></div><div class="ix-rt"><span class="ix-tm">'+Inbox.ago(c.last.t)+'</span>'+(c.unread?'<span class="ix-bg">'+(c.unread>99?'99+':c.unread)+'</span>':'')+'</div></a>').join('')};
 Inbox.paint=function(){const el=$('ibx');if(!el)return;const ok=this.st==='ok',L=Chat.list,all=ok?this.items:[];
  const act=all.filter(x=>ACT.includes(x.type)),sat=all.filter(x=>SAT.includes(x.type)),anew=act.concat(sat).filter(x=>!x.read).length,u=ok?all.filter(x=>x.type!=='message'&&!x.read).length:0;
  const mu=(L&&L.st==='ok'?L.items.reduce((n,c)=>n+(c.unread?1:0),0):0),cnt=n=>n>0?'<em class="ibx-n">'+(n>99?'99+':n)+'</em>':'';
  let body='';
- if(this.st==='loading'||this.st==='idle')body='<div class="ibx-note">Loading…</div>';
+ if(this.st==='loading'||this.st==='idle')body=SK();
  else if(this.st==='signin')body='<div class="ibx-note">Sign in to see your notifications.</div>';
  else if(this.st==='unavailable')body='<div class="ibx-note">Notifications are unavailable right now. Try again later.</div>';
  else if(this.tab==='all'){const cr=chatRows(),has=act.length||sat.length||(L&&L.st==='ok'&&L.items.length);
@@ -30969,6 +30970,12 @@ html body .gm-r .ph>*{width:100%!important;height:100%!important;min-width:0!imp
 html body .gm-r .ph .grp-av{font-size:15px!important;line-height:1}
 html body .gm-r+.gm-r:before{left:52px!important}
 html body .gm-b{padding:7px 0!important;margin:0;width:100%}
+.ix-skr{display:flex;align-items:center;gap:14px;padding:11px 16px}
+.ix-skr i{width:48px;height:48px;border-radius:50%;background:#14141a;flex:none}
+.ix-skr span{flex:1;display:flex;flex-direction:column;gap:9px}
+.ix-skr b{display:block;height:11px;border-radius:6px;background:#14141a}
+.ix-sk{animation:ixsk 1.4s ease-in-out infinite}
+@keyframes ixsk{0%,100%{opacity:.55}50%{opacity:1}}
 .ed-cp{text-align:center;margin-top:12px;color:#e1bb69;font-weight:600;font-size:14px}
 .gm-r{display:flex;align-items:center;gap:13px;padding:9px 0;position:relative}
 .gm-r+.gm-r:before{content:"";position:absolute;left:59px;right:0;top:0;height:1px;background:#1f1f24}
@@ -31197,6 +31204,14 @@ async function createCh(){if(N.busy||!N.name.trim())return;N.busy=true;paintN();
  if(Chat.okr(r)&&r.conversation){const o=document.getElementById('gnw-newch');if(o)o.remove();Chat.list={st:'idle',items:[]};location.hash='#/chat/c-'+r.conversation;return}
  paintN();T(r&&r.http===400?'Check the channel name.':'Couldn’t create the channel. Try again.')}
 addEventListener('hashchange',()=>{const o=document.getElementById('gnw-newch');if(o)o.remove()});
+})();
+</script>
+<script id="saturn-r539-load-js">
+(function(){'use strict';if(window.__satR539||typeof Chat==='undefined'||typeof Inbox==='undefined')return;window.__satR539=1;
+const _ll=Chat.loadList;
+Chat.loadList=function(quiet){const C=this;const r=_ll.apply(this,arguments);
+ if(!quiet){clearTimeout(C._llt);C._llt=setTimeout(()=>{try{if(C.list&&C.list.st==='loading'){C.list={st:'error',items:[]};if(S.view==='inbox')Inbox.paint()}}catch(e){}},12000)}
+ return r};
 })();
 </script>
 </body></html>
