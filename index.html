@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r517';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r518';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30438,6 +30438,22 @@ const _post=SyncService._post;
 SyncService._post=function(path,body){const pr=_post.apply(this,arguments);
  if(path==='/api/chat-history'&&body&&body.conversation)return pr.then(r=>{try{if(r&&typeof r.peerReadAt==='number'){const c=body.conversation,ch=Chat.rcp.c!==c||r.peerReadAt>Chat.rcp.t;if(Chat.rcp.c!==c){Chat.rcp={c,t:0}}if(r.peerReadAt>Chat.rcp.t){Chat.rcp.t=r.peerReadAt}if(ch&&c===Chat.conv&&typeof S!=='undefined'&&S.view==='chat'&&Chat.msgs&&Chat.msgs.some(m=>m.mine))setTimeout(()=>{try{Chat.paint()}catch(e){}},0)}}catch(e){}return r});
  return pr};
+})();
+</script>
+<style id="saturn-r518-pic">
+/* r518: WhatsApp-style pictures: whole picture, height capped, thin frame */
+html body .chx-b.chx-im{padding:2px!important;width:auto!important;max-width:none!important;min-width:0!important;border-radius:18px;overflow:visible}
+html body .chx-im img,html body .chx-im .chx-ph{width:100%!important;height:100%!important;border-radius:16px;object-fit:contain;display:block}
+html body .chx-m.last .chx-b.chx-im{border-bottom-right-radius:5px}
+html body .chx-m.th.last .chx-b.chx-im{border-bottom-left-radius:5px;border-bottom-right-radius:18px}
+</style>
+<script id="saturn-r518-pic-js">
+(function(){'use strict';
+if(window.__satR518||typeof Chat==='undefined'||!Chat.iHtml)return;window.__satR518=1;
+const _i=Chat.iHtml;
+Chat.iHtml=function(m){let h=_i.call(this,m);const w=(m.image&&m.image.w)||4,ht=(m.image&&m.image.h)||3;
+ const vw=Math.min(window.innerWidth||390,480),mw=Math.min(250,Math.round(vw*.64)),mh=340,k=Math.min(mw/w,mh/ht),bw=Math.max(80,Math.round(w*k)),bh=Math.max(60,Math.round(ht*k));
+ return h.replace('class="chx-b chx-im"','class="chx-b chx-im" style="width:'+(bw+4)+'px!important;height:'+(bh+4)+'px"').replace(/aspect-ratio:[^"';]+/g,'aspect-ratio:auto')};
 })();
 </script>
 </body></html>
