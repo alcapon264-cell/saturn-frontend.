@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r544';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r545';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -31130,7 +31130,8 @@ const ginit=n=>{const p=String(n||'').trim().split(/\s+/).filter(Boolean);return
 
 window.SatInfoShell=function(){try{const C=Chat,ch=!!C.chn,g=(ch?C.cinfo:C.gp)||{},nm=g.name||(C.gp&&C.gp.name)||(ch?'Channel':'Group');
  const x=document.getElementById('gnw-info');if(x)x.remove();const d=document.createElement('div');d.className='gnw';d.id='gnw-info';
- const av=ch?'<div class="ch-av cd-av">'+MEGA+'</div>':'<div class="grp-av cd-av" style="display:grid;place-items:center;font-size:28px;font-weight:700">'+esc(ginit(nm))+'</div>';
+ const hp=!!g.photo,pc=CHP[C.conv],ready=hp&&pc&&pc!=='x';
+ const av=ready?'<div class="ch-av cd-av" style="background:#14141a"><img alt="" src="'+pc+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block"></div>':hp?'<div class="ch-av cd-av" style="background:#14141a"></div>':ch?'<div class="ch-av cd-av">'+MEGA+'</div>':'<div class="grp-av cd-av" style="display:grid;place-items:center;font-size:28px;font-weight:700">'+esc(ginit(nm))+'</div>';
  d.innerHTML='<div class="cd-cov"></div><div class="cd-bar"><button type="button" data-shell="back" aria-label="Back">'+BACK+'</button></div><div class="gnw-l cd-l"><div class="cd-top">'+av+'</div><h3 class="cd-nm">'+esc(nm)+'</h3><div class="ix-sk" style="margin-top:22px"><div class="ix-skr" style="padding-left:0"><i></i><span><b style="width:40%"></b><b style="width:65%"></b></span></div><div class="ix-skr" style="padding-left:0"><i></i><span><b style="width:35%"></b><b style="width:55%"></b></span></div></div></div>';
  d.addEventListener('click',e=>{if(e.target.closest('[data-shell=back]'))d.remove()});document.body.appendChild(d)}catch(e){}};
 window.SatGroupInfo=async function(hex){let r=null;try{r=await SyncService._post('/api/chat-group-info',{conversation:hex},true)}catch(e){}
