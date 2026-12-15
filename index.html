@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r552';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r553';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -10738,7 +10738,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.targ
  if(t.dataset.y2t){Y2T=t.dataset.y2t;y.dataset.t=Y2T;y.querySelectorAll('[data-y2t]').forEach(b=>b.classList.toggle('on',b===t));try{YouPaint()}catch(x){}return}
  if(t.dataset.y2r){Y2R=t.dataset.y2r;try{YouPaint()}catch(x){}return}
  if(t.dataset.y2==='share'){const w=WalletService.address;if(!w||!window.__satShareCard){window.__y2Sheet();return}
-  const ld=document.createElement('div');ld.style.cssText='position:fixed;inset:0;z-index:300;background:#0b0c10;display:grid;place-items:center;color:#9aa0b0;font:600 16px system-ui';ld.textContent='Preparing your card…';document.body.appendChild(ld);
+  const ld=document.createElement('div');ld.style.cssText='position:fixed;inset:0;z-index:300;background:#0b0c10;display:grid;place-items:center;';ld.innerHTML='<i style="width:26px;height:26px;border-radius:50%;border:3px solid #26262b;border-top-color:#e1bb69;animation:y2sp .8s linear infinite"></i><style>@keyframes y2sp{to{transform:rotate(360deg)}}</style>';document.body.appendChild(ld);
   const back=()=>{try{history.replaceState(history.state,'','#/portfolio')}catch(e){location.hash='#/portfolio'}try{route(true)}catch(e){}};
   try{history.replaceState(history.state,'','#/u/'+encodeURIComponent(w));route(true)}catch(e){ld.remove();window.__y2Sheet();return}
   let n=0;const tk=setInterval(()=>{n++;let d=null;try{d=window.__satShareCard.data()}catch(e){}
