@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r545';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r546';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30998,7 +30998,7 @@ const MEGA='<svg viewBox="0 0 24 24"><path d="M4 10v4l3 .5L16 19V5L7 9.5 4 10z"/
 const BACK='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
 const T=m=>{try{toast(m)}catch(e){}};
 Chat.chn=false;Chat.cc=null;
-const link=hex=>location.href.split('#')[0]+'#/chat/c-'+hex;
+const SL=window.__chSlug=window.__chSlug||{};const link=hex=>location.href.split('#')[0]+(SL[hex]?'#/c/'+SL[hex]:'#/chat/c-'+hex);
 const closeAll=()=>document.querySelectorAll('.gnw').forEach(x=>x.remove());
 const sheet=(id,h)=>{document.getElementById(id)&&document.getElementById(id).remove();const d=document.createElement('div');d.className='gnw';d.id=id;d.innerHTML=h;document.body.appendChild(d);return d};
 /* ---- open #/chat/c-<id>: followers see the feed; anyone else sees the channel card with a Follow button ---- */
@@ -31037,7 +31037,7 @@ const num=n=>Number(n||0).toLocaleString('en-US');
 async function card(hex,onFollow,auto){let r=null;try{r=await SyncService._post('/api/chat-channel-info',{conversation:hex},true)}catch(e){}
  if(auto&&Chat.okr(r)&&(r.following||r.owner)){if(onFollow)onFollow();return}
  if(!Chat.okr(r)){sheet('gnw-info','<div class="gnw-h"><button type="button" data-ch="back" aria-label="Back">'+BACK+'</button><h2>Channel</h2></div><div class="gnw-note">This channel isn’t available.</div>');return}
- const own=!!r.owner,pm=r.perms||{},L=link(hex);
+ SL[hex]=r.slug||'';const own=!!r.owner,pm=r.perms||{},L=link(hex);
  const o=sheet('gnw-info','<div class="cd-cov"></div><div class="cd-bar"><button type="button" data-ch="back" aria-label="Back">'+BACK+'</button></div><div class="gnw-l cd-l"><div class="cd-top"><div class="ch-av cd-av" '+(r.photo?'data-chp="'+hex+'" ':'')+'>'+chAv(hex,r.photo)+'</div><div class="cd-bt">'
   +(own?'<button type="button" data-ch="edit">Edit</button><button type="button" class="g" data-ch="share">Share</button>':(pm.edit?'<button type="button" data-ch="edit">Edit</button>':'')+'<button type="button" data-ch="share">Share</button>'+(r.following?'<button type="button" class="g" disabled>Following</button>':'<button type="button" class="g" data-ch="follow">Follow</button>'))+'</div></div>'
   +'<h3 class="cd-nm">'+esc(r.name)+'</h3>'
@@ -31103,21 +31103,45 @@ document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='ap-q'){AP.q
 /* ---- edit channel (owner) ---- */
 const E={name:'',desc:'',photo:null,prev:'',busy:false,hex:''};
 function cropJpeg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,256,256);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',.82);res({d:d.split(',')[1],url:d})}catch(e){rej(e)}};im.onerror=()=>rej(new Error('img'));im.src=u})}
-function paintE(){const o=document.getElementById('gnw-edit');if(!o)return;const f=document.activeElement&&document.activeElement.id;
- o.innerHTML='<div class="gnw-h"><button type="button" data-ed="close" aria-label="Back">'+BACK+'</button><h2>'+(E.grp?'Edit group':'Edit channel')+'</h2></div><div class="gnw-l"><label class="ch-av gnw-big ed-ph" for="ed-f">'+(E.prev?'<img alt="" src="'+E.prev+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':CAM)+'</label><input id="ed-f" type="file" accept="image/*" hidden><div class="ed-cp">Change photo</div>'
-  +'<div class="gnw-f" style="margin-top:22px"><input id="ed-nm" maxlength="40" placeholder="'+(E.grp?'Group name':'Channel name')+'" value="'+esc(E.name)+'" autocomplete="off"><small id="ed-c1">'+[...E.name].length+' / 40</small></div>'
-  +('<div class="gnw-ta"><textarea id="ed-ds" maxlength="200" placeholder="Description">'+esc(E.desc)+'</textarea><small id="ed-c2">'+[...E.desc].length+' / 200</small></div>')+'</div>'
-  +'<button type="button" class="gnw-cta" data-ed="save"'+(E.name.trim()&&!E.busy?'':' disabled')+'>'+(E.busy?'Saving…':'Save changes')+'</button>';
- if(f){const i=document.getElementById(f);if(i&&i.tagName!=='INPUT'||f==='ed-nm'||f==='ed-ds'){try{i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}}}
-function editCh(hex,r,grp){Object.assign(E,{hex,grp:!!grp,name:r.name,desc:r.desc||'',photo:null,prev:(CHP[hex]&&CHP[hex]!=='x')?CHP[hex]:'',busy:false});const d=document.createElement('div');d.className='gnw';d.id='gnw-edit';d.style.zIndex=330;document.body.appendChild(d);paintE()}
+const EX='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',EOK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ESH='<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',EPP='<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.4-3.2 2.6-5 5.5-5s5.1 1.8 5.5 5"/><path d="M16 5.2a3 3 0 010 5.6M17.5 14.3c1.6.7 2.7 2.3 3 4.7"/></svg>',ELK='<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1"/></svg>',EPL='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+const eRow=(ic,t,v,a,id)=>'<button type="button" class="ed-r" data-ed="'+a+'"><span class="tl">'+ic+'</span><b>'+t+'</b>'+(v!==''&&v!=null?'<em'+(id?' id="'+id+'"':'')+'>'+v+'</em>':(id?'<em id="'+id+'"></em>':''))+'<i>›</i></button>';
+const eBlock=()=>E.lkBlock||!E.name.trim()||E.busy;
+function paintE(){const o=document.getElementById('gnw-edit');if(!o)return;const f=document.activeElement&&document.activeElement.id,r=E.r||{},own=!!r.owner,pm=r.perms||{};
+ let rows='';
+ if(E.grp){if(own||pm.add)rows+=eRow(EPL,'Add members','','add');rows+=eRow(EPP,'Members',num(r.count||0),'mem');if(own)rows+=eRow(ESH,'Admins',E.adm==null?'':E.adm,'adm','ed-adv')}
+ else{if(own)rows+=eRow(ESH,'Admins',E.adm==null?'':E.adm,'adm','ed-adv');if(own||pm.remove)rows+=eRow(EPP,'Followers',num(r.count||0),'fol')}
+ const pf=E.grp?'…/g/':'…/c/',lt=E.grp?'Group':'Channel';
+ o.innerHTML='<div class="ed-h"><button type="button" class="ed-b" data-ed="close" aria-label="Close">'+EX+'</button><h2>'+(E.grp?'Edit group':'Edit channel')+'</h2><button type="button" class="ed-b g" id="ed-ok" data-ed="save" aria-label="Save"'+(eBlock()?' disabled':'')+'>'+EOK+'</button></div>'
+  +'<div class="gnw-l ed-l"><label class="ch-av gnw-big ed-ph" for="ed-f">'+(E.prev?'<img alt="" src="'+E.prev+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':CAM)+'</label><input id="ed-f" type="file" accept="image/*" hidden><label for="ed-f" class="ed-cp" style="display:block">'+(E.prev?'Change photo':'Set photo')+'</label>'
+  +'<div class="ed-card" style="margin-top:22px"><div class="ed-fr"><input id="ed-nm" maxlength="40" placeholder="'+lt+' name" value="'+esc(E.name)+'" autocomplete="off"><small id="ed-c1">'+[...E.name].length+' / 40</small></div><div class="ed-ds"><textarea id="ed-ds" maxlength="200" placeholder="Description">'+esc(E.desc)+'</textarea><small id="ed-c2">'+[...E.desc].length+' / 200</small></div></div>'
+  +(rows?'<div class="ed-lab">'+lt+'</div><div class="ed-card">'+rows+'</div>':'')
+  +'<div class="ed-lab">'+lt+' link</div><div class="ed-card"><div class="ed-fr ed-lk"><span class="tl">'+ELK+'</span><span class="ed-pf">'+pf+'</span><input id="ed-lk" maxlength="32" placeholder="yourname" value="'+esc(E.slug)+'" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><em id="ed-ls" class="ed-st '+(E.lkCls||'')+'">'+esc(E.lkTxt||'')+'</em></div></div>'
+  +'<div class="ed-nt">Letters, numbers and _ only, 5 to 32 characters.'+(E.grp?' Anyone with this link can join the group. Changing it stops the old link.':' Your old link keeps working.')+'</div></div>';
+ if(f){const i=document.getElementById(f);if(i&&(i.tagName!=='INPUT'||f==='ed-nm'||f==='ed-ds'||f==='ed-lk')){try{i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}}}
+function edStatus(t,c,block){E.lkTxt=t;E.lkCls=c;E.lkBlock=!!block;const x=document.getElementById('ed-ls');if(x){x.textContent=t;x.className='ed-st '+c}const b=document.getElementById('ed-ok');if(b)b.disabled=eBlock()}
+function edCheck(){clearTimeout(E.lt);const v=E.slug;
+ if(!v||v===E.slug0){edStatus(v?'Current':'','',false);return}
+ if(v.length<5){edStatus('Too short','bad',true);return}
+ edStatus('Checking…','',false);
+ E.lt=setTimeout(async()=>{let r=null;try{r=await SyncService._post('/api/chat-link-check',{slug:v,conversation:E.hex},true)}catch(x){}
+  if(E.slug!==v||!document.getElementById('gnw-edit'))return;
+  if(!Chat.okr(r)){edStatus('','',false);return}
+  edStatus(r.available?'Available':'Taken',r.available?'ok':'bad',!r.available)},400)}
+function editCh(hex,r,grp){Object.assign(E,{hex,r,grp:!!grp,name:r.name,desc:r.desc||'',photo:null,prev:(CHP[hex]&&CHP[hex]!=='x')?CHP[hex]:'',busy:false,slug:r.slug||'',slug0:r.slug||'',lkTxt:'',lkCls:'',lkBlock:false,adm:null});const d=document.createElement('div');d.className='gnw';d.id='gnw-edit';d.style.zIndex=330;document.body.appendChild(d);paintE();
+ if(r.owner){SyncService._post('/api/chat-admin-list',{conversation:hex},true).then(x=>{if(Chat.okr(x)&&E.hex===hex){E.adm=(x.admins||[]).length;const v=document.getElementById('ed-adv');if(v)v.textContent=E.adm}}).catch(()=>{})}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gnw-edit [data-ed]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
- if(b.dataset.ed==='close'){document.getElementById('gnw-edit').remove()}else saveEd()},true);
+ const k=b.dataset.ed;if(k==='close'||k==='mem'){document.getElementById('gnw-edit').remove()}else if(k==='save'){if(!b.disabled)saveEd()}
+ else if(k==='adm')showAdmins(E.hex,E.grp?'group':'channel',E.r);else if(k==='fol')showFollowers(E.hex,E.r);else if(k==='add')addMembers(E.hex,E.r)},true);
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#gnw-edit'))return;
+ if(t.id==='ed-lk'){const v=t.value.toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,32);if(v!==t.value)t.value=v;E.slug=v;edCheck();return}
  if(t.id==='ed-nm'){E.name=t.value;const c=document.getElementById('ed-c1');if(c)c.textContent=[...E.name].length+' / 40'}
  else if(t.id==='ed-ds'){E.desc=t.value;const c=document.getElementById('ed-c2');if(c)c.textContent=[...E.desc].length+' / 200'}
- const b=document.querySelector('#gnw-edit .gnw-cta');if(b)b.disabled=!E.name.trim()||E.busy},true);
+ const b=document.getElementById('ed-ok');if(b)b.disabled=eBlock()},true);
 document.addEventListener('change',async e=>{const t=e.target;if(!t||t.id!=='ed-f'||!t.files||!t.files[0])return;try{const o=await cropJpeg(t.files[0]);E.photo=o.d;E.prev=o.url;paintE()}catch(x){T('Couldn’t use that picture.')}},true);
-async function saveEd(){if(E.busy||!E.name.trim())return;E.busy=true;paintE();const body={conversation:E.hex,name:E.name.trim()};body.desc=E.desc.trim();if(E.photo)body.photo={d:E.photo};let r=null;
+async function saveEd(){if(E.busy||!E.name.trim()||E.lkBlock)return;E.busy=true;paintE();const body={conversation:E.hex,name:E.name.trim()};body.desc=E.desc.trim();if(E.photo)body.photo={d:E.photo};let r=null;
+ if(E.slug&&E.slug!==E.slug0){let lr=null;try{lr=await SyncService._post('/api/chat-link-set',{conversation:E.hex,slug:E.slug},true)}catch(x){}
+  if(!Chat.okr(lr)){E.busy=false;if(lr&&lr.http===409)edStatus('Taken','bad',true);paintE();T(lr&&lr.http===409?'That link is taken. Pick another.':lr&&lr.http===400?'Use 5 to 32 letters, numbers or _.':'Couldn’t save the link. Try again.');return}E.slug0=E.slug}
  try{r=await SyncService._post(E.grp?'/api/chat-group-edit':'/api/chat-channel-edit',body,true)}catch(x){}E.busy=false;
  if(Chat.okr(r)){if(E.photo)CHP[E.hex]=E.prev;const o=document.getElementById('gnw-edit');if(o)o.remove();
   if(Chat.conv===E.hex){if(E.grp){Chat.gp=Object.assign(Chat.gp||{},{name:body.name,photo:(Chat.gp&&Chat.gp.photo)||!!E.photo});const w=document.querySelector('#chx .chx-who');if(w)delete w.dataset.g;const av=document.querySelector('#chx .chx-av');if(av)delete av.dataset.k}else{const ci=Chat.cinfo||{};Chat.cinfo=Object.assign(ci,{name:body.name,desc:body.desc,photo:ci.photo||!!E.photo})}try{Chat.paint()}catch(x){}}
@@ -31141,11 +31165,13 @@ window.SatGroupInfo=async function(hex){let r=null;try{r=await SyncService._post
  const o=sheet('gnw-info','<div class="cd-cov"></div><div class="cd-bar"><button type="button" data-gi="back" aria-label="Back">'+BACK+'</button></div><div class="gnw-l cd-l"><div class="cd-top"><div class="grp-av cd-av" '+(r.photo?'data-chg="1" data-chp="'+hex+'" ':'')+'style="font-size:30px;font-weight:700">'+(r.photo&&CHP[hex]&&CHP[hex]!=='x'?chAv(hex,true,true):esc(ginit(r.name)))+'</div><div class="cd-bt">'+((own||pm.edit?'<button type="button" data-gi="edit">Edit</button>':'')+(own||pm.add?'<button type="button" class="g" data-gi="add">Add</button>':''))+'</div></div>'
   +'<h3 class="cd-nm">'+esc(r.name)+'</h3><div class="cd-st"><div><b>'+num(r.count)+'</b>'+(r.count===1?'Member':'Members')+'</div><div><b>'+esc(owNm)+'</b>Owner</div><div><b>'+esc(mon(r.createdAt))+'</b>Created</div></div>'
   +(r.desc?'<div class="cd-lab">About</div><div class="cd-tx">'+esc(r.desc)+'</div>':'')
+  +(r.slug?'<div class="cd-lab">Group link</div><div class="cd-lk" data-gi="copy" data-u="'+esc(location.href.split('#')[0]+'#/g/'+r.slug)+'"><span>'+esc((location.href.split('#')[0]+'#/g/'+r.slug).replace(/^https?:\/\//,''))+'</span><em>Copy</em></div>':'')
   +'<div class="cd-lab">Members · '+num(r.count)+'</div>'+(own||pm.add?'<button type="button" class="gm-add" data-gi="add"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Add members</button>':'')+(own?'<button type="button" class="gm-add" data-gi="admins"><i><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></i>Admins</button>':'')+rows
   +'<button type="button" class="gnw-red" data-gi="leave">Leave group</button></div>');
  o._h=hex;o._r=r;hydrate()};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gnw-info [data-gi]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const o=b.closest('.gnw'),hex=o._h,a=b.dataset.gi;
  if(a==='back')o.remove();
+ else if(a==='copy'){const u=b.dataset.u;navigator.clipboard.writeText(u).then(()=>T('Link copied')).catch(()=>T('Copy this link: '+u))}
  else if(a==='edit')editCh(hex,o._r,true);
  else if(a==='add')addMembers(hex,o._r);
  else if(a==='admins')showAdmins(hex,'group',o._r);
@@ -31224,6 +31250,65 @@ const _ll=Chat.loadList;
 Chat.loadList=function(quiet){const C=this;const r=_ll.apply(this,arguments);
  if(!quiet){clearTimeout(C._llt);C._llt=setTimeout(()=>{try{if(C.list&&C.list.st==='loading'){C.list={st:'error',items:[]};if(S.view==='inbox')Inbox.paint()}}catch(e){}},12000)}
  return r};
+})();
+</script>
+<style id="saturn-r545-edit">
+html body .ed-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0}
+html body .ed-h h2{margin:0;font:600 22px/1.1 var(--serif,Lora,Georgia,serif);letter-spacing:-.2px;color:#fff;text-transform:none}
+html body .ed-b{width:40px;height:40px;border-radius:50%;background:#17171b;border:0;display:grid;place-items:center;padding:0;flex:none}
+html body .ed-b svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body .ed-b.g{background:#e1bb69}html body .ed-b.g svg{stroke:#1a1305;stroke-width:2.4}
+html body .ed-b:disabled{opacity:.4}
+html body .ed-l{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 60px)}
+html body .ed-ph{background:#131316!important;width:100px;height:100px;margin-top:18px}
+html body .ed-ph svg{stroke:#e1bb69!important;fill:none}
+html body .ed-card{margin:0 16px;background:#0f0f0f;border-radius:16px;overflow:hidden}
+html body .ed-fr{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px}
+html body .ed-fr input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font-weight:500;font-size:16px;font-family:inherit}
+html body .ed-fr small{color:#6b6f7a;font-weight:500;font-size:12.5px;font-family:inherit}
+html body .ed-ds{position:relative;padding:14px 16px 28px;border-top:1px solid #1f1f24}
+html body .ed-ds textarea{width:100%;min-height:52px;background:none;border:0;outline:0;resize:none;color:#fff;font-weight:500;font-size:16px;line-height:1.4;font-family:inherit;padding:0}
+html body .ed-ds small{position:absolute;right:16px;bottom:9px;color:#6b6f7a;font-weight:500;font-size:12.5px;font-family:inherit}
+html body .ed-lab{margin:30px 32px 8px;font-weight:600;font-size:11px;font-family:inherit;letter-spacing:.14em;color:#7d7d86;text-transform:uppercase}
+html body .ed-r{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 16px;background:none;border:0;color:#fff;text-align:left;font-weight:500;font-size:16px;font-family:inherit;position:relative}
+html body .ed-r+.ed-r:before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:#1f1f24}
+html body .ed-r b{flex:1;font-weight:500;line-height:1.2;margin:0}
+html body .ed-r em{font-style:normal;color:#8b8d97;font-size:15px}
+html body .ed-r i{font-style:normal;color:#4a4a52;font-size:20px;margin-left:2px}
+html body .ed-card .tl{width:32px;height:32px;border-radius:9px;background:#1d1d21;display:grid;place-items:center;flex:none}
+html body .ed-card .tl svg{width:17px;height:17px;stroke:#e1bb69;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html body .ed-lk .ed-pf{color:#6b6f7a;font-size:14.5px;margin-right:-8px}
+html body .ed-lk input{color:#e1bb69;font-weight:600}
+html body .ed-st{font-style:normal;font-size:13px;font-weight:600;color:#8b8d97;white-space:nowrap}
+html body .ed-st.ok{color:#59e3a5}html body .ed-st.bad{color:#ff6a4d}
+html body .ed-nt{margin:10px 32px 0;font-weight:500;font-size:12.5px;line-height:1.45;font-family:inherit;color:#6b6f7a}
+html body .jn-t{margin:0 20px;text-align:center}
+html body .jn-t{padding-top:60px;position:relative;z-index:1}html body .jn-t .cd-av{margin:0 auto}
+html body .jn-t .cd-nm{text-align:center}
+html body .jn-t p{margin:8px 0 0;color:#8b8d97;font-weight:500;font-size:14.5px}
+html body .jn-t .cd-tx{margin-top:16px;text-align:center}
+</style>
+<script id="saturn-r545-links-js">
+(function(){'use strict';if(window.__satR545)return;window.__satR545=1;
+const T=m=>{try{toast(m)}catch(e){}},post=(p,b)=>SyncService._post(p,b,true);
+const ini=n=>{const q=String(n||'').trim().split(/\s+/).filter(Boolean);return ((q[0]?[...q[0]][0]:'G')+(q[1]?[...q[1]][0]:'')).toUpperCase()};
+const BK='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+let tries=0,busy=false;
+function card(r,slug){const old=document.getElementById('gnw-jn');if(old)old.remove();const d=document.createElement('div');d.className='gnw';d.id='gnw-jn';d.style.zIndex=335;
+ d.innerHTML='<div class="cd-cov"></div><div class="cd-bar"><button type="button" data-jn="back" aria-label="Back">'+BK+'</button></div><div class="gnw-l jn-t"><div class="grp-av cd-av" style="display:grid;place-items:center;font-size:30px;font-weight:700;width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#e1bb69,#8a5a1c);color:#1a1305;border:4px solid #09090e;box-sizing:content-box">'+esc(ini(r.name))+'</div><h3 class="cd-nm">'+esc(r.name)+'</h3><p>'+Number(r.count||0).toLocaleString('en-US')+(r.count===1?' member':' members')+'</p>'+(r.desc?'<div class="cd-tx">'+esc(r.desc)+'</div>':'')+'</div><button type="button" class="gnw-cta" data-jn="join">Join group</button>';
+ d.addEventListener('click',async e=>{const b=e.target.closest('[data-jn]');if(!b)return;if(b.dataset.jn==='back'){d.remove();location.hash='#/inbox';return}
+  if(b.disabled)return;b.disabled=true;b.textContent='Joining…';let x=null;try{x=await post('/api/chat-link-join',{slug})}catch(err){}
+  if(x&&x.ok===true){try{Chat.list={st:'idle',items:[]}}catch(err){}d.remove();location.hash='#/chat/'+(r.kind==='channel'?'c-':'g-')+r.conversation;return}
+  b.disabled=false;b.textContent='Join group';T(x&&x.http===403?'This group is full.':'Couldn’t join. Try again.')});
+ document.body.appendChild(d)}
+async function open(){const m=location.hash.match(/^#\/([cg])\/([A-Za-z0-9_]{5,32})\/?$/);if(!m||busy)return;
+ let uid='';try{uid=Inbox.uid()}catch(e){}
+ if(!uid){if(tries++<8)setTimeout(open,700);else T('Sign in to open this link');return}
+ busy=true;const slug=m[2].toLowerCase();let r=null;try{r=await post('/api/chat-link-resolve',{slug})}catch(e){}busy=false;
+ if(!r||r.ok!==true){T(r&&r.http===404?'This link doesn’t exist.':'Couldn’t open the link. Try again.');location.hash='#/inbox';return}
+ if(r.kind==='channel'||r.member){location.replace(location.href.split('#')[0]+'#/chat/'+(r.kind==='channel'?'c-':'g-')+r.conversation);return}
+ card(r,slug)}
+addEventListener('hashchange',()=>{tries=0;open()});setTimeout(open,600);
 })();
 </script>
 </body></html>
