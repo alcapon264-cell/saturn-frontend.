@@ -29978,7 +29978,7 @@ function size(){var g=geom();H.style.setProperty('--dpw',g.pw);H.style.setProper
 function enter(){var g=size();if(!on){on=true;H.classList.add('dual');if(!fr){fr=document.createElement('iframe');fr.id='dpane';fr.title='Markets';fr.src=location.pathname+'?pane=list#/';document.documentElement.appendChild(fr)}}
  if(curW!==g.fw)apply(g.fw);window.dispatchEvent(new Event('resize'))}
 function leave(){if(!on)return;on=false;H.classList.remove('dual');restore();window.dispatchEvent(new Event('resize'))}
-function chk(){try{want()?enter():leave()}catch(e){}}
+function chk(){try{want()?enter():leave()}catch(e){try{console.error('dual',e)}catch(x){}}}
 addEventListener('hashchange',chk);addEventListener('resize',function(){if(on){var g=size();if(curW!==g.fw)apply(g.fw)}else chk()});(mq.addEventListener?mq.addEventListener('change',chk):mq.addListener(chk));
 setInterval(chk,1500);window.__satDual={chk:chk,get on(){return on}};setTimeout(chk,0)})();</script>
 </body></html>
