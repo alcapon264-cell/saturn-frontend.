@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r489';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r490';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -26673,7 +26673,7 @@ function open(){if(!el){el=document.createElement('div');el.id='pdr';document.bo
    if(k==='i'){const g=el._it.find(x=>x[0]===t.dataset.g),it=g&&g[1][+t.dataset.n];if(it){close();setTimeout(()=>{try{it[2]()}catch(x){}},240)}}});
   el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});el.addEventListener('touchend',e=>{if(sx-e.changedTouches[0].clientX>60)close()},{passive:true});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
- if(!build())return false;root.classList.add('pdr-open');requestAnimationFrame(()=>el.classList.add('on'));return true}
+ if(!build())return false;try{root.style.setProperty('--pdy',Math.round((window.pageYOffset||0)+innerHeight/2)+'px')}catch(e){}root.classList.add('pdr-open');requestAnimationFrame(()=>el.classList.add('on'));return true}
 function close(){if(!el)return;el.classList.remove('on');root.classList.remove('pdr-open')}
 window.__satOpenProfileMenu=open;
 })();
@@ -29914,4 +29914,5 @@ document.addEventListener('click',function(ev){var t=ev.target,b=t&&t.closest&&t
  els().forEach(function(e){var real=e._real||(e.textContent!==HID?e.textContent:'');if(e.textContent!==HID)e._real=e.textContent;anim(e,hid?(real||e.textContent):HID,hid?HID:real)})},true);
 var st=document.createElement('style');st.textContent='html.hd-w header .hd #hd-bal,#yo-bal{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}html.hd-w header .hd #hd-bal:active{opacity:.7}';document.head.appendChild(st);
 })();</script>
+<style id="saturn-r490-pdr">/* the menu squeezes the page toward the middle of the SCREEN, not the middle of the whole (very tall) page, so the content no longer drops down */html.pdr-open #app{transform-origin:left var(--pdy,50%)!important}</style>
 </body></html>
