@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r525';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r526';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30645,5 +30645,25 @@ Inbox.paint=function(){_p.apply(this,arguments);
   if(!all.some(x=>ok.includes(x.type)))el.insertAdjacentHTML('beforeend','<div class="ibx-empty"><div class="t">Nothing here</div><div class="s">New items will show up here.</div></div>')}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.ibx-ch button[data-af]');if(!b)return;e.preventDefault();Inbox.af=b.dataset.af;Inbox.paint()},true);
 })();
+</script>
+<style id="saturn-r526-small">
+/* r526: smaller Activity rows */
+html body .ibx-it{padding:7px 14px;gap:11px}
+html body .ibx-av,html body .ibx-av>*,html body .ibx-av img,html body .ibx-av svg,html body .ibx-av>span{width:42px!important;height:42px!important}
+html body .ibx-t{font-size:14.5px;line-height:19px}
+html body .ibx-m{font-size:12px}
+html body .ibx-act{height:26px;line-height:26px;padding:0 12px;font-size:12.5px;margin-top:4px;border-radius:9px}
+html body .ibx-ch{padding:10px 14px 4px}
+html body .ibx-ch button{height:28px;font-size:13px;padding:0 12px;border-radius:10px}
+html body .ibx-seg button{font-size:14.5px;padding:6px 0 9px}
+html body .ix-r{padding:8px 14px}
+html body .ix-r .ibx-av,html body .ix-r .ix-av{width:44px;height:44px}
+html body .ix-r .ibx-av img,html body .ix-r .ibx-av>*{width:44px!important;height:44px!important}
+html body .ix-r:after{left:69px}
+html body .ix-nm{font-size:14.5px}html body .ix-l1{font-size:13px}html body .ix-tm{font-size:12px}
+</style>
+<script id="saturn-r526-small-js">
+(function(){'use strict';if(window.__satR526||typeof Inbox==='undefined')return;window.__satR526=1;
+const _r=Inbox.row;Inbox.row=function(x){const h=_r.apply(this,arguments);return typeof h==='string'?h.replace(' and you now follow each other. You can message them.',' followed you back'):h}})();
 </script>
 </body></html>
