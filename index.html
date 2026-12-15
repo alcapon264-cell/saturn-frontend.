@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r524';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r525';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30584,6 +30584,66 @@ Inbox.paint=function(){if(this.tab==='all')this.tab='messages';_p.apply(this,arg
  seg.querySelectorAll('button[data-k]').forEach(b=>{b.querySelectorAll('.ibx-n').forEach(n=>n.remove());const k=b.dataset.k;if((k==='messages'&&mu)||(k==='activity'&&au))b.insertAdjacentHTML('beforeend','<i class="ibx-dt"></i>')});
  const all0=seg.querySelector('button[data-k="all"]');if(all0)all0.remove();
  if(this.tab==='activity'){const u=all.filter(x=>x.type!=='message'&&!x.read).length;seg.insertAdjacentHTML('afterend','<div class="ibx-rl"><button type="button" class="ibx-ra" data-ibx="markall"'+(u?'':' disabled')+'>Read all</button></div>')}};
+})();
+</script>
+<style id="saturn-r525-inbox3">
+/* r525: bright full-width Inbox: lines between rows, Activity filter chips, white tab underline, gold dots */
+html body .cont:has(#ibx){padding-left:0!important;padding-right:0!important}
+html body #ibx .ibx-note,html body #ibx .ibx-empty{margin-left:16px;margin-right:16px}
+html body .ibx-top{padding:0 16px}
+html body .ibx-seg{padding:0 16px;gap:24px;margin-top:10px;border-bottom:1px solid #2a2a30}
+html body .ibx-seg button{color:#b9bac2}html body .ibx-seg button.on{color:#fff}
+html body .ibx-seg button.on:after{background:#fff!important}
+html body .ibx-seg button i.ibx-dt{background:#e1bb69}
+html body .ibx-rl{display:none}
+html body .ibx-ch{display:flex;gap:8px;padding:12px 14px 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html body .ibx-ch::-webkit-scrollbar{display:none}
+html body .ibx-ch button{flex:none;height:32px;padding:0 14px;border-radius:12px;border:0;background:#1d1d21;color:#d3d4da;font:600 14px/1 inherit;font-family:inherit;display:flex;align-items:center;gap:7px;white-space:nowrap}
+html body .ibx-ch button.on{background:#34343a;color:#fff}
+html body .ibx-ch button i{width:7px;height:7px;border-radius:50%;background:#e1bb69;display:block}
+html body .ibx-ch button.ra{background:none;color:#e1bb69;padding:0 6px}html body .ibx-ch button.ra:disabled{color:#4a4c55}
+html body .ibx-sec{display:none}
+html body .ibx-tl{padding:0}
+html body .ibx-it{padding:8px 14px;gap:13px;position:relative;align-items:flex-start}
+html body .ibx-it:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:#26262b}
+html body .ibx-av,html body .ibx-av>*,html body .ibx-av img,html body .ibx-av svg,html body .ibx-av>span{width:48px!important;height:48px!important}
+html body .ibx-av{margin-top:1px}
+html body .ibx-t{font-size:16px;line-height:21px;color:#fff;font-weight:500;padding-top:1px}
+html body .ibx-t b{font-weight:700;color:#fff}
+html body .ibx-m{font-size:13px;color:#c3c4cb;padding-top:2px}
+html body .ibx-it.un .ibx-m:after{background:#e1bb69}
+html body .ibx-act{margin-top:5px;height:30px;line-height:30px;padding:0 14px;font-size:14px;border-radius:10px;background:#1d1d21;color:#59e3a5}
+html body .ibx-act.g,html body .ibx-act.d{background:#1d1d21;color:#59e3a5}
+html body .ibx-act.g.on{color:#9a9ca6}
+/* messages list */
+html body .ix-l{margin-top:0}
+html body .ix-r{padding:9px 14px;gap:13px;position:relative}
+html body .ix-r:after{content:"";position:absolute;left:73px;right:0;bottom:0;height:1px;background:#26262b}
+html body .ix-r .ibx-av,html body .ix-r .ix-av{width:52px;height:52px}
+html body .ix-r .ibx-av img,html body .ix-r .ibx-av>*{width:52px!important;height:52px!important}
+html body .ix-nm{color:#fff}html body .ix-l1{color:#b9bac2}html body .ix-tm{color:#c3c4cb}
+html body .ix-bg{background:#e1bb69}
+</style>
+<script id="saturn-r525-inbox3-js">
+(function(){'use strict';
+if(window.__satR525||typeof Inbox==='undefined')return;window.__satR525=1;
+const CAT={followers:['follow','mutual'],trades:['trade'],news:['admin','welcome']};
+const LB=[['all','All'],['followers','Followers'],['trades','Trades'],['news','Announcements']];
+Inbox.af=Inbox.af||'all';
+const _p=Inbox.paint;
+Inbox.paint=function(){_p.apply(this,arguments);
+ const el=document.getElementById('ibx');if(!el||this.tab!=='activity')return;
+ const seg=el.querySelector('.ibx-seg');if(!seg)return;
+ const all=this.st==='ok'?this.items:[],un=c=>all.some(x=>!x.read&&(c==='all'?x.type!=='message':CAT[c].includes(x.type))),
+  uall=all.filter(x=>x.type!=='message'&&!x.read).length;
+ if(this.af!=='all'&&!CAT[this.af])this.af='all';
+ const ch='<div class="ibx-ch">'+LB.map(([k,l])=>'<button type="button" data-af="'+k+'" class="'+(this.af===k?'on':'')+'">'+l+(un(k)?'<i></i>':'')+'</button>').join('')+'<button type="button" class="ra" data-ibx="markall"'+(uall?'':' disabled')+'>Read all</button></div>';
+ const rl=el.querySelector('.ibx-rl');if(rl)rl.remove();
+ seg.insertAdjacentHTML('afterend',ch);
+ if(this.af!=='all'){const ok=CAT[this.af],byId={};all.forEach(x=>{byId[x.id]=x});
+  el.querySelectorAll('.ibx-it[data-id]').forEach(r=>{const x=byId[r.dataset.id];if(!x||!ok.includes(x.type))r.style.display='none'});
+  if(!all.some(x=>ok.includes(x.type)))el.insertAdjacentHTML('beforeend','<div class="ibx-empty"><div class="t">Nothing here</div><div class="s">New items will show up here.</div></div>')}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.ibx-ch button[data-af]');if(!b)return;e.preventDefault();Inbox.af=b.dataset.af;Inbox.paint()},true);
 })();
 </script>
 </body></html>
