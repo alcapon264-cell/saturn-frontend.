@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r487';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r488';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29887,16 +29887,16 @@ html body #fol-sheet .fol-em b{color:#fff;font-weight:600}
 <style id="saturn-r481-ca">html body .ca .btn.sm[data-act="copy"]{border-radius:14px!important;min-height:42px;padding:0 18px;font-weight:700}</style>
 <style id="saturn-r484-nowbtn">html body header .hd #wbtn,html body header .hd #wbtn.has-av{border:0!important;box-shadow:none!important;outline:0!important}html body header .hd #wbtn:before,html body header .hd #wbtn:after,html body header .hd #wbtn.has-av:after{display:none!important;content:none!important}html body header .hd #wbtn *{border:0!important;box-shadow:none!important}</style>
 <script id="saturn-r486-hidebal">(function(){
-var K='sat-hbal',POOL='0123456789#%&@$',HID='****',busy=false,real='',shown='';
+var K='sat-hbal',POOL='0123456789#%&@$',HID='****',busy=0,SEL=['#hd-bal b','#yo-bal .yo-amt','#y2-bv'],TAP=['#hd-bal','#yo-bal'];
 function isHid(){try{return localStorage.getItem(K)==='1'}catch(e){return false}}
 function setHid(v){try{v?localStorage.setItem(K,'1'):localStorage.removeItem(K)}catch(e){}}
-function el(){return document.querySelector('#hd-bal b')}
-function put(e,s){shown=s;e.textContent=s}
+function els(){var o=[];SEL.forEach(function(s){var e=document.querySelector(s);if(e)o.push(e)});return o}
+function put(e,s){e._shown=s;e.textContent=s}
 function anim(e,from,to,done){
  var reduce=false;try{reduce=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(x){}
  if(reduce||from===to){put(e,to);done&&done();return}
  /* each character is a little reel: the old one slides up and out, the new one rises in from below (soft blur, left to right) */
- busy=true;var n=Math.max(from.length,to.length),D=700,ST=80,t0=performance.now(),cells=[],fs=parseFloat(getComputedStyle(e).fontSize)||25,H=Math.round(fs*1.2);
+ busy++;var n=Math.max(from.length,to.length),D=700,ST=80,t0=performance.now(),cells=[],fs=parseFloat(getComputedStyle(e).fontSize)||25,H=Math.round(fs*1.2);
  var ease=function(t){t=Math.min(1,Math.max(0,t));return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2};
  e.textContent='';e.style.display='inline-block';
  for(var i=0;i<n;i++){var c=document.createElement('span');c.style.cssText='display:inline-block;position:relative;overflow:hidden;vertical-align:top;height:'+H+'px;line-height:'+H+'px;min-width:'+(fs*.5)+'px;text-align:center';
@@ -29908,13 +29908,14 @@ function anim(e,from,to,done){
    var o=cells[i][0],w=cells[i][1];
    o.style.transform='translateY('+(-x*H)+'px)';o.style.opacity=1-x;o.style.filter=x>0&&x<1?'blur('+(x*3).toFixed(1)+'px)':'';
    w.style.transform='translateY('+((1-x)*H)+'px)';w.style.opacity=x;w.style.filter=x>0&&x<1?'blur('+((1-x)*3).toFixed(1)+'px)':''}
-  if(!all)requestAnimationFrame(f);else{busy=false;e.style.display='';put(e,to);done&&done()}})(t0)}
-// Keep the app's own refreshes (every 1.5 s) from overwriting the hidden state.
-function sync(){var e=el();if(!e||busy)return;var t=e.textContent;if(t===shown)return;real=t;if(isHid()&&t!==HID)put(e,HID);else shown=t}
+  if(!all)requestAnimationFrame(f);else{busy--;e.style.display='';put(e,to);done&&done()}})(t0)}
+// Keep the app's own refreshes from overwriting the hidden state: remember the real text, show **** while hidden.
+function sync(){if(busy)return;els().forEach(function(e){var t=e.textContent;if(t===e._shown)return;if(t!==HID)e._real=t;if(isHid()&&t!==HID)put(e,HID);else e._shown=t})}
 try{new MutationObserver(sync).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
-document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('#hd-bal');if(!b||busy)return;var e=el();if(!e)return;
- ev.preventDefault();ev.stopPropagation();var hid=!isHid();if(!real||real===HID)real=e.textContent===HID?real:e.textContent;if(!real||real==='…'&&!hid){}
- setHid(hid);anim(e,hid?real:HID,hid?HID:real)},true);
-var st=document.createElement('style');st.textContent='html.hd-w header .hd #hd-bal{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}html.hd-w header .hd #hd-bal:active{opacity:.7;transform:scale(.96)}';document.head.appendChild(st);
+setTimeout(sync,200);
+document.addEventListener('click',function(ev){var t=ev.target,b=t&&t.closest&&t.closest(TAP.join(','));if(!b||busy)return;
+ ev.preventDefault();ev.stopPropagation();var hid=!isHid();setHid(hid);
+ els().forEach(function(e){var real=e._real||(e.textContent!==HID?e.textContent:'');if(e.textContent!==HID)e._real=e.textContent;anim(e,hid?(real||e.textContent):HID,hid?HID:real)})},true);
+var st=document.createElement('style');st.textContent='html.hd-w header .hd #hd-bal,#yo-bal{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}html.hd-w header .hd #hd-bal:active{opacity:.7;transform:scale(.96)}';document.head.appendChild(st);
 })();</script>
 </body></html>
