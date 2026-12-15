@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r558';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r559';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -10109,11 +10109,12 @@ function soView(v){const err=`<div class="so-err" id="onb-err" role="alert">${es
   <div class="sn3-row"><span class="sn3-cnt" id="onb-cnt">${ph?'0 words':''}</span><div class="sn3-chips"><button type="button" data-act="onbpaste" aria-label="Paste from clipboard">${soI('paste',16,1.8)}<span>Paste</span></button><button type="button" id="onb-tog" data-act="onbshow">${soI('eye',16,1.8)}<span>Show</span></button></div></div></div>${err}
   <div class="sn3-note">${soI('shield',18,1.7)}<div><b>Stays on this device</b>Checked here only. Never sent or saved.</div></div></div>
   <div class="sn3-foot"><button type="button" class="sn3-cta" data-act="${ph?'onbimportgo':'onbkeygo'}">${soContinueHtml()}</button></div></div>`}
-  if(v==='confirm'){const k=ONB.pend&&ONB.pend.kind==='key';
-  return`<div class="so-top">${soBackBtn('onbback')}</div><div style="margin-top:12px">${soBrand()}</div><h1 class="so-title" style="margin-top:clamp(18px,4vh,34px)">Confirm your wallet</h1><p class="so-sub">${k?'This is the public address of the private key you entered.':'This is the first account (m/44\'/501\'/0\'/0\') of your phrase.'} Check that it matches the address in your other wallet.</p>
-  <div class="so-addr">${esc(ONB.pend&&ONB.pend.address||'')}</div>${err}<div style="margin-top:18px"><button type="button" class="so-btn" data-act="onbconfirm">Use this wallet</button></div>
-  <div class="so-note">${k?'Different address? Double-check you copied the right key.':'Different address? Your wallet may use another derivation path or a passphrase — those are not supported here.'}</div>
-  <div class="so-deco" style="min-height:120px">${soPlanet('a'+(++SO_N),400,true)}</div>`}
+  if(v==='confirm'){const k=ONB.pend&&ONB.pend.kind==='key',ad=String(ONB.pend&&ONB.pend.address||''),hd=ad.length>10?`<b>${esc(ad.slice(0,4))}</b>${esc(ad.slice(4,-4))}<b>${esc(ad.slice(-4))}</b>`:esc(ad);
+  return`<div class="sn3"><div class="sn3-top">${soBackBtn('onbback')}<div class="sn3-lg"><img alt="" width="30" src="${SN_WM}"></div><i></i></div>
+  <div class="sn3-body"><h1>Confirm your wallet</h1><p class="sn3-sub">${k?'This is the public address of the key you entered.':'This is the first account (m/44\'/501\'/0\'/0\') of your phrase.'} Check it matches your other wallet.</p>
+  <div class="sn3-fld cf-ad"><span class="cf-lb">WALLET ADDRESS</span><div class="cf-a">${hd}</div><div class="sn3-row"><span></span><div class="sn3-chips"><button type="button" data-act="onbcopy" aria-label="Copy address"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg><span>Copy</span></button></div></div></div>${err}
+  <div class="sn3-note">${soI('shield',18,1.7)}<div><b>Public address only</b>Compare the first and last 4 characters.</div></div></div>
+  <div class="sn3-foot"><button type="button" class="sn3-cta" data-act="onbconfirm">Use this wallet ${soI('arrow',20,2.2)}</button></div></div>`}
  if(v==='wait'||v==='perr'){const bad=v==='perr',pv=PrivyWalletService,has=!!WalletService.address,u=AuthService.user;
   const msg=ONB.data==='fail'&&u&&has?'We couldn’t load your account data. '+SyncService.failMsg():ONB.slow?'This is taking longer than expected. Check your connection and try again.':(pv.err||'Something went wrong.');
   const steps=soSteps().map(s=>`<div class="so-step ${s[1]}"><div class="so-st">${s[1]==='done'?soI('check',11,3.2):s[1]==='active'?'<i></i>':s[1]==='err'?'!':''}</div>${s[0]}</div>`).join('');
@@ -10222,6 +10223,7 @@ async function soAction(a,el){
  case'onbmore':{ONB.more=!ONB.more;const e=$('#onb');if(e)e.dataset.v='';onbRender();return true}
  case'onbback':{const k=ONB.pend&&ONB.pend.kind;onbWipe();soGo(ONB.view==='confirm'?(k==='key'?'key':'import'):'main');return true}
  case'onbimport':case'onbkey':{const t=a==='onbimport'?'import':'key';if(ONB.view!==t){onbWipe();soGo(t)}return true}
+ case'onbcopy':{const ad=ONB.pend&&ONB.pend.address;if(ad)navigator.clipboard.writeText(ad).then(()=>toast('Address copied')).catch(()=>toast('Couldn\u2019t copy.'));return true}
  case'onbpaste':{const i=$('#onb-phrase')||$('#onb-key');if(!i)return true;
   try{const t=await navigator.clipboard.readText();if(t){i.value=t;i.dispatchEvent(new Event('input',{bubbles:true}));ONB.err='';const e=$('#onb-err');if(e)e.textContent=''}}catch(e){onbErr('Couldn’t read the clipboard. Paste into the field manually.')}
   return true} // the text goes only into the existing input; it is not stored, sent or logged here
@@ -31588,4 +31590,10 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!$('sd-ov')||!$('s
 addEventListener('hashchange',()=>{const o=$('sd-ov');if(o)o.remove()});
 })();
 </script>
+<style id="saturn-r559-confirm">
+.sn3 .cf-ad{min-height:0;padding:20px 20px 14px}
+.cf-lb{font:600 11.5px Inter,system-ui,sans-serif;letter-spacing:.06em;color:#6b6f7a}
+.cf-a{margin-top:12px;font:400 17px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b6f7a;word-break:break-all}
+.cf-a b{color:#fff;font-weight:700}
+</style>
 </body></html>
