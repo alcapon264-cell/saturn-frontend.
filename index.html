@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r533';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r534';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30783,6 +30783,13 @@ html body .chx .gn{display:block;font-weight:700;font-size:13px;line-height:1.2;
 .gnw-f input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font-weight:500;font-size:17px;font-family:inherit}
 .gnw-f small{color:#7d7d86;font-size:12.5px}
 .gnw-inf{padding:6px 0 30px}
+.gnw-pill{font-weight:600;font-size:13px;color:#8b8d97;background:#131316;border-radius:10px;padding:6px 10px}
+.gnw-lab2{margin:18px 20px 4px;font-weight:600;font-size:12.5px;color:#7d7d86}
+.gnw-r b small{display:block;font-weight:500;font-size:13px;color:#8b8d97;margin-top:2px}
+.gnw-sel .ph{border:2px solid #e1bb69;box-sizing:content-box;width:48px!important;height:48px!important}
+html body .gnw .gnw-cta{bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
+html body .gnw-gp{width:92px;height:92px}
+
 </style>
 <script id="saturn-r529-groups-js">
 (function(){'use strict';
@@ -30836,21 +30843,22 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
 const G={sel:[],cand:null,q:'',step:1,name:'',busy:false,prof:{}};
 const pe=w=>{const p=G.prof[w]||{};let d=p.displayName,u=p.username;if(!d&&!u){try{const q=Inbox.who(w);return q.pend?'…':q.n}catch(e){}}return d||(u?'@'+u:short(w))};
 const pav=w=>{const p=G.prof[w];try{if(p&&p.avatar)return Chat.img({wallet:w,avatar:p.avatar});return Inbox.av(w)}catch(e){return ''}};
-function paint(){const o=document.getElementById('gnw-new');if(!o)return;const keep=(o.querySelector('input')||{}).value,foc=document.activeElement&&document.activeElement.tagName==='INPUT';
+function paint(){const o=document.getElementById('gnw-new');if(!o)return;const foc=document.activeElement&&document.activeElement.tagName==='INPUT',fid=foc?document.activeElement.id:'';
+ const un=w=>{const p=G.prof[w];return p&&p.username?'<small>@'+esc(p.username)+'</small>':''};
  let h='';
  if(G.step===1){
   const q=G.q.trim().toLowerCase(),list=(G.cand||[]).filter(w=>!q||pe(w).toLowerCase().includes(q));
-  const body=G.cand===null?'<div class="gnw-note">Loading…</div>':!G.cand.length?'<div class="gnw-note">You can add people you follow and who follow you back. Follow some traders to get started.</div>':list.map(w=>'<button type="button" class="gnw-r" data-gn="pick" data-w="'+esc(w)+'"><span class="ph">'+pav(w)+'</span><b>'+esc(pe(w))+'</b><span class="gnw-ck'+(G.sel.includes(w)?' on':'')+'">'+(G.sel.includes(w)?CHK:'')+'</span></button>').join('');
-  h='<div class="gnw-h"><button type="button" data-gn="close" aria-label="Close">'+BACK+'</button><h2>New group</h2><small>'+G.sel.length+' / 49</small></div>'
+  const body=G.cand===null?'<div class="gnw-note">Loading…</div>':!G.cand.length?'<div class="gnw-note">You can add people you follow and who follow you back. Follow some traders to get started.</div>':list.map(w=>'<button type="button" class="gnw-r" data-gn="pick" data-w="'+esc(w)+'"><span class="ph">'+pav(w)+'</span><b>'+esc(pe(w))+un(w)+'</b><span class="gnw-ck'+(G.sel.includes(w)?' on':'')+'">'+(G.sel.includes(w)?CHK:'')+'</span></button>').join('');
+  h='<div class="gnw-h"><button type="button" data-gn="close" aria-label="Close">'+BACK+'</button><h2>New group</h2>'+(G.sel.length?'<span class="gnw-pill">'+G.sel.length+' of 49</span>':'')+'</div>'
    +'<div class="gnw-s"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="gnw-q" placeholder="Search people you follow" value="'+esc(G.q)+'" autocomplete="off"></div>'
    +(G.sel.length?'<div class="gnw-sel">'+G.sel.map(w=>'<button type="button" data-gn="pick" data-w="'+esc(w)+'"><span class="ph">'+pav(w)+'</span>'+esc(String(pe(w)).slice(0,9))+'<i>'+X+'</i></button>').join('')+'</div>':'')
-   +'<div class="gnw-lab">People you follow each other</div><div class="gnw-l">'+body+'</div><button type="button" class="gnw-cta" data-gn="next"'+(G.sel.length?'':' disabled')+'>Next</button>'}
+   +'<div class="gnw-lab2">Mutual follows'+(G.cand&&G.cand.length?' · '+G.cand.length:'')+'</div><div class="gnw-l">'+body+'</div><button type="button" class="gnw-cta" data-gn="next"'+(G.sel.length?'':' disabled')+'>'+(G.sel.length?'Next · '+G.sel.length+' selected':'Select people')+'</button>'}
  else{
   h='<div class="gnw-h"><button type="button" data-gn="prev" aria-label="Back">'+BACK+'</button><h2>Group details</h2></div>'
    +'<div class="gnw-l"><div class="grp-av gnw-gp">'+esc(ini(G.name||'Group'))+'</div><div class="gnw-f"><input id="gnw-nm" maxlength="40" placeholder="Group name" value="'+esc(G.name)+'" autocomplete="off"><small id="gnw-ct">'+[...G.name].length+' / 40</small></div>'
-   +'<div class="gnw-lab">'+(G.sel.length+1)+' members</div>'+G.sel.map(w=>'<div class="gnw-r"><span class="ph">'+pav(w)+'</span><b>'+esc(pe(w))+'</b></div>').join('')+'</div>'
+   +'<div class="gnw-lab2">'+(G.sel.length+1)+' members</div><div class="gnw-r"><span class="ph"><span class="grp-av" style="width:46px;height:46px;font-size:15px">You</span></span><b>You<small>Owner</small></b></div>'+G.sel.map(w=>'<div class="gnw-r"><span class="ph">'+pav(w)+'</span><b>'+esc(pe(w))+un(w)+'</b></div>').join('')+'</div>'
    +'<button type="button" class="gnw-cta" data-gn="create"'+(G.name.trim()&&!G.busy?'':' disabled')+'>'+(G.busy?'Creating…':'Create group')+'</button>'}
- o.innerHTML=h;const i=o.querySelector('input');if(i&&foc){try{i.focus({preventScroll:true});const n=i.value.length;i.setSelectionRange(n,n)}catch(e){}}}
+ o.innerHTML=h;const i=fid?document.getElementById(fid):null;if(i){try{i.focus({preventScroll:true});const n=i.value.length;i.setSelectionRange(n,n)}catch(e){}}}
 async function load(){G.cand=null;paint();let me='';try{me=socMe()}catch(e){}let ok=false;
  try{const fw=(SOC.fw||[]).slice();const r=await SyncService._post('/api/follow-list',{wallet:me,kind:'followers'},true);const f=me&&r&&r.ok===true?FOL.norm('followers',me,r):null;
   if(Array.isArray(f)){const set=new Set(f);(r.profiles||[]).forEach(p=>{if(p&&p.wallet)G.prof[p.wallet]=p});G.cand=fw.filter(w=>set.has(w)).slice(0,300);ok=true}}catch(e){}
