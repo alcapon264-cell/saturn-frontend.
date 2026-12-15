@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r516';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r517';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -14781,7 +14781,7 @@ const Chat=window.Chat={w:'',conv:'',msgs:[],st:'idle',next:null,canSend:false,p
   if(L.st==='loading')return '<div class="ibx-note">Loading…</div>';if(L.st==='signin')return '<div class="ibx-note">Sign in to see your messages.</div>';
   if(L.st==='error')return '<div class="ibx-note">Messages are unavailable right now. <button type="button" class="ibx-act d" data-cx="reload">Try again</button></div>';
   if(!L.items.length)return '<div class="ibx-empty"><div class="t">No messages yet</div><div class="s">You can message a trader once you follow each other.</div></div>';
-  return '<div class="ibx-tl">'+L.items.map(c=>'<a class="ibx-it chx-row'+(c.unread?' un':'')+'" href="#/chat/'+esc(c.peer.wallet)+'"><span class="ibx-av">'+this.img(c.peer)+'</span><div class="ibx-bd"><div class="ibx-t"><b>'+esc(this.name(c.peer))+'</b>'+(c.peer.username?' <span class="chx-un">@'+esc(c.peer.username)+'</span>':'')+'</div><div class="chx-pv">'+(c.last.mine?'You: ':'')+esc(c.last.text)+'</div><div class="ibx-m">'+Inbox.ago(c.last.t)+'</div></div>'+(c.unread?'<span class="chx-dot" aria-label="'+c.unread+' unread"></span>':'')+'</a>').join('')+'</div>'},
+  return '<div class="ibx-tl">'+L.items.map(c=>'<a class="ibx-it chx-row'+(c.unread?' un':'')+'" href="#/chat/'+esc(c.peer.wallet)+'"><span class="ibx-av">'+this.img(c.peer)+'</span><div class="ibx-bd"><div class="ibx-t"><b>'+esc(this.name(c.peer))+'</b>'+(c.peer.username?' <span class="chx-un">@'+esc(c.peer.username)+'</span>':'')+'</div><div class="chx-pv">'+(c.last.mine?this.tickSvg(c.peerReadAt&&c.peerReadAt>=c.last.t,' chx-lt')+' ':'')+esc(c.last.text)+'</div><div class="ibx-m">'+Inbox.ago(c.last.t)+'</div></div>'+(c.unread?'<span class="chx-dot" aria-label="'+c.unread+' unread"></span>':'')+'</a>').join('')+'</div>'},
  /* ---- chat screen ---- */
  html(){return '<div class="chx" id="chx"></div>'},
  mount(w){this.ep++;this.menu=false;clearInterval(this.tm);this.w=w;this.conv='';this.msgs=[];this.next=null;this.more=false;this.canSend=false;this.peer=null;this.rv=false;this.first=true;clearTimeout(this.bt);this.live=false;PERF.start('chat.firstRender');PERF.start('chat.firstMessage');this.st='loading';this.paint();PERF.mark('chat.firstRender');
@@ -14839,7 +14839,7 @@ const Chat=window.Chat={w:'',conv:'',msgs:[],st:'idle',next:null,canSend:false,p
   const ms=this.msgs,cont=(a,b)=>a&&b&&a.mine===b.mine&&this.day(a.t)===this.day(b.t)&&Math.abs(b.t-a.t)<3e5;
   ms.forEach((m,k)=>{const d=this.day(m.t);if(d!==last){out+='<div class="chx-day">'+d+'</div>';last=d}
    const pc=cont(ms[k-1],m),nc=cont(m,ms[k+1]),st=m.state==='sending'?'sending':m.state==='failed'?'failed':'ok';
-   const tk=m.mine?(st==='sending'?'<svg class="chx-tk" viewBox="0 0 18 12"><circle cx="9" cy="6" r="4.2"/><path d="M9 4v2.2l1.4.9"/></svg>':st==='ok'?'<svg class="chx-tk" viewBox="0 0 18 12"><path d="M1 6.5l4 4L12.5 2"/></svg>':''):'';
+   const tk=m.mine?(st==='sending'?'<svg class="chx-tk" viewBox="0 0 18 12"><circle cx="9" cy="6" r="4.2"/><path d="M9 4v2.2l1.4.9"/></svg>':st==='ok'?this.tick(m):''):'';
    out+='<div class="chx-m '+(m.mine?'me':'th')+(st==='sending'?' sending':'')+(pc?' cont':'')+(nc?' more':' last')+'">'+(m.voice?this.vHtml(m):m.image?this.iHtml(m):'<div class="chx-b">'+esc(m.text).replace(/\n/g,'<br>')+'<span class="chx-ti">'+this.clk(m.t)+tk+'</span></div>')+(st==='failed'?'<div class="chx-t"><span class="chx-bad">Not sent</span> · '+esc(m.err||'')+' <button type="button" data-cx="retry" data-cid="'+esc(m.cid)+'">Retry</button></div>':'')+'</div>'});return out},
  paint(){const el=document.getElementById('chx');if(!el)return;const p=this.peer||{wallet:this.w},st=this.st;
   const keep=(document.getElementById('chx-in')||{}).value||'';
@@ -24229,7 +24229,7 @@ const dedupe=c=>{try{const seen=new Set(),out=[];
 Chat.paint=function(){const el=document.getElementById('chx');if(!el)return _paint.apply(this,arguments);
  dedupe(this);
  const hsig=[this.w,this.conv,this.st,this.canSend?1:0,this.rv?1:0,this.menu?1:0,peerSig(this.peer)].join('~');
- const msig=[this.next?1:0,this.more?1:0,this.msgs.map(m=>[m.id,m.state||'',m.err||'',m.t,m.text&&m.text.length].join(':')).join(',')].join('~');
+ const msig=[this.next?1:0,this.more?1:0,(this.rcp&&this.rcp.c===this.conv?this.rcp.t:0),this.msgs.map(m=>[m.id,m.state||'',m.err||'',m.t,m.text&&m.text.length].join(':')).join(',')].join('~');
  const l=document.getElementById('chx-l');
  if(l&&el.dataset.hsig===hsig&&this.st==='ok'&&this.msgs.length&&el.dataset.n!=='0'){
   if(el.dataset.msig===msig)return; /* nothing changed: no DOM work at all */
@@ -30172,7 +30172,7 @@ const vs=Chat.vs={st:'idle',mr:null,ch:[],t0:0,tm:0,stream:null,mime:'',send:fal
 const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const bars=id=>{let h=0;for(let i=0;i<String(id).length;i++)h=(h*31+String(id).charCodeAt(i))>>>0;const o=[];for(let i=0;i<28;i++){h=(h*1103515245+12345)>>>0;o.push(6+(h>>>16)%22)}return o};
 Chat.vc=new Map();Chat.pl={id:'',au:null,p:0};
-Chat.vHtml=function(m){const pl=this.pl.id===m.id&&this.pl.au&&!this.pl.au.paused,k=this.pl.id===m.id?Math.round(this.pl.p*28):0,b=bars(m.cid||m.id),tk=m.mine?(m.state==='sending'?'<svg class="chx-tk" viewBox="0 0 18 12"><circle cx="9" cy="6" r="4.2"/><path d="M9 4v2.2l1.4.9"/></svg>':(m.state==='failed'?'':'<svg class="chx-tk" viewBox="0 0 18 12"><path d="M1 6.5l4 4L12.5 2"/></svg>')):'';
+Chat.vHtml=function(m){const pl=this.pl.id===m.id&&this.pl.au&&!this.pl.au.paused,k=this.pl.id===m.id?Math.round(this.pl.p*28):0,b=bars(m.cid||m.id),tk=m.mine?(m.state==='sending'?'<svg class="chx-tk" viewBox="0 0 18 12"><circle cx="9" cy="6" r="4.2"/><path d="M9 4v2.2l1.4.9"/></svg>':(m.state==='failed'?'':this.tick(m))):'';
  return '<div class="chx-b chx-vn'+(pl?' pl':'')+'" data-cx="vplay" data-vid="'+esc(m.id)+'" role="button" aria-label="Play voice note"><button type="button" class="chx-pp" tabindex="-1"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><span class="chx-wf">'+b.map((h,i)=>'<i class="'+(i<k?'on':'')+'" style="height:'+h+'px"></i>').join('')+'</span><span class="chx-vt"><b>'+fmt(m.voice.ms)+'</b><small>'+this.clk(m.t)+tk+'</small></span></div>'};
 Chat.vStop=function(){const p=this.pl;if(p.au){try{p.au.pause()}catch(e){}}p.au=null;p.id='';p.p=0;const l=$('chx-l');if(l&&S.view==='chat'){l.querySelectorAll('.chx-vn.pl').forEach(x=>x.classList.remove('pl'))}};
 Chat.vPlay=async function(id){
@@ -30388,7 +30388,7 @@ const $=id=>document.getElementById(id),tt=m=>{try{(window.toast||window.Toast&&
 Chat.ic=new Map();
 const rd=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(b)});
 Chat.iHtml=function(m){const w=m.image.w||4,h=m.image.h||3,u=this.ic.get(m.id)||m.url||'',r=Math.max(.5,Math.min(2,h/w)),
- tk=m.mine?(m.state==='sending'?'<svg class="chx-tk" viewBox="0 0 18 12"><circle cx="9" cy="6" r="4.2"/><path d="M9 4v2.2l1.4.9"/></svg>':(m.state==='failed'?'':'<svg class="chx-tk" viewBox="0 0 18 12"><path d="M1 6.5l4 4L12.5 2"/></svg>')):'';
+ tk=m.mine?(m.state==='sending'?'<svg class="chx-tk" viewBox="0 0 18 12"><circle cx="9" cy="6" r="4.2"/><path d="M9 4v2.2l1.4.9"/></svg>':(m.state==='failed'?'':this.tick(m))):'';
  return '<div class="chx-b chx-im" data-cx="iview" data-iid="'+esc(m.id)+'" role="button" aria-label="Open picture">'+(u?'<img alt="" src="'+u+'" style="aspect-ratio:'+w+'/'+h+'">':'<div class="chx-ph" style="aspect-ratio:'+w+'/'+h+'"></div>')+'<span class="chx-ti">'+this.clk(m.t)+tk+'</span></div>'};
 Chat.iLoad=function(){const l=$('chx-l');if(!l||!this.conv)return;const cv=this.conv;
  l.querySelectorAll('.chx-im[data-iid] .chx-ph').forEach(ph=>{const el=ph.parentNode,id=el.dataset.iid;if(el._ld||id[0]==='l')return;el._ld=1;
@@ -30418,6 +30418,26 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
  else if(a==='iview'){e.preventDefault();e.stopImmediatePropagation();Chat.iOpen(c.dataset.iid)}},true);
 const AT='<button type="button" class="chx-at" data-cx="attach" aria-label="Send a picture"><svg viewBox="0 0 24 24"><path d="M20 11.5l-8 8a5 5 0 01-7-7l8.5-8.5a3.3 3.3 0 014.7 4.7L9.7 17.2a1.6 1.6 0 01-2.3-2.3l7.3-7.3"/></svg></button>';
 const _p=Chat.paint;Chat.paint=function(){const r=_p.apply(this,arguments);try{const f=$('chx-f');if(f&&!f.querySelector('.chx-at'))f.insertAdjacentHTML('afterbegin',AT);this.iLoad()}catch(e){}return r};
+})();
+</script>
+<style id="saturn-r517-seen">
+html body .chx-tk{opacity:.55;transition:opacity .2s}
+html body .chx-tk.rdt{opacity:1}
+html body .chx-tk.chx-lt{opacity:1;color:#6b6f7a;vertical-align:-1px;margin-right:2px;stroke-width:2}
+html body .chx-tk.chx-lt.rdt{color:#e1bb69}
+html body .chx-tk.rdt:not(.chx-lt){width:19px}
+html body .chx-im .chx-tk{opacity:1}
+</style>
+<script id="saturn-r517-seen-js">
+(function(){'use strict';
+if(window.__satR517||typeof Chat==='undefined'||typeof SyncService==='undefined')return;window.__satR517=1;
+Chat.rcp={c:'',t:0};
+Chat.tickSvg=function(seen,cls){return seen?'<svg class="chx-tk rdt'+(cls||'')+'" viewBox="0 0 22 12"><path d="M1 6.5l4 4L12.5 2M8.5 9.5l1 1L19 2"/></svg>':'<svg class="chx-tk'+(cls||'')+'" viewBox="0 0 18 12"><path d="M1 6.5l4 4L12.5 2"/></svg>'};
+Chat.tick=function(m){return this.tickSvg(this.rcp.c===this.conv&&m.t<=this.rcp.t)};
+const _post=SyncService._post;
+SyncService._post=function(path,body){const pr=_post.apply(this,arguments);
+ if(path==='/api/chat-history'&&body&&body.conversation)return pr.then(r=>{try{if(r&&typeof r.peerReadAt==='number'){const c=body.conversation,ch=Chat.rcp.c!==c||r.peerReadAt>Chat.rcp.t;if(Chat.rcp.c!==c){Chat.rcp={c,t:0}}if(r.peerReadAt>Chat.rcp.t){Chat.rcp.t=r.peerReadAt}if(ch&&c===Chat.conv&&typeof S!=='undefined'&&S.view==='chat'&&Chat.msgs&&Chat.msgs.some(m=>m.mine))setTimeout(()=>{try{Chat.paint()}catch(e){}},0)}}catch(e){}return r});
+ return pr};
 })();
 </script>
 </body></html>
