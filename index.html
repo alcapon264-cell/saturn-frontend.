@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r559';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r560';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -26687,7 +26687,8 @@ function avatarStyle(){try{const w=document.getElementById('wbtn');if(!w)return{
  return{css:'background-image:radial-gradient(circle at 35% 30%,#b04fa0,#3b1241 70%)',pl:true}}catch(e){return{css:'',pl:true}}}
 function build(){let addr='';try{addr=WalletService.address||''}catch(e){}if(!addr)return false;
  let au=null,wn='';try{au=AuthService.user}catch(e){}try{wn=WalletService.wallet&&WalletService.wallet.name}catch(e){}
- const nm=au?(au.name||au.email||'Saturn account'):(wn||'Saturn wallet'),av=avatarStyle(),lv=window.__satLevel?window.__satLevel():null,sh=addr.slice(0,4)+'…'+addr.slice(-4);
+ let sn='';try{const q=FOL.ident(addr);let d='';try{d=WP.def(addr)}catch(e){}if(q&&q.n&&q.n!==d)sn=q.n}catch(e){}
+ const nm=sn||(au?(au.name||au.email||'Saturn account'):(wn||'Saturn wallet')),av=avatarStyle(),lv=window.__satLevel?window.__satLevel():null,sh=addr.slice(0,4)+'…'+addr.slice(-4);
  let h='<div class="pd-scrim" data-pd="x"></div><nav class="pd-p" aria-label="Profile menu"><div class="pd-pf"><div class="pd-av'+(av.pl?' pl':'')+'" style="'+esc(av.css)+'"></div><div class="pd-nm">'+esc(nm)+'</div><div class="pd-ad"><span>'+esc(sh)+'</span><button type="button" data-pd="copy">Copy</button></div></div>'
  +(lv?'<a class="pd-lv" href="#/rewards"><span><b>Level '+lv.l+'</b><span>'+lv.to+' XP to next</span></span><span class="pd-bar"><i style="width:'+lv.pct+'%"></i></span></a>':'');
  const L=items(addr);
