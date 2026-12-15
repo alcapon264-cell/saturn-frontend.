@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r541';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r542';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30838,7 +30838,7 @@ const T0=()=>{try{toast('Group info is not available right now')}catch(e){}};
 async function leave(){const conv=Chat.conv;if(!conv||!confirm('Leave this group? You will stop receiving its messages.'))return;let r=null;try{r=await SyncService._post('/api/chat-group-leave',{conversation:conv},true)}catch(e){}
  if(Chat.okr(r)){Chat.ep++;clearTimeout(Chat.tm);Chat.list={st:'idle',items:[]};try{toast('You left the group')}catch(e){}location.hash='#/inbox'}else{try{toast('Couldn’t leave the group. Try again.')}catch(e){}}}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
- const wh=t.closest('.chx-who[data-cx="menu"]');if(wh&&Chat.grp&&!Chat.chn){e.preventDefault();e.stopImmediatePropagation();Chat.menu=false;info();return}
+ const wh=t.closest('.chx-who[data-cx="menu"]');if(wh&&Chat.grp&&!Chat.chn){e.preventDefault();e.stopImmediatePropagation();Chat.menu=false;Chat.paint();info();return}
  const c=t.closest('[data-cx="ginfo"],[data-cx="gleave"]');if(c){e.preventDefault();e.stopImmediatePropagation();Chat.menu=false;Chat.paint();if(c.dataset.cx==='ginfo')info();else leave();return}
  const g=t.closest('[data-gn="close"]');if(g){e.preventDefault();const o=g.closest('.gnw');if(o)o.remove()}},true);
 /* ---- New group: choose people, then the name ---- */
@@ -31172,7 +31172,7 @@ const _pt2=Chat.paint;Chat.paint=function(){const r=_pt2.apply(this,arguments);t
 async function share(hex){const u=link(hex);try{if(navigator.share){await navigator.share({title:'Saturn channel',url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(u);T('Link copied')}catch(e){T('Copy this link: '+u)}}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
- const wh=t.closest('.chx-who[data-cx="menu"]');if(wh&&Chat.chn){e.preventDefault();e.stopImmediatePropagation();Chat.menu=false;card(Chat.conv,null);return}
+ const wh=t.closest('.chx-who[data-cx="menu"]');if(wh&&Chat.chn){e.preventDefault();e.stopImmediatePropagation();Chat.menu=false;Chat.paint();card(Chat.conv,null);return}
  const c=t.closest('[data-cx="cinfo"],[data-cx="cunf"]');if(c){e.preventDefault();e.stopImmediatePropagation();Chat.menu=false;Chat.paint();if(c.dataset.cx==='cinfo')card(Chat.conv,null);else unfollow(Chat.conv);return}
  const b=t.closest('#gnw-info [data-ch]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const o=b.closest('.gnw'),hex=o._h||Chat.conv,a=b.dataset.ch;
  if(a==='back'){const nf=!Chat.live&&Chat.chn;o.remove();if(nf)location.hash='#/inbox'}
