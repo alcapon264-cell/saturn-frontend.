@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r555';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r557';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -22844,7 +22844,7 @@ function data0(){const X=window.__satTr3,w=(curW()||window.__scW||'');if(!X||X.w
  return{w,ex,nm,u,usd:conv(real),sol:real,pct:cost>0?real/cost*100:null,n:ex&&ST.per==='30d'&&M.tr30?M.tr30:cl.length+(M.open||[]).filter(o=>(o.at||now)>=t0).length,closed:cl.length,wr:ex&&ST.per==='30d'&&M.exWr!=null?M.exWr:cl.length?Math.round(wins/cl.length*100):null,
   best:best?{usd:conv(best.pnl),pct:best.pct,tk:tk(best)}:null,vol:conv(vol),volSol:vol,top:cl.slice().sort((a,b)=>b.pnl-a.pnl).slice(0,3).map(c=>({tk:tk(c),usd:conv(c.pnl),sol:c.pnl,pct:c.pct})),
   rest:cl.length>3?{n:cl.length-3,usd:conv(cl.slice().sort((a,b)=>b.pnl-a.pnl).slice(3).reduce((a,c)=>a+c.pnl,0)),sol:cl.slice().sort((a,b)=>b.pnl-a.pnl).slice(3).reduce((a,c)=>a+c.pnl,0)}:null,
-  spark:(()=>{const s=M.A.closed.filter(r=>r.t1!=null&&r.t1>=t0).sort((a,b)=>a.t1-b.t1);let c=0;const p=[0];s.forEach(r=>{c+=r.real;p.push(c)});return p})(),av}}
+  wins,avgW:(()=>{const w=cl.filter(c=>c.pnl>0);return w.length?{sol:w.reduce((q,c)=>q+c.pnl,0)/w.length,usd:conv(w.reduce((q,c)=>q+c.pnl,0)/w.length)}:null})(),hold:(()=>{const h=cl.map(c=>c.held).filter(v=>v!=null&&v>=0);return h.length?h.reduce((q,v)=>q+v,0)/h.length:null})(),spark:(()=>{const s=M.A.closed.filter(r=>r.t1!=null&&r.t1>=t0).sort((a,b)=>a.t1-b.t1);let c=0;const p=[0];s.forEach(r=>{c+=r.real;p.push(c)});return p})(),av}}
 /* money text that respects "Hide dollar amounts" */
 const amt=(usd,sol,pct)=>ST.hide?fP(pct):usd!=null?fU(usd,true):((sol<0?'−':'+')+Math.abs(sol).toFixed(2)+' SOL');
 const IMG={};function img(src){if(IMG[src])return IMG[src];const i=new Image();i.src=src;IMG[src]=i;i.onload=()=>{if(!ANIM)draw(false)};return i}
@@ -22854,24 +22854,29 @@ function fitText(g,t,max,w,s,min){let z=s;g.font=F(w,z);while(g.measureText(t).w
 function avatar(g,D,x,y,r,ring){g.save();g.beginPath();g.arc(x,y,r,0,7);g.closePath();g.clip();if(D.av){const i=img(D.av);if(i.complete&&i.naturalWidth)g.drawImage(i,x-r,y-r,2*r,2*r);else{g.fillStyle='#2b303b';g.fill()}}
  else{g.fillStyle='#2b303b';g.fillRect(x-r,y-r,2*r,2*r);g.fillStyle='#e5b95c';g.font=F(700,r);g.textAlign='center';g.textBaseline='middle';g.fillText((D.nm[0]||'S').toUpperCase(),x,y+2)}
  g.restore();if(ring){g.beginPath();g.arc(x,y,r+3,0,7);g.strokeStyle=ring;g.lineWidth=4;g.stroke()}}
-function pass(D,k){k=k==null?1:k;const W=1000,H=700,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
- const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#efcd85');gr.addColorStop(1,'#c4903c');rr(g,0,0,W,H,56);g.fillStyle=gr;g.fill();
- const sx=W-290;g.globalCompositeOperation='destination-out';g.beginPath();g.arc(sx,0,30,0,7);g.arc(sx,H,30,0,7);g.fill();g.globalCompositeOperation='source-over';
- g.setLineDash([14,12]);g.strokeStyle='rgba(12,12,12,.35)';g.lineWidth=4;g.beginPath();g.moveTo(sx,44);g.lineTo(sx,H-44);g.stroke();g.setLineDash([]);
- const ink='#0c0c0c';g.fillStyle=ink;g.textBaseline='alphabetic';g.textAlign='left';
- g.globalAlpha=.7;g.font=F(700,26);g.fillText('SATURN · TRADER PASS',60,86);g.globalAlpha=1;
- fitText(g,D.nm,sx-120,800,56,30);g.fillText(D.nm,60,160);
- g.globalAlpha=.7;g.font=F(700,26);g.fillText('PROFIT · '+(ST.per==='7d'?'7 DAYS':'30 DAYS'),60,250);g.globalAlpha=1;
- const big=ST.hide?fP(D.pct==null?null:D.pct*k):D.usd!=null?(k<1?fU(Math.round(D.usd*k),true):fU(D.usd,true)):amt(null,D.sol*k,D.pct);fitText(g,ST.hide?fP(D.pct):D.usd!=null?fU(D.usd,true):big,sx-120,800,118,60);g.fillText(big,56,370);
- const cols=[['TRADES',String(D.n)],['BEST',D.best?amt(D.best.usd,0,D.best.pct):'—'],['VOLUME',ST.hide?'•••':D.ex?'—':D.vol!=null?fK(D.vol):D.volSol.toFixed(1)+' SOL']];
- cols.forEach(([k,v],i)=>{const x=60+i*((sx-120)/3);g.globalAlpha=.7;g.font=F(700,24);g.fillText(k,x,470);g.globalAlpha=1;fitText(g,v,(sx-140)/3,800,40,24);g.fillText(v,x,520)});
- g.globalAlpha=.6;g.font=F(600,24);g.fillText(location.host+(D.ex?'':' · Solana'),60,H-60);g.globalAlpha=1;
- const cx=sx+145;g.textAlign='center';g.globalAlpha=.7;g.font=F(700,24);g.fillText('WIN RATE',cx,96);g.globalAlpha=1;
- g.lineWidth=20;g.strokeStyle='rgba(12,12,12,.18)';g.beginPath();g.arc(cx,220,86,0,7);g.stroke();
- if(D.wr!=null){g.strokeStyle=ink;g.lineCap='round';g.beginPath();g.arc(cx,220,86,-Math.PI/2,-Math.PI/2+Math.PI*2*D.wr/100*k);g.stroke();g.lineCap='butt'}
- g.font=F(800,44);g.fillText(D.wr!=null?Math.round(D.wr*k)+'%':'—',cx,236);
- const pl=img('saturn-planet.png?v=208');if(pl.complete&&pl.naturalWidth){const pw=230,ph=pw*pl.naturalHeight/pl.naturalWidth;g.drawImage(pl,cx-pw/2,440,pw,ph)}
- return c}
+function pass(D,k){k=k==null?1:k;const hasS=!!(D.spark&&D.spark.length>=3),hasT=(D.top||[]).some(t=>t.sol>0||t.usd>0),ds=hasS?0:-76,W=1000,H=800+ds-(hasT?0:112),PD=56,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#f0cf88');gr.addColorStop(1,'#c18d3b');rr(g,0,0,W,H,56);g.fillStyle=gr;g.fill();
+ const ink='#1a1305',soft='rgba(26,19,5,.6)',per=ST.per==='7d'?'7 DAYS':'30 DAYS';g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle=soft;g.font=F(700,23);g.fillText('SATURN · TRADER PASS',PD,80);g.textAlign='right';g.fillText(per,W-PD,80);g.textAlign='left';
+ g.fillStyle=ink;fitText(g,D.nm,640,800,54,30);g.fillText(D.nm,PD,146);
+ g.fillStyle=soft;g.font=F(700,22);g.fillText('PROFIT',PD,214);g.fillStyle=ink;
+ const big=ST.hide?fP(D.pct==null?null:D.pct*k):D.usd!=null?(k<1?fU(Math.round(D.usd*k),true):fU(D.usd,true)):amt(null,D.sol*k,D.pct);fitText(g,ST.hide?fP(D.pct):D.usd!=null?fU(D.usd,true):big,640,800,108,56);g.fillText(big,PD-4,324);
+ if(!ST.hide&&D.pct!=null&&isFinite(D.pct)){g.fillStyle=D.pct<0?'#8a1f12':'#1a5028';g.font=F(700,29);g.fillText((D.pct<0?'−':'+')+Math.abs(D.pct).toFixed(Math.abs(D.pct)<100?1:0)+'% return',PD,368)}
+ const sp=D.spark;if(sp&&sp.length>=3){const x0=PD,x1=PD+600,y0=404,y1=484,mn=Math.min.apply(null,sp),mx=Math.max.apply(null,sp),rg=mx-mn||1,n=Math.max(2,Math.round((sp.length-1)*k)+1),pts=sp.slice(0,Math.min(sp.length,n)).map((v,q)=>[x0+(x1-x0)*q/(sp.length-1),y1-(y1-y0)*(v-mn)/rg]);
+  g.beginPath();g.moveTo(pts[0][0],y1+8);pts.forEach(q=>g.lineTo(q[0],q[1]));g.lineTo(pts[pts.length-1][0],y1+8);g.closePath();g.fillStyle='rgba(26,19,5,.12)';g.fill();
+  g.beginPath();pts.forEach((q,m)=>m?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.strokeStyle=ink;g.lineWidth=5;g.lineJoin='round';g.lineCap='round';g.stroke();const L=pts[pts.length-1];g.fillStyle=ink;g.beginPath();g.arc(L[0],L[1],9,0,7);g.fill();g.lineCap='butt'}
+ const cx=W-PD-130,cy=256;g.lineWidth=18;g.strokeStyle='rgba(26,19,5,.28)';g.beginPath();g.arc(cx,cy,84,0,7);g.stroke();
+ if(D.wr!=null){g.strokeStyle=ink;g.lineCap='round';g.beginPath();g.arc(cx,cy,84,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(.001,D.wr/100*k));g.stroke();g.lineCap='butt'}
+ g.textAlign='center';g.fillStyle=ink;g.font=F(800,D.wr>=100?40:46);g.fillText(D.wr!=null?Math.round(D.wr*k)+'%':'—',cx,cy+16);g.fillStyle=soft;g.font=F(700,20);g.fillText('WIN RATE',cx,cy+146);
+ if(!D.ex&&D.closed>0&&D.wr!=null){const w=D.wins!=null?D.wins:Math.round(D.wr*D.closed/100);g.font=F(500,22);g.fillText(w+' win'+(w===1?'':'s')+' · '+(D.closed-w)+' loss'+(D.closed-w===1?'':'es'),cx,cy+176)}
+ g.textAlign='left';
+ const st=[['TRADES',String(D.n)]];if(D.best)st.push(['BEST TRADE',amt(D.best.usd,0,D.best.pct)]);if(!ST.hide&&!D.ex&&(D.vol!=null||D.volSol>0))st.push(['VOLUME',D.vol!=null?fK(D.vol):D.volSol.toFixed(1)+' SOL']);else if(ST.hide&&!D.ex&&D.volSol>0)st.push(['VOLUME','•••']);if(D.avgW!=null)st.push(['AVG WIN',ST.hide?'•••':amt(D.avgW.usd,D.avgW.sol,null)]);
+ g.strokeStyle='rgba(26,19,5,.2)';g.lineWidth=2;g.beginPath();g.moveTo(PD,526+ds);g.lineTo(W-PD,526+ds);g.stroke();
+ const cw=(W-2*PD)/st.length;st.forEach(([a,b],q)=>{const x=PD+q*cw;g.fillStyle=soft;g.font=F(700,20);g.fillText(a,x,566+ds);g.fillStyle=ink;fitText(g,b,cw-20,800,40,22);g.fillText(b,x,612+ds)});
+ const tp=(D.top||[]).filter(t=>t.sol>0||t.usd>0).slice(0,3);let fy=H-34;
+ if(tp.length){g.fillStyle=soft;g.font=F(700,20);g.fillText('TOP TRADES',PD,668+ds);const cwid=(W-2*PD-2*16)/3;tp.forEach((t,q)=>{const x=PD+q*(cwid+16);rr(g,x,686+ds,cwid,56,28);g.fillStyle='rgba(26,19,5,.11)';g.fill();g.fillStyle=ink;g.textAlign='left';const v=ST.hide?fP(t.pct):amt(t.usd,t.sol,t.pct);g.font=F(800,26);const vw=g.measureText(v).width;g.fillStyle='#1a5028';g.textAlign='right';g.fillText(v,x+cwid-20,722+ds);g.fillStyle=ink;g.textAlign='left';fitText(g,t.tk,cwid-vw-56,700,26,16);g.fillText(t.tk,x+20,722+ds)});g.textAlign='left'}
+ g.fillStyle=soft;g.font=F(600,20);g.fillText(location.host+(D.ex?'':' · Solana'),PD,fy);
+ if(D.hold!=null){const h=D.hold,t=h<3600?Math.max(1,Math.round(h/60))+'m':h<86400?Math.floor(h/3600)+'h '+Math.round(h%3600/60)+'m':Math.floor(h/86400)+'d '+Math.round(h%86400/3600)+'h';g.textAlign='right';g.fillText('Hold '+t+' avg',W-PD,fy)}
+ g.textAlign='left';return c}
 function poster(D,k){k=k==null?1:k;const W=800,H=1250,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');rr(g,0,0,W,H,60);g.save();g.clip();g.fillStyle='#070707';g.fillRect(0,0,W,H);
  let cov=null;try{if(D.w===meW())cov=localStorage.getItem('sat-cover-v1:'+D.w)}catch(e){}const bi=img(cov||'saturn-cover.jpg?v=212');
  if(bi.complete&&bi.naturalWidth){const s=Math.max(W/bi.naturalWidth,(H*.7)/bi.naturalHeight);const iw=bi.naturalWidth*s,ih=bi.naturalHeight*s;g.drawImage(bi,(W-iw)/2,0,iw,ih)}
