@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r522';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r523';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30477,6 +30477,74 @@ const fix=()=>{const t=document.getElementById('chx-in');if(t&&!t.value){t.style
 const _s=Chat.send;Chat.send=function(){const r=_s.apply(this,arguments);fix();setTimeout(fix,30);setTimeout(fix,250);return r};
 const _p=Chat.paint;Chat.paint=function(){const r=_p.apply(this,arguments);try{fix()}catch(e){}return r};
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='chx-in'&&!e.target.value)fix()},true);
+})();
+</script>
+<style id="saturn-r523-inbox">
+/* r523: Inbox as a Telegram-style list: glass pills, big rows, Activity grouped */
+html body .ibx-top{gap:10px;justify-content:flex-start}
+html body .ibx-top h1{flex:1;text-align:center;font:600 19px/1 var(--f,inherit);font-family:inherit;margin:0;letter-spacing:-.2px}
+html body .ibx-top .ibx-sp{display:none}
+html body .ibx-top .ibx-back,html body .ibx-top .ibx-ib,html body .ibx-top .ibx-mark{background:rgba(40,40,48,.55);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);border:0;color:#e9e9ee}
+html body .ibx-top .ibx-mark{height:44px;border-radius:22px;padding:0 16px;font-size:15px;font-weight:600;color:#fff}
+html body .ibx-top .ibx-mark:disabled{color:#6b6f7a}
+html body .ibx-top .ibx-ib[data-ibx="compose"]{background:#e1bb69;color:#1a1305}
+html body .ibx-top .ibx-ib[data-ibx="compose"] svg{stroke:#1a1305}
+html body .ibx-seg{display:flex;gap:6px;padding:0;margin-top:14px;background:none;border:0;overflow-x:auto;scrollbar-width:none}
+html body .ibx-seg::-webkit-scrollbar{display:none}
+html body .ibx-seg button{flex:none;height:34px;padding:0 10px;border-radius:17px;background:rgba(40,40,48,.55);color:#9a9ca6;font-size:13.5px;font-weight:600;border:0;display:flex;align-items:center;gap:6px;box-shadow:none}
+html body .ibx-seg button.on{background:#e1bb69;color:#1a1305}
+html body .ibx-seg button.on:after{display:none}
+html body .ibx-seg button .ibx-n{background:#e1bb69;color:#1a1305}
+html body .ibx-seg button.on .ibx-n{background:#1a1305;color:#e1bb69}
+.ix-l{margin-top:10px}
+.ix-r{display:flex;gap:13px;padding:11px 0;align-items:flex-start;text-decoration:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ix-r .ibx-av,.ix-r .ix-av{width:58px;height:58px;flex:none;border-radius:50%;display:grid;place-items:center;overflow:hidden}
+.ix-r .ibx-av img,.ix-r .ibx-av>*{width:58px!important;height:58px!important;border-radius:50%;object-fit:cover}
+.ix-r .ix-av svg{width:28px;height:28px;stroke:#0b0b0e;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ix-tx{flex:1;min-width:0;padding-top:1px}
+.ix-nm{font-size:16.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ix-nm small{font-size:13px;color:#6b6f7a;font-weight:500;margin-left:5px}
+.ix-l1{font-size:14.5px;color:#7d7d86;font-weight:500;line-height:1.32;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ix-rt{display:flex;flex-direction:column;align-items:flex-end;gap:7px;padding-top:2px;min-width:44px}
+.ix-tm{font-size:13px;color:#6b6f7a;font-weight:500}
+.ix-bg{background:#e1bb69;color:#1a1305;font-size:13px;font-weight:700;min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;padding:0 7px}
+.ix-r.un .ix-l1{color:#c6c7cf}
+.ix-r .chx-tk{height:10px}
+</style>
+<script id="saturn-r523-inbox-js">
+(function(){'use strict';
+if(window.__satR523||typeof Inbox==='undefined'||typeof Chat==='undefined')return;window.__satR523=1;
+const $=id=>document.getElementById(id);
+const IC={act:'<path d="M4 17l5-5 4 4 7-8M15 8h5v5"/>',news:'<path d="M4 10v4h3l6 4V6L7 10zM17 9a4 4 0 010 6"/>',back:'<path d="M15 5l-7 7 7 7"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'};
+const svg=(n,c)=>'<svg viewBox="0 0 24 24" aria-hidden="true"'+(c?' class="'+c+'"':'')+'>'+IC[n]+'</svg>';
+const ACT=['follow','trade','mutual'],SAT=['admin','welcome'];
+Inbox.sum=function(x){try{if(x.type==='follow'||x.type==='mutual'||x.type==='trade'){const n=this.nm(this.who(x.from));
+  if(x.type==='follow')return n+' followed you';if(x.type==='mutual')return n+' followed you back';
+  const t=(typeof socTok==='function'&&x.mint)?socTok(x.mint):null,k=t?(t.tick||t.name):(x.mint?short(x.mint):'a token');return n+(x.side==='sell'?' sold ':' bought ')+k}
+  if(x.type==='admin')return String(x.title||'Saturn')+(x.text?' · '+x.text:'');if(x.type==='welcome')return 'Welcome to Saturn'}catch(e){}return ''};
+const sys=(col,ic,name,items,tab)=>{if(!items.length)return '';const un=items.filter(x=>!x.read).length,a=items.slice(0,2).map(x=>'<div class="ix-l1">'+esc(String(Inbox.sum(x)).slice(0,90))+'</div>').join('');
+ return '<div class="ix-r'+(un?' un':'')+'" data-ibx="tab" data-k="'+tab+'"><div class="ix-av" style="background:'+col+'">'+svg(ic)+'</div><div class="ix-tx"><div class="ix-nm">'+name+'</div>'+a+'</div><div class="ix-rt"><span class="ix-tm">'+(items[0].ts?Inbox.ago(items[0].ts):'')+'</span>'+(un?'<span class="ix-bg">'+(un>99?'99+':un)+'</span>':'')+'</div></div>'};
+const chatRows=()=>{const L=Chat.list;if(!L||L.st==='idle'){setTimeout(()=>Chat.loadList(),0);return '<div class="ibx-note">Loading…</div>'}
+ if(L.st==='loading')return '<div class="ibx-note">Loading…</div>';if(L.st==='signin')return '<div class="ibx-note">Sign in to see your messages.</div>';
+ if(L.st==='error')return '<div class="ibx-note">Messages are unavailable right now. <button type="button" class="ibx-act d" data-cx="reload">Try again</button></div>';
+ return L.items.map(c=>'<a class="ix-r'+(c.unread?' un':'')+'" href="#/chat/'+esc(c.peer.wallet)+'"><span class="ibx-av">'+Chat.img(c.peer)+'</span><div class="ix-tx"><div class="ix-nm">'+esc(Chat.name(c.peer))+(c.peer.username?'<small>@'+esc(c.peer.username)+'</small>':'')+'</div><div class="ix-l1">'+(c.last.mine?Chat.tickSvg(c.peerReadAt&&c.peerReadAt>=c.last.t,' chx-lt')+' ':'')+esc(c.last.text)+'</div></div><div class="ix-rt"><span class="ix-tm">'+Inbox.ago(c.last.t)+'</span>'+(c.unread?'<span class="ix-bg">'+(c.unread>99?'99+':c.unread)+'</span>':'')+'</div></a>').join('')};
+Inbox.paint=function(){const el=$('ibx');if(!el)return;const ok=this.st==='ok',L=Chat.list,all=ok?this.items:[];
+ const act=all.filter(x=>ACT.includes(x.type)),sat=all.filter(x=>SAT.includes(x.type)),anew=act.concat(sat).filter(x=>!x.read).length,u=ok?all.filter(x=>x.type!=='message'&&!x.read).length:0;
+ const mu=(L&&L.st==='ok'?L.items.reduce((n,c)=>n+(c.unread?1:0),0):0),cnt=n=>n>0?'<em class="ibx-n">'+(n>99?'99+':n)+'</em>':'';
+ let body='';
+ if(this.st==='loading'||this.st==='idle')body='<div class="ibx-note">Loading…</div>';
+ else if(this.st==='signin')body='<div class="ibx-note">Sign in to see your notifications.</div>';
+ else if(this.st==='unavailable')body='<div class="ibx-note">Notifications are unavailable right now. Try again later.</div>';
+ else if(this.tab==='all'){const cr=chatRows(),has=act.length||sat.length||(L&&L.st==='ok'&&L.items.length);
+  body='<div class="ix-l">'+sys('#59e3a5','act','Activity',act,'activity')+sys('#ff6a4d','news','Saturn',sat,'activity')+cr+'</div>'+(has?'':'<div class="ibx-empty"><div class="t">Nothing here yet</div><div class="s">Messages, followers and followed-trader trades show up here.</div></div>')}
+ else if(this.tab==='messages'){body=Chat.newRow()+'<div class="ix-l">'+chatRows()+'</div>';if(L&&L.st==='ok'&&!L.items.length)body+='<div class="ibx-empty"><div class="t">No messages yet</div><div class="s">You can message a trader once you follow each other.</div></div>'}
+ else if(this.tab==='activity'){const list=act.concat(sat).sort((a,b)=>(b.ts||0)-(a.ts||0)),t0=new Date().setHours(0,0,0,0),td=list.filter(x=>x.ts>=t0),er=list.filter(x=>!(x.ts>=t0));
+  const sec=(h,a)=>a.length?'<div class="ibx-sec">'+h+'</div><div class="ibx-tl">'+a.map(x=>this.row(x)).join('')+'</div>':'';
+  body=sec('Today',td)+sec('Earlier',er)+(list.length?'':'<div class="ibx-empty"><div class="t">No activity yet</div><div class="s">Followers and followed-trader trades will show up here.</div></div>')}
+ else body='<div class="ibx-empty"><div class="t">No requests</div><div class="s">Message requests will appear here.</div></div>';
+ el.innerHTML='<div class="ibx-top"><button type="button" class="ibx-back" data-ibx="back" aria-label="Back">'+svg('back')+'</button><h1>Inbox</h1><button type="button" class="ibx-mark" data-ibx="markall"'+(u?'':' disabled')+'>Read all</button><button type="button" class="ibx-ib" data-ibx="gear" aria-label="Notification settings">'+svg('gear')+'</button><button type="button" class="ibx-ib" data-ibx="compose" aria-label="New message">'+svg('edit')+'</button></div>'
+  +'<div class="ibx-seg" role="tablist">'+[['all','All',u+mu],['messages','Messages',mu],['activity','Activity',anew],['requests','Requests',0]].map(([k,l,n])=>'<button type="button" role="tab" data-ibx="tab" data-k="'+k+'" class="'+(this.tab===k?'on':'')+'" aria-selected="'+(this.tab===k)+'">'+l+(k==='all'?'':cnt(n))+'</button>').join('')+'</div>'+body};
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.ix-r[data-ibx="tab"]');if(!r)return;e.preventDefault();e.stopImmediatePropagation();Inbox.tab=r.dataset.k;Inbox.paint()},true);
 })();
 </script>
 </body></html>
