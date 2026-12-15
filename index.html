@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r512';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r513';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -14698,7 +14698,7 @@ const Inbox=window.Inbox={tab:'all',st:'idle',items:[],n:0,
  pending(w){if(!w||this._rf.has(w))return false;try{if(!SocialData.profilesOn())return false}catch(e){return false}this.resolve(w);return true},
  nm(i){return i&&i.pend?'<span class="ibx-nsk" aria-hidden="true"></span>':esc(i.n)},
  resolve(w){if(this._rq.has(w)||this._rf.has(w))return;this._rq.add(w);
-  const done=()=>{this._rq.delete(w);this._rf.add(w);clearTimeout(this._rt);this._rt=setTimeout(()=>{if(S.view==='inbox')this.paint();else if(S.view==='notifications'){}},60)};
+  const done=()=>{this._rq.delete(w);this._rf.add(w);clearTimeout(this._rt);this._rt=setTimeout(()=>{if(S.view==='inbox')this.paint();else if(S.view==='chat'&&Chat.w===w&&!(Chat.peer&&(Chat.peer.displayName||Chat.peer.username))){const q=SOC.rp[w];if(q){Chat.peer={wallet:w,displayName:q.displayName||'',username:q.username||'',avatar:q.avatar||''};Chat.paint()}}},60)};
   try{Promise.resolve(SocialData.profile(w,true)).then(done,done)}catch(e){done()}},
  av(w){try{return socAv(w,40)}catch(e){return ''}},
  row(x){const un=!x.read;let ico,body='',act='';
@@ -14772,7 +14772,7 @@ const Chat=window.Chat={w:'',conv:'',msgs:[],st:'idle',next:null,canSend:false,p
  /* ---- conversation list (Inbox > Messages) ---- */
  async loadList(quiet){if(!Inbox.uid()){this.list={st:'signin',items:[]};return}if(!quiet){this.list.st='loading';if(S.view==='inbox')Inbox.paint()}
   let r=null;try{r=await SyncService._post('/api/chat-list',{},true)}catch(e){}
-  if(this.okr(r)&&Array.isArray(r.items))this.list={st:'ok',items:r.items};else if(!quiet||this.list.st!=='ok')this.list={st:'error',items:[]};
+  if(this.okr(r)&&Array.isArray(r.items)){this.list={st:'ok',items:r.items};try{r.items.slice(0,20).forEach(c=>{if(c&&c.conversation&&c.peer&&c.peer.wallet&&/^[a-f0-9]{32}$/.test(c.conversation))CC.setConv(c.peer.wallet,c.conversation)})}catch(e){}}else if(!quiet||this.list.st!=='ok')this.list={st:'error',items:[]};
   if(S.view==='inbox'&&Inbox.tab==='messages')Inbox.paint()},
  cands(){const have=new Set((this.list.items||[]).map(c=>c.peer&&c.peer.wallet)),seen=new Set(),out=[];(Inbox.raw||[]).forEach(x=>{if(x.type==='mutual'&&x.from&&SATURN_WALLET_ADDR.test(x.from)&&!have.has(x.from)&&!seen.has(x.from)){seen.add(x.from);out.push(x.from)}});return out.slice(0,12)},
  newRow(){const c=this.cands();return c.length?'<div class="ibx-sec" id="ibx-new">Start a chat</div><div class="ibx-nc">'+c.map(w=>{let n=short(w);try{const q=Inbox.who(w);n=q.pend?'':(q.n||n)}catch(e){}return '<a href="#/chat/'+esc(w)+'" class="ibx-ncx"><span class="ibx-av">'+Inbox.av(w)+'</span><small>'+esc(String(n).slice(0,12))+'</small></a>'}).join('')+'</div>':''},
@@ -14841,7 +14841,7 @@ const Chat=window.Chat={w:'',conv:'',msgs:[],st:'idle',next:null,canSend:false,p
  paint(){const el=document.getElementById('chx');if(!el)return;const p=this.peer||{wallet:this.w},st=this.st;
   const keep=(document.getElementById('chx-in')||{}).value||'';
   let main='';
-  if(st==='loading')main='<div class="ibx-note">Loading conversation…</div>';
+  if(st==='loading')main='<div class="chx-l" id="chx-l"><div class="chx-ld"><i></i><i class="me"></i><i></i></div></div>';
   else if(st==='signin')main='<div class="ibx-note">Sign in to use private chat.</div>';
   else if(st==='locked')main='<div class="chx-lock"><b>Mutual following required</b><p>You can chat with '+esc(this.name(p))+' once you follow each other. Follow them, and they need to follow you back.</p></div>';
   else if(st==='missing')main='<div class="ibx-note">This trader isn’t available for chat.</div>';
@@ -30269,4 +30269,25 @@ html body .chx-pp{width:34px;height:34px}
 html body .prf.tr3 #tr3>.tr3-sk{order:7!important;margin-top:20px}
 </style>
 <style id="saturn-r512-names">.ibx-nsk{display:inline-block;width:92px;height:.95em;vertical-align:-.1em;border-radius:6px;background:#17171b;animation:tr3P 1.2s ease-in-out infinite}</style>
+<style id="saturn-r513-css">
+.chx-ld{display:flex;flex-direction:column;gap:10px;padding:18px 16px}.chx-ld i{display:block;height:40px;width:46%;border-radius:20px;background:#17171b;animation:tr3P 1.2s ease-in-out infinite}.chx-ld i.me{align-self:flex-end;width:34%;background:#2a2517}
+html:not(.dual) body.chx-on{overflow:hidden;overscroll-behavior:none}
+html:not(.dual) body.chx-on .chx{position:fixed;top:var(--chx-top,0px);left:0;right:0;margin:0 auto}
+</style>
+<script id="saturn-r513-chat">
+(function(){'use strict';
+if(window.__satR513||typeof Chat==='undefined')return;window.__satR513=1;
+/* header shows the saved name straight away: from the conversation list, the saved-identity cache, or one quick lookup (never the raw wallet while it loads) */
+const _m=Chat.mount;Chat.mount=function(w){const r=_m.apply(this,arguments);
+ try{if(w&&!this.peer&&this.st==='loading'){const it=((this.list&&this.list.items)||[]).find(c=>c.peer&&c.peer.wallet===w);let p=it?it.peer:null;
+  if(!p){let q=null;try{q=SOC.rp[w]||PCACHE.get(w)}catch(e){}if(q&&(q.displayName||q.username))p={wallet:w,displayName:q.displayName||'',username:q.username||'',avatar:q.avatar||''}}
+  if(p){this.peer=p;this.paint()}else{try{Inbox.resolve(w)}catch(e){}}}}catch(e){}
+ return r};
+const _n=Chat.name;Chat.name=function(p){const r=_n.apply(this,arguments);try{if(p&&p.wallet&&!p.displayName&&!p.username&&this.st!=='ok'&&!Inbox._rf.has(p.wallet))return ' '}catch(e){}return r};
+/* soft keyboard (iPhone): keep the chat glued to the visible area so the message bar never jumps */
+const vv=window.visualViewport,r=document.documentElement;
+if(vv){const sync=()=>{if(!document.body.classList.contains('chx-on'))return;r.style.setProperty('--chx-top',Math.max(0,Math.round(vv.offsetTop))+'px');r.style.setProperty('--chx-vh',Math.round(vv.height)+'px');if(window.scrollY)window.scrollTo(0,0);const l=document.getElementById('chx-l');if(l&&Chat.atBottomHint)l.scrollTop=l.scrollHeight};
+ vv.addEventListener('resize',sync);vv.addEventListener('scroll',sync);addEventListener('hashchange',()=>setTimeout(sync,0));document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='chx-in'){setTimeout(sync,50);setTimeout(sync,300)}});document.addEventListener('focusout',()=>setTimeout(sync,120))}
+})();
+</script>
 </body></html>
