@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r532';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r533';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30918,6 +30918,7 @@ html body .chx.chn .chx-l .chx-m.th{margin-left:0!important}
 .gm-r+.gm-r:before{content:"";position:absolute;left:59px;right:0;top:0;height:1px;background:#1f1f24}
 .gm-r .ph{width:46px;height:46px;border-radius:50%;overflow:hidden;flex:none;display:block}.gm-r .ph>*{width:46px!important;height:46px!important;border-radius:50%}
 .gm-r b{flex:1;font-weight:600;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gm-r small{font-weight:700;font-size:12px;color:#e1bb69}
+.cd-ar{font-style:normal;color:#8b8d97;margin-left:2px}
 .gm-add{display:flex;align-items:center;gap:13px;padding:9px 0;width:100%;background:none;border:0;color:#e1bb69;font-weight:600;font-size:16px;font-family:inherit;text-align:left}
 .gm-add i{width:46px;height:46px;border-radius:50%;background:#17171b;display:grid;place-items:center}.gm-add svg{width:22px;height:22px;stroke:#e1bb69;fill:none;stroke-width:2;stroke-linecap:round}
 html body .cd-av.grp-av{width:88px!important;height:88px!important;overflow:hidden}
@@ -30974,11 +30975,20 @@ async function card(hex,onFollow,auto){let r=null;try{r=await SyncService._post(
  const o=sheet('gnw-info','<div class="cd-cov"></div><div class="cd-bar"><button type="button" data-ch="back" aria-label="Back">'+BACK+'</button></div><div class="gnw-l cd-l"><div class="cd-top"><div class="ch-av cd-av" '+(r.photo?'data-chp="'+hex+'" ':'')+'>'+chAv(hex,r.photo)+'</div><div class="cd-bt">'
   +(own?'<button type="button" data-ch="edit">Edit</button><button type="button" class="g" data-ch="share">Share</button>':'<button type="button" data-ch="share">Share</button>'+(r.following?'<button type="button" class="g" disabled>Following</button>':'<button type="button" class="g" data-ch="follow">Follow</button>'))+'</div></div>'
   +'<h3 class="cd-nm">'+esc(r.name)+'</h3>'
-  +'<div class="cd-st"><div><b>'+num(r.count)+'</b>'+(r.count===1?'Follower':'Followers')+'</div><div><b>'+num(r.posts)+'</b>'+(r.posts===1?'Post':'Posts')+'</div><div><b>'+esc(mon(r.createdAt))+'</b>Created</div></div>'
+  +'<div class="cd-st"><div'+(own?' data-ch="followers" style="cursor:pointer"':'')+'><b>'+num(r.count)+'</b>'+(r.count===1?'Follower':'Followers')+(own?' <i class="cd-ar">›</i>':'')+'</div><div><b>'+num(r.posts)+'</b>'+(r.posts===1?'Post':'Posts')+'</div><div><b>'+esc(mon(r.createdAt))+'</b>Created</div></div>'
   +(r.desc?'<div class="cd-lab">About</div><div class="cd-tx">'+esc(r.desc)+'</div>':'')
   +'<div class="cd-lab">Channel link</div><div class="cd-lk" data-ch="copy"><span>'+esc(L.replace(/^https?:\/\//,''))+'</span><em>Copy</em></div>'
   +(!own&&r.following?'<button type="button" class="gnw-red" data-ch="unfollow">Unfollow channel</button>':'')+'</div>');
  o._h=hex;o._f=onFollow;o._r=r;hydrate()}
+/* ---- followers list (owner only) ---- */
+const FW={people:[],next:null,total:0,hex:'',busy:false};
+function paintFw(){const o=document.getElementById('gnw-fol');if(!o)return;
+ const rows=FW.people.map(p=>'<div class="gm-r"><span class="ph">'+Chat.img(p)+'</span><b>'+esc(Chat.name(p))+(p.username&&Chat.name(p)!=='@'+p.username?'<small style="color:#8b8d97;font-weight:500;margin-left:8px">@'+esc(p.username)+'</small>':'')+'</b></div>').join('');
+ o.innerHTML='<div class="gnw-h"><button type="button" data-fw="close" aria-label="Back">'+BACK+'</button><h2>Followers</h2><small>'+num(FW.total)+'</small></div><div class="gnw-l" style="padding:0 20px 40px">'+(FW.busy&&!FW.people.length?'<div class="gnw-note">Loading…</div>':!FW.people.length?'<div class="gnw-note">No followers yet. Share your channel link so people can follow.</div>':rows)+(FW.next!==null?'<button type="button" class="gnw-red" style="color:#e1bb69" data-fw="more">'+(FW.busy?'Loading…':'Show more')+'</button>':'')+'</div>'}
+async function loadFw(){if(FW.busy)return;FW.busy=true;paintFw();let r=null;try{r=await SyncService._post('/api/chat-channel-followers',{conversation:FW.hex,offset:FW.next||0},true)}catch(e){}FW.busy=false;
+ if(Chat.okr(r)){FW.people=FW.people.concat(r.people||[]);FW.next=r.next;FW.total=r.total}else{T('Couldn’t load followers. Try again.')}paintFw()}
+function showFollowers(hex){Object.assign(FW,{people:[],next:null,total:0,hex,busy:false});const d=document.createElement('div');d.className='gnw';d.id='gnw-fol';d.style.zIndex=330;document.body.appendChild(d);paintFw();loadFw()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gnw-fol [data-fw]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.dataset.fw==='close')document.getElementById('gnw-fol').remove();else loadFw()},true);
 /* ---- edit channel (owner) ---- */
 const E={name:'',desc:'',photo:null,prev:'',busy:false,hex:''};
 function cropJpeg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,256,256);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',.82);res({d:d.split(',')[1],url:d})}catch(e){rej(e)}};im.onerror=()=>rej(new Error('img'));im.src=u})}
@@ -31054,6 +31064,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  else if(a==='share')share(hex);
  else if(a==='copy'){navigator.clipboard.writeText(link(hex)).then(()=>T('Link copied')).catch(()=>T('Copy this link: '+link(hex)))}
  else if(a==='edit')editCh(hex,o._r);
+ else if(a==='followers')showFollowers(hex);
  else if(a==='follow'){b.disabled=true;join(hex,o)}
  else if(a==='unfollow')unfollow(hex)},true);
 async function join(hex,o){let r=null;try{r=await SyncService._post('/api/chat-channel-join',{conversation:hex},true)}catch(e){}
