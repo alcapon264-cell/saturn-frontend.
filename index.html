@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r507';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r508';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29896,16 +29896,19 @@ function put(e,s){e._shown=s;e.textContent=s}
 function anim(e,from,to){
  var reduce=false;try{reduce=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(x){}
  if(reduce||from===to||!e.animate){put(e,to);return Promise.resolve()}
- var n=Math.max(from.length,to.length),D=600,ST=60,fs=parseFloat(getComputedStyle(e).fontSize)||25,H=Math.round(fs*1.2),ease='cubic-bezier(.65,0,.35,1)',ps=[];
- e.textContent='';e.style.display='inline-block';e._shown='';busy++;
- for(var i=0;i<n;i++){var c=document.createElement('span');c.style.cssText='display:inline-block;position:relative;overflow:hidden;vertical-align:top;height:'+H+'px;line-height:'+H+'px;min-width:'+(fs*.5)+'px;text-align:center';
-  var o=document.createElement('span'),w=document.createElement('span');
-  o.style.cssText='display:block;will-change:transform';w.style.cssText='display:block;position:absolute;left:0;right:0;top:0;will-change:transform';
-  o.textContent=from[i]||'';w.textContent=to[i]||'';c.appendChild(o);c.appendChild(w);e.appendChild(c);
-  var op={duration:D,delay:i*ST,easing:ease,fill:'both'};
-  ps.push(o.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY('+(-H)+'px)',opacity:0}],op).finished);
-  ps.push(w.animate([{transform:'translateY('+H+'px)',opacity:0},{transform:'translateY(0)',opacity:1}],op).finished)}
- return Promise.all(ps).catch(function(){}).then(function(){busy--;e.style.display='';put(e,to)})}
+ var cs=getComputedStyle(e),fs=parseFloat(cs.fontSize)||25,H=Math.ceil(fs*1.25),w0=e.getBoundingClientRect().width,D=460,ease='cubic-bezier(.22,.8,.24,1)';
+ function sp(t,abs){var x=document.createElement('span');x.textContent=t;x.style.cssText='display:block;white-space:pre;line-height:'+H+'px;height:'+H+'px;will-change:transform,opacity'+(abs?';position:absolute;right:0;top:0':'');return x}
+ var a=sp(from,true),b=sp(to,true),m=sp(to,false);m.style.visibility='hidden';
+ busy++;e.textContent='';e._shown='';
+ var c=document.createElement('span');c.style.cssText='display:inline-block;position:relative;overflow:hidden;vertical-align:top;height:'+H+'px;text-align:right';
+ c.appendChild(m);c.appendChild(a);c.appendChild(b);e.appendChild(c);
+ var w1=m.getBoundingClientRect().width||w0,ps=[];
+ c.style.width=w0+'px';
+ var up=H*.7,o={duration:D,easing:ease,fill:'both'};
+ ps.push(c.animate([{width:w0+'px'},{width:w1+'px'}],o).finished);
+ ps.push(a.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY('+(-up)+'px)',opacity:0}],o).finished);
+ ps.push(b.animate([{transform:'translateY('+up+'px)',opacity:0},{transform:'translateY(0)',opacity:1}],o).finished);
+ return Promise.all(ps).catch(function(){}).then(function(){busy--;put(e,to)})}
 /* The app repaints these numbers on its own; while hidden, keep showing ****. A cheap check twice a second replaces the old page-wide observer. */
 function sync(){if(busy)return;var h=isHid(),L=els();for(var i=0;i<L.length;i++){var e=L[i],t=e.textContent;if(t===e._shown)continue;if(t!==HID)e._real=t;if(h&&t!==HID)put(e,HID);else e._shown=t}}
 var seen=new WeakSet(),mo=null;
