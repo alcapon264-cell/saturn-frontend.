@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r560';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r561';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -10867,7 +10867,14 @@ const CM=(function(){
  addEventListener('online',()=>{rooms.forEach((r,k)=>{if(r.st==='error'&&r.err!=='cfg'&&r.err!=='denied'){r.st='idle';r.err=''}});sched()});
  try{AuthService.on(accountChanged)}catch(e){}
  sched();
- return{R,all,view,send,retry,drop,del,sync,paint,resub,older,warm,me,legacyN,legacyOpen,n:k=>{const r=rooms.get(k);return r?r.rows.size:0},_rooms:rooms,_clean:cleanRow}})();
+ /* r561 Pulse shows ONE comment under a trade: the newest. Rooms already open use their live rows; otherwise ONE small read (newest 1) per room, 3 at a time, cached for 90 s. */
+ const PVC=new Map();let pvBusy=0;
+ function pv(k){if(!ROOM.test(k))return null;const r=rooms.get(k);if(r&&r.rows.size){const a=[...r.rows.values()].filter(x=>x.state==='ok'&&x.text).sort(cmCmp);if(a.length)return{st:'ok',row:a[a.length-1],n:r.rows.size}}
+  const c=PVC.get(k),now=Date.now();if(c&&(c.st==='busy'||now-c.at<(c.st==='ok'?9e4:6e4)))return c;if(pvBusy>=3)return c||null;
+  const o=c&&c.st==='ok'?c:{st:'busy',at:now,row:null};PVC.set(k,o.st==='busy'?o:Object.assign({},o,{at:now}));pvBusy++;
+  fsLoad().then(x=>{const F=x.F;return F.getDocs(F.query(F.collection(x.db,'communityRooms',k,'messages'),F.orderBy('t','desc'),F.limit(1)))}).then(s=>{let row=null;s.docs.forEach(d=>{const y=cleanRow(d.id,d.data());if(y&&y.text&&!row)row=y});PVC.set(k,{st:row?'ok':'none',at:Date.now(),row})}).catch(()=>{PVC.set(k,{st:'none',at:Date.now(),row:null})}).finally(()=>{pvBusy--});
+  return PVC.get(k)}
+ return{R,all,view,send,retry,drop,del,sync,paint,resub,older,warm,me,legacyN,legacyOpen,pv,n:k=>{const r=rooms.get(k);return r?r.rows.size:0},_rooms:rooms,_clean:cleanRow}})();
 window.CM=CM;
 /* r83 identity: a message's author is its stored uid + the name/photo snapshot taken when it was sent. The name is NEVER looked up by wallet or from this device's profile caches
    (WP / SOC.rp / socMe are keyed by the connected WALLET, not the signed-in account, so they could attach another user's profile to a message). Only the viewer's OWN messages
@@ -10906,7 +10913,7 @@ function cmPick(w,k,f){if(!f)return;if(!/^image\/(jpeg|png|webp|gif)$/.test(f.ty
 window.R18={prof:()=>D.prof,adopt:p=>{if(!p||!(p.name||p.user||p.bio||p.avatar))return false;
   /* stage2: the server registry wins over this device's older copy. The only exception: edits that were saved here but NOT yet published (D.profPend) are never overwritten. */
   if(D.profPend)return false;const c=D.prof||{};if((c.name||'')===(p.name||'')&&(c.user||'')===(p.user||'')&&(c.bio||'')===(p.bio||'')&&(c.avatar||'')===(p.avatar||''))return false;
-  D.prof={name:p.name||'',user:p.user||'',bio:p.bio||'',avatar:p.avatar||'',cover:D.prof.cover||''};save();return true},n:k=>CM.n(k),cm:k=>`<div class="r18cm" data-k="${esc(k)}">${cmInner(k)}</div>`,trade(sig){RW.at=0;if(typeof sig==='string'&&sig&&!D.tr.includes(sig)){D.tr.push(sig);save();refresh()}}};
+  D.prof={name:p.name||'',user:p.user||'',bio:p.bio||'',avatar:p.avatar||'',cover:D.prof.cover||''};save();return true},n:k=>CM.n(k),pv:k=>CM.pv(k),cm:k=>`<div class="r18cm" data-k="${esc(k)}">${cmInner(k)}</div>`,trade(sig){RW.at=0;if(typeof sig==='string'&&sig&&!D.tr.includes(sig)){D.tr.push(sig);save();refresh()}}};
 /* r245 every trader gets a searchable name automatically (kept until they change it) */
 (function(){const W=['nova','riven','kairo','zane','nyx','vex','orion','juno','milo','niko','rogue','echo','aero','vanta','zen','axel','luna','koda','atlas','briar','dax','finn','hale','jax','kian','onyx','pax','rex','sage','wren','blaze','cruz','ember','flint','jett','knox','neon','pike','rune','slate','vesper','fox','lyra','orbit','prism','sonic','talon','raven'];let busy=false,tries=0;
 const h=s=>{let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x},mk=(w,a)=>{const x=h(w+'|'+a);return W[x%W.length]+'_'+(x>>>8).toString(36).slice(0,4).padEnd(4,'0')};
@@ -23367,6 +23374,16 @@ const sUp=v=>Math.abs(v)<0.005?(v>=0?'+':'−')+'<$0.01':sU(v);
 const naShort=()=>'';   /* r236: an unknown profit is simply not shown: no diagnostic wording in the feed */
 function pnlHtml(x,P,k){if(!P||P.stale){const w=pnlWhy(x,P);return`<span class="q2-pl n" data-na="1" title="P&L unavailable: ${e(w)}" aria-label="P&L unavailable. ${e(w)}">${naShort(x,P)}</span>`}
  const c=P.usd>=0?'g':'r';return`<button type="button" class="q2-pl ${c}" data-q2pl="${k}" data-v="${P.usd}" aria-label="${P.kind==='realized'?'Realized':'Unrealized'} P&L ${e(sUp(P.usd))}. Open P&L card">${e(sUp(P.usd))}</button>`}
+/* r561 position tag under every Pulse row: the token, what the trade is holding (or closed), 24h volume (tokens), the gain % and $ (same verified P&L as before; no P&L = no tag) */
+const pcS=v=>{const a=Math.abs(v);return(v>=0?'+':'−')+(a>=100?Math.round(a).toLocaleString('en-US'):a.toFixed(1))+'%'};
+function tagBg(t,c){try{const pts=typeof dcSeries==='function'&&t?dcSeries(t):null;if(!pts)return'';const ys=pts.map(q=>q.price),mn=Math.min(...ys),mx=Math.max(...ys),rg=(mx-mn)||1,n=ys.length,xy=ys.map((v,i)=>[(i/(n-1)*280).toFixed(1),(46-(v-mn)/rg*38).toFixed(1)]),pt=xy.map(a=>a.join(',')).join(' ');
+ return`<svg class="q2-tgb" viewBox="0 0 280 54" preserveAspectRatio="none" aria-hidden="true"><polygon points="${pt} 280,54 0,54" fill="${c}" fill-opacity=".10"/><polyline points="${pt}" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`}catch(z){return''}}
+function tagHtml(x,P,k){if(!P||P.stale)return'';
+ const real=P.kind==='realized',up=P.usd>=0,c=up?'g':'r',col=up?'#59e3a5':'#ff6a4d';let nm='',ic='',sub='',bg='';
+ if(x.kind){nm=x.kind==='predict'?String(x.title||'').slice(0,40):String(x.sym||'');ic=actIcon(x);sub=real?'Closed position':'Size '+kU(x.usd)}
+ else{const T=tkOf(x.mint);nm=T.tick||short(x.mint);try{ic=prAv(x.mint,T.t,30)}catch(z){ic=''}const v=T.t&&T.t.vol>0?T.t.vol:0;
+  sub=(real?'Closed position':P.value>0?'Holding '+kU(P.value):'Open position')+(v>0?' · Vol '+kU(v):'');bg=tagBg(T.t,col)}
+ return`<button type="button" class="q2-tg ${c}" data-q2pl="${k}" data-v="${P.usd}" aria-label="${e(nm)} ${real?'realized':'unrealized'} P&L ${e(sUp(P.usd))}. Open P&L card">${bg}<span class="q2-ti">${ic}</span><span class="q2-tn"><b>${e(nm)}</b><small>${e(sub)}</small></span><span class="q2-tv"><b>${P.pct!=null&&isFinite(P.pct)?e(pcS(P.pct)):e(sUp(P.usd))}</b>${P.pct!=null&&isFinite(P.pct)?`<small>${e(sUp(P.usd))}</small>`:''}</span></button>`}
 /* r228 position panel (FOMO/pump.fun style): value + gain, invested / avg. entry, Share. Unknown P&L says so and why. */
 const heldS=s=>!(s>0)?'—':s>=86400?Math.floor(s/86400)+'d '+Math.floor(s%86400/3600)+'h':s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':Math.max(1,Math.floor(s/60))+'m';
 function pnHtml(x,P,k){
@@ -23397,7 +23414,7 @@ function actRow(x){const k=e(x.signature),nm=e(actName(x)),P=pl(x);let cn=0;try{
  <span class="q2-av">${PL(x.who,avH(x.who,36,actName(x)))}</span>
  <span class="q2-l1"><b class="q2-nm">${PL(x.who,nm)}</b>${actBadge(x)}<span class="q2-tm p2-tm">${e(agoSec(x.time))}</span>${cnH(cn)}</span>
  <span class="q2-l2">${actL2(x)}</span>
- <span class="q2-r">${pnlHtml(x,P,k)}</span></article>`}
+ <span class="q2-c" data-ck="${x.room?e(x.room):''}"></span><span class="q2-r">${tagHtml(x,P,k)}</span></article>`}
 window.socItem=function(tr){TR.set(tr.signature,tr);if(tr.kind)return actRow(tr);try{P2.tokOf(tr.mint)}catch(x){}
  const k=e(tr.signature),T=tkOf(tr.mint),tk=e(T.tick||short(tr.mint)),nm=tr.wallet?e(pnm(tr.wallet)):'Trader',P=pl(tr);
  let cn=0;try{cn=R18.n(tr.signature)||0}catch(x){}
@@ -23407,7 +23424,7 @@ window.socItem=function(tr){TR.set(tr.signature,tr);if(tr.kind)return actRow(tr)
  <span class="q2-av">${PL(tr.wallet,av)}</span>
  <span class="q2-l1"><b class="q2-nm">${PL(tr.wallet,nm)}</b>${badge(tr,P)}<span class="q2-tm p2-tm">${e(agoSec(tr.time))}</span>${cnH(cn)}</span>
  <span class="q2-l2"><span class="q2-ti">${ti}</span><b>${tk}</b><span class="q2-am">${tr.ms?msAm(tr):u!=null?kU(u):socSol(tr.solAmt)}${mc?` at ${mc} MC`:''}</span>${tr.grp>0?`<i class="q2-grp" title="${tr.grp} more trade${tr.grp>1?'s':''} on ${tk} in this moment">+${tr.grp}</i>`:''}</span>
- <span class="q2-r">${pnlHtml(tr,P,k)}</span></article>`};
+ <span class="q2-c" data-ck="${k}"></span><span class="q2-r">${tagHtml(tr,P,k)}</span></article>`};
 
 /* ---- filtering wraps the existing paint (Pulse's own filters stay underneath) ---- */
 const PF=window.socPaintFeed;window.socPaintFeed=function(){const T=SOC.tab==='global'?SOC.g:SOC.f,all=T&&T.items;SOC.filt='bigall';
@@ -23546,7 +23563,7 @@ setInterval(()=>{try{if(S.view==='social'&&SOC.tab==='global'&&!HIST.end&&!HIST.
 setInterval(actPoll,15000);addEventListener('hashchange',()=>setTimeout(actPoll,600));setTimeout(actPoll,1500);
 /* ---- live: the P&L on visible rows follows the price; stale prices go blank ---- */
 setInterval(()=>{if(S.view!=='social'||document.hidden)return;document.querySelectorAll('#soc-feed .q2r[data-p2]').forEach(r=>{const tr=TR.get(r.dataset.p2);if(!tr)return;const P=pl(tr),b=r.querySelector('.q2-r');if(!b)return;
- const want=!P||P.stale?'n':(P.usd>=0?'g':'r')+sU(P.usd),cur=b.dataset.s||'';if(cur===want)return;b.dataset.s=want;b.innerHTML=pnlHtml(tr,P,e(tr.signature));
+ const want=!P||P.stale?'n':(P.usd>=0?'g':'r')+sU(P.usd),cur=b.dataset.s||'';if(cur===want)return;b.dataset.s=want;b.innerHTML=tagHtml(tr,P,e(tr.signature));
  const bd=r.querySelector('.q2-l1');if(bd&&tr.side==='buy'&&!tr.ms){const m=mile(P),old=bd.querySelector('.q2-bd.m');if(m&&!old)bd.querySelector('.q2-bd.b').insertAdjacentHTML('afterend',`<i class="q2-bd m">${m}</i>`);else if(old&&!m)old.remove();else if(old&&old.textContent!==m)old.textContent=m}})},1000);
 
 setInterval(()=>{if(S.view!=='social'||document.hidden)return;document.querySelectorAll('#soc-feed .q2r[data-p2]').forEach(r=>{let n=0;try{const tr=TR.get(r.dataset.p2);n=(tr&&tr.kind?(tr.room?R18.n(tr.room):0):R18.n(r.dataset.p2))||0}catch(x){}const c=r.querySelector('.q2-cn'),s=c&&c.querySelector('span');
@@ -31597,4 +31614,51 @@ addEventListener('hashchange',()=>{const o=$('sd-ov');if(o)o.remove()});
 .cf-a{margin-top:12px;font:400 17px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#6b6f7a;word-break:break-all}
 .cf-a b{color:#fff;font-weight:700}
 </style>
+<style id="saturn-r561-pulse-cm">
+html body .soc.p2.q2 #soc-feed .sf-i.q2r,html body .soc.p2.q2 #soc-rows>.sf-i.q2r,html body .soc.p2.q2 #soc-rows>.sf-i.q2r:nth-child(2n){grid-template-areas:"av l1 l1" ". l2 l2" "c c c" ". r r"!important;row-gap:0!important;padding-bottom:16px!important}
+.q2r .q2-l2{margin-top:7px}
+.q2r .q2-r{grid-area:r;justify-self:stretch;margin-top:12px;min-width:0}
+.q2r .q2-r:empty,.q2r .q2-c:empty{display:none}
+.q2r .q2-l1 .q2-bd.m{display:none}
+.q2r .q2-c{grid-area:c;position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:10px;align-items:start;margin-top:10px;min-width:0}
+.q2r .q2-c:before{content:"";position:absolute;left:13px;top:-40px;height:40px;width:1.5px;background:#2c2c32;border-radius:1px}
+.q2c-av{width:22px;height:22px;margin:2px 0 0 3px;border-radius:50%;overflow:hidden;display:block;position:relative}
+.q2c-av img,.q2c-av svg,.q2c-av>*{width:22px!important;height:22px!important;border-radius:50%;display:block;object-fit:cover}
+.q2c-av .q2c-ini{display:grid;place-items:center;font:600 10px Inter,system-ui,sans-serif;color:#fff}
+.q2c-b{min-width:0;display:flex;flex-direction:column;gap:2px}
+.q2c-h{display:flex;align-items:baseline;gap:8px;font:500 12.5px/1.2 Inter,system-ui,sans-serif;color:#868686}
+.q2c-h b{font:600 14px/1.2 Inter,system-ui,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.q2c-t{font:400 15px/1.35 Inter,system-ui,sans-serif;color:#b9bbc2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.q2-tg{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;height:58px;padding:0 16px 0 12px;border:0;border-radius:14px;background:#111113;color:#fff;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.q2-tg:active{opacity:.75}
+.q2-tgb{position:absolute;right:0;top:0;width:62%;height:100%;pointer-events:none;-webkit-mask-image:linear-gradient(to right,transparent,#000 55%);mask-image:linear-gradient(to right,transparent,#000 55%);opacity:.7}
+.q2-tg>*:not(.q2-tgb){position:relative}
+.q2-tg .q2-ti{width:30px!important;height:30px!important;margin:0!important;flex:none;border-radius:9px!important;overflow:hidden!important}
+.q2-tg .q2-ti,.q2-tg .q2-ti>*,.q2-tg .q2-ti img{width:30px!important;height:30px!important;max-height:30px!important;border-radius:9px!important}
+.q2-tn{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.q2-tn b{font:600 15px/1.2 Inter,system-ui,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q2-tn small{font:500 12px/1.2 Inter,system-ui,sans-serif;color:#868686;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q2-tv{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.q2-tv b{font:600 15px/18px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.q2-tv small{font:500 12px/1.2 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.q2-tg.g .q2-tv b,.q2-tg.g .q2-tv small{color:#59e3a5}.q2-tg.r .q2-tv b,.q2-tg.r .q2-tv small{color:#ff6a4d}
+</style>
+<script id="saturn-r561-pulse-cm-js">
+/* r561 Pulse: ONE newest comment under each trade, joined to the trader by a thin line (rows ask for it only while on screen) */
+(function(){'use strict';if(window.__satR561)return;window.__satR561=1;
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ago=t=>{const s=Math.max(1,Math.floor((Date.now()-t)/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d'};
+const vis=new WeakSet();let io=null;
+try{io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)vis.add(en.target);else vis.delete(en.target)})},{rootMargin:'300px 0px'})}catch(x){}
+function av(c){let h='';try{if(c.ph)return`<img src="${E(c.ph)}" alt="" referrerpolicy="no-referrer">`;if(c.wallet&&typeof socAv==='function')h=socAv(c.wallet,22)}catch(x){}
+ if(h)return h;let hue=0;const n=c.by||'?';for(let i=0;i<n.length;i++)hue=(hue*31+n.charCodeAt(i))%360;return`<span class="q2c-ini" style="background:hsl(${hue},45%,38%)">${E(n.trim().charAt(0).toUpperCase()||'?')}</span>`}
+function fill(el,ck,r){const row=r.row,sg=row.id+'|'+row.text;if(el.dataset.sg===sg)return;el.dataset.sg=sg;
+ el.innerHTML=`<span class="q2c-av">${av(row)}</span><span class="q2c-b"><span class="q2c-h"><b>${E(row.by||'Trader')}</b><i style="font-style:normal">${ago(row.t)}</i></span><span class="q2c-t">${E(row.text)}</span></span>`}
+function tick(){try{if(document.hidden||!window.R18||!R18.pv)return;
+ document.querySelectorAll('#soc-feed .q2r .q2-c[data-ck]').forEach(el=>{const ck=el.dataset.ck;if(!ck)return;const rw=el.closest('.q2r')||el;if(io&&!rw._o){rw._o=1;io.observe(rw)}
+  if(io&&!vis.has(rw)&&!el.firstChild)return;const r=R18.pv(ck);if(r&&r.st==='ok'&&r.row)fill(el,ck,r);else if(el.firstChild&&r&&r.st==='none'){el.textContent='';el.dataset.sg=''}})}catch(x){}}
+setInterval(tick,1200);setTimeout(tick,600);
+window.__satR561={tick};
+})();
+</script>
 </body></html>
