@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r548';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r549';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30533,7 +30533,8 @@ const SK=()=>{let h='<div class="ix-sk" aria-busy="true">';for(let k=0;k<6;k++)h
 const chatRows=()=>{const L=Chat.list;if(!L||L.st==='idle'){setTimeout(()=>Chat.loadList(),0);return SK()}
  if(L.st==='loading')return SK();if(L.st==='signin')return '<div class="ibx-note">Sign in to see your messages.</div>';
  if(L.st==='error')return '<div class="ibx-note">Messages are unavailable right now. <button type="button" class="ibx-act d" data-cx="reload">Try again</button></div>';
- return L.items.map(c=>'<a class="ix-r'+(UNR(c)?' un':'')+'" href="#/chat/'+(c.group?(c.channel?'c-':'g-')+esc(c.conversation):esc(c.peer.wallet))+'"><span class="ibx-av">'+(c.channel?'<span class="ch-av"'+(c.photo?' data-chp="'+esc(c.conversation)+'"':'')+'><svg viewBox="0 0 24 24"><path d="M4 10v4l3 .5L16 19V5L7 9.5 4 10z"/><path d="M19 9.5a3.5 3.5 0 010 5M7 14.5l1 4"/></svg></span>':c.group?'<span class="grp-av"'+(c.photo?' data-chg="1" data-chp="'+esc(c.conversation)+'"':'')+'>'+esc(window.SatGroupNew?SatGroupNew.ini(c.group.name):'G')+'</span>':Chat.img(c.peer))+'</span><div class="ix-tx"><div class="ix-nm">'+esc(c.group?c.group.name:Chat.name(c.peer))+(!c.group&&c.peer.username?'<small>@'+esc(c.peer.username)+'</small>':'')+'</div><div class="ix-l1">'+(c.last.mine?Chat.tickSvg(c.peerReadAt&&c.peerReadAt>=c.last.t,' chx-lt')+' ':'')+(c.group&&!c.channel&&c.last.by&&!c.last.mine?esc(c.last.by)+': ':'')+esc(c.last.text)+'</div></div><div class="ix-rt"><span class="ix-tm">'+Inbox.ago(c.last.t)+'</span>'+(UNR(c)?'<span class="ix-bg">'+(UNR(c)>99?'99+':UNR(c))+'</span>':'')+'</div></a>').join('')};
+ const FA=FLT(L.items);if(!FA.length&&L.items.length)return '<div class="ibx-note">No chats in this folder yet.</div>';
+ return FA.map(c=>'<a class="ix-r'+(UNR(c)?' un':'')+'" href="#/chat/'+(c.group?(c.channel?'c-':'g-')+esc(c.conversation):esc(c.peer.wallet))+'"><span class="ibx-av">'+(c.channel?'<span class="ch-av"'+(c.photo?' data-chp="'+esc(c.conversation)+'"':'')+'><svg viewBox="0 0 24 24"><path d="M4 10v4l3 .5L16 19V5L7 9.5 4 10z"/><path d="M19 9.5a3.5 3.5 0 010 5M7 14.5l1 4"/></svg></span>':c.group?'<span class="grp-av"'+(c.photo?' data-chg="1" data-chp="'+esc(c.conversation)+'"':'')+'>'+esc(window.SatGroupNew?SatGroupNew.ini(c.group.name):'G')+'</span>':Chat.img(c.peer))+'</span><div class="ix-tx"><div class="ix-nm">'+esc(c.group?c.group.name:Chat.name(c.peer))+(!c.group&&c.peer.username?'<small>@'+esc(c.peer.username)+'</small>':'')+'</div><div class="ix-l1">'+(c.last.mine?Chat.tickSvg(c.peerReadAt&&c.peerReadAt>=c.last.t,' chx-lt')+' ':'')+(c.group&&!c.channel&&c.last.by&&!c.last.mine?esc(c.last.by)+': ':'')+esc(c.last.text)+FTAG(c)+'</div></div><div class="ix-rt"><span class="ix-tm">'+Inbox.ago(c.last.t)+'</span>'+(UNR(c)?'<span class="ix-bg">'+(UNR(c)>99?'99+':UNR(c))+'</span>':'')+'</div></a>').join('')};
 Inbox.paint=function(){const el=$('ibx');if(!el)return;const ok=this.st==='ok',L=Chat.list,all=ok?this.items:[];
  const act=all.filter(x=>ACT.includes(x.type)),sat=all.filter(x=>SAT.includes(x.type)),anew=act.concat(sat).filter(x=>!x.read).length,u=ok?all.filter(x=>x.type!=='message'&&!x.read).length:0;
  const mu=(L&&L.st==='ok'?L.items.reduce((n,c)=>n+(c.unread?1:0),0):0),cnt=n=>n>0?'<em class="ibx-n">'+(n>99?'99+':n)+'</em>':'';
@@ -30733,7 +30734,7 @@ const close=()=>{const m=document.getElementById('ibx-pm');if(m)m.remove();docum
 const open=btn=>{close();const u=(()=>{try{return Inbox.st==='ok'&&Inbox.unread()>0}catch(e){return false}})();
  const it=(k,ic,t,s,dis)=>'<button type="button" class="ibx-pmi" data-pm="'+k+'"'+(dis?' disabled':'')+'><span class="ic">'+ic+'</span><span><b>'+t+'</b><small>'+s+'</small></span></button>';
  const d=document.createElement('div');d.id='ibx-pm';d.className='ibx-pm';
- d.innerHTML='<div class="ibx-pmc" role="menu">'+it('channel',I.ch,'New channel','Post updates, people follow by link')+it('group',I.gr,'Create group','Chat with several traders')+it('invite',I.iv,'Invite friends','Share your referral link')+it('read',I.rd,'Mark all as read','Clear the unread dots',!u)+'</div>';
+ d.innerHTML='<div class="ibx-pmc" role="menu">'+it('channel',I.ch,'New channel','Post updates, people follow by link')+it('group',I.gr,'Create group','Chat with several traders')+it('folders','<svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>','Folders','Sort chats into your own folders')+it('invite',I.iv,'Invite friends','Share your referral link')+it('read',I.rd,'Mark all as read','Clear the unread dots',!u)+'</div>';
  document.body.appendChild(d);btn.classList.add('open')};
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  const b=t.closest('.ibx-ib[data-ibx="plus"]');if(b){e.preventDefault();e.stopImmediatePropagation();document.getElementById('ibx-pm')?close():open(b);return}
@@ -30742,6 +30743,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  const k=i.dataset.pm;close();
  if(k==='channel'){if(window.SatChannelNew)SatChannelNew.open();else toast('Channels are not available right now')}
  else if(k==='group'){if(window.SatGroupNew)SatGroupNew.open();else toast('Groups are not available right now')}
+ else if(k==='folders'){if(window.SatFolders)SatFolders.open()}
  else if(k==='invite')location.hash='#/rewards/referrals';
  else if(k==='read')Inbox.markRead(null)},true);
 addEventListener('hashchange',close);
@@ -31358,6 +31360,107 @@ const _p=Chat.paint;Chat.paint=function(){const r=_p.apply(this,arguments);
  return r};
 const tot=()=>Chat.list&&Chat.list.st==='ok'?Chat.list.items.reduce((n,c)=>n+UNR(c),0):0;
 const _l=Chat.loadList;Chat.loadList=async function(q){const t0=tot();const r=await _l.apply(this,arguments);try{if(q&&tot()>t0&&ok())beep()}catch(e){}return r};
+})();
+</script>
+<style id="saturn-r549-folders">
+html body .fl-row{display:flex;gap:8px;padding:12px 16px 4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html body .fl-row::-webkit-scrollbar{display:none}
+html body .fl-t{flex:none;height:36px;border-radius:12px;padding:0 14px;display:flex;align-items:center;gap:7px;background:#131316;color:#8b8d97;font-weight:600;font-size:14px;border:0;font-family:inherit;white-space:nowrap}
+html body .fl-t.on{background:#e1bb69;color:#1a1305}
+html body .fl-t i{width:8px;height:8px;border-radius:50%;display:block}
+html body .fl-t.on i{box-shadow:0 0 0 1.5px rgba(26,19,5,.5)}
+html body .fl-t em{font-style:normal;font-size:11px;font-weight:700;background:#26262b;color:#c3c4cb;border-radius:8px;padding:2px 6px}
+html body .fl-t.on em{background:rgba(26,19,5,.18);color:#1a1305}
+html body.np-nobdg .fl-t em{display:none!important}
+html body .fl-tag{display:inline-block;margin-left:6px;font-weight:700;font-size:10px;border-radius:6px;padding:2px 6px;color:#1a1305;vertical-align:1px}
+html body .fl-tag.dm{background:#b9bac2}html body .fl-tag.grp{background:#59e3a5}html body .fl-tag.chn{background:#e1bb69}
+html body .fo-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0}
+html body .fo-h h2{flex:1;margin:0;font:600 26px/1.1 var(--serif,Lora,Georgia,serif);letter-spacing:-.3px;color:#fff;text-transform:none}
+html body .fo-ed{height:40px;border-radius:20px;padding:0 16px;background:#17171b;border:0;color:#e1bb69;font-weight:600;font-size:14px;font-family:inherit}
+html body .fo-gold{color:#e1bb69!important;font-weight:600!important}
+html body .fo-sw{margin-left:auto}
+html body .ed-r em{white-space:nowrap}
+html body .fo-ck{width:24px;height:24px;border-radius:50%;border:2px solid #3a3a42;display:grid;place-items:center;flex:none}
+html body .fo-ck.on{background:#e1bb69;border-color:#e1bb69}
+html body .fo-ck svg{width:12px;height:12px;stroke:#1a1305;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+html body .fo-chips{margin:0 16px 10px;display:flex;flex-wrap:wrap;gap:8px}
+html body .fo-chip{display:inline-flex;align-items:center;gap:6px;height:32px;border-radius:16px;background:#1d1d21;padding:0 6px 0 5px;font-weight:600;font-size:13.5px;color:#fff}
+html body .fo-chip s{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:10px;text-decoration:none;color:#1a1305}
+html body .fo-chip button{width:22px;height:22px;border:0;background:none;padding:0;display:grid;place-items:center}
+html body .fo-chip button svg{width:12px;height:12px;stroke:#8b8d97;fill:none;stroke-width:2.4;stroke-linecap:round}
+html body .fo-cols{display:flex;align-items:center;gap:14px;min-height:62px;padding:0 16px}
+html body .fo-col{width:30px;height:30px;border-radius:50%;border:0;padding:0}
+html body .fo-col.on{box-shadow:0 0 0 3px #0f0f0f,0 0 0 5px #e1bb69}
+html body .fo-del{display:block;margin:26px auto 0;background:none;border:0;color:#ff6a4d;font-weight:600;font-size:15.5px;font-family:inherit}
+</style>
+<script id="saturn-r549-folders-js">
+(function(){'use strict';if(window.__satFold)return;window.__satFold=1;
+const T=m=>{try{toast(m)}catch(e){}},FK='sat-fold',COL=['#59e3a5','#e1bb69','#ff6a4d','#8b7bff','#4aa8ff'];
+const F={get(){try{const j=JSON.parse(localStorage.getItem(FK)||'{}');return{f:Array.isArray(j.f)?j.f:[],tags:j.tags!==false,sel:j.sel||'all'}}catch(e){return{f:[],tags:true,sel:'all'}}},save(j){try{localStorage.setItem(FK,JSON.stringify(j))}catch(e){}}};
+const kind=c=>c.channel?'chn':c.group?'grp':'dm',key=c=>c.group?c.conversation:((c.peer&&c.peer.wallet)||'');
+const inF=(f,c)=>!!(f&&f.types&&f.types[kind(c)])||!!(f&&(f.chats||[]).includes(key(c)));
+const items=()=>{const L=Chat.list;return L&&L.st==='ok'?L.items:[]};
+const nm=c=>c.group?(c.group.name||'Group'):Chat.name(c.peer);
+window.FLT=a=>{const s=F.get(),k=s.sel;if(k==='all')return a;if(k==='dm'||k==='grp'||k==='chn')return a.filter(c=>kind(c)===k);const f=s.f.find(x=>x.id===k);return f?a.filter(c=>inF(f,c)):a};
+window.FTAG=c=>{const s=F.get();if(!s.tags||!s.f.some(x=>x.id===s.sel))return '';const k=kind(c);return '<span class="fl-tag '+k+'">'+({dm:'Direct',grp:'Group',chn:'Channel'})[k]+'</span>'};
+const BK='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',X='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',OK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',PL='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',FD='<svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>',CKI='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
+const ini=n=>{const q=String(n||'').trim().split(/\s+/).filter(Boolean);return ((q[0]?[...q[0]][0]:'?')+(q[1]?[...q[1]][0]:'')).toUpperCase()};
+/* ---- folder row under the Inbox tabs ---- */
+function strip(){const s=F.get(),a=items(),sel=(['all','dm','grp','chn'].includes(s.sel)||s.f.some(x=>x.id===s.sel))?s.sel:'all';
+ const un=(k,f)=>a.filter(c=>UNR(c)&&(f?inF(f,c):kind(c)===k)).length;
+ const t=(k,l,dot,n)=>'<button type="button" class="fl-t'+(sel===k?' on':'')+'" data-fl="sel" data-k="'+k+'">'+(dot?'<i style="background:'+dot+'"></i>':'')+esc(l)+(n>0?'<em>'+n+'</em>':'')+'</button>';
+ return '<div class="fl-row">'+t('all','All')+t('dm','Direct',0,un('dm'))+t('grp','Groups',0,un('grp'))+t('chn','Channels',0,un('chn'))+s.f.map(f=>t(f.id,f.name,f.color,un(0,f))).join('')+'</div>'}
+const _ip=Inbox.paint;Inbox.paint=function(){const r=_ip.apply(this,arguments);try{if(this.tab!=='messages')return r;const el=document.getElementById('ibx'),seg=el&&el.querySelector('.ibx-seg');if(seg&&!el.querySelector('.fl-row'))seg.insertAdjacentHTML('afterend',strip())}catch(e){}return r};
+/* ---- overlays ---- */
+const sheet=(id,h,z)=>{const o=document.getElementById(id);if(o)o.remove();const d=document.createElement('div');d.className='gnw';d.id=id;d.style.zIndex=z||330;d.innerHTML=h;document.body.appendChild(d);return d};
+let EDIT=false;
+function paintFld(){const o=document.getElementById('gnw-fld');if(!o)return;const s=F.get(),a=items(),cnt=f=>a.length?a.filter(c=>inF(f,c)).length:null;
+ const rows=s.f.map(f=>{const n=cnt(f);return '<button type="button" class="ed-r" data-fo="'+(EDIT?'del':'edit')+'" data-id="'+esc(f.id)+'"><span class="tl">'+FD+'</span><b>'+esc(f.name)+'</b>'+(EDIT?'<em style="color:#ff6a4d;font-weight:600">Delete</em>':(n==null?'':'<em>'+n+(n===1?' chat':' chats')+'</em>')+'<i>›</i>')+'</button>'}).join('');
+ o.innerHTML='<div class="fo-h"><button type="button" class="ed-b" data-fo="close" aria-label="Back">'+BK+'</button><h2>Folders</h2><button type="button" class="fo-ed" data-fo="edit-mode">'+(EDIT?'Done':'Edit')+'</button></div><div class="gnw-l ed-l"><div class="ed-lab" style="margin-top:14px">Your folders</div><div class="ed-card"><button type="button" class="ed-r" data-fo="new"><span class="tl">'+PL+'</span><b class="fo-gold">Create a folder</b></button>'+rows+'</div>'
+  +'<div class="ed-lab">Built in</div><div class="ed-card"><div class="ed-r"><b>All</b><em>Always shown</em></div><div class="ed-r"><b>Direct</b><em>One to one chats</em></div><div class="ed-r"><b>Groups</b><em>Groups you are in</em></div><div class="ed-r"><b>Channels</b><em>Channels you follow</em></div></div>'
+  +'<div class="ed-card" style="margin-top:22px"><div class="ed-r"><b>Show folder tags</b><button type="button" class="nsx-sw fo-sw" role="switch" aria-checked="'+s.tags+'" data-fo="tags" aria-label="Show folder tags"></button></div></div><div class="ed-nt">Show a small Direct, Group or Channel tag on each chat in a folder. Folders are saved on this device.</div></div>'}
+let D=null;
+function paintFed(){const o=document.getElementById('gnw-fed');if(!o)return;const a=items(),by=k=>a.find(c=>key(c)===k);
+ const chips=D.chats.map(k=>{const c=by(k);const n=c?nm(c):'Chat';return '<span class="fo-chip"><s style="background:'+(c&&c.group?'linear-gradient(135deg,#e1bb69,#8a5a1c)':'#59e3a5')+'">'+esc(ini(n))+'</s>'+esc(n)+'<button type="button" data-fo="rmchat" data-k="'+esc(k)+'" aria-label="Remove">'+X+'</button></span>'}).join('');
+ const ck=(k,l)=>'<button type="button" class="ed-r" data-fo="type" data-k="'+k+'"><b>'+l+'</b><span class="fo-ck'+(D.types[k]?' on':'')+'">'+(D.types[k]?CKI:'')+'</span></button>';
+ const ok=D.name.trim()&&[...D.name].length<=24;
+ o.innerHTML='<div class="ed-h"><button type="button" class="ed-b" data-fo="fclose" aria-label="Close">'+X+'</button><h2>'+(D.isNew?'New folder':'Edit folder')+'</h2><button type="button" class="ed-b g" data-fo="fsave" aria-label="Save"'+(ok?'':' disabled')+'>'+OK+'</button></div><div class="gnw-l ed-l"><div class="ed-card" style="margin-top:22px"><div class="ed-fr"><input id="fo-nm" maxlength="24" placeholder="Folder name" value="'+esc(D.name)+'" autocomplete="off"><small id="fo-c">'+[...D.name].length+' / 24</small></div></div>'
+  +'<div class="ed-lab">Include</div><div class="ed-card">'+ck('dm','Direct chats')+ck('grp','Groups')+ck('chn','Channels')+'</div>'
+  +'<div class="ed-lab">Chosen chats</div>'+(chips?'<div class="fo-chips">'+chips+'</div>':'')+'<div class="ed-card"><button type="button" class="ed-r" data-fo="addchats"><span class="tl">'+PL+'</span><b class="fo-gold">Add chats</b></button></div>'
+  +'<div class="ed-lab">Tag colour</div><div class="ed-card"><div class="fo-cols">'+COL.map(c=>'<button type="button" class="fo-col'+(D.color===c?' on':'')+'" style="background:'+c+'" data-fo="color" data-c="'+c+'" aria-label="Colour"></button>').join('')+'</div></div>'
+  +'<div class="ed-nt">Chosen chats and any chat of a chosen type appear in this folder.</div>'+(D.isNew?'':'<button type="button" class="fo-del" data-fo="fdel">Delete folder</button>')+'</div>';
+ if(D.focus){const i=document.getElementById('fo-nm');if(i){try{i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}}}
+let PK={q:''};
+function paintPk(){const o=document.getElementById('gnw-fpk');if(!o)return;const a=items(),q=PK.q.trim().toLowerCase(),f=document.activeElement&&document.activeElement.id==='fo-q';
+ const list=a.filter(c=>!q||nm(c).toLowerCase().includes(q));
+ const av=c=>c.channel?'<span class="ch-av" style="width:46px;height:46px"><svg viewBox="0 0 24 24"><path d="M4 10v4l3 .5L16 19V5L7 9.5 4 10z"/></svg></span>':c.group?'<span class="grp-av" style="width:46px;height:46px;font-size:15px">'+esc(ini(nm(c)))+'</span>':Chat.img(c.peer);
+ o.innerHTML='<div class="gnw-h"><button type="button" data-fo="pkclose" aria-label="Back">'+BK+'</button><h2>Add chats</h2><small>'+D.chats.length+'</small></div><div class="gnw-s"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="fo-q" placeholder="Search chats" value="'+esc(PK.q)+'" autocomplete="off"></div><div class="gnw-l">'+(list.length?list.map(c=>{const k=key(c),on=D.chats.includes(k);return '<button type="button" class="gnw-r" data-fo="pick" data-k="'+esc(k)+'"><span class="ph">'+av(c)+'</span><b>'+esc(nm(c))+'</b><span class="gnw-ck'+(on?' on':'')+'">'+(on?CKI:'')+'</span></button>'}).join(''):'<div class="gnw-note">'+(a.length?'No chats match.':'No chats yet.')+'</div>')+'</div><button type="button" class="gnw-cta" data-fo="pkclose">Done</button>';
+ if(f){const i=document.getElementById('fo-q');if(i){try{i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}}}
+function openEd(f){D=f?{id:f.id,name:f.name,types:Object.assign({dm:false,grp:false,chn:false},f.types||{}),chats:(f.chats||[]).slice(),color:f.color||COL[0],isNew:false}:{id:'',name:'',types:{dm:false,grp:false,chn:false},chats:[],color:COL[0],isNew:true,focus:true};sheet('gnw-fed','',340);paintFed();D.focus=false;if(items().length===0){try{Chat.loadList(true)}catch(e){}}}
+window.SatFolders={open(){EDIT=false;sheet('gnw-fld','',330);paintFld();if(!items().length){try{Chat.loadList(true).then(()=>paintFld())}catch(e){}}}};
+const save=j=>{F.save(j)};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fl],[data-fo]');if(!b)return;
+ if(b.dataset.fl==='sel'){e.preventDefault();e.stopPropagation();const s=F.get();s.sel=b.dataset.k;save(s);const y=window.scrollY;Inbox.paint();try{window.scrollTo(0,y)}catch(x){}return}
+ const a=b.dataset.fo;if(!a)return;e.preventDefault();e.stopPropagation();const s=F.get();
+ if(a==='close'){document.getElementById('gnw-fld').remove()}
+ else if(a==='edit-mode'){EDIT=!EDIT;paintFld()}
+ else if(a==='tags'){s.tags=!s.tags;save(s);paintFld()}
+ else if(a==='new'){if(s.f.length>=10){T('You can have up to 10 folders.');return}openEd(null)}
+ else if(a==='edit'){const f=s.f.find(x=>x.id===b.dataset.id);if(f)openEd(f)}
+ else if(a==='del'){const f=s.f.find(x=>x.id===b.dataset.id);if(f&&confirm('Delete the folder “'+f.name+'”? Your chats are not deleted.')){s.f=s.f.filter(x=>x.id!==f.id);if(s.sel===f.id)s.sel='all';save(s);paintFld();try{Inbox.paint()}catch(x){}}}
+ else if(a==='fclose'){document.getElementById('gnw-fed').remove()}
+ else if(a==='type'){D.types[b.dataset.k]=!D.types[b.dataset.k];paintFed()}
+ else if(a==='color'){D.color=b.dataset.c;paintFed()}
+ else if(a==='rmchat'){D.chats=D.chats.filter(k=>k!==b.dataset.k);paintFed()}
+ else if(a==='addchats'){PK={q:''};sheet('gnw-fpk','',350);paintPk();if(!items().length){try{Chat.loadList(true).then(()=>paintPk())}catch(x){}}}
+ else if(a==='pick'){const k=b.dataset.k,i=D.chats.indexOf(k);if(i>=0)D.chats.splice(i,1);else D.chats.push(k);paintPk();paintFed()}
+ else if(a==='pkclose'){document.getElementById('gnw-fpk').remove();paintFed()}
+ else if(a==='fsave'){if(b.disabled)return;const f={id:D.id||('f'+Date.now().toString(36)),name:D.name.trim(),types:D.types,chats:D.chats,color:D.color},i=s.f.findIndex(x=>x.id===f.id);if(i>=0)s.f[i]=f;else s.f.push(f);save(s);document.getElementById('gnw-fed').remove();paintFld();try{Inbox.paint()}catch(x){}}
+ else if(a==='fdel'){if(confirm('Delete the folder “'+D.name+'”? Your chats are not deleted.')){s.f=s.f.filter(x=>x.id!==D.id);if(s.sel===D.id)s.sel='all';save(s);document.getElementById('gnw-fed').remove();paintFld();try{Inbox.paint()}catch(x){}}}},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t)return;
+ if(t.id==='fo-nm'&&D){D.name=t.value;const c=document.getElementById('fo-c');if(c)c.textContent=[...D.name].length+' / 24';const b=document.querySelector('#gnw-fed [data-fo=fsave]');if(b)b.disabled=!D.name.trim()}
+ else if(t.id==='fo-q'){PK.q=t.value;paintPk()}},true);
+addEventListener('hashchange',()=>{['gnw-fld','gnw-fed','gnw-fpk'].forEach(i=>{const o=document.getElementById(i);if(o)o.remove()})});
 })();
 </script>
 </body></html>
