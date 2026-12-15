@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r523';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r524';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30545,6 +30545,45 @@ Inbox.paint=function(){const el=$('ibx');if(!el)return;const ok=this.st==='ok',L
  el.innerHTML='<div class="ibx-top"><button type="button" class="ibx-back" data-ibx="back" aria-label="Back">'+svg('back')+'</button><h1>Inbox</h1><button type="button" class="ibx-mark" data-ibx="markall"'+(u?'':' disabled')+'>Read all</button><button type="button" class="ibx-ib" data-ibx="gear" aria-label="Notification settings">'+svg('gear')+'</button><button type="button" class="ibx-ib" data-ibx="compose" aria-label="New message">'+svg('edit')+'</button></div>'
   +'<div class="ibx-seg" role="tablist">'+[['all','All',u+mu],['messages','Messages',mu],['activity','Activity',anew],['requests','Requests',0]].map(([k,l,n])=>'<button type="button" role="tab" data-ibx="tab" data-k="'+k+'" class="'+(this.tab===k?'on':'')+'" aria-selected="'+(this.tab===k)+'">'+l+(k==='all'?'':cnt(n))+'</button>').join('')+'</div>'+body};
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.ix-r[data-ibx="tab"]');if(!r)return;e.preventDefault();e.stopImmediatePropagation();Inbox.tab=r.dataset.k;Inbox.paint()},true);
+})();
+</script>
+<style id="saturn-r524-inbox2">
+/* r524: compact Inbox: plain header icons, Messages / Activity / Requests tabs with dots, smaller rows */
+html body .ibx-top{gap:6px}
+html body .ibx-top h1{flex:1;text-align:left;font-size:24px;font-weight:700;margin:0 0 0 2px;letter-spacing:-.3px}
+html body .ibx-top .ibx-back,html body .ibx-top .ibx-ib,html body .ibx-top .ibx-ib[data-ibx="compose"]{width:42px;height:42px;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff;border-radius:50%}
+html body .ibx-top .ibx-ib svg,html body .ibx-top .ibx-back svg,html body .ibx-top .ibx-ib[data-ibx="compose"] svg{width:24px;height:24px;stroke:#fff;stroke-width:1.9}
+html body .ibx-top .ibx-mark{display:none}
+html body .ibx-seg{gap:24px;margin-top:10px}
+html body .ibx-seg button{height:auto;padding:8px 0 11px;border-radius:0;background:none!important;color:#6b6f7a;font-size:15.5px;font-weight:600;position:relative;gap:7px}
+html body .ibx-seg button.on{color:#fff}
+html body .ibx-seg button.on:after{display:block;content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:#e1bb69}
+html body .ibx-seg button i.ibx-dt{width:8px;height:8px;border-radius:50%;background:#e1bb69;display:block}
+html body .ibx-rl{display:flex;justify-content:flex-end;margin:8px 0 -6px}
+html body .ibx-ra{background:none;border:0;padding:0;font-size:13.5px;color:#e1bb69;font-weight:600}
+html body .ibx-top .ibx-ib[data-ibx="compose"]{order:5}html body .ibx-top .ibx-ib[data-ibx="gear"]{order:6}
+html body .ibx-seg .ibx-ra:disabled{color:#4a4c55}
+.ix-r{gap:12px;padding:8px 0}
+.ix-r .ibx-av,.ix-r .ix-av{width:46px;height:46px}
+.ix-r .ibx-av img,.ix-r .ibx-av>*{width:46px!important;height:46px!important}
+.ix-r .ix-av svg{width:22px;height:22px}
+.ix-nm{font-size:15.5px}.ix-nm small{font-size:12px}
+.ix-l1{font-size:13.5px;margin-top:2px}
+.ix-tm{font-size:12.5px}
+.ix-bg{font-size:12.5px;min-width:21px;height:21px;border-radius:7px;padding:0 6px}
+.ix-r .chx-tk{width:15px;height:9px}
+</style>
+<script id="saturn-r524-inbox2-js">
+(function(){'use strict';
+if(window.__satR524||typeof Inbox==='undefined')return;window.__satR524=1;
+const _p=Inbox.paint;
+Inbox.paint=function(){if(this.tab==='all')this.tab='messages';_p.apply(this,arguments);
+ const el=document.getElementById('ibx');if(!el)return;const seg=el.querySelector('.ibx-seg');if(!seg)return;
+ const L=Chat.list,ok=this.st==='ok',all=ok?this.items:[];
+ const mu=L&&L.st==='ok'&&L.items.some(c=>c.unread),au=all.some(x=>!x.read&&x.type!=='message');
+ seg.querySelectorAll('button[data-k]').forEach(b=>{b.querySelectorAll('.ibx-n').forEach(n=>n.remove());const k=b.dataset.k;if((k==='messages'&&mu)||(k==='activity'&&au))b.insertAdjacentHTML('beforeend','<i class="ibx-dt"></i>')});
+ const all0=seg.querySelector('button[data-k="all"]');if(all0)all0.remove();
+ if(this.tab==='activity'){const u=all.filter(x=>x.type!=='message'&&!x.read).length;seg.insertAdjacentHTML('afterend','<div class="ibx-rl"><button type="button" class="ibx-ra" data-ibx="markall"'+(u?'':' disabled')+'>Read all</button></div>')}};
 })();
 </script>
 </body></html>
