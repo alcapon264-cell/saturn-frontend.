@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r543';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r544';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30816,7 +30816,7 @@ Chat._fetch=function(){if(!this.grp)return _f.apply(this,arguments);const sp=Syn
   if(path==='/api/chat-history'&&body&&body.conversation===C.conv)return pr.then(r=>{try{if(r&&r.ok===true&&r.people){C.people=Object.assign({},C.people,r.people);if(r.group)C.gp=r.group}}catch(e){}return r});
   return pr};
  try{return _f.apply(this,arguments)}finally{SyncService._post=sp}};
-const gfix=C=>{const el=document.getElementById('chx');if(!el)return;el.classList.toggle('grp',!!C.grp);if(!C.grp)return;
+const gfix=C=>{const el=document.getElementById('chx');if(!el)return;el.classList.toggle('grp',!!C.grp&&!C.chn);if(!C.grp||C.chn)return;
  const gp=C.gp||{},nm=gp.name||(C.peer&&C.peer.displayName)||'Group';
  const who=el.querySelector('.chx-who');if(who&&who.dataset.g!==nm+'|'+(gp.count||0)){who.dataset.g=nm+'|'+(gp.count||0);who.innerHTML='<b>'+esc(nm)+'</b>'+(gp.count?'<small>'+gp.count+' members</small>':'')}
  const av=el.querySelector('.chx-av');if(av&&!av.querySelector('.grp-av')){av.removeAttribute('href');av.removeAttribute('data-prof');av.innerHTML='<span class="grp-av">'+esc(ini(nm))+'</span>'}
@@ -31019,7 +31019,7 @@ Chat._fetch=function(){if(!this.chn)return _f.apply(this,arguments);const sp=Syn
 const cfix=C=>{const el=document.getElementById('chx');if(!el)return;el.classList.toggle('chn',!!C.chn);if(!C.chn)return;el.classList.remove('grp');
  const gp=C.gp||{},ci=C.cinfo||{},nm=ci.name||gp.name||'Channel',cnt=ci.count||gp.count||0;
  const who=el.querySelector('.chx-who');if(who&&who.dataset.g!=='c|'+nm+'|'+cnt){who.dataset.g='c|'+nm+'|'+cnt;who.innerHTML='<b>'+esc(nm)+'</b>'+(cnt?'<small>'+cnt.toLocaleString('en-US')+(cnt===1?' follower':' followers')+'</small>':'')}
- const av=el.querySelector('.chx-av');if(av){const ph=!!ci.photo&&CHP[C.conv]&&CHP[C.conv]!=='x';const k=C.conv+'|'+(ph?1:0);if(av.dataset.k!==k){av.dataset.k=k;av.removeAttribute('href');av.removeAttribute('data-prof');av.innerHTML='<span class="ch-av">'+chAv(C.conv,!!ci.photo)+'</span>'}}
+ const av=el.querySelector('.chx-av');if(av){const ph=!!ci.photo&&CHP[C.conv]&&CHP[C.conv]!=='x';const k=C.conv+'|'+(ph?1:0);if(av.dataset.k!==k||!av.querySelector('.ch-av')){av.dataset.k=k;av.removeAttribute('href');av.removeAttribute('data-prof');av.innerHTML='<span class="ch-av">'+chAv(C.conv,!!ci.photo)+'</span>'}}
  const mn=el.querySelector('.chx-menu');if(mn){const own=!!C.canSend;mn.innerHTML='<button type="button" role="menuitem" data-cx="cinfo">Channel info</button>'+(own?'':'<button type="button" role="menuitem" class="bad" data-cx="cunf">Unfollow</button>')}
  el.querySelectorAll('#chx-l .gn,#chx-l .gav').forEach(x=>x.remove());
  const off=el.querySelector('.chx-off');if(off&&!C.rv)off.textContent='Only the owner can post in this channel'};
