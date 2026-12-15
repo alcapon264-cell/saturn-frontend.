@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r550';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r552';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -27305,7 +27305,7 @@ function kindOf(m){if(/signed out|signed in/i.test(m))return'info';
  return'ok'}
 function split(m){const i=m.search(/ — |: /);if(i>2&&i<42&&(m.length>38||/^(Copy |Skipped|Trade confirmed)/.test(m))){const r=m.slice(i).replace(/^( — |: )/,'');return[m.slice(0,i),r.charAt(0).toUpperCase()+r.slice(1)]}return[m,'']}
 function mk(){if(el)return el;el=document.createElement('div');el.id='nbar';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el);
- el.addEventListener('click',e=>{const o=cur;if(!o)return;if(e.target.closest('.nb-x')){hide();return}if(e.target.closest('.nb-b')){hide();try{o.go&&o.go()}catch(x){}return}if(o.href&&!e.target.closest('button')){hide();location.hash=o.href}});
+ el.addEventListener('click',e=>{const o=cur;if(!o)return;if(e.target.closest('.nb-x')){hide();return}if(e.target.closest('.nb-b')){hide();try{o.go&&o.go()}catch(x){}return}if(o.go&&!e.target.closest('button')){hide();try{o.go()}catch(x){}return}if(o.href&&!e.target.closest('button')){hide();location.hash=o.href}});
  let y0=null;el.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});el.addEventListener('touchmove',e=>{if(y0!=null&&e.touches[0].clientY-y0<-24){y0=null;hide()}},{passive:true});return el}
 function show(o){cur=o;const e=mk();e.innerHTML=`<div class="nb">${ic(o.kind)}<span class="nb-t"><b>${esc(o.title)}</b>${o.sub?`<span>${esc(o.sub)}</span>`:''}</span>${o.btn?`<button type="button" class="nb-b">${esc(o.btn)}</button>`:''}${o.btn||o.sticky?'<button type="button" class="nb-x" aria-label="Dismiss">\u2715</button>':''}</div>`;
  e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(tm);if(!o.sticky)tm=setTimeout(hide,o.ms||(o.sub||o.btn?5200:3200))}
@@ -31464,6 +31464,21 @@ document.addEventListener('input',e=>{const t=e.target;if(!t)return;
  if(t.id==='fo-nm'&&D){D.name=t.value;const c=document.getElementById('fo-c');if(c)c.textContent=[...D.name].length+' / 24';const b=document.querySelector('#gnw-fed [data-fo=fsave]');if(b)b.disabled=!D.name.trim()}
  else if(t.id==='fo-q'){PK.q=t.value;paintPk()}},true);
 addEventListener('hashchange',()=>{['gnw-fld','gnw-fed','gnw-fpk'].forEach(i=>{const o=document.getElementById(i);if(o)o.remove()})});
+})();
+</script>
+<script id="saturn-r550-follow-toast-js">
+(function(){'use strict';if(window.__satR550||typeof Inbox==='undefined')return;window.__satR550=1;
+const K='sat-nseen',get=()=>{try{const j=JSON.parse(localStorage.getItem(K)||'null');return Array.isArray(j)?j:null}catch(e){return null}},put=a=>{try{localStorage.setItem(K,JSON.stringify(a.slice(-400)))}catch(e){}};
+function scan(){try{if(Inbox.st!=='ok'||!Array.isArray(Inbox.raw))return;const all=Inbox.raw.filter(x=>x&&(x.type==='follow'||x.type==='mutual')&&x.id),seen=get();
+ if(!seen){put(all.map(x=>x.id));return}
+ const set=new Set(seen),fresh=all.filter(x=>!set.has(x.id));if(!fresh.length)return;put(seen.concat(fresh.map(x=>x.id)));
+ try{if(window.UI&&UI.s&&UI.s.fol===false)return}catch(e){}
+ const mu=new Set(fresh.filter(x=>x.type==='mutual').map(x=>x.from)),fr=fresh.filter(x=>!x.read&&(x.type==='mutual'||!mu.has(x.from)));
+ fr.slice(0,3).forEach(async x=>{let n='Someone';for(let i=0;i<8;i++){try{const w=Inbox.who(x.from);if(w&&!w.pend&&w.n){n=String(w.n);break}}catch(e){break}await new Promise(r=>setTimeout(r,300))}
+  const back=x.type==='mutual';
+  window.notify&&window.notify({kind:'ok',title:n+(back?' followed you back':' followed you'),sub:back?'You can message now':'Tap to open Activity',ms:5000,go:()=>{try{Inbox.tab='activity'}catch(e){}location.hash='#/inbox';try{if(S.view==='inbox')Inbox.paint()}catch(e){}}})})}catch(e){}}
+const _l=Inbox.load;Inbox.load=async function(){const r=await _l.apply(this,arguments);scan();return r};
+setInterval(()=>{try{if(document.hidden||!Inbox.uid()||S.view==='inbox')return;Inbox.load({noFollowSync:true})}catch(e){}},25000);
 })();
 </script>
 </body></html>
