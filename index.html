@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r506';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r507';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29908,7 +29908,9 @@ function anim(e,from,to){
  return Promise.all(ps).catch(function(){}).then(function(){busy--;e.style.display='';put(e,to)})}
 /* The app repaints these numbers on its own; while hidden, keep showing ****. A cheap check twice a second replaces the old page-wide observer. */
 function sync(){if(busy)return;var h=isHid(),L=els();for(var i=0;i<L.length;i++){var e=L[i],t=e.textContent;if(t===e._shown)continue;if(t!==HID)e._real=t;if(h&&t!==HID)put(e,HID);else e._shown=t}}
-setInterval(sync,500);setTimeout(sync,200);
+var seen=new WeakSet(),mo=null;
+function watch(){try{if(!window.MutationObserver)return;if(!mo)mo=new MutationObserver(function(){sync()});var L=els();for(var i=0;i<SEL.length;i++){var e=document.querySelector(SEL[i]);if(!e)continue;var n=e.closest&&e.closest(TAP.join(','))||e;[e,n,n.parentElement].forEach(function(x,j){if(x&&!seen.has(x)){seen.add(x);mo.observe(x,j===0?{childList:true,characterData:true,subtree:true}:{childList:true})}})}}catch(x){}}
+setInterval(function(){watch();sync()},500);setTimeout(function(){watch();sync()},200);
 document.addEventListener('click',function(ev){var t=ev.target,b=t&&t.closest&&t.closest(TAP.join(','));if(!b||busy)return;
  ev.preventDefault();ev.stopPropagation();var hid=!isHid();setHid(hid);
  els().forEach(function(e){var real=e._real||(e.textContent!==HID?e.textContent:'');if(e.textContent!==HID)e._real=e.textContent;anim(e,hid?(real||e.textContent):HID,hid?HID:real)})},true);
