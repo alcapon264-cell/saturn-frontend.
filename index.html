@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r521';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r522';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30470,4 +30470,13 @@ html body .chx .chx-l{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px
 html body .chx .chx-l::after{content:"";display:block;flex:none;height:calc(104px + env(safe-area-inset-bottom,0px));min-height:104px}
 html body .chx .chx-l{padding-bottom:0!important}
 </style>
+<script id="saturn-r522-ta">
+(function(){'use strict';
+if(window.__satR522||typeof Chat==='undefined')return;window.__satR522=1;
+const fix=()=>{const t=document.getElementById('chx-in');if(t&&!t.value){t.style.height='';t.rows=1}};
+const _s=Chat.send;Chat.send=function(){const r=_s.apply(this,arguments);fix();setTimeout(fix,30);setTimeout(fix,250);return r};
+const _p=Chat.paint;Chat.paint=function(){const r=_p.apply(this,arguments);try{fix()}catch(e){}return r};
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='chx-in'&&!e.target.value)fix()},true);
+})();
+</script>
 </body></html>
