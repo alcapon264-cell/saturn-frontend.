@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r511';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r512';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -14678,7 +14678,7 @@ const Inbox=window.Inbox={tab:'all',st:'idle',items:[],n:0,
   if(ep!==this.n)return;
   if(r&&r.ok===true&&r.http===200&&Array.isArray(r.items)){this.items=r.items.filter(x=>x&&typeof x.id==='string'&&typeof x.type==='string').sort((a,b)=>(b.ts||0)-(a.ts||0));
    /* display-only: repeated follow notifications from the same wallet are shown once (newest). Hidden duplicates keep their ids so reading marks them all read; nothing is deleted. The server-side cause (a new notification per refresh) still needs the backend fix. */
-   const seen=new Map();this.items=this.items.filter(x=>{if(x.type!=='follow'||!x.from)return true;const f=seen.get(x.from);if(f){f.dup=(f.dup||[]).concat(x.id);if(!x.read&&f.read){f.read=false}return false}seen.set(x.from,x);return true});this.raw=this.items;this.items=this.prefFilter(this.raw);this.st='ok'}
+   const seen=new Map();this.items=this.items.filter(x=>{if(!(x.type==='follow'||x.type==='mutual'||x.type==='message')||!x.from)return true;const k=x.type+'|'+x.from,f=seen.get(k);if(f){f.dup=(f.dup||[]).concat(x.id,x.dup||[]);if(!x.read&&f.read){f.read=false}return false}seen.set(k,x);return true});this.raw=this.items;this.items=this.prefFilter(this.raw);this.st='ok'}
   else{this.items=[];this.raw=null;this.st='unavailable'}
   this.paintDot();if(S.view==='inbox')this.paint();
   if(this.st==='ok'&&!(o&&o.noFollowSync)){try{FOL.pull(true).then(()=>{if(S.view==='inbox')this.syncFb()}).catch(()=>{})}catch(e){}}},
@@ -14691,17 +14691,25 @@ const Inbox=window.Inbox={tab:'all',st:'idle',items:[],n:0,
  fbState(w){const pend=!!(FOL.cur&&FOL.cur.w===w)||FOL.q.some(x=>x.w===w);return pend?'pending':SOC.fw.includes(w)?'on':'off'},
  fbBtn(w){const st=this.fbState(w);return '<button type="button" class="ibx-act g ibx-fw'+(st==='on'?' on':'')+'" data-ibx="fb" data-w="'+esc(w)+'" aria-pressed="'+(st==='on')+'"'+(st==='pending'?' disabled':'')+'>'+(st==='pending'?'Saving…':st==='on'?'Following':'Follow back')+'</button>'},
  syncFb(){document.querySelectorAll('.ibx-fw[data-w]').forEach(b=>{const w=b.dataset.w,st=this.fbState(w);b.disabled=st==='pending';b.classList.toggle('on',st==='on');b.setAttribute('aria-pressed',st==='on');b.textContent=st==='pending'?'Saving…':st==='on'?'Following':'Follow back'})},
- who(w){let i={n:w?short(w):'Trader'};try{i=FOL.ident(w)||i}catch(e){}return i},
+ who(w){let i={n:w?short(w):'Trader'};try{i=FOL.ident(w)||i}catch(e){}
+  try{if(w&&!(w in SOC.rp)&&w!==socMe()){const c=PCACHE.get(w);if(c){const dn=c.displayName,un=c.username;if(dn||un)i={n:dn||'@'+un,s:dn&&un?'@'+un:''};else i.pend=this.pending(w)}else i.pend=this.pending(w)}}catch(e){}return i},
+ /* names: a wallet shows a quiet placeholder (never the raw address) until its saved identity has been read; failures fall back to the short address */
+ _rf:new Set(),_rq:new Set(),_rt:0,
+ pending(w){if(!w||this._rf.has(w))return false;try{if(!SocialData.profilesOn())return false}catch(e){return false}this.resolve(w);return true},
+ nm(i){return i&&i.pend?'<span class="ibx-nsk" aria-hidden="true"></span>':esc(i.n)},
+ resolve(w){if(this._rq.has(w)||this._rf.has(w))return;this._rq.add(w);
+  const done=()=>{this._rq.delete(w);this._rf.add(w);clearTimeout(this._rt);this._rt=setTimeout(()=>{if(S.view==='inbox')this.paint();else if(S.view==='notifications'){}},60)};
+  try{Promise.resolve(SocialData.profile(w,true)).then(done,done)}catch(e){done()}},
  av(w){try{return socAv(w,40)}catch(e){return ''}},
  row(x){const un=!x.read;let ico,body='',act='';
-  if(x.type==='follow'){const i=this.who(x.from);ico=this.lk(x.from,this.av(x.from));body=this.lk(x.from,'<b>'+esc(i.n)+'</b>')+' followed you';
+  if(x.type==='follow'){const i=this.who(x.from);ico=this.lk(x.from,this.av(x.from));body=this.lk(x.from,'<b>'+this.nm(i)+'</b>')+' followed you';
    act=x.from&&MINT.test(x.from)?this.fbBtn(x.from):''}
   else if(x.type==='trade'){const t=(typeof socTok==='function'&&x.mint)?socTok(x.mint):null,i=this.who(x.from),nm=t?esc(t.tick||t.name):(x.mint?esc(short(x.mint)):'a token');ico=this.lk(x.from,this.av(x.from));
-   body=this.lk(x.from,'<b>'+esc(i.n)+'</b>')+' '+(x.side==='sell'?'sold':'bought')+' <b>'+nm+'</b>';
+   body=this.lk(x.from,'<b>'+this.nm(i)+'</b>')+' '+(x.side==='sell'?'sold':'bought')+' <b>'+nm+'</b>';
    act=x.mint&&MINT.test(x.mint)?'<a class="ibx-act d" href="#/token/'+esc(x.mint)+'" data-ibx="view" data-id="'+esc(x.id)+'">View token</a>':''}
-  else if(x.type==='message'){const i=this.who(x.from);ico=this.lk(x.from,this.av(x.from));body=this.lk(x.from,'<b>'+esc(i.n)+'</b>')+' sent you a message'+(x.count>1?' ('+x.count+')':'');
+  else if(x.type==='message'){const i=this.who(x.from);ico=this.lk(x.from,this.av(x.from));body=this.lk(x.from,'<b>'+this.nm(i)+'</b>')+' sent you a message'+(x.count>1?' ('+x.count+')':'');
    act=x.from&&MINT.test(x.from)?'<a class="ibx-act d" href="#/chat/'+esc(x.from)+'" data-ibx="view" data-id="'+esc(x.id)+'">Open chat</a>':''}
-  else if(x.type==='mutual'){const i=this.who(x.from);ico=this.lk(x.from,this.av(x.from));body=this.lk(x.from,'<b>'+esc(i.n)+'</b>')+' and you now follow each other. You can message them.';
+  else if(x.type==='mutual'){const i=this.who(x.from);ico=this.lk(x.from,this.av(x.from));body=this.lk(x.from,'<b>'+this.nm(i)+'</b>')+' and you now follow each other. You can message them.';
    act=x.from&&MINT.test(x.from)?'<a class="ibx-act d" href="#/chat/'+esc(x.from)+'" data-ibx="view" data-id="'+esc(x.id)+'">Message</a>':''}
   else if(x.type==='admin'){ico='<span style="display:grid;place-items:center;width:40px;height:40px;background:var(--p3);border:1px solid var(--ln);border-radius:50%;color:#e6b85c;font-size:18px">✉</span>';body='<b>'+esc(String(x.title||'Saturn').slice(0,60))+'</b> '+esc(String(x.text||'').slice(0,500))}
   else if(x.type==='welcome'){ico='<span style="display:grid;place-items:center;width:40px;height:40px;background:var(--p3);border:1px solid var(--ln);border-radius:50%"><svg width="22" height="22" viewBox="0 0 32 32"><ellipse cx="16" cy="18" rx="12.5" ry="4.2" stroke="#e6b85c" stroke-width="2.4" fill="none" transform="rotate(-13 16 18)"/><circle cx="16" cy="14.5" r="7.2" fill="#070707"/></svg></span>';body='Welcome to Saturn'}
@@ -14767,7 +14775,7 @@ const Chat=window.Chat={w:'',conv:'',msgs:[],st:'idle',next:null,canSend:false,p
   if(this.okr(r)&&Array.isArray(r.items))this.list={st:'ok',items:r.items};else if(!quiet||this.list.st!=='ok')this.list={st:'error',items:[]};
   if(S.view==='inbox'&&Inbox.tab==='messages')Inbox.paint()},
  cands(){const have=new Set((this.list.items||[]).map(c=>c.peer&&c.peer.wallet)),seen=new Set(),out=[];(Inbox.raw||[]).forEach(x=>{if(x.type==='mutual'&&x.from&&SATURN_WALLET_ADDR.test(x.from)&&!have.has(x.from)&&!seen.has(x.from)){seen.add(x.from);out.push(x.from)}});return out.slice(0,12)},
- newRow(){const c=this.cands();return c.length?'<div class="ibx-sec" id="ibx-new">Start a chat</div><div class="ibx-nc">'+c.map(w=>{let n=short(w);try{n=(FOL.ident(w)||{}).n||n}catch(e){}return '<a href="#/chat/'+esc(w)+'" class="ibx-ncx"><span class="ibx-av">'+Inbox.av(w)+'</span><small>'+esc(String(n).slice(0,12))+'</small></a>'}).join('')+'</div>':''},
+ newRow(){const c=this.cands();return c.length?'<div class="ibx-sec" id="ibx-new">Start a chat</div><div class="ibx-nc">'+c.map(w=>{let n=short(w);try{const q=Inbox.who(w);n=q.pend?'':(q.n||n)}catch(e){}return '<a href="#/chat/'+esc(w)+'" class="ibx-ncx"><span class="ibx-av">'+Inbox.av(w)+'</span><small>'+esc(String(n).slice(0,12))+'</small></a>'}).join('')+'</div>':''},
  listHtml(){return this.newRow()+this.listHtml0()},
  listHtml0(){const L=this.list;if(L.st==='idle'){setTimeout(()=>this.loadList(),0);return '<div class="ibx-note">Loading…</div>'}
   if(L.st==='loading')return '<div class="ibx-note">Loading…</div>';if(L.st==='signin')return '<div class="ibx-note">Sign in to see your messages.</div>';
@@ -30260,4 +30268,5 @@ html body .chx-pp{width:34px;height:34px}
 <style id="saturn-r511-trsk">/* r511: the profile loading placeholders (#tr3 is display:contents) were flex items with order 0, so ~450px of empty boxes sat ABOVE the avatar until trades loaded, then everything jumped up */
 html body .prf.tr3 #tr3>.tr3-sk{order:7!important;margin-top:20px}
 </style>
+<style id="saturn-r512-names">.ibx-nsk{display:inline-block;width:92px;height:.95em;vertical-align:-.1em;border-radius:6px;background:#17171b;animation:tr3P 1.2s ease-in-out infinite}</style>
 </body></html>
