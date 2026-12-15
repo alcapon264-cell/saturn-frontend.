@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r537';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r538';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30962,6 +30962,13 @@ html body .gnw-red{margin-top:18px!important;font-size:14px!important}
 .tg{width:50px;height:30px;border-radius:15px;background:#2a2a30;position:relative;flex:none;transition:background .15s}
 .tg:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
 .tg.on{background:#e1bb69}.tg.on:after{left:23px;background:#1a1305}
+/* r538: aligned avatars in member / admin lists */
+html body .gm-r{display:flex!important;align-items:center!important;gap:12px!important;padding:7px 0!important;margin:0!important;min-height:52px}
+html body .gm-r .ph{display:grid!important;place-items:center;flex:none;width:40px!important;height:40px!important;border-radius:50%;overflow:hidden;margin:0!important;padding:0!important;box-sizing:border-box}
+html body .gm-r .ph>*{width:100%!important;height:100%!important;min-width:0!important;border-radius:50%!important;margin:0!important;display:grid!important;place-items:center;box-sizing:border-box;object-fit:cover}
+html body .gm-r .ph .grp-av{font-size:15px!important;line-height:1}
+html body .gm-r+.gm-r:before{left:52px!important}
+html body .gm-b{padding:7px 0!important;margin:0;width:100%}
 .ed-cp{text-align:center;margin-top:12px;color:#e1bb69;font-weight:600;font-size:14px}
 .gm-r{display:flex;align-items:center;gap:13px;padding:9px 0;position:relative}
 .gm-r+.gm-r:before{content:"";position:absolute;left:59px;right:0;top:0;height:1px;background:#1f1f24}
@@ -31049,7 +31056,7 @@ async function showAdmins(hex,kind,gi){Object.assign(AM,{hex,kind,admins:[],busy
  let r=null;try{r=await SyncService._post('/api/chat-admin-list',{conversation:hex},true)}catch(e){}AM.busy=false;if(Chat.okr(r))AM.admins=r.admins||[];else T('Couldn’t load admins.');paintAm()}
 function paintAm(){const o=document.getElementById('gnw-adm');if(!o)return;
  const rows=AM.admins.map((p,i)=>'<button type="button" class="gm-r gm-b" data-am="edit" data-i="'+i+'"><span class="ph">'+Chat.img(p)+'</span><b>'+esc(Chat.name(p))+(p.username?'<small style="color:#8b8d97;font-weight:500;margin-left:8px">@'+esc(p.username)+'</small>':'')+'</b><small>Admin</small></button>').join('');
- o.innerHTML='<div class="gnw-h"><button type="button" data-am="close" aria-label="Back">'+BACK+'</button><h2>Admins</h2></div><div class="gnw-l" style="padding:0 20px 40px"><div class="cd-lab" style="margin-top:6px">Team · '+(AM.admins.length+1)+'</div><button type="button" class="gm-add" data-am="add"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Add admin</button><div class="gm-r"><span class="ph"><span class="grp-av" style="font-size:13px">You</span></span><b>You</b><small>Owner</small></div>'+(AM.busy?'<div class="gnw-note">Loading…</div>':rows)+'<div class="gnw-note" style="padding:18px 0 0">Admins only get the permissions you turn on. Only you can add or remove admins, and they can never remove you.</div></div>'}
+ o.innerHTML='<div class="gnw-h"><button type="button" data-am="close" aria-label="Back">'+BACK+'</button><h2>Admins</h2></div><div class="gnw-l" style="padding:0 20px 40px"><div class="cd-lab" style="margin-top:6px">Team · '+(AM.admins.length+1)+'</div><button type="button" class="gm-add" data-am="add"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Add admin</button><div class="gm-r"><span class="ph" style="background:linear-gradient(135deg,#e1bb69,#8a5a1c);color:#1a1305;font-weight:700;font-size:16px;display:flex!important;align-items:center;justify-content:center">Y</span><b>You</b><small>Owner</small></div>'+(AM.busy?'<div class="gnw-note">Loading…</div>':rows)+'<div class="gnw-note" style="padding:18px 0 0">Admins only get the permissions you turn on. Only you can add or remove admins, and they can never remove you.</div></div>'}
 const AP={q:'',list:null,next:null,busy:false};
 async function addAdmin(){AP.q='';AP.list=null;AP.next=null;const d=document.createElement('div');d.className='gnw';d.id='gnw-adp';d.style.zIndex=340;document.body.appendChild(d);paintAp();
  const have=new Set(AM.admins.map(a=>a.wallet));
