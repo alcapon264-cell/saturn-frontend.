@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r536';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r537';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30951,6 +30951,17 @@ html body .gnw-red{margin-top:18px!important;font-size:14px!important}
 .gnw-cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;background:#17171b;border:3px solid #09090e;display:grid;place-items:center}
 .gnw-cam svg{width:16px;height:16px;stroke:#e1bb69;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .gnw-addph{text-align:center;margin:10px 0 0;color:#e1bb69;font-weight:600;font-size:14px}
+.gm-x{background:none;border:0;color:#ff6a4d;font-weight:600;font-size:12.5px;font-family:inherit;padding:6px 0 6px 10px}
+.gm-b{width:100%;background:none;border:0;color:inherit;font-family:inherit;text-align:left}
+.pm-who{text-align:center;padding:6px 0 18px}.pm-who .ph{display:block;width:64px;height:64px;margin:0 auto 10px;border-radius:50%;overflow:hidden}.pm-who .ph>*{width:64px!important;height:64px!important;border-radius:50%}
+.pm-who b{display:block;font:600 20px var(--serif,Lora,Georgia,serif);color:#fff}.pm-who small{display:block;color:#8b8d97;font-weight:500;font-size:13.5px;margin-top:3px}
+.pm-c{background:#0f0f0f;border-radius:18px}
+.pm-t{display:flex;align-items:center;gap:12px;padding:15px 16px;position:relative;cursor:pointer}
+.pm-t+.pm-t:before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:#1f1f24}
+.pm-t b{flex:1;font-weight:600;font-size:15px;color:#fff}.pm-t b small{display:block;font-weight:500;font-size:12.5px;line-height:1.35;color:#8b8d97;margin-top:3px}
+.tg{width:50px;height:30px;border-radius:15px;background:#2a2a30;position:relative;flex:none;transition:background .15s}
+.tg:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.tg.on{background:#e1bb69}.tg.on:after{left:23px;background:#1a1305}
 .ed-cp{text-align:center;margin-top:12px;color:#e1bb69;font-weight:600;font-size:14px}
 .gm-r{display:flex;align-items:center;gap:13px;padding:9px 0;position:relative}
 .gm-r+.gm-r:before{content:"";position:absolute;left:59px;right:0;top:0;height:1px;background:#1f1f24}
@@ -31009,24 +31020,69 @@ const num=n=>Number(n||0).toLocaleString('en-US');
 async function card(hex,onFollow,auto){let r=null;try{r=await SyncService._post('/api/chat-channel-info',{conversation:hex},true)}catch(e){}
  if(auto&&Chat.okr(r)&&(r.following||r.owner)){if(onFollow)onFollow();return}
  if(!Chat.okr(r)){sheet('gnw-info','<div class="gnw-h"><button type="button" data-ch="back" aria-label="Back">'+BACK+'</button><h2>Channel</h2></div><div class="gnw-note">This channel isn’t available.</div>');return}
- const own=!!r.owner,L=link(hex);
+ const own=!!r.owner,pm=r.perms||{},L=link(hex);
  const o=sheet('gnw-info','<div class="cd-cov"></div><div class="cd-bar"><button type="button" data-ch="back" aria-label="Back">'+BACK+'</button></div><div class="gnw-l cd-l"><div class="cd-top"><div class="ch-av cd-av" '+(r.photo?'data-chp="'+hex+'" ':'')+'>'+chAv(hex,r.photo)+'</div><div class="cd-bt">'
-  +(own?'<button type="button" data-ch="edit">Edit</button><button type="button" class="g" data-ch="share">Share</button>':'<button type="button" data-ch="share">Share</button>'+(r.following?'<button type="button" class="g" disabled>Following</button>':'<button type="button" class="g" data-ch="follow">Follow</button>'))+'</div></div>'
+  +(own?'<button type="button" data-ch="edit">Edit</button><button type="button" class="g" data-ch="share">Share</button>':(pm.edit?'<button type="button" data-ch="edit">Edit</button>':'')+'<button type="button" data-ch="share">Share</button>'+(r.following?'<button type="button" class="g" disabled>Following</button>':'<button type="button" class="g" data-ch="follow">Follow</button>'))+'</div></div>'
   +'<h3 class="cd-nm">'+esc(r.name)+'</h3>'
-  +'<div class="cd-st"><div'+(own?' data-ch="followers" style="cursor:pointer"':'')+'><b>'+num(r.count)+'</b>'+(r.count===1?'Follower':'Followers')+(own?' <i class="cd-ar">›</i>':'')+'</div><div><b>'+num(r.posts)+'</b>'+(r.posts===1?'Post':'Posts')+'</div><div><b>'+esc(mon(r.createdAt))+'</b>Created</div></div>'
+  +'<div class="cd-st"><div'+(own||pm.remove?' data-ch="followers" style="cursor:pointer"':'')+'><b>'+num(r.count)+'</b>'+(r.count===1?'Follower':'Followers')+(own||pm.remove?' <i class="cd-ar">›</i>':'')+'</div><div><b>'+num(r.posts)+'</b>'+(r.posts===1?'Post':'Posts')+'</div><div><b>'+esc(mon(r.createdAt))+'</b>Created</div></div>'
   +(r.desc?'<div class="cd-lab">About</div><div class="cd-tx">'+esc(r.desc)+'</div>':'')
   +'<div class="cd-lab">Channel link</div><div class="cd-lk" data-ch="copy"><span>'+esc(L.replace(/^https?:\/\//,''))+'</span><em>Copy</em></div>'
-  +(!own&&r.following?'<button type="button" class="gnw-red" data-ch="unfollow">Unfollow channel</button>':'')+'</div>');
+  +(own?'<div class="cd-lab">Team</div><button type="button" class="gm-add" data-ch="admins"><i><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></i>Admins</button>':'')+(!own&&r.following?'<button type="button" class="gnw-red" data-ch="unfollow">Unfollow channel</button>':'')+'</div>');
  o._h=hex;o._f=onFollow;o._r=r;hydrate()}
 /* ---- followers list (owner only) ---- */
 const FW={people:[],next:null,total:0,hex:'',busy:false};
 function paintFw(){const o=document.getElementById('gnw-fol');if(!o)return;
- const rows=FW.people.map(p=>'<div class="gm-r"><span class="ph">'+Chat.img(p)+'</span><b>'+esc(Chat.name(p))+(p.username&&Chat.name(p)!=='@'+p.username?'<small style="color:#8b8d97;font-weight:500;margin-left:8px">@'+esc(p.username)+'</small>':'')+'</b></div>').join('');
+ const rows=FW.people.map(p=>'<div class="gm-r"><span class="ph">'+Chat.img(p)+'</span><b>'+esc(Chat.name(p))+(p.username&&Chat.name(p)!=='@'+p.username?'<small style="color:#8b8d97;font-weight:500;margin-left:8px">@'+esc(p.username)+'</small>':'')+'</b>'+(p.admin?'<small>Admin</small>':'')+((FW.own||!p.admin)?'<button type="button" class="gm-x" data-fw="rm" data-w="'+esc(p.wallet)+'">Remove</button>':'')+'</div>').join('');
  o.innerHTML='<div class="gnw-h"><button type="button" data-fw="close" aria-label="Back">'+BACK+'</button><h2>Followers</h2><small>'+num(FW.total)+'</small></div><div class="gnw-l" style="padding:0 20px 40px">'+(FW.busy&&!FW.people.length?'<div class="gnw-note">Loading…</div>':!FW.people.length?'<div class="gnw-note">No followers yet. Share your channel link so people can follow.</div>':rows)+(FW.next!==null?'<button type="button" class="gnw-red" style="color:#e1bb69" data-fw="more">'+(FW.busy?'Loading…':'Show more')+'</button>':'')+'</div>'}
 async function loadFw(){if(FW.busy)return;FW.busy=true;paintFw();let r=null;try{r=await SyncService._post('/api/chat-channel-followers',{conversation:FW.hex,offset:FW.next||0},true)}catch(e){}FW.busy=false;
  if(Chat.okr(r)){FW.people=FW.people.concat(r.people||[]);FW.next=r.next;FW.total=r.total}else{T('Couldn’t load followers. Try again.')}paintFw()}
-function showFollowers(hex){Object.assign(FW,{people:[],next:null,total:0,hex,busy:false});const d=document.createElement('div');d.className='gnw';d.id='gnw-fol';d.style.zIndex=330;document.body.appendChild(d);paintFw();loadFw()}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gnw-fol [data-fw]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.dataset.fw==='close')document.getElementById('gnw-fol').remove();else loadFw()},true);
+function showFollowers(hex,r){Object.assign(FW,{people:[],next:null,total:0,hex,busy:false,own:!!(r&&r.owner)});const d=document.createElement('div');d.className='gnw';d.id='gnw-fol';d.style.zIndex=330;document.body.appendChild(d);paintFw();loadFw()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gnw-fol [data-fw]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.dataset.fw==='close')document.getElementById('gnw-fol').remove();else if(b.dataset.fw==='rm')rmMember(FW.hex,b.dataset.w,()=>{FW.people=FW.people.filter(p=>p.wallet!==b.dataset.w);FW.total=Math.max(0,FW.total-1);paintFw()});else loadFw()},true);
+/* ---- roles: remove people, admins list, permissions (owner decides) ---- */
+async function rmMember(hex,w,done){if(!confirm('Remove this person? They will stop seeing this chat.'))return;let r=null;
+ try{r=await SyncService._post('/api/chat-member-remove',{conversation:hex,wallet:w},true)}catch(e){}
+ if(Chat.okr(r)){Chat.list={st:'idle',items:[]};if(Chat.gp&&r.count)Chat.gp.count=r.count;T('Removed');done&&done()}else T(r&&r.http===403?'You can’t remove this person.':'Couldn’t remove. Try again.')}
+const PL={channel:[['post','Post messages','Can write posts in the channel.'],['edit','Edit channel info','Can change the name, photo and description.'],['remove','Remove followers','Can remove people from the channel.']],
+ group:[['edit','Edit group info','Can change the group name and photo.'],['add','Add members','Can add people who follow each other.'],['remove','Remove members','Can remove people from the group.']]};
+const AM={hex:'',kind:'',admins:[],busy:false,ginfo:null};
+async function showAdmins(hex,kind,gi){Object.assign(AM,{hex,kind,admins:[],busy:true,ginfo:gi||null});const d=document.createElement('div');d.className='gnw';d.id='gnw-adm';d.style.zIndex=330;document.body.appendChild(d);paintAm();
+ let r=null;try{r=await SyncService._post('/api/chat-admin-list',{conversation:hex},true)}catch(e){}AM.busy=false;if(Chat.okr(r))AM.admins=r.admins||[];else T('Couldn’t load admins.');paintAm()}
+function paintAm(){const o=document.getElementById('gnw-adm');if(!o)return;
+ const rows=AM.admins.map((p,i)=>'<button type="button" class="gm-r gm-b" data-am="edit" data-i="'+i+'"><span class="ph">'+Chat.img(p)+'</span><b>'+esc(Chat.name(p))+(p.username?'<small style="color:#8b8d97;font-weight:500;margin-left:8px">@'+esc(p.username)+'</small>':'')+'</b><small>Admin</small></button>').join('');
+ o.innerHTML='<div class="gnw-h"><button type="button" data-am="close" aria-label="Back">'+BACK+'</button><h2>Admins</h2></div><div class="gnw-l" style="padding:0 20px 40px"><div class="cd-lab" style="margin-top:6px">Team · '+(AM.admins.length+1)+'</div><button type="button" class="gm-add" data-am="add"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Add admin</button><div class="gm-r"><span class="ph"><span class="grp-av" style="font-size:13px">You</span></span><b>You</b><small>Owner</small></div>'+(AM.busy?'<div class="gnw-note">Loading…</div>':rows)+'<div class="gnw-note" style="padding:18px 0 0">Admins only get the permissions you turn on. Only you can add or remove admins, and they can never remove you.</div></div>'}
+const AP={q:'',list:null,next:null,busy:false};
+async function addAdmin(){AP.q='';AP.list=null;AP.next=null;const d=document.createElement('div');d.className='gnw';d.id='gnw-adp';d.style.zIndex=340;document.body.appendChild(d);paintAp();
+ const have=new Set(AM.admins.map(a=>a.wallet));
+ if(AM.kind==='group'){let r=AM.ginfo;try{const x=await SyncService._post('/api/chat-group-info',{conversation:AM.hex},true);if(Chat.okr(x))r=x}catch(e){}AP.list=((r&&r.people)||[]).filter(p=>!p.me&&!p.owner&&!have.has(p.wallet));paintAp()}
+ else{AP.list=[];AP.busy=true;paintAp();await loadAp(have)}}
+async function loadAp(have){let r=null;try{r=await SyncService._post('/api/chat-channel-followers',{conversation:AM.hex,offset:AP.next||0},true)}catch(e){}AP.busy=false;
+ if(Chat.okr(r)){AP.list=AP.list.concat((r.people||[]).filter(p=>!have.has(p.wallet)&&!p.admin));AP.next=r.next}paintAp()}
+function paintAp(){const o=document.getElementById('gnw-adp');if(!o)return;const f=document.activeElement&&document.activeElement.id==='ap-q';
+ const q=AP.q.trim().toLowerCase(),list=(AP.list||[]).filter(p=>!q||(Chat.name(p)+' '+(p.username||'')).toLowerCase().includes(q));
+ const rows=AP.list===null?'<div class="gnw-note">Loading…</div>':!list.length?'<div class="gnw-note">'+(AP.busy?'Loading…':AM.kind==='channel'?'No followers to add yet.':'No members to add.')+'</div>':list.map(p=>'<button type="button" class="gnw-r" data-ap="pick" data-w="'+esc(p.wallet)+'"><span class="ph">'+Chat.img(p)+'</span><b>'+esc(Chat.name(p))+(p.username?'<small>@'+esc(p.username)+'</small>':'')+'</b></button>').join('');
+ o.innerHTML='<div class="gnw-h"><button type="button" data-ap="close" aria-label="Back">'+BACK+'</button><h2>Add admin</h2></div><div class="gnw-s"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="ap-q" placeholder="Search by name" value="'+esc(AP.q)+'" autocomplete="off"></div><div class="gnw-lab2">'+(AM.kind==='channel'?'Followers':'Members')+'</div><div class="gnw-l">'+rows+(AP.next!==null&&AM.kind==='channel'?'<button type="button" class="gnw-red" style="color:#e1bb69" data-ap="more">'+(AP.busy?'Loading…':'Show more')+'</button>':'')+'</div>';
+ if(f){const i=document.getElementById('ap-q');if(i){try{i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}}}
+const PM={p:null,perms:{},isNew:true,busy:false};
+function openPm(p,perms,isNew){PM.p=p;PM.isNew=isNew;PM.busy=false;PM.perms=Object.assign({},perms||{});const d=document.createElement('div');d.className='gnw';d.id='gnw-prm';d.style.zIndex=350;document.body.appendChild(d);paintPm()}
+function paintPm(){const o=document.getElementById('gnw-prm');if(!o)return;const p=PM.p;
+ o.innerHTML='<div class="gnw-h"><button type="button" data-pm="close" aria-label="Back">'+BACK+'</button><h2>Admin permissions</h2></div><div class="gnw-l" style="padding:0 16px 40px"><div class="pm-who"><span class="ph">'+Chat.img(p)+'</span><b>'+esc(Chat.name(p))+'</b><small>'+(p.username?'@'+esc(p.username)+' · ':'')+(AM.kind==='channel'?'follows this channel':'member of this group')+'</small></div>'
+  +'<div class="pm-c">'+PL[AM.kind].map(x=>'<div class="pm-t" data-pm="tg" data-k="'+x[0]+'"><b>'+x[1]+'<small>'+x[2]+'</small></b><span class="tg'+(PM.perms[x[0]]?' on':'')+'"></span></div>').join('')+'</div>'
+  +'<div class="gnw-note" style="padding:14px 8px 0">Only you, the owner, can add or remove admins and change what they can do. Admins can never remove the owner.</div>'
+  +(PM.isNew?'':'<button type="button" class="gnw-red" data-pm="del">Remove admin</button>')+'</div><button type="button" class="gnw-cta" data-pm="save"'+(PM.busy?' disabled':'')+'>'+(PM.busy?'Saving…':PM.isNew?'Make admin':'Save')+'</button>'}
+async function savePm(del){if(PM.busy)return;PM.busy=true;paintPm();let r=null;
+ try{r=await SyncService._post('/api/chat-admin-set',del?{conversation:AM.hex,wallet:PM.p.wallet,remove:true}:{conversation:AM.hex,wallet:PM.p.wallet,perms:PM.perms},true)}catch(e){}PM.busy=false;
+ if(Chat.okr(r)){['gnw-prm','gnw-adp','gnw-adm'].forEach(id=>{const a=document.getElementById(id);if(a)a.remove()});showAdmins(AM.hex,AM.kind,AM.ginfo);
+  const i=document.getElementById('gnw-info');if(i&&AM.kind==='group'){i.remove();window.SatGroupInfo(AM.hex)}T(del?'Admin removed':'Saved')}
+ else{paintPm();T('Couldn’t save. Try again.')}}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+ let b=t.closest('#gnw-adm [data-am]');if(b){e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.am;
+  if(a==='close')document.getElementById('gnw-adm').remove();else if(a==='add')addAdmin();else if(a==='edit'){const p=AM.admins[+b.dataset.i];if(p)openPm(p,p.perms,false)}return}
+ b=t.closest('#gnw-adp [data-ap]');if(b){e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.ap;
+  if(a==='close')document.getElementById('gnw-adp').remove();else if(a==='more'){if(!AP.busy){AP.busy=true;paintAp();loadAp(new Set(AM.admins.map(x=>x.wallet)))}}
+  else if(a==='pick'){const p=(AP.list||[]).find(x=>x.wallet===b.dataset.w);if(p){const d={};PL[AM.kind].forEach(x=>d[x[0]]=x[0]==='post');openPm(p,d,true)}}return}
+ b=t.closest('#gnw-prm [data-pm]');if(b){e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.pm;
+  if(a==='close')document.getElementById('gnw-prm').remove();else if(a==='tg'){PM.perms[b.dataset.k]=!PM.perms[b.dataset.k];paintPm()}else if(a==='save')savePm(false);else if(a==='del'){if(confirm('Remove this admin? They keep following but lose their permissions.'))savePm(true)}}},true);
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='ap-q'){AP.q=t.value;paintAp()}},true);
 /* ---- edit channel (owner) ---- */
 const E={name:'',desc:'',photo:null,prev:'',busy:false,hex:''};
 function cropJpeg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,256,256);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',.82);res({d:d.split(',')[1],url:d})}catch(e){rej(e)}};im.onerror=()=>rej(new Error('img'));im.src=u})}
@@ -31056,17 +31112,19 @@ const colr=w=>{let h=0;w=String(w||'');for(let i=0;i<w.length;i++)h=(h*31+w.char
 const ginit=n=>{const p=String(n||'').trim().split(/\s+/).filter(Boolean);return ((p[0]?[...p[0]][0]:'G')+(p[1]?[...p[1]][0]:'')).toUpperCase()};
 window.SatGroupInfo=async function(hex){let r=null;try{r=await SyncService._post('/api/chat-group-info',{conversation:hex},true)}catch(e){}
  if(!Chat.okr(r)){T('Couldn’t load the group right now.');return}
- const own=!!r.owner,ow=(r.people||[]).find(p=>p.owner),owNm=ow?(ow.me?'You':Chat.name(ow)):'';
- const rows=(r.people||[]).map(p=>'<div class="gm-r"><span class="ph">'+Chat.img(p)+'</span><b>'+esc(Chat.name(p))+(p.me&&Chat.name(p)!=='You'?' (you)':'')+'</b>'+(p.owner?'<small>Owner</small>':'')+'</div>').join('');
- const o=sheet('gnw-info','<div class="cd-cov"></div><div class="cd-bar"><button type="button" data-gi="back" aria-label="Back">'+BACK+'</button></div><div class="gnw-l cd-l"><div class="cd-top"><div class="grp-av cd-av" '+(r.photo?'data-chg="1" data-chp="'+hex+'" ':'')+'style="font-size:30px;font-weight:700">'+(r.photo&&CHP[hex]&&CHP[hex]!=='x'?chAv(hex,true,true):esc(ginit(r.name)))+'</div><div class="cd-bt">'+(own?'<button type="button" data-gi="edit">Edit</button><button type="button" class="g" data-gi="add">Add</button>':'')+'</div></div>'
+ const own=!!r.owner,pm=r.perms||{},ow=(r.people||[]).find(p=>p.owner),owNm=ow?(ow.me?'You':Chat.name(ow)):'';
+ const rows=(r.people||[]).map(p=>'<div class="gm-r"><span class="ph">'+Chat.img(p)+'</span><b>'+esc(Chat.name(p))+(p.me&&Chat.name(p)!=='You'?' (you)':'')+'</b>'+(p.owner?'<small>Owner</small>':p.admin?'<small>Admin</small>':'')+((own||pm.remove)&&!p.owner&&!p.me&&(own||!p.admin)?'<button type="button" class="gm-x" data-gi="rm" data-w="'+esc(p.wallet)+'">Remove</button>':'')+'</div>').join('');
+ const o=sheet('gnw-info','<div class="cd-cov"></div><div class="cd-bar"><button type="button" data-gi="back" aria-label="Back">'+BACK+'</button></div><div class="gnw-l cd-l"><div class="cd-top"><div class="grp-av cd-av" '+(r.photo?'data-chg="1" data-chp="'+hex+'" ':'')+'style="font-size:30px;font-weight:700">'+(r.photo&&CHP[hex]&&CHP[hex]!=='x'?chAv(hex,true,true):esc(ginit(r.name)))+'</div><div class="cd-bt">'+((own||pm.edit?'<button type="button" data-gi="edit">Edit</button>':'')+(own||pm.add?'<button type="button" class="g" data-gi="add">Add</button>':''))+'</div></div>'
   +'<h3 class="cd-nm">'+esc(r.name)+'</h3><div class="cd-st"><div><b>'+num(r.count)+'</b>'+(r.count===1?'Member':'Members')+'</div><div><b>'+esc(owNm)+'</b>Owner</div><div><b>'+esc(mon(r.createdAt))+'</b>Created</div></div>'
-  +'<div class="cd-lab">Members · '+num(r.count)+'</div>'+(own?'<button type="button" class="gm-add" data-gi="add"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Add members</button>':'')+rows
+  +'<div class="cd-lab">Members · '+num(r.count)+'</div>'+(own||pm.add?'<button type="button" class="gm-add" data-gi="add"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Add members</button>':'')+(own?'<button type="button" class="gm-add" data-gi="admins"><i><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></i>Admins</button>':'')+rows
   +'<button type="button" class="gnw-red" data-gi="leave">Leave group</button></div>');
  o._h=hex;o._r=r;hydrate()};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gnw-info [data-gi]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const o=b.closest('.gnw'),hex=o._h,a=b.dataset.gi;
  if(a==='back')o.remove();
  else if(a==='edit')editCh(hex,o._r,true);
  else if(a==='add')addMembers(hex,o._r);
+ else if(a==='admins')showAdmins(hex,'group',o._r);
+ else if(a==='rm')rmMember(hex,b.dataset.w,()=>{const i=document.getElementById('gnw-info');if(i)i.remove();window.SatGroupInfo(hex)});
  else if(a==='leave'){if(!confirm('Leave this group? You will stop receiving its messages.'))return;SyncService._post('/api/chat-group-leave',{conversation:hex},true).then(r=>{if(Chat.okr(r)){Chat.ep++;clearTimeout(Chat.tm);Chat.list={st:'idle',items:[]};closeAll();T('You left the group');location.hash='#/inbox'}else T('Couldn’t leave the group. Try again.')})}},true);
 const AD={sel:[],cand:null,q:'',busy:false,prof:{},hex:'',have:[]};
 const adNm=w=>{const p=AD.prof[w]||{};if(p.displayName||p.username)return p.displayName||'@'+p.username;try{const q=Inbox.who(w);return q.pend?'…':q.n}catch(e){return short(w)}};
@@ -31102,7 +31160,8 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  else if(a==='share')share(hex);
  else if(a==='copy'){navigator.clipboard.writeText(link(hex)).then(()=>T('Link copied')).catch(()=>T('Copy this link: '+link(hex)))}
  else if(a==='edit')editCh(hex,o._r);
- else if(a==='followers')showFollowers(hex);
+ else if(a==='followers')showFollowers(hex,o._r);
+ else if(a==='admins')showAdmins(hex,'channel');
  else if(a==='follow'){b.disabled=true;join(hex,o)}
  else if(a==='unfollow')unfollow(hex)},true);
 async function join(hex,o){let r=null;try{r=await SyncService._post('/api/chat-channel-join',{conversation:hex},true)}catch(e){}
