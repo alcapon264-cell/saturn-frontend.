@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r579';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r580';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -31885,6 +31885,15 @@ html.s566 body #s563-pos .h span{font-weight:400!important}
 html.s566 body #s566-bar b{font-weight:500!important}
 html.s566 body #s566-bar button,html.s566 body #s566-bar [data-s566]{font-weight:600!important}
 html.s566 body .tp.tp3 #r83-tb .r83tf button,html.s566 body .tp.tp3 #r83-tb .r83tf button.on{font-weight:600!important}
+
+#s563-snap{padding:calc(env(safe-area-inset-top,0px) + 6px) 20px 0!important;display:flex;align-items:center}
+#s563-snap .s5r{display:flex;align-items:center;gap:12px;opacity:.42;width:100%}
+#s563-snap .s5a,#s563-snap .s5a *{width:38px;height:38px;border-radius:50%;flex:none}
+#s563-snap .s5x{min-width:0}
+#s563-snap .s5l1{display:flex;align-items:baseline;gap:8px;font-family:Inter,system-ui,sans-serif}
+#s563-snap .s5l1 b{font-size:16px;font-weight:600;color:#f2f2f4}
+#s563-snap .s5l1 em{font-style:normal;font-size:14px;color:#9a9ca6;font-weight:400}
+#s563-snap .s5l2{margin-top:3px;font:400 14px Inter,system-ui,sans-serif;color:#9a9ca6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <script id="saturn-r566-pulse-sheet-js">
 window.__satPulseMk=function(x){var o={w:x.wallet||null,t:Date.now(),side:x.side||'',usd:x.usdAmt||0,mcIn:x.mcIn||x.mcAt||0};try{var P=window.__satQ2&&window.__satQ2.pl?window.__satQ2.pl(x):null;if(P)o.P={usd:P.usd,pct:P.pct,value:P.value,cost:P.cost,kind:P.kind}}catch(e){}try{var r=document.querySelector('#soc-feed [data-p2="'+String(x.signature).replace(/"/g,'')+'"]');if(r)o.row=r.outerHTML.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\sid="/g,' data-i="').replace(/\sdata-act="/g,' data-x="').replace(/\shref="/g,' data-h="')}catch(e){}return o};
@@ -31945,7 +31954,8 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
 var snap=null;
 function keep(){if(isTok())return;var a=document.getElementById('app');if(!a)return;try{var h=a.innerHTML;if(h&&h.length<600000)snap=h.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\sid="/g,' data-i="').replace(/\sdata-act="/g,' data-x="').replace(/\shref="/g,' data-h="')}catch(e){}}
 function layer(on){var el=document.getElementById('s563-snap');if(!on||!$('.tp.tp3')){if(el)el.remove();return}
- if(!el){var rw=window.__satPulseOpen&&window.__satPulseOpen.row;el=document.createElement('div');el.id='s563-snap';el.innerHTML='<div id="soc-feed">'+(rw||'')+'</div>';el.addEventListener('click',close);document.body.appendChild(el)}}
+ if(!el){var rw=window.__satPulseOpen&&window.__satPulseOpen.row;el=document.createElement('div');el.id='s563-snap';var o=window.__satPulseOpen||{},w=o.w,nm='';try{nm=String(FOL.ident(w).n)}catch(e){}var tx='';try{var tmp=document.createElement('div');tmp.innerHTML=rw||'';tx=(tmp.textContent||'').replace(/\s+/g,' ')}catch(e){}var mm=/([^\s$]+)\s+(\$[\d.,]+[KMB]?\s+at\s+\$[\d.,]+[KMB]?\s+MC)/.exec(tx),l2=mm?(mm[1]+' \u00b7 '+mm[2]):'';var av='';try{av=socAv(w,38)}catch(e){}
+ el.innerHTML='<div class="s5r"><span class="s5a">'+av+'</span><div class="s5x"><div class="s5l1"><b>'+esc(nm||'Trader')+'</b><em>'+(o.side==='sell'?'sold':'bought')+(o.t?'':'')+'</em></div><div class="s5l2">'+esc(l2)+'</div></div></div>';el.addEventListener('click',close);document.body.appendChild(el)}}
 function close(){if(history.length>1)history.back();else location.hash='#/'}
 var ty=null,dy=0,tp=null,zone=false;
 document.addEventListener('touchstart',function(e){tp=$('.tp.tp3');if(!tp||!H.classList.contains('s566')){ty=null;return}var y=e.touches[0].clientY;zone=!!(e.target.closest&&e.target.closest('#s566-grab,#s566-bar'));if(zone||((window.scrollY||0)<=2&&y<260)){ty=y;dy=0}else ty=null},{passive:true});
