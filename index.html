@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r575';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r576';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -31852,6 +31852,18 @@ html.s566 #s566-cap{display:block}
 html.s566 #s566-cap{display:none!important}
 #s566-bar::before{content:"";position:absolute;left:0;right:0;top:calc(var(--s5st,118px) - var(--s5bt,150px));height:calc(var(--s5bt,150px) - var(--s5st,118px));background:#08080c;border-radius:26px 26px 0 0;pointer-events:none;z-index:-1}
 #s566-bar::after{content:"";position:absolute;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:#34343b;top:calc(var(--s5st,118px) - var(--s5bt,150px) + 10px);pointer-events:none}
+
+/* r576: row look + timeframe pill + bar like the mock */
+#s563-tr .n{flex:0 1 auto!important;color:#f2f2f4;font-weight:600}
+#s563-tr .n em,#s563-tr .n em.dn{color:#8b8d97!important;font-weight:500}
+#s563-tr .u{margin-right:auto;margin-left:2px}
+#s563-tr .r.buy .u{background:rgba(89,227,165,.14)!important;color:#59e3a5!important}
+#s563-tr .r.sell .u{background:rgba(255,106,77,.14)!important;color:#ff6a4d!important}
+#s563-tr .t{margin-left:auto}
+html.s566 body .tp.tp3 #chart #chartf #r83-tb .r83tf button.on,html.s566 body .tp.tp3 #chart #chartf #r83-tb .r83tf button[aria-pressed=true],html.s566 body .tp.tp3 #chart #chartf #r83-tb .r83tf button.active{background-color:#1a1a1e!important;color:#f2f2f4!important}
+#s566-bar b{font-weight:500!important;font-size:17px}
+#s566-bar{margin-top:-14px!important}
+html.s566 body .tp.tp3 #chart #chartf #r83-tb#r83-tb#r83-tb .r83tf button.on{background-color:#1a1a1e!important;color:#f2f2f4!important}
 </style>
 <script id="saturn-r566-pulse-sheet-js">
 window.__satPulseMk=function(x){var o={w:x.wallet||null,t:Date.now(),side:x.side||'',usd:x.usdAmt||0};try{var P=window.__satQ2&&window.__satQ2.pl?window.__satQ2.pl(x):null;if(P)o.P={usd:P.usd,pct:P.pct,value:P.value,cost:P.cost,kind:P.kind}}catch(e){}try{var r=document.querySelector('#soc-feed [data-p2="'+String(x.signature).replace(/"/g,'')+'"]');if(r)o.row=r.outerHTML.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\sid="/g,' data-i="').replace(/\sdata-act="/g,' data-x="').replace(/\shref="/g,' data-h="')}catch(e){}return o};
@@ -31905,7 +31917,7 @@ function traders(){var act=$('#act');if(!act)return;var sec=$('#s563-tr');var it
  if(!it.length){if(sec)sec.remove();return}
  var liq=statVal('liquidity'),vol=statVal('volume 24h');
  var rows=it.map(function(x){var nm;try{nm=FOL.ident(x.wallet).n}catch(e){try{nm=short(x.wallet)}catch(z){nm=x.wallet.slice(0,4)+'…'+x.wallet.slice(-4)}}nm=String(nm);var buy=x.side==='buy',av='';try{av=socAv(x.wallet,30)}catch(e){}
-  return '<div class="r" data-w="'+esc(x.wallet)+'">'+(av?'<span class="a2">'+av+'</span>':'<span class="a" style="background:hsl('+hue(x.wallet)+',55%,62%)">'+esc(nm.charAt(0).toUpperCase())+'</span>')+'<span class="n">'+esc(nm)+'<em class="'+(buy?'':'dn')+'">'+(buy?'bought':'sold')+'</em></span><span class="u">'+money(x.usdAmt)+'</span><span class="t">'+(x.time?ago(x.time):'')+'</span>'+tag(x)+'</div>'}).join('');
+  return '<div class="r '+(buy?'buy':'sell')+'" data-w="'+esc(x.wallet)+'">'+(av?'<span class="a2">'+av+'</span>':'<span class="a" style="background:hsl('+hue(x.wallet)+',55%,62%)">'+esc(nm.charAt(0).toUpperCase())+'</span>')+'<span class="n">'+esc(nm)+'<em class="'+(buy?'':'dn')+'">'+(buy?'bought':'sold')+'</em></span><span class="u">'+money(x.usdAmt)+'</span><span class="t">'+(x.time?ago(x.time):'')+'</span>'+tag(x)+'</div>'}).join('');
  var h='<div class="th"><h3>Traders</h3><span>'+(liq?'Liquidity '+esc(liq):'')+(liq&&vol?' · ':'')+(vol?'Vol '+esc(vol):'')+'</span></div>'+rows;
  if(!sec){sec=document.createElement('section');sec.id='s563-tr';act.parentNode.insertBefore(sec,act)}if(sec.__h!==h){sec.innerHTML=h;sec.__h=h}}
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('#s563-tr .r');if(r&&r.dataset.w)location.hash='#/u/'+encodeURIComponent(r.dataset.w)});
