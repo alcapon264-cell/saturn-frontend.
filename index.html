@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r570';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r571';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -31827,6 +31827,8 @@ html.s566 body .tp.tp3 .tw-btn,html.s566 body .tp.tp3 [data-act=sub][data-v=trus
 #s563-tr .s5g .s5p b{font-size:16px;font-weight:600}
 #s563-tr .s5g .s5p small{color:#59e3a5}
 #s563-tr .s5g .s5p.dn,#s563-tr .s5g .s5p.dn small{color:#ff6a4d}
+
+#s563-pos .big b.nh{color:#6b6f7a;font-size:24px}
 </style>
 <script id="saturn-r566-pulse-sheet-js">
 (function(){'use strict';if(window.__r566)return;window.__r566=1;
@@ -31853,7 +31855,9 @@ function header(){var id=$('.tp.tp3 .th2-id');if(!id)return;var el=$('#s563-mc')
  var mc=statVal('market cap'),ce=$('#r83-price .c')||$('#sc-chg'),ch=ce?ce.textContent.replace(/[▲▼\s]/g,''):'',dn=ce&&(ce.classList.contains('dn')||/▼|-/.test(ce.textContent));
  var h='<b>'+esc(mc||'—')+'</b>'+(ch?'<i class="'+(dn?'dn':'')+'">'+(dn?'▼ ':'▲ ')+esc(ch.replace(/^[-−]/,''))+'</i>':'');if(el.__h!==h){el.innerHTML=h;el.__h=h}}
 function pos(){var host=$('#chart');var old=$('#s563-pos');var d=window.__posd,has=$('#pos .pcard')&&d&&d.pl!=null&&d.pct!=null;
- if(!has||!host){if(old)old.remove();return}
+ if(!host){if(old)old.remove();return}
+ if(!has){var ti=tinfo(),mc=statVal('market cap');var h0='<div class="h"><span>Your position</span></div><div class="big"><b class="nh">No position yet</b></div><div class="tr"><u style="width:0"></u></div><div class="f"><span>You don\u2019t hold '+esc(ti.tk||'this coin')+'</span><span>Now <b>'+esc(mc?mc+' MC':'\u2014')+'</b></span></div>';
+  if(!old){old=document.createElement('div');old.id='s563-pos';host.parentNode.insertBefore(old,host.nextSibling)}if(old.__h!==h0){old.innerHTML=h0;old.__h=h0}return}
  var dn=d.pl<0,f=d.fmtMc,nowMc=d.mc,en=d.entryMc;var fill=en&&nowMc?(dn?Math.max(6,Math.min(100,nowMc/en*100)):100):100;
  var h='<div class="h"><span>Your position · '+esc(d.val||'')+'</span><button type="button" data-s563="share">Share</button></div><div class="big"><b class="'+(dn?'dn':'')+'">'+esc(d.plTxt||'')+'</b><i class="'+(dn?'dn':'')+'">'+(dn?'▼ ':'▲ ')+Math.abs(d.pct).toLocaleString('en-US',{maximumFractionDigits:1})+'%</i></div><div class="tr"><u class="'+(dn?'dn':'')+'" style="width:'+fill+'%"></u><s class="'+(dn?'dn':'')+'" style="left:'+fill+'%"></s></div><div class="f"><span>'+(en!=null?'Avg. entry <b>'+esc(f(en))+' MC</b>':'')+'</span><span>'+(nowMc!=null?'Now <b>'+esc(f(nowMc))+' MC</b>':'')+'</span></div>';
  if(!old){old=document.createElement('div');old.id='s563-pos';host.parentNode.insertBefore(old,host.nextSibling)}if(old.__h!==h){old.innerHTML=h;old.__h=h}}
