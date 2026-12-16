@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r568';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r569';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -31806,6 +31806,15 @@ html.s566 body .tp.tp3 #r83-stats .th2-hold,html.s566 body .tp.tp3 #chart #r83-s
 html.s566 body #tk3bar .mbar-actions .btn{height:56px!important;border-radius:20px!important}
 html.s566 body .tp.tp3 #chart #sc.sv2 #scw.scw.sc-host{overflow:visible!important}
 html.s566 body .tp.tp3 #chart,html.s566 body .tp.tp3 #chart #chartf,html.s566 body .tp.tp3 #chart #sc.sv2{overflow:visible!important}
+
+/* r569: match the approved mock exactly */
+html.s566 body .tp.tp3 #trust,html.s566 body .tp.tp3 #act,html.s566 body .tp.tp3 #live,html.s566 body .tp.tp3 #mk,html.s566 body .tp.tp3 #posp{display:none!important}
+html.s566 body .tp.tp3 #chart #chartf{position:relative}
+html.s566 body .tp.tp3 #chart #chartf,html.s566 body .tp.tp3 #chart #chartf *:not(canvas):not(#s563-mc):not(#s563-mc *){background-color:transparent!important;background-image:none!important;box-shadow:none!important}
+html.s566 body .tp.tp3 #chart #chartf::before{content:"";position:absolute;left:-20px;right:-20px;top:0;bottom:64px;background-image:radial-gradient(circle,#2a2a33 .9px,transparent 1.3px)!important;background-size:11px 11px;-webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.25));mask-image:linear-gradient(#000,rgba(0,0,0,.25));pointer-events:none;z-index:0}
+html.s566 body .tp.tp3 #chart #chartf>*{position:relative;z-index:1}
+html.s566 body .tp.tp3 #chart #sc.sv2 #scw.scw.sc-host::before{display:none!important}
+html.s566 body .tp.tp3 #chart #sc-cv{background:transparent!important}
 </style>
 <script id="saturn-r566-pulse-sheet-js">
 (function(){'use strict';if(window.__r566)return;window.__r566=1;
