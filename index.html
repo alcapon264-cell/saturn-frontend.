@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r567';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r568';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -27943,9 +27943,9 @@ html body .q2-bar{box-shadow:none!important;border:0!important}
   if(typeof S==='undefined'||S.view!=='social')return;
   const r=t.closest('#soc-feed .p2r[data-p2]');if(!r||t.closest('a,button,input,textarea,.q2-cn'))return;   /* r253: the comment icon keeps its own tap */
   const tr=window.__p2TR&&window.__p2TR.get(r.dataset.p2);if(!tr)return;
-  ev.preventDefault();ev.stopImmediatePropagation();open(r,tr)},true);
+  ev.preventDefault();ev.stopImmediatePropagation();if(!tr.kind&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(tr.mint||'')){window.__satPulseOpen={w:tr.wallet||null,t:Date.now()};location.hash='#/token/'+tr.mint}else open(r,tr)},true);
  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&el){ev.stopPropagation();close();return}
-  if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.closest&&typeof S!=='undefined'&&S.view==='social'){const r=ev.target.closest('#soc-feed .p2r[data-p2]');if(!r||el)return;const tr=window.__p2TR&&window.__p2TR.get(r.dataset.p2);if(!tr)return;ev.preventDefault();ev.stopImmediatePropagation();open(r,tr)}},true);
+  if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.closest&&typeof S!=='undefined'&&S.view==='social'){const r=ev.target.closest('#soc-feed .p2r[data-p2]');if(!r||el)return;const tr=window.__p2TR&&window.__p2TR.get(r.dataset.p2);if(!tr)return;ev.preventDefault();ev.stopImmediatePropagation();if(!tr.kind&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(tr.mint||'')){window.__satPulseOpen={w:tr.wallet||null,t:Date.now()};location.hash='#/token/'+tr.mint}else open(r,tr)}},true);
  addEventListener('hashchange',close);
  window.__satTsx={open,close};
 })();
