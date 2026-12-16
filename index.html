@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r572';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r573';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -23762,7 +23762,7 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest||!pf)
 /* r240: where a traded asset lives in Saturn */
 let STKC=null;
 async function openAsset(x){
- if(!x.kind){if(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x.mint||'')){try{window.__satPulseOpen={w:x.wallet||null,t:Date.now()}}catch(z){}location.hash='#/token/'+x.mint}return}
+ if(!x.kind){if(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x.mint||'')){try{window.__satPulseOpen=window.__satPulseMk(x)}catch(z){}location.hash='#/token/'+x.mint}return}
  if(x.kind==='perp'){location.hash='#/perps/trade/'+encodeURIComponent(String(x.sym||'').toUpperCase()+'-PERP');return}
  if(x.kind==='predict'){location.hash=x.slug?'#/predict/e/'+encodeURIComponent(x.slug):'#/predict';return}
  if(x.kind==='stock'){let m=null;try{if(!STKC){const r=await fetch(PAPI+'/v1/stocks',{headers:{accept:'application/json'}});if(r.ok){const j=await r.json();STKC=new Map((j&&j.stocks||[]).filter(s=>s&&s.ticker&&/^Xs[1-9A-HJ-NP-Za-km-z]{30,42}$/.test(s.mint)).map(s=>[String(s.ticker).toUpperCase(),s.mint]))}}m=STKC&&STKC.get(String(x.sym||'').toUpperCase())}catch(z){}
@@ -27943,9 +27943,9 @@ html body .q2-bar{box-shadow:none!important;border:0!important}
   if(typeof S==='undefined'||S.view!=='social')return;
   const r=t.closest('#soc-feed .p2r[data-p2]');if(!r||t.closest('a,button,input,textarea,.q2-cn'))return;   /* r253: the comment icon keeps its own tap */
   const tr=window.__p2TR&&window.__p2TR.get(r.dataset.p2);if(!tr)return;
-  ev.preventDefault();ev.stopImmediatePropagation();if(!tr.kind&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(tr.mint||'')){window.__satPulseOpen={w:tr.wallet||null,t:Date.now()};location.hash='#/token/'+tr.mint}else open(r,tr)},true);
+  ev.preventDefault();ev.stopImmediatePropagation();if(!tr.kind&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(tr.mint||'')){window.__satPulseOpen=window.__satPulseMk(tr);location.hash='#/token/'+tr.mint}else open(r,tr)},true);
  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&el){ev.stopPropagation();close();return}
-  if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.closest&&typeof S!=='undefined'&&S.view==='social'){const r=ev.target.closest('#soc-feed .p2r[data-p2]');if(!r||el)return;const tr=window.__p2TR&&window.__p2TR.get(r.dataset.p2);if(!tr)return;ev.preventDefault();ev.stopImmediatePropagation();if(!tr.kind&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(tr.mint||'')){window.__satPulseOpen={w:tr.wallet||null,t:Date.now()};location.hash='#/token/'+tr.mint}else open(r,tr)}},true);
+  if((ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.closest&&typeof S!=='undefined'&&S.view==='social'){const r=ev.target.closest('#soc-feed .p2r[data-p2]');if(!r||el)return;const tr=window.__p2TR&&window.__p2TR.get(r.dataset.p2);if(!tr)return;ev.preventDefault();ev.stopImmediatePropagation();if(!tr.kind&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(tr.mint||'')){window.__satPulseOpen=window.__satPulseMk(tr);location.hash='#/token/'+tr.mint}else open(r,tr)}},true);
  addEventListener('hashchange',close);
  window.__satTsx={open,close};
 })();
@@ -31829,8 +31829,12 @@ html.s566 body .tp.tp3 .tw-btn,html.s566 body .tp.tp3 [data-act=sub][data-v=trus
 #s563-tr .s5g .s5p.dn,#s563-tr .s5g .s5p.dn small{color:#ff6a4d}
 
 #s563-pos .big b.nh{color:#6b6f7a;font-size:24px}
+
+#s563-snap{position:fixed!important;top:0!important;left:0;right:0;height:110px!important;overflow:hidden;z-index:1!important;opacity:.38!important;background:#060606;padding:calc(env(safe-area-inset-top,0px) + 24px) 20px 0;box-sizing:border-box;pointer-events:none}
+#s563-snap #soc-feed{pointer-events:none}
 </style>
 <script id="saturn-r566-pulse-sheet-js">
+window.__satPulseMk=function(x){var o={w:x.wallet||null,t:Date.now(),side:x.side||'',usd:x.usdAmt||0};try{var P=window.__satQ2&&window.__satQ2.pl?window.__satQ2.pl(x):null;if(P)o.P={usd:P.usd,pct:P.pct,value:P.value,cost:P.cost,kind:P.kind}}catch(e){}try{var r=document.querySelector('#soc-feed [data-p2="'+String(x.signature).replace(/"/g,'')+'"]');if(r)o.row=r.outerHTML.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\sid="/g,' data-i="').replace(/\sdata-act="/g,' data-x="').replace(/\shref="/g,' data-h="')}catch(e){}return o};
 (function(){'use strict';if(window.__r566)return;window.__r566=1;
 /* r566 Pulse -> coin: the token opens as a bottom sheet with the trader (name + Follow) on top. Only when you come from a Pulse row; every other way to the token page is untouched. */
 var $=function(s,r){return(r||document).querySelector(s)};
@@ -31855,11 +31859,14 @@ function header(){var id=$('.tp.tp3 .th2-id');if(!id)return;var el=$('#s563-mc')
  var mc=statVal('market cap'),ce=$('#r83-price .c')||$('#sc-chg'),ch=ce?ce.textContent.replace(/[▲▼\s]/g,''):'',dn=ce&&(ce.classList.contains('dn')||/▼|-/.test(ce.textContent));
  var h='<b>'+esc(mc||'—')+'</b>'+(ch?'<i class="'+(dn?'dn':'')+'">'+(dn?'▼ ':'▲ ')+esc(ch.replace(/^[-−]/,''))+'</i>':'');if(el.__h!==h){el.innerHTML=h;el.__h=h}}
 function tcalc(w){var all=(LiveTrades.items||[]).filter(function(y){return y&&y.wallet===w&&y.usdAmt>0&&y.tokenAmt>0});if(!all.length)return null;var bu=0,bt=0,su=0,st=0;all.forEach(function(y){if(y.side==='buy'){bu+=y.usdAmt;bt+=y.tokenAmt}else{su+=y.usdAmt;st+=y.tokenAmt}});var last=(LiveTrades.items||[]).find(function(y){return y&&y.usdAmt>0&&y.tokenAmt>0}),cur=last?last.usdAmt/last.tokenAmt:0;if(!cur)return null;var net=bt-st,avg=bt>0?bu/bt:0;return{bu:bu,bt:bt,su:su,st:st,cur:cur,net:net,avg:avg,pct:bt>0?(cur/avg-1)*100:null,pl:bt>0?(net>0?net*(cur-avg)+(su-st*avg):su-st*avg):null}}
-function pos(){var host=$('#chart');var old=$('#s563-pos');var w=window.__satPulseOpen&&window.__satPulseOpen.w;if(!host||!w){if(old)old.remove();return}
- var nm='Trader';try{nm=String(FOL.ident(w).n)}catch(e){}var ti=tinfo(),mc=statVal('market cap'),mcn=parseMoney(mc),c=null;try{c=tcalc(w)}catch(e){}var h;
- if(!c||c.pct==null){h='<div class="h"><span>'+esc(nm)+'\u2019s position</span></div><div class="big"><b class="nh">No recent buys</b></div><div class="tr"><u style="width:0"></u></div><div class="f"><span>No recent '+esc(ti.tk||'coin')+' trades to measure</span><span>Now <b>'+esc(mc?mc+' MC':'\u2014')+'</b></span></div>'}
- else{var dn=c.pl<0,held=c.net>c.bt*0.02,val=held?money(c.net*c.cur):'Closed',entry=mcn?mcn*c.avg/c.cur:0,fill=dn?Math.max(6,Math.min(100,100*c.cur/c.avg)):100;
-  h='<div class="h"><span>'+esc(nm)+'\u2019s position \u00b7 '+esc(val)+'</span></div><div class="big"><b class="'+(dn?'dn':'')+'">'+(dn?'\u2212':'+')+'$'+Math.abs(c.pl).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</b><i class="'+(dn?'dn':'')+'">'+(dn?'\u25bc ':'\u25b2 ')+Math.abs(c.pct).toFixed(1)+'%</i></div><div class="tr"><u class="'+(dn?'dn':'')+'" style="width:'+fill+'%"></u><s class="'+(dn?'dn':'')+'" style="left:'+fill+'%"></s></div><div class="f"><span>Avg. entry '+(entry?'<b>'+esc(money(entry).replace(/\.0(?=[KM])/,''))+' MC</b>':'')+'</span><span>Now <b>'+esc(mc?mc+' MC':'\u2014')+'</b></span></div>'}
+function pos(){var host=$('#chart');var old=$('#s563-pos');var o=window.__satPulseOpen,w=o&&o.w;if(!host||!w){if(old)old.remove();return}
+ var nm='Trader';try{nm=String(FOL.ident(w).n)}catch(e){}var ti=tinfo(),mc=statVal('market cap'),mcn=parseMoney(mc),P=o.P,c=null,h;
+ if(P&&P.pct!=null&&P.usd!=null&&isFinite(P.pct)&&isFinite(P.usd)){var closed=P.kind==='realized'||o.side==='sell',dn=P.usd<0,r=1+P.pct/100,entry=mcn&&r>0?mcn/r:0,fill=dn?Math.max(6,Math.min(100,100*r)):100;
+  h='<div class="h"><span>'+esc(nm)+'\u2019s position \u00b7 '+(closed?'Closed':esc(P.value!=null&&isFinite(P.value)?money(P.value):'Holding'))+'</span></div><div class="big"><b class="'+(dn?'dn':'')+'">'+(dn?'\u2212':'+')+'$'+Math.abs(P.usd).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</b><i class="'+(dn?'dn':'')+'">'+(dn?'\u25bc ':'\u25b2 ')+Math.abs(P.pct).toFixed(1)+'%</i></div><div class="tr"><u class="'+(dn?'dn':'')+'" style="width:'+fill+'%"></u><s class="'+(dn?'dn':'')+'" style="left:'+fill+'%"></s></div><div class="f"><span>'+(closed?'Entry':'Avg. entry')+' '+(entry?'<b>'+esc(money(entry))+' MC</b>':'')+'</span><span>Now <b>'+esc(mc?mc+' MC':'\u2014')+'</b></span></div>'}
+ else{try{c=tcalc(w)}catch(e){}
+  if(c&&c.pct!=null){var dn2=c.pl<0,held=c.net>c.bt*0.02,fill2=dn2?Math.max(6,Math.min(100,100*c.cur/c.avg)):100,entry2=mcn?mcn*c.avg/c.cur:0;
+   h='<div class="h"><span>'+esc(nm)+'\u2019s position \u00b7 '+(held?esc(money(c.net*c.cur)):'Closed')+'</span></div><div class="big"><b class="'+(dn2?'dn':'')+'">'+(dn2?'\u2212':'+')+'$'+Math.abs(c.pl).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</b><i class="'+(dn2?'dn':'')+'">'+(dn2?'\u25bc ':'\u25b2 ')+Math.abs(c.pct).toFixed(1)+'%</i></div><div class="tr"><u class="'+(dn2?'dn':'')+'" style="width:'+fill2+'%"></u><s class="'+(dn2?'dn':'')+'" style="left:'+fill2+'%"></s></div><div class="f"><span>Avg. entry '+(entry2?'<b>'+esc(money(entry2))+' MC</b>':'')+'</span><span>Now <b>'+esc(mc?mc+' MC':'\u2014')+'</b></span></div>'}
+  else h='<div class="h"><span>'+esc(nm)+'\u2019s position</span></div><div class="big"><b class="nh">Not available yet</b></div><div class="tr"><u style="width:0"></u></div><div class="f"><span>Profit is shown once it can be measured</span><span>Now <b>'+esc(mc?mc+' MC':'\u2014')+'</b></span></div>'}
  if(!old){old=document.createElement('div');old.id='s563-pos';host.parentNode.insertBefore(old,host.nextSibling)}if(old.__h!==h){old.innerHTML=h;old.__h=h}}
 function parseMoney(t){var m=/\$?([\d.,]+)\s*([KMB])?/i.exec(t||'');if(!m)return 0;var v=parseFloat(m[1].replace(/,/g,''));return v*({K:1e3,M:1e6,B:1e9}[(m[2]||'').toUpperCase()]||1)}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-s563=share]');if(!b)return;var d=window.__posd||{};var txt=(d.name||d.tick||'')+' '+(d.plTxt||'')+(d.pct!=null?' ('+(d.pct>=0?'+':'')+d.pct.toFixed(1)+'%)':'')+' on Saturn';var url=location.href;
@@ -31885,7 +31892,7 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
 var snap=null;
 function keep(){if(isTok())return;var a=document.getElementById('app');if(!a)return;try{var h=a.innerHTML;if(h&&h.length<600000)snap=h.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\sid="/g,' data-i="').replace(/\sdata-act="/g,' data-x="').replace(/\shref="/g,' data-h="')}catch(e){}}
 function layer(on){var el=document.getElementById('s563-snap');if(!on||!$('.tp.tp3')){if(el)el.remove();return}
- if(!el){el=document.createElement('div');el.id='s563-snap';el.innerHTML='<div>'+(snap||'')+'</div>';el.addEventListener('click',close);document.body.appendChild(el)}}
+ if(!el){var rw=window.__satPulseOpen&&window.__satPulseOpen.row;el=document.createElement('div');el.id='s563-snap';el.innerHTML='<div id="soc-feed">'+(rw||'')+'</div>';el.addEventListener('click',close);document.body.appendChild(el)}}
 function close(){if(history.length>1)history.back();else location.hash='#/'}
 var ty=null,dy=0,tp=null;
 document.addEventListener('touchstart',function(e){tp=$('.tp.tp3');if(!tp||!H.classList.contains('s566')){ty=null;return}var y=e.touches[0].clientY;if((window.scrollY||0)<=2&&y<260){ty=y;dy=0}else ty=null},{passive:true});
