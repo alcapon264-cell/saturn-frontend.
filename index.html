@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r566';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r567';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -23792,7 +23792,7 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)retur
  /* r240 the coin itself (picture or symbol) opens its page: token, perp, stock or prediction */
  {const as=t.closest('#soc-feed .q2r[data-p2] .q2-l2 .q2-ti,#soc-feed .q2r[data-p2] .q2-l2>b');if(as){const rr=as.closest('.q2r[data-p2]'),tx=rr&&TR.get(rr.dataset.p2);if(tx){ev.preventDefault();ev.stopPropagation();openAsset(tx);return}}}
  /* a row opens its Trade screen (the P&L amount and links keep their own actions) */
- const r=t.closest('#soc-feed .q2r[data-p2]');if(r&&!t.closest('a,button,input,textarea')){ev.preventDefault();ev.stopPropagation();openTd(r.dataset.p2)}},true);
+ const r=t.closest('#soc-feed .q2r[data-p2]');if(r&&!t.closest('a,button,input,textarea')){ev.preventDefault();ev.stopPropagation();{const tx=TR.get(r.dataset.p2);if(tx&&!tx.kind&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(tx.mint||'')){openAsset(tx);return}}openTd(r.dataset.p2)}},true);
 document.addEventListener('change',ev=>{const c=ev.target&&ev.target.closest&&ev.target.closest('[data-q2t]');if(c&&FD)FD[c.dataset.q2t]=!!c.checked});
 /* You (bottom navigation) opens the signed-in account's own profile: the wallet is read at the moment of the tap, never remembered from an earlier session */
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(pf){closePf();return}if(card){closeCard();return}if(fs){closeFs();return}if(td){closeTd();return}}
