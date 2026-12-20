@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r679';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r680';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -21432,6 +21432,10 @@ function tintRow(r,rgb,dir,peak,D){if(!r||RM())return;{const X=window.__satFx||{
 function animRows(g,before,same){const rows=[...g.querySelectorAll('.dcx.tk2')];
  if(!same||Date.now()-(window.__tk2Fg||0)<2500){rows.forEach(r=>{delete r.dataset.tk2Mc0;delete r.dataset.tk2Tag});return}
  const rm=RM();let idx=0;
+ /* r680 calm: when most rows are "new" at once the list was swapped or re-keyed, not fed one new token - that must never play the drop-in on every row (it looked like the whole list flashing and shaking) */
+ const nNew=rows.filter(r=>!before.has(r.dataset.go)).length,MASS=before.size>0&&(nNew>2||nNew*2>rows.length);
+ if(MASS){rows.forEach(r=>{delete r.dataset.tk2Mc0;delete r.dataset.tk2Tag});return}
+ const dys=rows.filter(r=>before.has(r.dataset.go)&&vis(r)).map(r=>before.get(r.dataset.go)-r.getBoundingClientRect().top),SHIFT=dys.length>1&&dys.every(d=>Math.abs(d-dys[0])<1.5);/* whole list moved together (something above it changed height): not a reorder */
  for(const r of rows){const i=idx++,go=r.dataset.go,on=vis(r);
   const m0=r.dataset.tk2Mc0;delete r.dataset.tk2Mc0;
   if(m0!=null&&on){const t=TOK.get(go),to=t&&fin(t.mc)?Number(t.mc):null,from=Number(m0);
@@ -21441,7 +21445,7 @@ function animRows(g,before,same){const rows=[...g.querySelectorAll('.dcx.tk2')];
   if(r.dataset.tk2Tag){delete r.dataset.tk2Tag;if(on&&!rm){const tg=r.querySelector('.tk2-tag');if(tg)tg.classList.add('tk2-tpop')}}
   if(rm||!on)continue;
   const top=r.getBoundingClientRect().top;
-  if(before.has(go)){const dy=before.get(go)-top;if(Math.abs(dy)>3&&r.animate&&performance.now()-LASTSCR>350){if(dy>0){r.classList.add('tk2-lift');setTimeout(()=>r.classList.remove('tk2-lift'),500)}r.animate([{transform:'translateY('+dy+'px)'},{transform:'none'}],{duration:480,easing:'cubic-bezier(.22,1,.36,1)'})}}
+  if(before.has(go)){const dy=before.get(go)-top;if(!SHIFT&&Math.abs(dy)>3&&r.animate&&performance.now()-LASTSCR>350){if(dy>0){r.classList.add('tk2-lift');setTimeout(()=>r.classList.remove('tk2-lift'),500)}r.animate([{transform:'translateY('+dy+'px)'},{transform:'none'}],{duration:480,easing:'cubic-bezier(.22,1,.36,1)'})}}
   else if(before.size&&i<before.size){r.classList.add('tk2-new');setTimeout(()=>r.classList.remove('tk2-new'),2700);tintRow(r,'230,184,92','100deg',.26,2700);
    if(r.animate&&performance.now()-LASTSCR>350)r.animate([{opacity:0,transform:'translateY(-18px)'},{opacity:1,transform:'none'}],{duration:460,easing:'cubic-bezier(.22,1,.36,1)'})}}}
 let MOVED=false,LASTREORD=0;const PRE=new Set();
