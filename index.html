@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r671';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r672';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -21601,6 +21601,7 @@ function stable(ct,L){const o=ORD[ct]||(ORD[ct]={m:new Map(),at:Date.now()}),now
  L.forEach(t=>{if(!o.m.has(t.id))o.m.set(t.id,o.m.size)});return L.sort((a,b)=>o.m.get(a.id)-o.m.get(b.id))}
 /* r671 All networks: the live Pump.fun stream is Solana only, so on Hot it hid every Ethereum / Base / Arbitrum / Polygon / BNB token. Now the other networks' tokens are mixed in (one in every three rows), best volume first. */
 function mergeEv(ct,l){try{if(ct!=='hot'||!window.MCH||MCH.net!=='all'||!MCH.isEvm)return l;const ev=(S.items||[]).filter(t=>t&&MCH.isEvm(t)).sort((a,b)=>(Number(b.vol)||Number(b.mc)||0)-(Number(a.vol)||Number(a.mc)||0)).slice(0,24);if(!ev.length)return l;const have=new Set(l.map(t=>t.id)),e2=ev.filter(t=>!have.has(t.id)),out=[];let j=0;for(let i=0;i<l.length;i++){out.push(l[i]);if(i%2===1&&j<e2.length)out.push(e2[j++])}while(j<e2.length&&out.length<l.length+e2.length&&j<8)out.push(e2[j++]);return out}catch(e){return l}}
+window.__satMergeEv=mergeEv;
 window.listTokens=function(){const ct=tab(),q=(S.q||'').trim();
  if((ct==='new'||ct==='hot')&&!q&&solNet()){const f=F[ct];if(f.list&&f.list.length){const L=f.list.slice();
   /* r301 Hot: the live stream only lists a token that has 8+ buyers in 5 min, so on a quiet minute (or just after the server restarts) it can hold 2-3. Top it up with the regular Hot ranking, live tokens stay first. */
@@ -21673,7 +21674,7 @@ function tick(){if(tab()!=='new'||!feedOn('new'))return;const g=document.getElem
 /* with the network set to All networks (the default) the list was drawn by the multi-chain view, which never used the live list: the live
    list is drawn there too for New (and for Hot once it has tokens) */
 window.__liveDrawsAll=()=>{try{const ct=tab();if(!window.MCH||MCH.net!=='all'||!feedOn(ct)||!Array.isArray(F[ct].list))return false;if(ct==='hot'&&!F[ct].list.length)return false;return true}catch(e){return false}};
-function allNet(){try{const ct=tab();if(!window.MCH||MCH.net!=='all'||!feedOn(ct)||!Array.isArray(F[ct].list))return;const l=mergeEv(ct,F[ct].list.slice(0,40));if(ct==='hot'&&!l.length)return;
+function allNet(){try{const ct=tab();if(!window.MCH||MCH.net!=='all'||!feedOn(ct)||!Array.isArray(F[ct].list))return;const l=(window.__satMergeEv||((c,x)=>x))(ct,F[ct].list.slice(0,40));if(ct==='hot'&&!l.length)return;
  const g=document.getElementById('grid');if(!g)return;if(window.DF)try{DF.off()}catch(e){}
  if(l.length){if(!g.querySelector(':scope>.dcx-list'))g.innerHTML='';window.dcPatch(g,'',l)}
  else if(!g.querySelector('.discover-empty[data-w201]'))g.innerHTML='<div class="discover-empty" data-w201="1"><b>Waiting for the next launch…</b><span>Tokens show up here the second they launch on Pump.fun, and leave after 1 minute.</span></div>'}catch(e){}}
