@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r680';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r681';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -15766,13 +15766,18 @@ async function loadAll(force){const ct=curTab();S.items=[];MCH.allFail=[];
  const nets=NETS.filter(n=>n.evm),fps=(ct==='launches'||ct==='following')?[]:nets.map(n=>MCH.feed(n.key,force)); /* r85: started NOW, in parallel with Solana (was: only after Solana had finished) */
  fps.forEach(p=>p.catch(()=>{}));
  const p0=LH0.call(window,force);if(ct==='launches'||ct==='following')return p0;
- await p0;if(MCH.net!=='all'||S.view!=='home'||!$('#rf-sig'))return;const r=S.req;
+ await p0;if(MCH.net!=='all'||S.view!=='home'||!$('#rf-sig'))return;let r=S.req;
  const res=new Array(nets.length);let settled=0;
  const apply=()=>{if(MCH.net!=='all'||S.view!=='home'||r!==S.req)return;const sol=S.items.filter(t=>!isEvm(t));let ev=[];MCH.allFail=[];
   res.forEach((x,i)=>{if(!x)return;if(x.ok)ev=ev.concat(x.v.filter(t=>t.chain===nets[i].key));else MCH.allFail.push(nets[i].name)});
   if(!sol.length&&!ev.length&&S.st==='error'&&MCH.allFail.length===nets.length)return;
   if(!sol.length&&!ev.length&&settled<nets.length)return; /* keep the loading state until something real has arrived */
   S.items=sol.concat(ev);S.st='ok';S.err=null;S.upd=Date.now();renderList()};
+ /* r681 the Solana list can come back empty or fail (rate limit); All networks then showed only the other chains with no sign of it. Retry Solana quietly a few times and merge it in when it arrives. */
+ const hasSol=()=>S.items.some(t=>!isEvm(t));
+ [2500,7000,15000].forEach(d=>setTimeout(async()=>{try{if(MCH.net!=='all'||S.view!=='home'||!$('#rf-sig')||r!==S.req||hasSol())return;
+  const ev0=S.items.slice();await LH0.call(window,true);if(MCH.net!=='all'||S.view!=='home'||!$('#rf-sig'))return;
+  const solNow=S.items.filter(t=>!isEvm(t));S.items=solNow.length?solNow.concat(ev0.filter(isEvm)):ev0;r=S.req;S.st='ok';S.err=null;S.upd=Date.now();renderList()}catch(e){}},d));
  await Promise.all(fps.map((p,i)=>p.then(v=>{res[i]={ok:true,v};settled++;apply()},()=>{res[i]={ok:false};settled++;apply()})))}
 addEventListener('sat-feed',e=>{try{if(S.view!=='home'||!$('#grid')||!$('#rf-sig')||MCH.net==='sol')return;const nk=e.detail&&e.detail.nk;
  if(MCH.net==='all'){const sol=S.items.filter(t=>!isEvm(t));let ev=[];NETS.filter(n=>n.evm).forEach(n=>{const l=MCH.feedCached(n.key);if(l)ev=ev.concat(l.filter(t=>t.chain===n.key))});if(!ev.length)return;S.items=sol.concat(ev)}
