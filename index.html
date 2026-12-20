@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r683';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r684';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -32581,6 +32581,9 @@ html body .tp .th2-id .ath-fx i{position:absolute;display:block;border-radius:50
 (function(){try{
 /* r677: ALL-TIME HIGH on the token page header. Real data only: the highest daily-candle high GeckoTerminal has for this token's pool (same candles and same validity rules as the chart), shown as a market cap like the rest of the header. Nothing is drawn until the history has loaded; no history = no ATH shown. */
 const ST=new Map(),DAY=300,TTL=5*60*1000;
+/* r684: remember each token's history high on this device for 24 h, so the ATH appears the moment the page opens; it is still refreshed from GeckoTerminal in the background. */
+const LK='sat-ath1',lsGet=()=>{try{return JSON.parse(localStorage.getItem(LK)||'{}')||{}}catch(e){return{}}},lsPut=(id,r)=>{try{const o=lsGet();o[id]={hi:r.hi,n:r.n,full:r.full,at:Date.now()};const k=Object.keys(o);if(k.length>200)k.sort((a,b)=>o[a].at-o[b].at).slice(0,k.length-200).forEach(x=>delete o[x]);localStorage.setItem(LK,JSON.stringify(o))}catch(e){}};
+const seed=id=>{const c=lsGet()[id];return c&&c.hi>0&&Date.now()-c.at<864e5?{r:{hi:c.hi,n:c.n,full:c.full},at:0,try:0}:{}};
 const num=v=>{const n=typeof v==='number'?v:(typeof v==='string'&&v.trim()!==''?Number(v):NaN);return isFinite(n)?n:null};
 /* pure: highest valid daily high from a GeckoTerminal ohlcv_list, and whether the list reaches back to the pool's first day */
 function hiOf(L){if(!Array.isArray(L))return null;const nowS=Math.floor(Date.now()/1000);let hi=0,n=0;
@@ -32589,7 +32592,7 @@ function hiOf(L){if(!Array.isArray(L))return null;const nowS=Math.floor(Date.now
  return n&&hi>0?{hi,n,full:L.length<DAY}:null}
 /* pure: what to show for a token given the history high */
 /* The token's supply is measured ONCE (median of the first few market-cap / price readings, so it matches the market cap shown in the header) and then frozen, so the ATH figure cannot wobble with the live price. The ATH only changes when the current value beats it, and then it stays at that new peak. */
-function supply(t,s){if(s.sup>0)return s.sup;const p=num(t.price),m=num(t.mc);if(!s.t1)s.t1=Date.now();if(!(p>0&&m>0)||(t.mcStale&&Date.now()-s.t1<3000))return 0; /* r681 faster: 3 readings 350 ms apart (was 5 at 1.2 s); a market cap flagged stale no longer blocks it for good (EVM tokens) */
+function supply(t,s){if(s.sup>0)return s.sup;if(t.mcSupply>0&&isFinite(t.mcSupply)){s.sup=t.mcSupply;return s.sup} /* r684: on-chain supply known (r683) -> no waiting for readings */const p=num(t.price),m=num(t.mc);if(!s.t1)s.t1=Date.now();if(!(p>0&&m>0)||(t.mcStale&&Date.now()-s.t1<3000))return 0; /* r681 faster: 3 readings 350 ms apart (was 5 at 1.2 s); a market cap flagged stale no longer blocks it for good (EVM tokens) */
  const nw=Date.now();if(s.sm&&nw-s.st<350&&s.sm.length<3)return 0;s.st=nw;(s.sm=s.sm||[]).push(m/p);if(s.sm.length<3)return 0;const a=s.sm.slice().sort((x,y)=>x-y);const q=a[a.length>>1];s.sup=q;return q}
 function calc(t,r,s){if(!t||!r||!s)return null;const p=num(t.price),m=num(t.mc),both=m>0&&p>0,sup=both?supply(t,s):0;if(both&&!(sup>0))return null; /* wait for the supply reading rather than show a figure that could still move */
  const useMc=both,cur=useMc?m:p;if(!(cur>0))return null;
@@ -32600,10 +32603,10 @@ async function poolOf(net,t){if(t.pair)return String(t.pair);
  const a=String(t.id).toLowerCase(),list=((j&&j.data)||[]).map(x=>{if(!x||!x.attributes)return null;const rel=x.relationships||{},ids=['base_token','quote_token'].map(q=>String((rel[q]&&rel[q].data&&rel[q].data.id)||'').toLowerCase());
   if(ids.some(Boolean)&&!ids.some(i=>i.endsWith('_'+a)||i===a))return null;return{a:String(x.attributes.address||''),r:Number(x.attributes.reserve_in_usd)||0}}).filter(x=>x&&x.a).sort((x,y)=>y.r-x.r);
  return list.length?list[0].a:null}
-async function load(t){const id=t.id,s=ST.get(id)||{};s.busy=true;s.try=Date.now();ST.set(id,s);
+async function load(t){const id=t.id,s=ST.get(id)||seed(id);s.busy=true;s.try=Date.now();ST.set(id,s);
  try{const net=chNet(t);if(!net)throw 0;const pool=await poolOf(net,t);if(!pool){s.none=true;return}
   const j=await MCH.gtGet('/networks/'+net+'/pools/'+encodeURIComponent(pool)+'/ohlcv/day?aggregate=1&limit='+DAY+'&currency=usd&token='+encodeURIComponent(id),{ttl:12e4,stale:true});
-  const r=hiOf(j&&j.data&&j.data.attributes&&j.data.attributes.ohlcv_list);if(r){s.r=r;s.at=Date.now();s.none=false}else if(!s.r)s.none=true}
+  const r=hiOf(j&&j.data&&j.data.attributes&&j.data.attributes.ohlcv_list);if(r){s.r=r;s.at=Date.now();s.none=false;lsPut(id,r)}else if(!s.r)s.none=true}
  catch(e){/* keep any earlier value; try again later */}
  finally{s.busy=false}}
 /* ---- beat animation (the approved mock): gold glow + 3 rings + sparkles around the block, label "NEW ALL-TIME HIGH", gold value with a small pulse that fades back to white 1.2 s after the last new high ---- */
@@ -32625,13 +32628,14 @@ function deco(){let t=null;try{t=typeof S!=='undefined'?S.cur:null}catch(e){}
  const row=document.querySelector('#th2 .th2-id');let el=document.getElementById('ath');
  if(!t||!t.id||!row){if(el)el.remove();return}
  if(el&&el.dataset.t!==String(t.id)){el.remove();el=null}
+ if(!ST.has(t.id)){const sd=seed(t.id);if(sd.r)ST.set(t.id,sd)}
  const s=ST.get(t.id),nw=Date.now();
- if(!s||(!s.busy&&(s.r?(nw-s.at>TTL&&nw-s.try>30000):(nw-(s.try||0)>(s.none?25000:6000)))))load(t);
+ if(!s||(!s.busy&&(s.r?(nw-s.at>TTL&&nw-s.try>30000):(nw-(s.try||0)>(s.none?15000:3000)))))load(t);
  const c=s&&s.r?calc(t,s.r,s):null;
  if(!c){if(el)el.remove();return}
  if(!s.t0)s.t0=nw;let doBurst=false;
  /* a reading that beats the high only counts as a live beat once the page has been showing for 4 s (the very first readings can be ahead of a slightly stale candle) */
- if(c.raised&&nw-s.t0>4000){s.lastHigh=nw;if(nw-(s.burstAt||0)>6000){s.burstAt=nw;doBurst=true}}
+ if(c.raised&&nw-s.t0>1500){s.lastHigh=nw;if(nw-(s.burstAt||0)>6000){s.burstAt=nw;doBurst=true}}
  const age=s.lastHigh?nw-s.lastHigh:1e9,gold=age<HOLD,newLbl=age<HOLD+500,up=(c.ath-(c.useMc?t.mc:t.price))<c.ath*0.004;
  const base=c.full?'ALL-TIME HIGH':'300-DAY HIGH',lbl=newLbl?'NEW '+base:base,val=fmtV(c.ath,c.useMc),
   dl=up?'At all-time high':'\u2193 '+(c.pct>=10?c.pct.toFixed(0):c.pct.toFixed(1))+'% from ATH';
@@ -32643,7 +32647,7 @@ function deco(){let t=null;try{t=typeof S!=='undefined'?S.cur:null}catch(e){}
  if(doBurst&&!fresh){burst(el);pulse(V)}else if(doBurst){burst(el);pulse(V)}}
 window.SatATH={_hiOf:hiOf,_calc:calc,deco};
 let busy=false;const kick=()=>{if(busy)return;busy=true;requestAnimationFrame(()=>{busy=false;try{deco()}catch(e){}})};
-new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});setInterval(()=>{try{deco()}catch(e){}},400);
+new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});setInterval(()=>{try{deco()}catch(e){}},200);
 }catch(e){try{console.warn('ath',e)}catch(_){}}})();
 </script>
 </body></html>
