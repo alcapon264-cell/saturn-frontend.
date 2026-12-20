@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r665';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r666';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -21282,6 +21282,7 @@ const money=v=>{if(!fin(v))return'—';v=Number(v);const a=Math.abs(v);return '$
 const tx24=t=>{const o=(t.txns&&t.txns.h24)||null;if(!o)return null;const n=(Number(o.buys)||0)+(Number(o.sells)||0);return n>0?n:null};
 const U='<svg class="tk2-u" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6z"/></svg>';
 const X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 3h3l-7 8 8 10h-6l-5-6-5 6H3l7-8-8-10h6l4 5z"/></svg>';
+const TGI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 4.3 2.9 11.4c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.8.7.8.5 0 .7-.2 1-.5l2.3-2.3 4.8 3.6c.9.5 1.5.2 1.7-.8l3.1-14.9c.3-1.2-.5-1.8-1.4-1.3zM8.3 13.6l10-6.3c.5-.3.9-.1.5.2l-8.2 7.6-.3 3.6z"/></svg>';const DCI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.3 5.4A16 16 0 0 0 15.4 4l-.5 1a14.600 14.600 0 0 0-4.400 0L10 4a16 16 0 0 0-3.900 1.400C3.600 9 2.900 12.600 3.200 16.100a16 16 0 0 0 4.900 2.500l1-1.700c-.6-.2-1.100-.5-1.600-.8l.4-.3a11.500 11.500 0 0 0 9.800 0l.4.300c-.5.300-1.100.6-1.600.8l1 1.700a16 16 0 0 0 4.900-2.500c.4-4-.7-7.600-2.800-10.700zM9.500 14c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800zm5 0c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800z"/></svg>';
 const WB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>';
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>';
 const isF=id=>{try{return Array.isArray(follows)&&follows.includes(id)}catch(x){return false}};
@@ -21297,8 +21298,9 @@ function card(t,h){
  const tag=tg&&/up/.test(tg.className)?'<span class="tk2-tag r">RISING</span>':tg&&/nw/.test(tg.className)?'<span class="tk2-tag n">NEW</span>':'';
  const sx=(Array.isArray(t.soc)?t.soc:[]).find(x=>x&&/^(twitter|x)$/i.test(String(x.type||x.platform||x.label||''))),w0=Array.isArray(t.web)?t.web[0]:t.web;
  const tw=safeUrl(t.twitter)||safeUrl(sx&&sx.url),wb=safeUrl(t.website)||safeUrl(typeof w0==='string'?w0:(w0&&w0.url));
+ const sl=r=>{const q=(Array.isArray(t.soc)?t.soc:[]).find(x=>x&&r.test(String(x.type||x.platform||x.label||'')));return safeUrl(q&&q.url)};const tgu=safeUrl(t.telegram)||sl(/telegram|^tg$/i),dcu=safeUrl(t.discord)||sl(/discord/i);
  const wf=isF(t.id);
- const soc=(tw?`<a class="tk2-s" href="${e(tw)}" target="_blank" rel="noopener noreferrer" aria-label="${e(t.name)} on X">${X}</a>`:'')+(wb?`<a class="tk2-s" href="${e(wb)}" target="_blank" rel="noopener noreferrer" aria-label="${e(t.name)} website">${WB}</a>`:'')+`<button type="button" class="tk2-s tk2-w${wf?' on':''}" data-act="follow" data-id="${e(t.id)}" aria-pressed="${wf}" aria-label="${wf?'Remove '+e(t.name)+' from watchlist':'Add '+e(t.name)+' to watchlist'}">${STAR}</button>`;
+ const soc=(tw?`<a class="tk2-s" href="${e(tw)}" target="_blank" rel="noopener noreferrer" aria-label="${e(t.name)} on X">${X}</a>`:'')+(wb?`<a class="tk2-s" href="${e(wb)}" target="_blank" rel="noopener noreferrer" aria-label="${e(t.name)} website">${WB}</a>`:'')+(tgu?`<a class="tk2-s" href="${e(tgu)}" target="_blank" rel="noopener noreferrer" aria-label="${e(t.name)} on Telegram">${TGI}</a>`:'')+(dcu?`<a class="tk2-s" href="${e(dcu)}" target="_blank" rel="noopener noreferrer" aria-label="${e(t.name)} on Discord">${DCI}</a>`:'')+`<button type="button" class="tk2-s tk2-w${wf?' on':''}" data-act="follow" data-id="${e(t.id)}" aria-pressed="${wf}" aria-label="${wf?'Remove '+e(t.name)+' from watchlist':'Add '+e(t.name)+' to watchlist'}">${STAR}</button>`;
  const bt=bar&&/(\d+) buys · (\d+) sells/.exec(bar.getAttribute('title')||''),bpct=bt&&(+bt[1]+ +bt[2])>0?Math.round(+bt[1]/(+bt[1]+ +bt[2])*100):null;
  const tx=tx24(t),st=[fin(t.holders)?`<span>${U}<b>${k(t.holders)}</b></span>`:fin(t.liq)?`<span>L <b>$${k(t.liq)}</b></span>`:'',fin(t.vol)?`<span>V <b>$${k(t.vol)}</b></span>`:'',tx?`<span>TX <b>${k(tx)}</b></span>`:''].join('');
  old.classList.add('tk2');if(tag==='<span class="tk2-tag r">RISING</span>')old.classList.add('tk2-hot');
@@ -32453,6 +32455,10 @@ html.sat-na .tk2-dl{display:none!important}
 #sset .ss-sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#969696;transition:left .15s,background .15s}
 #sset .ss-sw[aria-checked=true]{background:#e1bb69}#sset .ss-sw[aria-checked=true] i{left:25px;background:#fff}
 #sset .ss-sw[disabled]{opacity:.45;cursor:default}
+html.tk2-on body .rf-home #grid .dcx.tk2 .tk2-ic{gap:7px;margin-left:6px}
+html.tk2-on body .rf-home #grid .dcx.tk2 .tk2-s{width:26px;height:26px;border-radius:8px;background:#1b1b1b;color:#c9c9c9}
+html.tk2-on body .rf-home #grid .dcx.tk2 .tk2-s svg{width:15px;height:15px}
+html.tk2-on body .rf-home #grid .dcx.tk2 .tk2-w.on{color:#e6b85c}
 </style>
 <script id="saturn-r664-settings">(function(){try{
 var K='sat-set',D={a:1,g:1,r:1,y:1,p:1,q:1,s:1},st;
