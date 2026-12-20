@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r643';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r644';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -32191,7 +32191,7 @@ function ms(t){t=Number(t)||0;return t&&t<1e12?t*1000:t}
 function add(list,o){if(XS.some(function(x){return x.id===o.id})||list.some(function(x){return x.id===o.id}))return;list.push(mk(o))}
 async function evmOf(w){if(/^0x[0-9a-fA-F]{40}$/.test(w))return w;var p=window.SOC&&SOC.rp&&SOC.rp[w];if(p===undefined){try{await SocialData.profile(w)}catch(e){}p=SOC.rp[w]}return p&&p.evm||''}
 async function scan(w,own){var ev=own?w.ev:await evmOf(w.w);if(!ev)return[];var out=[],now=Date.now();
- var r=await Promise.all([get('/v1/pulse/trader?addr='+encodeURIComponent(ev)+'&venue=hl'),get('/v1/pulse/trader?addr='+encodeURIComponent(ev)+'&venue=pm')]),hl=r[0],pm=r[1],who=w.w;
+ var r=await Promise.all([get('/v1/pulse/trader?addr='+encodeURIComponent(ev)+'&venue=hl'),get('/v1/pulse/trader?addr='+encodeURIComponent(ev)+'&venue=pm')]),hl=r[0],pm=r[1],who=w.w;if(own)OWN={hl:hl,pm:pm};
  if(hl&&hl.stats&&Array.isArray(hl.stats.orders)){hl.stats.orders.filter(function(o){return ms(o.at)>now-DAYS&&/open|close/i.test(o.dir||'')}).slice(0,6).forEach(function(o){var t=ms(o.at),cl=/close/i.test(o.dir),lg=/long/i.test(o.dir);
   add(out,{id:'x:hl:'+who+':'+o.sym+':'+t+':'+(cl?'c':'o'),from:who,ts:t,xk:o.stock?'stock':'perp',sym:o.sym,act:cl?'close':'open',side:lg?'long':'short',usd:cl&&typeof o.usd==='number'?o.usd:null,notional:o.notional||null,own:!!own})})}
  if(pm){var key=who+'|pm',snap=ld(SNAP,{}),had=snap[key],cur=(pm.positions||[]).map(function(p){return p.asset||p.title}).filter(Boolean);
@@ -32199,22 +32199,45 @@ async function scan(w,own){var ev=own?w.ev:await evmOf(w.w);if(!ev)return[];var 
   snap[key]=cur;sv(SNAP,snap);
   if(pm.stats&&Array.isArray(pm.stats.recent))pm.stats.recent.filter(function(c){return ms(c.at)>now-DAYS}).slice(0,6).forEach(function(c){add(out,{id:'x:pm:'+who+':'+(c.title||'').slice(0,40)+':'+ms(c.at)+':c',from:who,ts:ms(c.at),xk:'pm',act:'close',title:c.title||'',outcome:c.outcome||'',usd:typeof c.pnl==='number'?c.pnl:null,own:!!own})})}
  return out}
+var OWN=null,PX=ld('sat.xpx.v1',{}),CD=ld('sat.xcd.v1',{});
+function cool(k,h){var n=Date.now();if(CD[k]&&n-CD[k]<h*36e5)return false;CD[k]=n;Object.keys(CD).forEach(function(q){if(n-CD[q]>864e5)delete CD[q]});sv('sat.xcd.v1',CD);return true}
+function move(key,p,win){if(!(p>0))return null;var n=Date.now(),a=(PX[key]||[]).filter(function(x){return n-x.t<3*36e5});a.push({t:n,p:p});PX[key]=a.slice(-40);var ref=a.filter(function(x){return n-x.t>=6e5&&n-x.t<=win})[0];return ref?(p-ref.p)/ref.p:null}
+function alerts(){var out=[],me='';try{me=socMe()}catch(e){}if(!me)return out;var now=Date.now();
+ if(OWN&&OWN.hl&&Array.isArray(OWN.hl.positions))OWN.hl.positions.forEach(function(p){var px=p.size>0&&p.value>0?p.value/p.size:0,m=move('hl:'+p.coin,px,36e5);
+  if(m!==null&&Math.abs(m)>=0.05&&cool('hl:'+p.coin+(m>0?'u':'d'),2))add(out,{id:'x:al:hl:'+p.coin+':'+now,from:me,ts:now,xk:'alert',kind:p.stock?'stock':'perp',title:p.sym,chg:m*100,note:'You have an open '+String(p.side||'').toLowerCase()})});
+ if(OWN&&OWN.pm&&Array.isArray(OWN.pm.positions))OWN.pm.positions.forEach(function(p){var k=p.asset||p.title;if(!k||!(p.cur>=0))return;var m=move('pm:'+k,p.cur,3*36e5),ref=null;
+  if(m!==null){var a=PX['pm:'+k]||[],o=a.filter(function(x){return now-x.t>=6e5})[0];ref=o?o.p:null}
+  if(ref!==null&&Math.abs(p.cur-ref)>=0.08&&cool('pm:'+k,3))add(out,{id:'x:al:pm:'+k+':'+now,from:me,ts:now,xk:'alert',kind:'pm',title:p.title||'',chg:(p.cur-ref)*100,note:(p.outcome?p.outcome+' ':'')+Math.round(ref*100)+'% to '+Math.round(p.cur*100)+'%'})});
+ return out}
+async function tokAlerts(){var out=[],me='';try{me=socMe()}catch(e){}if(!me||typeof fetchTokens!=='function')return out;var set={};
+ try{(follows||[]).forEach(function(m){set[m]=1})}catch(e){}try{HistStore.list(me).slice(-60).forEach(function(r){if(r&&r.mint)set[r.mint]=1})}catch(e){}
+ var ids=Object.keys(set).slice(0,60);if(!ids.length)return out;var ts=[];try{ts=await fetchTokens(ids,true)}catch(e){return out}var now=Date.now();
+ ts.forEach(function(t){var h=t&&t.pcg&&Number(t.pcg.h1),v=t&&t.vols||{},nm=t.tick||t.name||'Token';
+  if(Number.isFinite(h)&&Math.abs(h)>=10&&cool('tk:'+t.id+(h>0?'u':'d'),3))add(out,{id:'x:al:tk:'+t.id+':'+now,from:me,ts:now,xk:'alert',kind:'tok',mint:t.id,title:nm,chg:h,note:'in the last hour'});
+  else if(Number(v.m5)>1500&&Number(v.h1)>0&&Number(v.m5)*12>=3*Number(v.h1)&&cool('tk:'+t.id+'t',4))add(out,{id:'x:al:tt:'+t.id+':'+now,from:me,ts:now,xk:'alert',kind:'trac',mint:t.id,title:nm,note:'Volume is picking up fast'+(t.txns&&t.txns.m5?' · '+(t.txns.m5.buys||0)+' buys in 5m':'')})});
+ return out}
 var busy=0,last=0;
 async function poll(force){if(busy||(!force&&Date.now()-last<60000))return;if(!Inbox.uid())return;busy=1;last=Date.now();
  try{var T=[],me='',ea='';try{me=socMe();ea=(window.SaturnEVM&&SaturnEVM.Wallet&&SaturnEVM.Wallet.addr)||''}catch(e){}
   if(me&&ea)T.push({w:me,ev:ea,own:1});var fw=[];try{fw=(SOC.fw||[]).slice(0,12)}catch(e){}fw.forEach(function(w){if(w!==me)T.push({w:w})});
-  var all=await Promise.all(T.map(function(t){return scan(t,t.own).catch(function(){return[]})}));var fresh=[];all.forEach(function(a){fresh=fresh.concat(a)});
+  var all=await Promise.all(T.map(function(t){return scan(t,t.own).catch(function(){return[]})}));var fresh=[];all.forEach(function(a){fresh=fresh.concat(a)});try{sv('sat.xpx.v1',PX);fresh=fresh.concat(alerts(),await tokAlerts())}catch(e){}
   if(fresh.length){XS=fresh.concat(XS).sort(function(a,b){return b.ts-a.ts}).slice(0,80);sv(KEY,XS);merge();try{Inbox.paintDot()}catch(e){}if(document.getElementById('ibx'))Inbox.paint()}}catch(e){}busy=0}
 var oL=Inbox.load;Inbox.load=async function(){var r=await oL.apply(this,arguments);try{merge();this.paintDot();if(document.getElementById('ibx'))this.paint();poll()}catch(e){}return r};
 var oP=Inbox.pref;Inbox.pref=function(){var r=oP.apply(this,arguments);try{merge()}catch(e){}return r};
 var oM=Inbox.markRead;Inbox.markRead=function(ids){var x=ids?ids.filter(function(i){return String(i).indexOf('x:')===0}):null;
  if(!ids||x.length){seen=Math.max(seen,ids?Math.max.apply(null,XS.filter(function(q){return x.indexOf(q.id)>=0}).map(function(q){return q.ts}).concat([0])):Date.now());sv(SEEN,seen);merge();try{this.paintDot()}catch(e){}}
  var rest=ids?ids.filter(function(i){return String(i).indexOf('x:')!==0}):null;if(ids&&!rest.length){if(document.getElementById('ibx'))this.paint();return Promise.resolve()}return oM.call(this,rest||undefined)};
-function line(x){var n=Inbox.nm(Inbox.who(x.from));if(x.own)n='<b>You</b>';else n='<b>'+n+'</b>';
+function aLine(x){var up=x.chg>=0,c=up?'#59e3a5':'#ff6a4d',k=x.kind,t='<b>'+esc(String(x.title).slice(0,60))+'</b>';
+ if(k==='trac')return t+' is getting traction';if(k==='pm')return 'Odds moved on '+t;
+ return t+(k==='stock'?' <span style="color:#7d7d86">stock</span>':k==='perp'?' <span style="color:#7d7d86">perp</span>':'')+' is '+(up?'up':'down')+' <span style="color:'+c+'">'+(up?'+':'−')+Math.abs(x.chg).toFixed(1)+'%</span>'+(k==='tok'?' in 1h':'')}
+function line(x){if(x.xk==='alert')return aLine(x);var n=Inbox.nm(Inbox.who(x.from));if(x.own)n='<b>You</b>';else n='<b>'+n+'</b>';
  var u=typeof x.usd==='number'?' · <span style="color:'+(x.usd>=0?'#59e3a5':'#ff6a4d')+'">'+(x.usd>=0?'+':'−')+usd(x.usd)+'</span>':'';
  if(x.xk==='pm')return n+(x.act==='close'?' closed ':' opened ')+'a prediction: <b>'+esc(String(x.title).slice(0,70))+'</b>'+(x.outcome?' · '+esc(x.outcome):'')+u;
  return n+(x.act==='close'?' closed a ':' opened a ')+x.side+' on <b>'+esc(x.sym)+'</b> '+(x.xk==='stock'?'<span style="color:#7d7d86">stock</span>':'<span style="color:#7d7d86">perp</span>')+u}
 var oR=Inbox.row;Inbox.row=function(x){if(!x||!x.xk)return oR.apply(this,arguments);var un=!x.read;
+ if(x.xk==='alert'){var up=x.kind==='trac'||x.chg>=0,c=up?'#59e3a5':'#ff6a4d',bg=x.kind==='trac'?'#3a2a10':up?'#1d3a2c':'#3a1c16',cc=x.kind==='trac'?'#e1bb69':c,ic=x.kind==='trac'?'M12 3c1 3.2 4.5 4.8 4.5 9.2a4.5 4.5 0 0 1-9 0c0-2.2 1.2-3.4 1.5-5.2 1.2.9 2.2 1.2 3-4z':x.kind==='pm'?'M5 19V9M12 19V5M19 19v-7':up?'M4 17l5-5 4 4 7-8M15 8h5v5':'M4 7l5 5 4-4 7 8M15 16h5v-5',
+  href=(x.kind==='tok'||x.kind==='trac')&&x.mint?'#/token/'+esc(x.mint):'#/u/'+esc(x.from);
+  return '<div class="ibx-it'+(un?' un':'')+'" data-id="'+esc(x.id)+'"><span class="ibx-av"><span style="display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:'+bg+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="'+cc+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+ic+'"/></svg></span></span><div class="ibx-bd"><div class="ibx-t">'+aLine(x)+'</div><div class="ibx-m">'+(x.note?esc(x.note)+' · ':'')+this.ago(x.ts)+'</div><a class="ibx-act d" href="'+href+'" data-ibx="view" data-id="'+esc(x.id)+'">'+(x.kind==='tok'||x.kind==='trac'?'View token':'View')+'</a></div></div>'}
  return '<div class="ibx-it'+(un?' un':'')+'" data-id="'+esc(x.id)+'"><span class="ibx-av">'+this.lk(x.from,this.av(x.from))+'</span><div class="ibx-bd"><div class="ibx-t">'+line(x)+'</div><div class="ibx-m">'+this.ago(x.ts)+'</div><a class="ibx-act d" href="#/u/'+esc(x.from)+'" data-ibx="view" data-id="'+esc(x.id)+'">View profile</a></div></div>'};
 var oS=Inbox.sum;Inbox.sum=function(x){if(x&&x.xk){try{return String(line(x)).replace(/<[^>]*>/g,'')}catch(e){return ''}}return oS.apply(this,arguments)};
 setInterval(function(){if(!document.hidden)poll()},90000);setTimeout(function(){poll()},4000);
