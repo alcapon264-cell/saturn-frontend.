@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r677';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r678';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -32570,8 +32570,12 @@ function hiOf(L){if(!Array.isArray(L))return null;const nowS=Math.floor(Date.now
   if(!(ts>0)||ts>nowS+86400||!(o>0)||!(h>0)||!(l>0)||!(c>0))continue;if(h<Math.max(o,c)-1e-18||l>Math.min(o,c)+1e-18)continue;n++;if(h>hi)hi=h}
  return n&&hi>0?{hi,n,full:L.length<DAY}:null}
 /* pure: what to show for a token given the history high */
-function calc(t,r){if(!t||!r)return null;const p=num(t.price),m=num(t.mc),useMc=m>0&&p>0,cur=useMc?m:p;if(!(cur>0))return null;
- const ath=Math.max(useMc?r.hi*(m/p):r.hi,cur),pct=(1-cur/ath)*100;return{useMc,ath,pct:pct<0?0:pct,full:r.full}}
+/* The token's supply is measured ONCE (median of the first few market-cap / price readings, so it matches the market cap shown in the header) and then frozen, so the ATH figure cannot wobble with the live price. The ATH only changes when the current value beats it, and then it stays at that new peak. */
+function supply(t,s){if(s.sup>0)return s.sup;const p=num(t.price),m=num(t.mc);if(!(p>0&&m>0)||t.mcStale)return 0;
+ const nw=Date.now();if(s.sm&&nw-s.st<1200&&s.sm.length<5)return 0;s.st=nw;(s.sm=s.sm||[]).push(m/p);if(s.sm.length<5)return 0;const a=s.sm.slice().sort((x,y)=>x-y);const q=a[a.length>>1];s.sup=q;return q}
+function calc(t,r,s){if(!t||!r||!s)return null;const p=num(t.price),m=num(t.mc),both=m>0&&p>0,sup=both?supply(t,s):0;if(both&&!(sup>0))return null; /* wait for the supply reading rather than show a figure that could still move */
+ const useMc=both,cur=useMc?m:p;if(!(cur>0))return null;
+ const base=useMc?r.hi*sup:r.hi;if(cur>base)s.peak=Math.max(s.peak||0,cur);const ath=Math.max(base,s.peak||0),pct=(1-cur/ath)*100;return{useMc,ath,pct:pct<0?0:pct,full:r.full}}
 const fmtV=(v,mc)=>mc?'$'+chFmtM(v):'$'+chFmtP(v);
 async function poolOf(net,t){if(t.pair)return String(t.pair);
  const j=await MCH.gtGet('/networks/'+net+'/tokens/'+encodeURIComponent(t.id)+'/pools?page=1',{ttl:3e5,stale:true});
@@ -32590,7 +32594,7 @@ function deco(){let t=null;try{t=typeof S!=='undefined'?S.cur:null}catch(e){}
  if(el&&el.dataset.t!==String(t.id)){el.remove();el=null}
  const s=ST.get(t.id);
  const nw=Date.now();if(!s||(!s.busy&&(s.r?(nw-s.at>TTL&&nw-s.try>30000):(nw-(s.try||0)>(s.none?120000:20000)))))load(t);
- const c=s&&s.r?calc(t,s.r):null;
+ const c=s&&s.r?calc(t,s.r,s):null;
  if(!c){if(el)el.remove();return}
  const up=c.pct<0.5,lbl=c.full?'ALL-TIME HIGH':'300-DAY HIGH',d=up?'At all-time high':'\u2193 '+(c.pct>=10?c.pct.toFixed(0):c.pct.toFixed(1))+'% from ATH',
   h='<span class="ath-l">'+lbl+'</span><b class="ath-v">'+fmtV(c.ath,c.useMc)+'</b><span class="ath-d'+(up?' up':'')+'">'+d+'</span>';
