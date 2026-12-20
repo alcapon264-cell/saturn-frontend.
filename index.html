@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r658';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r659';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29758,8 +29758,11 @@ function poster(I,k){const W=800,H=1250,c=document.createElement('canvas');c.wid
  const L=58,R=W-58,gold='#e1bb69',gry='#7d7d78',up=I.up,acc=up?'#7be3ad':'#e8837c';g.textAlign='left';g.textBaseline='alphabetic';
  const sp=(t,x,y,ls)=>{try{g.letterSpacing=ls+'px'}catch(e){}g.fillText(t,x,y);try{g.letterSpacing='0px'}catch(e){}};
  /* top: ticker + direction tag, status pill */
- g.fillStyle='#f5f0e4';const tkS=String(I.tk||'');g.font=F(800,66);let tz=66;while(g.measureText(tkS).width>W-2*L-190&&tz>34){tz-=4;g.font=F(800,tz)}g.fillText(tkS,L,112);
- if(I.dir){const dt=String(I.dir).toUpperCase();g.font=F(700,19);try{g.letterSpacing='2px'}catch(e){}const dw=Math.min(W-2*L-190,g.measureText(dt).width+40);try{g.letterSpacing='0px'}catch(e){}rr(g,L,140,dw,42,21);g.fillStyle='rgba(225,187,105,.16)';g.fill();g.fillStyle=gold;g.font=F(700,19);sp(dt,L+20,167,2)}
+ g.fillStyle='#f5f0e4';const tkS=String(I.tk||''),mxw=W-2*L-190;let tz=66,tl=[tkS];g.font=F(800,tz);while(g.measureText(tkS).width>mxw&&tz>44){tz-=4;g.font=F(800,tz)}
+ if(g.measureText(tkS).width>mxw){tz=44;g.font=F(800,tz);const ws=tkS.split(/\s+/);tl=[''];ws.forEach(w=>{const t=(tl[tl.length-1]+' '+w).trim();if(g.measureText(t).width<=mxw||!tl[tl.length-1])tl[tl.length-1]=t;else if(tl.length<2)tl.push(w);else tl[1]=tl[1]+' '+w});
+  tl=tl.map(t=>{if(g.measureText(t).width<=mxw)return t;while(t.length>3&&g.measureText(t+'…').width>mxw)t=t.slice(0,-1);return t.trim()+'…'})}
+ tl.forEach((t,q)=>g.fillText(t,L,tl.length>1?96+q*52:112));const dy=tl.length>1?196-140:0;
+ if(I.dir){const dt=String(I.dir).toUpperCase();g.font=F(700,19);try{g.letterSpacing='2px'}catch(e){}const dw=Math.min(W-2*L-190,g.measureText(dt).width+40);try{g.letterSpacing='0px'}catch(e){}rr(g,L,140+dy,dw,42,21);g.fillStyle='rgba(225,187,105,.16)';g.fill();g.fillStyle=gold;g.font=F(700,19);sp(dt,L+20,167+dy,2)}
  {const st=String(I.st||'').toUpperCase();g.font=F(700,19);try{g.letterSpacing='2px'}catch(e){}const sw=g.measureText(st).width+48;try{g.letterSpacing='0px'}catch(e){}const sx=R-sw,sy=64;rr(g,sx,sy,sw,50,25);g.fillStyle='#1e180d';g.fill();g.lineWidth=2;g.strokeStyle='rgba(225,187,105,.6)';g.stroke();g.fillStyle=gold;g.font=F(700,19);sp(st,sx+24,sy+32,2)}
  /* amount block */
  g.fillStyle=gold;g.font=F(700,23);sp(String(I.lab||''),L,H-540,3.5);
