@@ -3606,7 +3606,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r620';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r621';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29538,16 +29538,19 @@ function openEx(row,k){
  if(!h)return false;
  const nm=((row.querySelector('.tr3-m b')||{}).textContent||'').trim(),av=(row.querySelector('.tr3-tk')||{}).innerHTML||'',isClosed=/^xc/.test(k);
  const cl=((h.stats&&h.stats.recent)||[]).filter(c=>c&&c.sym===nm).sort((a,b)=>(b.at||0)-(a.at||0));
+ const od=((h.stats&&h.stats.orders)||[]).filter(c=>c&&c.sym===nm&&c.dir).sort((a,b)=>(b.at||0)-(a.at||0)),buySide=d=>/^Open Long|^Close Short/.test(d);
  const pos=isClosed?null:(h.positions||[]).find(p=>p.sym===nm&&k==='x'+p.coin+p.side);
- if(!cl.length&&!pos)return false;
+ if(!cl.length&&!pos&&!od.length)return false;
  const sg=v=>v==null||!isFinite(v)?'—':(v<0?'\u2212':'+')+usd(Math.abs(v)),cc=v=>v==null?'':v>=0?'g':'r',col=v=>v>=0?'#59e3a5':'#ff6a4d';
  let sub,sm;
  if(isClosed||!pos){const re=cl.reduce((a,c)=>a+(c.usd||0),0),vol=cl.reduce((a,c)=>a+(c.notional||0),0),wins=cl.filter(c=>c.usd>0).length;
-  sub=nm+' \u00b7 '+cl.length+' close'+(cl.length===1?'':'s');
-  sm='<div class="t5sm"><div class="'+cc(re)+'">'+sg(re)+'<small>Realized</small></div><div>'+usd(vol)+'<small>Volume</small></div><div>'+Math.round(wins/cl.length*100)+'%<small>Win rate</small></div></div>'}
+  sub=nm+' \u00b7 '+(od.length||cl.length)+' trade'+((od.length||cl.length)===1?'':'s');
+  if(od.length){const bt=od.filter(c=>buySide(c.dir)).reduce((a,c)=>a+(c.notional||0),0),stt=od.filter(c=>!buySide(c.dir)).reduce((a,c)=>a+(c.notional||0),0);
+   sm='<div class="t5sm"><div class="'+cc(re)+'">'+sg(re)+'<small>Realized</small></div><div>'+usd(bt)+'<small>Bought</small></div><div>'+usd(stt)+'<small>Sold</small></div></div>'}
+  else sm='<div class="t5sm"><div class="'+cc(re)+'">'+sg(re)+'<small>Realized</small></div><div>'+usd(vol)+'<small>Volume</small></div><div>'+Math.round(wins/cl.length*100)+'%<small>Win rate</small></div></div>'}
  else{sub=nm+' \u00b7 '+pos.side+(pos.lev?' '+pos.lev+'x':'');
   sm='<div class="t5sm"><div class="'+cc(pos.pnl)+'">'+sg(pos.pnl)+'<small>Unrealized</small></div><div>'+usd(pos.value)+'<small>Value</small></div><div>'+(pos.entryPx>0?'$'+pos.entryPx.toLocaleString('en-US',{maximumFractionDigits:pos.entryPx<1?5:2}):'\u2014')+'<small>Entry</small></div></div>'}
- const rows=cl.map(c=>'<div class="t5r"><span class="t5i">'+av+'</span><span class="t5n"><b><span class="t5tg '+(c.usd>=0?'b':'s')+'">CLOSE</span>'+esc(nm)+'</b><small>'+(c.at?when(c.at):'')+'</small></span><span class="t5a" style="color:'+col(c.usd)+'">'+sg(c.usd)+'</span></div>').join('');
+ const rows=od.length?od.map(c=>{const b=buySide(c.dir);return '<div class="t5r"><span class="t5i">'+av+'</span><span class="t5n"><b><span class="t5tg '+(b?'b':'s')+'">'+esc(c.dir.toUpperCase())+'</span>'+esc(nm)+'</b><small>'+(c.at?when(c.at):'')+(c.usd!=null?' \u00b7 <span style="color:'+col(c.usd)+'">'+sg(c.usd)+'</span>':'')+'</small></span><span class="t5a">'+usd(c.notional)+'</span></div>'}).join(''):cl.map(c=>'<div class="t5r"><span class="t5i">'+av+'</span><span class="t5n"><b><span class="t5tg '+(c.usd>=0?'b':'s')+'">CLOSE</span>'+esc(nm)+'</b><small>'+(c.at?when(c.at):'')+'</small></span><span class="t5a" style="color:'+col(c.usd)+'">'+sg(c.usd)+'</span></div>').join('');
  const el=document.createElement('div');el.id='t5-sh';
  el.innerHTML='<div class="t5d"></div><div class="t5s"><div class="t5g"></div><h2>'+esc(nm)+' \u00b7 '+(isClosed?'Trades':'Position')+'</h2><div class="t5sb">'+esc(sub)+'</div><div class="t5body">'+sm+(rows||'')+'</div></div>';
  document.body.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
