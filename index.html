@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r656';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r657';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -22919,22 +22919,36 @@ function pass(D,k){k=k==null?1:k;const hasS=!!(D.spark&&D.spark.length>=3),hasT=
 function poster(D,k){k=k==null?1:k;const W=800,H=1250,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');rr(g,0,0,W,H,60);g.save();g.clip();g.fillStyle='#070707';g.fillRect(0,0,W,H);
  let cov=null;try{if(D.w===meW())cov=localStorage.getItem('sat-cover-v1:'+D.w)}catch(e){}const bi=img(cov||'saturn-cover.jpg?v=212');
  if(bi.complete&&bi.naturalWidth){const s=Math.max(W/bi.naturalWidth,(H*.7)/bi.naturalHeight);const iw=bi.naturalWidth*s,ih=bi.naturalHeight*s;g.drawImage(bi,(W-iw)/2,0,iw,ih)}
- const fd=g.createLinearGradient(0,H*.25,0,H*.66);fd.addColorStop(0,'rgba(7,7,7,0)');fd.addColorStop(1,'rgba(7,7,7,.96)');g.fillStyle=fd;g.fillRect(0,0,W,H);g.fillStyle='#070707';g.fillRect(0,H*.66,W,H);
- const L=60;g.textAlign='left';g.fillStyle='#e5b95c';g.font=F(700,26);g.fillText('PROFIT · '+(ST.per==='7d'?'7 DAYS':'30 DAYS'),L,H-470);
- const full=ST.hide?fP(D.pct):D.usd!=null?fU(D.usd,true):amt(null,D.sol,D.pct),big=ST.hide?fP(D.pct==null?null:D.pct*k):D.usd!=null?(k<1?fU(Math.round(D.usd*k),true):fU(D.usd,true)):amt(null,D.sol*k,D.pct);g.fillStyle=D.sol<0?'#ff8a8a':'#ffffff';let z=150;g.font='400 '+z+'px Georgia,"Times New Roman",serif';while(g.measureText(full).width>W-2*L&&z>60){z-=6;g.font='400 '+z+'px Georgia,serif'}g.fillText(big,L,H-330);
- g.fillStyle='#c4c4c4';fitText(g,D.nm+' · '+(D.wr!=null?D.wr+'% win rate · ':'')+D.n+' trades',W-2*L,500,32,20);g.fillText(D.nm+' · '+(D.wr!=null?D.wr+'% win rate · ':'')+D.n+' trades',L,H-270);
- const sp=D.spark,mn=Math.min(0,...sp),mx=Math.max(0,...sp),rg=(mx-mn)||1;if(sp.length>1){g.save();g.beginPath();g.rect(0,0,L+(W-2*L)*k+4,H);g.clip();g.beginPath();sp.forEach((v,i)=>{const x=L+i/(sp.length-1)*(W-2*L),y=H-140-(v-mn)/rg*90;i?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle='#e5b95c';g.lineWidth=5;g.lineJoin='round';g.stroke();g.restore()}
+ const fd=g.createLinearGradient(0,H*.2,0,H*.6);fd.addColorStop(0,'rgba(7,7,7,0)');fd.addColorStop(1,'rgba(7,7,7,1)');g.fillStyle=fd;g.fillRect(0,0,W,H);g.fillStyle='#070707';g.fillRect(0,H*.6,W,H);
+ const L=58,R=W-58,gold='#e1bb69',gry='#7d7d78',loss=D.sol<0,acc=loss?'#e8837c':'#7be3ad',per=ST.per==='7d'?'7 DAYS':'30 DAYS';g.textAlign='left';g.textBaseline='alphabetic';
+ const sp2=(t,x,y,ls)=>{try{g.letterSpacing=ls+'px'}catch(e){}g.fillText(t,x,y);try{g.letterSpacing='0px'}catch(e){}};
+ g.fillStyle='#f5f0e4';const nmS=String(D.nm||'Trader');let tz=60;g.font=F(800,tz);while(g.measureText(nmS).width>W-2*L-190&&tz>32){tz-=4;g.font=F(800,tz)}g.fillText(nmS,L,112);
+ {const dt='TRADER · '+per;g.font=F(700,19);try{g.letterSpacing='2px'}catch(e){}const dw=Math.min(W-2*L-190,g.measureText(dt).width+40);try{g.letterSpacing='0px'}catch(e){}rr(g,L,140,dw,42,21);g.fillStyle='rgba(225,187,105,.16)';g.fill();g.fillStyle=gold;g.font=F(700,19);sp2(dt,L+20,167,2)}
+ {const st=ST.per==='7d'?'7D':'30D';g.font=F(700,19);try{g.letterSpacing='2px'}catch(e){}const sw=g.measureText(st).width+48;try{g.letterSpacing='0px'}catch(e){}const sx=R-sw,sy=64;rr(g,sx,sy,sw,50,25);g.fillStyle='#1e180d';g.fill();g.lineWidth=2;g.strokeStyle='rgba(225,187,105,.6)';g.stroke();g.fillStyle=gold;g.font=F(700,19);sp2(st,sx+24,sy+32,2)}
+ g.fillStyle=gold;g.font=F(700,23);sp2((loss?'LOSS · ':'PROFIT · ')+per,L,H-540,3.5);
+ const full=ST.hide?fP(D.pct):D.usd!=null?fU(D.usd,true):amt(null,D.sol,D.pct),big=ST.hide?fP(D.pct==null?null:D.pct*k):D.usd!=null?(k<1?fU(Math.round(D.usd*k),true):fU(D.usd,true)):amt(null,D.sol*k,D.pct);g.fillStyle=loss?'#e8837c':'#ffffff';let z=128;g.font='400 '+z+'px Georgia,"Times New Roman",serif';while(g.measureText(full).width>W-2*L&&z>60){z-=6;g.font='400 '+z+'px Georgia,serif'}g.fillText(big,L-3,H-420);
+ if(!ST.hide&&D.pct!=null&&isFinite(D.pct)){const pt=fP(D.pct);g.font=F(700,27);const pw=g.measureText(pt).width+48;rr(g,L,H-388,pw,52,26);g.fillStyle=loss?'rgba(232,131,124,.18)':'rgba(123,227,173,.16)';g.fill();g.fillStyle=acc;g.fillText(pt,L+24,H-352);g.fillStyle='#bdbdb8';g.font=F(500,27);g.fillText('return',L+pw+16,H-352)}
+ g.fillStyle='rgba(255,255,255,.1)';g.fillRect(L,H-300,R-L,2);
+ const stt=[['TRADES',String(D.n)]];if(D.wr!=null)stt.push(['WIN RATE',D.wr+'%']);if(D.best)stt.push(['BEST TRADE',amt(D.best.usd,0,D.best.pct)]);else if(D.avgW!=null)stt.push(['AVG WIN',ST.hide?'•••':amt(D.avgW.usd,D.avgW.sol,null)]);
+ const cw=(R-L)/stt.length;stt.forEach((q,n)=>{const x=L+n*cw;g.fillStyle=gry;g.font=F(700,19);sp2(q[0],x,H-258,2.5);g.fillStyle='#f2f2ec';fitText(g,q[1],cw-18,800,38,22);g.fillText(q[1],x,H-208)});
+ const sp=D.spark,mn=Math.min(0,...sp),mx=Math.max(0,...sp),rg=(mx-mn)||1;if(sp.length>1){g.save();g.beginPath();g.rect(0,0,L+(W-2*L)*k+4,H);g.clip();g.beginPath();sp.forEach((v,i)=>{const x=L+i/(sp.length-1)*(W-2*L),y=H-120-(v-mn)/rg*56;i?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle=gold;g.lineWidth=4;g.lineJoin='round';g.stroke();g.restore()}
  const mk=img('saturn-mark.png?v=204');if(mk.complete&&mk.naturalWidth)g.drawImage(mk,L,H-86,mk.naturalWidth*(34/mk.naturalHeight),34);g.fillStyle='#ffffff';g.font=F(700,28);g.fillText('Saturn',L+80,H-58);
- g.textAlign='right';g.fillStyle='#909090';g.font=F(500,22);g.fillText(location.host,W-L,H-58);g.restore();return c}
-function receipt(D,k){k=k==null?1:k;const W=760,rows=D.top.length+(D.rest?1:0),H=560+rows*58,c=document.createElement('canvas');c.width=W;c.height=H+30;const g=c.getContext('2d');
- g.fillStyle='#ffffff';g.fillRect(0,0,W,H);for(let x=0;x<W;x+=30){g.beginPath();g.moveTo(x,H);g.lineTo(x+15,H+24);g.lineTo(x+30,H);g.fill()}
- const mono=(w,s)=>w+' '+s+'px ui-monospace,Menlo,"SF Mono",monospace',ink='#101010';g.fillStyle=ink;g.textAlign='center';
- g.font=mono(800,40);g.fillText('S A T U R N',W/2,90);g.globalAlpha=.6;g.font=mono(500,22);g.fillText('TRADE RECEIPT · '+(ST.per==='7d'?'7 DAYS':'30 DAYS'),W/2,128);g.globalAlpha=1;
- const dash=y=>{g.setLineDash([10,8]);g.strokeStyle='rgba(16,16,16,.45)';g.lineWidth=3;g.beginPath();g.moveTo(50,y);g.lineTo(W-50,y);g.stroke();g.setLineDash([])};dash(160);
- let y=215,shown=0;const maxL=Math.ceil(k*(D.top.length+(D.rest?1:0)+3));const line=(l,r,big)=>{if(++shown>maxL){y+=big?64:58;return}g.font=mono(big?800:500,big?40:28);g.textAlign='left';let t=l;while(g.measureText(t).width>W-330&&t.length>3)t=t.slice(0,-2);if(t!==l)t+='…';g.fillText(t,60,y);g.textAlign='right';g.fillText(r,W-60,y);y+=big?64:58};
- if(!D.top.length)line('No closed trades','—');D.top.forEach(t=>line(t.tk,amt(t.usd,t.sol,t.pct)));if(D.rest)line(D.rest.n+' more trades',ST.hide?'':amt(D.rest.usd,D.rest.sol,null));
- y+=6;dash(y-34);y+=20;line('TOTAL',amt(D.usd,D.sol,D.pct),true);line('WIN RATE',D.wr!=null?D.wr+'%':'—');dash(y-30);
- g.textAlign='center';g.globalAlpha=.6;g.font=mono(500,22);g.fillText(D.nm+' · thank you for trading',W/2,y+12);g.globalAlpha=1;return c}
+ g.textAlign='right';g.fillStyle='#909090';g.font=F(500,22);g.fillText(location.host,R,H-58);g.restore();return c}
+function receipt(D,k){k=k==null?1:k;const W=760,rows=[];if(!D.top.length)rows.push(['No closed trades','—']);D.top.forEach(t=>rows.push([t.tk,amt(t.usd,t.sol,t.pct)]));if(D.rest)rows.push([D.rest.n+' more trades',ST.hide?'':amt(D.rest.usd,D.rest.sol,null)]);rows.push(['TRADES',String(D.n)]);if(D.wr!=null)rows.push(['WIN RATE',D.wr+'%']);
+ const rowH=45,top=200,H=top+rows.length*rowH+330,c=document.createElement('canvas');c.width=W;c.height=H+30;const g=c.getContext('2d');
+ g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.beginPath();g.moveTo(0,H);for(let x=0;x<W;x+=22){g.lineTo(x+11,H+24);g.lineTo(x+22,H)}g.closePath();g.fill();
+ const mono=(w,s)=>w+' '+s+'px ui-monospace,Menlo,"SF Mono",monospace',ink='#101010',soft='#6e6e6e',loss=D.sol<0;g.textBaseline='alphabetic';
+ g.fillStyle=ink;g.textAlign='center';g.font=mono(800,42);try{g.letterSpacing='18px'}catch(e){}g.fillText('SATURN',W/2+9,76);try{g.letterSpacing='0px'}catch(e){}
+ g.fillStyle=soft;g.font=mono(500,18);g.fillText('TRADE RECEIPT · '+(ST.per==='7d'?'7 DAYS':'30 DAYS'),W/2,110);
+ {const st=String(D.nm||'Trader').toUpperCase().slice(0,18);g.font=mono(800,17);try{g.letterSpacing='3px'}catch(e){}const pw=g.measureText(st).width+44;rr(g,(W-pw)/2,126,pw,34,17);g.lineWidth=2.5;g.strokeStyle=ink;g.stroke();g.fillStyle=ink;g.fillText(st,W/2+1.5,149);try{g.letterSpacing='0px'}catch(e){}}
+ const dash=y=>{g.setLineDash([9,7]);g.strokeStyle='rgba(16,16,16,.45)';g.lineWidth=2.5;g.beginPath();g.moveTo(42,y);g.lineTo(W-42,y);g.stroke();g.setLineDash([])};dash(184);
+ let y=top+30,n=0;const maxL=Math.ceil(k*rows.length);rows.forEach(r=>{if(++n>maxL){y+=rowH;return}g.font=mono(500,22);g.textAlign='left';g.fillStyle=soft;let t=r[0];while(g.measureText(t).width>W-330&&t.length>3)t=t.slice(0,-2);if(t!==r[0])t+='…';g.fillText(t,50,y);g.textAlign='right';g.fillStyle=ink;g.font=mono(800,22);g.fillText(r[1],W-50,y);y+=rowH});
+ y=top+rows.length*rowH+10;dash(y);
+ g.textAlign='left';g.fillStyle=ink;g.font=mono(800,27);g.fillText(loss?'TOTAL LOSS':'TOTAL PROFIT',50,y+52);
+ const am=amt(D.usd,D.sol,D.pct);g.textAlign='right';g.fillStyle=loss?'#961e1e':'#1a5028';let zz=42;g.font=mono(800,zz);while(g.measureText(am).width>W-100-g.measureText('TOTAL PROFIT').width-24&&zz>24){zz-=2;g.font=mono(800,zz)}g.fillText(am,W-50,y+54);
+ dash(y+94);g.textAlign='center';g.fillStyle=soft;g.font=mono(500,17);g.fillText(String(D.nm||'').slice(0,22)+' · thank you for trading',W/2,y+132);
+ let x=W/2-120,q=7;g.fillStyle=ink;while(x<W/2+120){q=(q*37+11)%97;const w=[2,2,3,4][q%4];g.fillRect(x,y+156,w,40);x+=w+[2,3,4][q%3]}
+ return c}
 let RAF=0,ANIM=false;
 function draw(animate){if(!ST.el)return;const D=data(),st=ST.el.querySelector('.sc-stage');if(!D){st.innerHTML='<div class="sc-msg">Loading this trader’s record…</div>';return}
  const make=k=>ST.style==='poster'?poster(D,k):ST.style==='receipt'?receipt(D,k):pass(D,k);
