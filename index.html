@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r689';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r690';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -21486,9 +21486,12 @@ const DP=window.dcPatch;if(typeof DP==='function')window.dcPatch=function(g){
     when the new ranking has held for ~10 s; values (price, market cap, buys) still update every time. */
  try{if(g&&g.id==='grid'&&Array.isArray(args[2])){preAv(args[2]);
   if(same&&g.closest('.rf-home')){const gk=t=>window.MCH&&MCH.isEvm(t)?MCH.path(t):t.id,old=[...g.querySelectorAll('.dcx.tk2')].map(r=>r.dataset.go),nl=args[2],nk=nl.map(gk);
-   if(old.length===nk.length&&old.every(x=>nk.includes(x))){const ord=nk.join(),now=Date.now();
-    if(old.join()!==ord){if(now-LASTREORD<10000){const m=new Map(nl.map(t=>[gk(t),t]));args=Array.prototype.slice.call(args);args[2]=old.map(x=>m.get(x))}else{LASTREORD=now;MOVED=true}}}
-   else{LASTREORD=Date.now();MOVED=true}}
+   /* r690: the hold now looks only at the RELATIVE order of tokens that are in both lists. A token joining or leaving (a new page, a
+      live token, another network's row) used to reset the 10 s timer on every refresh, so on a long list a rising token never got to
+      climb. Now a real reorder (a token overtaking another) plays at most every 3 s, and joins/leaves never block it. */
+   {const now=Date.now(),os=new Set(old),ns=new Set(nk),co=old.filter(x=>ns.has(x)),cn=nk.filter(x=>os.has(x));
+    if(co.join()!==cn.join()){if(now-LASTREORD<3000){const m=new Map(nl.map(t=>[gk(t),t]));let j=0;args=Array.prototype.slice.call(args);
+      args[2]=nk.map(x=>os.has(x)?m.get(co[j++]):m.get(x))}else{LASTREORD=now;MOVED=true}}}}
   else LASTREORD=Date.now()}}catch(x){}
  const res=DP.apply(this,args);try{if(window.SatFlt&&g&&g.id==='grid')SatFlt.empty(g)}catch(x){}
  try{if(g&&g.id==='grid'&&g.closest('.rf-home')){CTX=k;animRows(g,before,same,all)}}catch(x){}
