@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r687';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r688';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -15608,7 +15608,10 @@ async function gtGet(p,o){o=o||{};const ttl=o.ttl==null?60000:o.ttl,c=GTX.cache.
  const run=(async()=>{let last;
   for(let a=0;a<3;a++){
    if(o.signal&&o.signal.aborted)throw Object.assign(new Error('cancel'),{name:'AbortError'});
-   if(o.nobucket){if(Date.now()<GTX.block)await sleep(GTX.block-Date.now()+25)}else await gtTake(); /* user-facing trade polls skip the queue behind background feed refills */
+   /* r688: requests answered by Saturn's own server (shared cache, its own address) no longer wait in the queue that protects GeckoTerminal's
+      30-calls-a-minute public limit; only direct GeckoTerminal calls do. With six networks sharing that queue, list pages used to wait 20 s+ */
+   const viaBe=(/^\/networks\/[a-z0-9_-]+\/(pools|tokens)\/0x[0-9a-fA-F]{40}(\/(trades|pools))?(\?page=\d+)?$/.test(p)||/^\/networks\/[a-z0-9_-]+\/(trending_pools|new_pools|pools)(\?page=\d{1,2}(&sort=h24_volume_usd_desc)?)?$/.test(p))&&Date.now()>(GTX.beOff||0);
+   if(o.nobucket||viaBe){if(Date.now()<GTX.block)await sleep(GTX.block-Date.now()+25)}else await gtTake(); /* user-facing trade polls skip the queue behind background feed refills */
    if(o.signal&&o.signal.aborted)throw Object.assign(new Error('cancel'),{name:'AbortError'});
    const ac=new AbortController(),to=setTimeout(()=>{ac.timedOut=true;ac.abort()},10000),fwd=()=>ac.abort();if(o.signal)o.signal.addEventListener('abort',fwd,{once:true});
    try{let r=null;
@@ -15616,6 +15619,7 @@ async function gtGet(p,o){o=o||{};const ttl=o.ttl==null?60000:o.ttl,c=GTX.cache.
     if((/^\/networks\/[a-z0-9_-]+\/(pools|tokens)\/0x[0-9a-fA-F]{40}(\/(trades|pools))?(\?page=\d+)?$/.test(p)||/^\/networks\/[a-z0-9_-]+\/(trending_pools|new_pools|pools)(\?page=\d{1,2}(&sort=h24_volume_usd_desc)?)?$/.test(p))&&Date.now()>(GTX.beOff||0)){
      try{const rb=await fetch('https://saturn-perps-staging.onrender.com/v1/gt?p='+encodeURIComponent(p),{headers:{accept:'application/json'},referrerPolicy:'no-referrer',signal:ac.signal});
       if(rb.ok||rb.status===404)r=rb;else GTX.beOff=Date.now()+60000}catch(x){if(o.signal&&o.signal.aborted)throw x;GTX.beOff=Date.now()+60000}}
+    if(!r&&viaBe&&!o.nobucket)await gtTake();
     if(!r)r=await fetch(GTAPI()+p,{headers:{accept:'application/json'},referrerPolicy:'no-referrer',signal:ac.signal});
     if(r.status===429){const ra=parseFloat(r.headers.get('retry-after'));GTX.block=Date.now()+(ra>0?Math.min(ra,30):8)*1000;last=Object.assign(new Error('HTTP 429'),{status:429});continue}
     if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});
@@ -16174,7 +16178,9 @@ async function loadNext(ctx,f){
    if(returned.has(k))return;const prev=f.pending.get(k),tries=(prev&&prev.tries||0)+1;
    if(tries<3)f.pending.set(k,{address:a,tries});else{f.pending.delete(k);f.seen.add(k)}});
   f.page++;                                  /* advance only after provider + hydration complete; unresolved IDs get two later hydration attempts */
-  if(add.length){ctx.batches.push({nk:f.nk,keys:add});f.stall=0}else if(++f.stall>=STALL)f.done=true;
+  /* r688: a page whose tokens are all already on screen (Saturn's first list holds the provider's first pages) is progress, not a stall;
+     it used to count as one, so New stopped for good after 3 pages that were already shown */
+  if(add.length){ctx.batches.push({nk:f.nk,keys:add});f.stall=0}else if(fresh.some(a=>have.has(tk(f.nk,a))))f.stall=0;else if(++f.stall>=STALL)f.done=true;
   if(!g.rows)f.done=true;if(f.page>=MAXP)f.done=true;
  f.retries=0}catch(e){if(e&&e.kind==='cancel')return;if(my===f.req&&ctx===CTX){
   /* r85: transient failures (rate limit, timeout, 5xx, network) retry on their own with back-off (2 s, 4 s); only then does the user see Retry */
@@ -16182,15 +16188,22 @@ async function loadNext(ctx,f){
   else f.err=(e&&e.message)||'Couldn’t load more tokens.'}}
  finally{if(my===f.req)f.busy=false}}
 /* ---- display order: the list the user already sees stays exactly as it is; each new page is appended after it (sorted by the same tab rule) ---- */
+/* r688: Hot / New: Saturn's live Pump.fun tokens are pinned at the top (deduped by chain + address), the provider's pages follow */
+function withLive(l,ct){try{if(ct!=='hot'&&ct!=='new')return l;const F=window.__satDf199F,L=F&&F[ct]&&F[ct].list;if(!Array.isArray(L)||!L.length||!(M.net==='sol'||M.net==='all'))return l;
+ const live=ct==='hot'&&M.net==='all'&&window.__satMergeEv?window.__satMergeEv(ct,L.slice()):L,seen=new Set(),out=[];
+ for(const t of live.concat(l)){if(!t||!t.id)continue;const k=keyOf(t);if(seen.has(k))continue;seen.add(k);out.push(t)}return out}catch(e){return l}}
+/* r688: a page of Hot keeps the provider's trending order and New is newest first; the old code re-ranked a page with listTokens(), which on
+   Hot/New returns the live list instead of the page, so every paged token was dropped */
+function ordBatch(ts,ct,sorter){if(ct==='new')return ts.slice().sort((a,b)=>(b.born||0)-(a.born||0));if(ct==='hot')return ts;
+ const keep=S.items;try{S.items=ts;return sorter(ct)}finally{S.items=keep}}
 function view(l,ct,sorter){
  if(!eligible(ct)){if(S.q.trim()||!ELIG.includes(ct)){abortAll();CTX=null;lastKey=''}hide();return null}   /* search / non-paged tab: pagination state is dropped, it restarts at page 1 afterwards */
  const key=M.net+'|'+ct;if(!CTX||key!==lastKey){lastKey=key;newCtx(ct)}
- mount();
+ mount();l=withLive(l,ct);
  const cur=new Map(S.items.map(t=>[keyOf(t),t])),sk=CTX.store;
  const out=l.filter(t=>!sk.has(keyOf(t))),seen=new Set(out.map(keyOf));
  CTX.batches.forEach(b=>{const ts=[];b.keys.forEach(k=>{if(seen.has(k))return;const t=cur.get(k)||sk.get(k);if(t){seen.add(k);ts.push(t)}});if(!ts.length)return;
-  const keep=S.items;let s=ts;try{S.items=ts;s=sorter(ct)}finally{S.items=keep}
-  s.forEach(t=>out.push(t))});
+  ordBatch(ts,ct,sorter).forEach(t=>out.push(t))});
  paint();return out}
 INF.view=view;
 const eligible=ct=>S.view==='home'&&!S.q.trim()&&S.st!=='error'&&ELIG.includes(ct)&&!!$1('#grid')&&!!SRC[ct];
@@ -16215,7 +16228,7 @@ function more(){if(document.hidden||!CTX||!eligible(curTab())||M.net+'|'+curTab(
  const ctx=CTX,todo=[...ctx.feeds.values()].filter(f=>!f.done&&!f.busy&&!f.wait&&!f.err);
  if(!todo.length){paint();return}
  todo.forEach(f=>{const before=ctx.batches.length;loadNext(ctx,f).then(()=>{if(ctx!==CTX)return;if(ctx.batches.length>before)repaint();paint();
-  if(![...ctx.feeds.values()].some(x=>x.busy)&&![...ctx.feeds.values()].some(x=>x.err&&!x.done))kick()})});
+  if(![...ctx.feeds.values()].some(x=>x.busy))kick()})}); /* r688: one network failing (e.g. rate limited) no longer stops paging on the others */
  paint()}
 INF.more=more;INF.store=()=>CTX?CTX.store:null; /* r108: read access for the live price reactor (same Map the list renders from) */
 INF.state=()=>CTX?{key:CTX.key,shown:CTX.store.size,feeds:[...CTX.feeds.values()].map(f=>({net:f.nk,src:f.src,page:f.page,done:f.done,busy:f.busy,err:f.err,stall:f.stall,pending:f.pending.size}))}:null;   /* read-only diagnostics */
@@ -16226,7 +16239,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(e.target.closest&&e.target.closest('[data-act="retry"]'))INF.reset()},true);              /* the existing Refresh button restarts from page 1 with fresh data */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
 /* ---- take over from r26's recycling feed ---- */
-if(DF){DF.view=function(l,ct){const v=INF.view(l,ct,()=>listTokens());return v||l.slice(0,12)};DF.more=DF.edge=DF.prefetch=function(){};DF.off=function(){hide()};DF.reset=function(){}}
+if(DF){DF.view=function(l,ct){const v=INF.view(l,ct,()=>listTokens());return v||l.slice(0,200)}; /* r688: was 12 (Followed / Launches were cut to 12 rows) */DF.more=DF.edge=DF.prefetch=function(){};DF.off=function(){hide()};DF.reset=function(){}}
 }catch(err){try{console.warn('[Saturn infinite scroll]',err)}catch(e){}}
 })();
 </script>
@@ -21676,7 +21689,7 @@ window.listTokens=function(){const ct=tab(),q=(S.q||'').trim();
   /* r301 Hot: the live stream only lists a token that has 8+ buyers in 5 min, so on a quiet minute (or just after the server restarts) it can hold 2-3. Top it up with the regular Hot ranking, live tokens stay first. */
   if(ct==='hot'&&L.length<40){try{const have=new Set(L.map(t=>t.id));for(const t of LT.apply(this,arguments)){if(L.length>=60)break;if(t&&!have.has(t.id)){have.add(t.id);L.push(t)}}}catch(e){}}
   const out=mergeEv(ct,stable(ct,L));
-  if(out.length<8){if(!HOLD.t0){HOLD.t0=Date.now();setTimeout(()=>{try{window.renderList()}catch(e){}},6100)}if(Date.now()-HOLD.t0<6000){window.__satHold=true;return[]}}else HOLD.t0=0;
+  HOLD.t0=0; /* r688: a short live list is shown as it is (the paged market list continues under it); it used to blank the list for 6 s */
   window.__satHold=false;return out}}
  window.__satHold=false;return LT.apply(this,arguments)};
 /* keep the list moving: refresh the feed and redraw the list only while New or Hot is on screen */
@@ -21699,7 +21712,7 @@ function nwClose(){const w=NW.ws;NW.ws=null;if(w)try{w.close()}catch(e){}}
 const ok=x=>x&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x.mint);
 setInterval(()=>{const on=tab()==='new'&&solNet()&&!document.hidden&&(()=>{try{return S.view==='home'}catch(e){return false}})();
  if(on)nwOpen();else if(NW.ws)nwClose();
- const f=F.new;if(f.list){const cut=Date.now()-60000,n=f.list.length;f.list=f.list.filter(t=>!t.born||t.born>=cut);if(f.list.length!==n)NW.dirty=true}
+ const f=F.new;if(f.list){const cut=Date.now()-600000,n=f.list.length; /* r688: 10 min (was 1 min: tokens vanished while you read them) */f.list=f.list.filter(t=>!t.born||t.born>=cut);if(f.list.length!==n)NW.dirty=true}
  if(on&&NW.dirty){NW.dirty=false;try{window.renderList()}catch(e){}}},400);
 })();
 
@@ -21731,22 +21744,22 @@ const tab=()=>{try{return S.view==='watch'?'following':S.tab}catch(e){return nul
 const feedOn=ct=>(ct==='new'||ct==='hot')&&S.view==='home'&&!(S.q||'').trim()&&solNet();
 /* (1) live list only */
 const LT=window.listTokens;
-window.listTokens=function(){const ct=tab();if(ct==='new'&&feedOn(ct)&&Array.isArray(F.new.list))return F.new.list.slice(0,40);return LT.apply(this,arguments)};
-if(window.DF&&typeof DF.view==='function'){const V=DF.view;DF.view=function(l,ct){if(feedOn(ct)&&F[ct]&&Array.isArray(F[ct].list)&&F[ct].list.length){try{DF.off()}catch(e){}return l.slice(0,40)}return V.apply(this,arguments)}}
+window.listTokens=function(){const ct=tab();if(ct==='new'&&feedOn(ct)&&Array.isArray(F.new.list)&&F.new.list.length)return F.new.list.slice();return LT.apply(this,arguments)}; /* r688: an empty live list falls back to the market's newest tokens, so New is never blank and paging starts */
+/* r688: the live list is no longer the whole list: it is pinned at the top and the paged market list (INF) continues under it */
 const sAge=t=>{const s=Math.max(0,Math.floor((Date.now()-t.born)/1000));return s<60?s+'s':Math.floor(s/60)+'m'};
 function tick(){if(tab()!=='new'||!feedOn('new'))return;const g=document.getElementById('grid');if(!g)return;
  const L=F.new.list||[],by=new Map(L.map(t=>[t.id,t]));
  g.querySelectorAll('.dcx[data-go]').forEach(el=>{const t=by.get(el.dataset.go);if(!t||!t.born)return;const v=sAge(t);
   const a=el.querySelector('.tk2-tk')||el.querySelector('.rf-am');if(!a)return;const p=a.textContent.split(' · ');if(p.length<2)return;
   const i=a.classList.contains('tk2-tk')?p.length-1:0;if(p[i]!==v){p[i]=v;a.textContent=p.join(' · ')}});
- if(!L.length){const e=g.querySelector('.discover-empty');if(e&&!e.dataset.w201){e.dataset.w201='1';e.innerHTML='<b>Waiting for the next launch…</b><span>Tokens show up here the second they launch on Pump.fun, and leave after 1 minute.</span>'}}}
+ if(!L.length){const e=g.querySelector('.discover-empty');if(e&&!e.dataset.w201){e.dataset.w201='1';e.innerHTML='<b>Waiting for the next launch…</b><span>Tokens show up here the second they launch on Pump.fun.</span>'}}}
 /* with the network set to All networks (the default) the list was drawn by the multi-chain view, which never used the live list: the live
    list is drawn there too for New (and for Hot once it has tokens) */
-window.__liveDrawsAll=()=>{try{const ct=tab();if(!window.MCH||MCH.net!=='all'||!feedOn(ct)||!Array.isArray(F[ct].list))return false;if(ct==='hot'&&!F[ct].list.length)return false;return true}catch(e){return false}};
-function allNet(){try{const ct=tab();if(!window.MCH||MCH.net!=='all'||!feedOn(ct)||!Array.isArray(F[ct].list))return;const l=(window.__satMergeEv||((c,x)=>x))(ct,F[ct].list.slice(0,40));if(ct==='hot'&&!l.length)return;
+window.__liveDrawsAll=()=>false; /* r688: All networks draws one list (live + paged) through INF */ window.__liveDrawsAll0=()=>{try{const ct=tab();if(!window.MCH||MCH.net!=='all'||!feedOn(ct)||!Array.isArray(F[ct].list))return false;if(ct==='hot'&&!F[ct].list.length)return false;return true}catch(e){return false}};
+function allNet(){return; /* r688: replaced by INF (live tokens pinned on top of the paged list) */ try{const ct=tab();if(!window.MCH||MCH.net!=='all'||!feedOn(ct)||!Array.isArray(F[ct].list))return;const l=(window.__satMergeEv||((c,x)=>x))(ct,F[ct].list.slice(0,40));if(ct==='hot'&&!l.length)return;
  const g=document.getElementById('grid');if(!g)return;if(window.DF)try{DF.off()}catch(e){}
  if(l.length){if(!g.querySelector(':scope>.dcx-list'))g.innerHTML='';window.dcPatch(g,'',l)}
- else if(!g.querySelector('.discover-empty[data-w201]'))g.innerHTML='<div class="discover-empty" data-w201="1"><b>Waiting for the next launch…</b><span>Tokens show up here the second they launch on Pump.fun, and leave after 1 minute.</span></div>'}catch(e){}}
+ else if(!g.querySelector('.discover-empty[data-w201]'))g.innerHTML='<div class="discover-empty" data-w201="1"><b>Waiting for the next launch…</b><span>Tokens show up here the second they launch on Pump.fun.</span></div>'}catch(e){}}
 const RL=window.renderList;if(typeof RL==='function')window.renderList=function(){const r=RL.apply(this,arguments);allNet();try{tick()}catch(e){}return r};
 setInterval(tick,1000);
 /* (3) pictures: preload, then show */
