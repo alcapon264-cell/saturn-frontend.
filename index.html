@@ -3606,7 +3606,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r617';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r618';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -22732,6 +22732,9 @@ let LIVEBUSY=0;setInterval(async()=>{if(LIVEBUSY||typeof S==='undefined'||S.view
    const [a,b]=await Promise.all([get('hl'),get('pm')]);if(SOC.pf[w]!==P)return;const ok=x=>x&&x.ok===true,has=x=>ok(x)&&((x.positions&&x.positions.length)||(x.stats&&x.stats.trades>0)||(x.balance>0));
    let ex=[a,b].filter(ok),exh=[a,b].filter(has);const live=window.__satHLLive&&Date.now()-window.__satHLLive(w)<20000,cur=P.ex.find(o=>o&&o.venue==='hyperliquid');
    if(live&&cur){if(ok(a)&&a.stats)cur.stats=a.stats;ex=ex.filter(o=>o.venue!=='hyperliquid');ex.unshift(cur);exh=exh.filter(o=>o.venue!=='hyperliquid');if(P.exHas&&P.exHas.includes(cur))exh.unshift(cur)}
+   {const pc=P.ex.find(o=>o&&o.venue==='hyperliquid'),ni=ex.findIndex(o=>o&&o.venue==='hyperliquid');
+    /* r618: an empty or zero answer from the server never replaces a Hyperliquid block that already had a balance or open positions */
+    if(pc&&ni>=0&&ex[ni]!==pc&&(pc.balance>0||(pc.positions&&pc.positions.length))&&!(ex[ni].balance>0)&&!(ex[ni].positions&&ex[ni].positions.length)){const st=ex[ni].stats;if(st)pc.stats=st;ex[ni]=pc;const hi=exh.findIndex(o=>o&&o.venue==='hyperliquid');if(hi>=0)exh[hi]=pc;else exh.unshift(pc)}}
    if(!ex.length)return;P.ex=ex;P.exHas=exh;try{pmApply(w)}catch(x){}socPaintProfile(w)}
   else{const jobs=[];
    if(P.sol!=null||P.se)jobs.push(socSolBalanceCached(w,true).then(v=>{if(v!=null&&SOC.pf[w]===P){P.sol=v;P.se=false}},()=>{}));
