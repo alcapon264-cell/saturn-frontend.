@@ -3612,7 +3612,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r602';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r603';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -31687,6 +31687,8 @@ html body .soc.p2.q2 #soc-feed .sf-i.q2r,html body .soc.p2.q2 #soc-rows>.sf-i.q2
 (function(){'use strict';if(window.__satR561)return;window.__satR561=1;
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ago=t=>{const s=Math.max(1,Math.floor((Date.now()-t)/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d'};
+const PVK='sat_pv_cache';let PVL={},pvT=0;try{PVL=JSON.parse(localStorage.getItem(PVK)||'{}')||{}}catch(x){PVL={}}
+function pvSave(ck,row){const o=PVL[ck];if(o&&o.row&&o.row.id===row.id&&o.row.text===row.text){o.at=Date.now();return}PVL[ck]={row:row,at:Date.now()};clearTimeout(pvT);pvT=setTimeout(function(){try{const ks=Object.keys(PVL);if(ks.length>120){ks.sort(function(p,q){return PVL[p].at-PVL[q].at}).slice(0,ks.length-100).forEach(function(k){delete PVL[k]})}localStorage.setItem(PVK,JSON.stringify(PVL))}catch(x){}},800)}
 const vis=new WeakSet();let io=null;
 try{io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)vis.add(en.target);else vis.delete(en.target)})},{rootMargin:'300px 0px'})}catch(x){}
 function av(c){let h='';try{if(c.ph)return`<img src="${E(c.ph)}" alt="" referrerpolicy="no-referrer">`;if(c.wallet&&typeof socAv==='function')h=socAv(c.wallet,22)}catch(x){}
@@ -31695,7 +31697,8 @@ function fill(el,ck,r){const row=r.row,sg=row.id+'|'+row.text;if(el.dataset.sg==
  el.innerHTML=`<span class="q2c-av">${av(row)}</span><span class="q2c-b"><span class="q2c-h"><b>${E(row.by||'Trader')}</b><i style="font-style:normal">${ago(row.t)}</i></span><span class="q2c-t">${E(row.text)}</span></span>`}
 function tick(){try{if(document.hidden||!window.R18||!R18.pv)return;
  document.querySelectorAll('#soc-feed .q2r .q2-c[data-ck]').forEach(el=>{const ck=el.dataset.ck;if(!ck)return;const rw=el.closest('.q2r')||el;if(io&&!rw._o){rw._o=1;io.observe(rw)}
-  if(io&&!vis.has(rw)&&!el.firstChild)return;const r=R18.pv(ck);if(r&&r.st==='ok'&&r.row)fill(el,ck,r);else if(el.firstChild&&r&&r.st==='none'){el.textContent='';el.dataset.sg=''}})}catch(x){}}
+  if(io&&!vis.has(rw)&&!el.firstChild)return;let r=R18.pv(ck);if(r&&r.st==='ok'&&r.row)pvSave(ck,r.row);else{const c=PVL[ck];if(c&&Date.now()-c.at<864e5)r={st:'ok',row:c.row}}   /* r603: the newest comment seen on this device stays shown even when the server lookup is empty or slow */
+  if(r&&r.st==='ok'&&r.row)fill(el,ck,r);else if(el.firstChild&&r&&r.st==='none'){el.textContent='';el.dataset.sg=''}})}catch(x){}}
 setInterval(tick,1200);setTimeout(tick,600);
 window.__satR561={tick};
 })();
