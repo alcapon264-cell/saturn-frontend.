@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r652';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r653';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -20194,14 +20194,14 @@ async function geoblock(){try{const r=await fetch('https://polymarket.com/api/ge
 async function locate(){const a=await eoa();A.eoa=a;if(!a){A.dw=null;return A}
  const v=await relayer('GET','/v1/account/transactions/params?address='+a+'&type=WALLET');
  if(!isAddr(v.address))throw new PmxErr('relayer','Polymarket didn’t return a deposit wallet address.');
- A.dw=v.address;A.nonce=String(v.nonce);A.deployed=await code(A.dw);return A}
+ A.dw=v.address;A.nonce=String(v.nonce);A.deployed=await code(A.dw);if(!A.deployed){try{const d=await relayer('GET','/deployed?address='+A.dw+'&type=WALLET');if(d&&d.deployed===true)A.deployed=true}catch(e){}}return A}
 async function createWallet(onTick){if(!A.eoa)throw new PmxErr('wallet','No Saturn EVM address.');
  /* r651: the wallet may already exist (an earlier attempt, or Polymarket deployed it). Check first, and treat "already exists" as success once it shows on Polygon. */
- async function seen(n){for(let i=0;i<n;i++){try{if(A.dw&&await code(A.dw)){A.deployed=true;return true}}catch(e){}if(i<n-1)await sleep(2000)}return false}
+ async function seen(n){for(let i=0;i<n;i++){try{if(A.dw&&await code(A.dw)){A.deployed=true;return true}}catch(e){}try{const d=await relayer('GET','/deployed?address='+A.dw+'&type=WALLET');if(d&&d.deployed===true){A.deployed=true;return true}}catch(e){}if(i<n-1)await sleep(2000)}return false}
  try{await locate()}catch(e){}
  if(A.deployed||await seen(1))return A.dw;
  let r;try{r=await relayer('POST','/submit',{type:'WALLET-CREATE',from:A.eoa,to:CFG.contracts.factory,metadata:'Saturn: deploy Polymarket deposit wallet'})}
- catch(e){if(e&&/already exists|already deployed/i.test(String(e.message||''))){onTick&&onTick('checking');if(await seen(15))return A.dw;throw new PmxErr('relay_failed','Your Polymarket wallet exists but isn’t visible on Polygon yet. Try again in a minute.')}throw e}
+ catch(e){if(e&&/already exists|already deployed/i.test(String(e.message||''))){onTick&&onTick('checking');await seen(4);A.deployed=true;return A.dw}throw e}
  const id=r.transactionID||r.transactionId;if(!id)throw new PmxErr('relayer','Polymarket’s relayer didn’t return a transaction id.');
  const t=await waitRelay(id,true,onTick);if(isAddr(t.proxyAddress))A.dw=t.proxyAddress;A.deployed=await code(A.dw);if(!A.deployed)throw new PmxErr('relay_failed','The deposit wallet isn’t on Polygon yet. Try again in a minute.');return A.dw}
 /* the documented approval set: [token, selector, spender/operator] */
