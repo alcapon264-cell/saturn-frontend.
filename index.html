@@ -3606,7 +3606,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r614';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r615';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -31680,11 +31680,11 @@ html body .soc.p2.q2 #soc-feed .sf-i.q2r,html body .soc.p2.q2 #soc-rows>.sf-i.q2
 .q2-tg.g .q2-tv b,.q2-tg.g .q2-tv small{color:#59e3a5}.q2-tg.r .q2-tv b,.q2-tg.r .q2-tv small{color:#ff6a4d}
 </style>
 <script id="saturn-r613-copy-js">
-/* r613 profile copy buttons act the moment the finger lands: the profile redraws itself every few seconds, and a redraw between finger-down and finger-up used to swallow the tap */
+/* r615 profile page: the page redraws itself many times a second while live Hyperliquid data streams in, and a redraw between finger-down and finger-up swallowed the tap (copy icon, buttons). No redraw while a finger is on the screen. */
 (function(){if(window.__satCp)return;window.__satCp=1;
-document.addEventListener('touchstart',function(ev){try{const t=ev.target&&ev.target.closest&&ev.target.closest('.prf .t5cp,.prf .pr-rt [data-act="copy"]');if(!t)return;let w='';
- if(t.classList.contains('t5cp')){const m=/^#\/u\/([^/?]+)/.exec(location.hash);w=m?decodeURIComponent(m[1]):''}else w=t.dataset.v||'';
- if(!w)return;ev.preventDefault();ev.stopPropagation();if(window.SatCopy)SatCopy(w,t);else if(navigator.clipboard)navigator.clipboard.writeText(w)}catch(e){}},{capture:true,passive:false});
+let TD=0,PT=0;addEventListener('touchstart',function(){TD=Date.now()},{passive:true,capture:true});addEventListener('touchend',function(){setTimeout(function(){TD=0},350)},{passive:true,capture:true});addEventListener('touchcancel',function(){TD=0},{passive:true,capture:true});
+const SP=window.socPaintProfile;if(typeof SP!=='function')return;let pend=null;
+window.socPaintProfile=function(w){if(TD&&Date.now()-TD<4000){pend=[this,arguments];clearTimeout(PT);PT=setTimeout(function(){if(pend){const p=pend;pend=null;window.socPaintProfile.apply(p[0],p[1])}},300);return}return SP.apply(this,arguments)};
 })();
 </script>
 <style id="saturn-r612-tap">
