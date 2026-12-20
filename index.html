@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r678';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r679';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -32558,6 +32558,12 @@ html body .tp .th2-id .ath-l{font:600 10.5px/1 var(--mono,ui-monospace,monospace
 html body .tp .th2-id .ath-v{font:700 21px/1.05 var(--font,Inter,system-ui,sans-serif);letter-spacing:-.02em;color:#f2f2f2;white-space:nowrap}
 html body .tp .th2-id .ath-d{font:600 12.5px/1.1 var(--font,Inter,system-ui,sans-serif);color:#ff6a4d;white-space:nowrap}
 html body .tp .th2-id .ath-d.up{color:#63f7ae}
+html body .tp .th2-id .ath{position:relative}
+html body .tp .th2-id .ath-l,html body .tp .th2-id .ath-v{transition:color 1s linear}
+html body .tp .th2-id .ath.gold .ath-l,html body .tp .th2-id .ath.gold .ath-v{color:#e9b95a;transition-duration:.12s}
+html body .tp .th2-id .ath-v{transform-origin:right center}
+html body .tp .th2-id .ath-fx{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+html body .tp .th2-id .ath-fx i{position:absolute;display:block;border-radius:50%;pointer-events:none}
 </style>
 <script id="saturn-r677-ath">
 (function(){try{
@@ -32575,7 +32581,7 @@ function supply(t,s){if(s.sup>0)return s.sup;const p=num(t.price),m=num(t.mc);if
  const nw=Date.now();if(s.sm&&nw-s.st<1200&&s.sm.length<5)return 0;s.st=nw;(s.sm=s.sm||[]).push(m/p);if(s.sm.length<5)return 0;const a=s.sm.slice().sort((x,y)=>x-y);const q=a[a.length>>1];s.sup=q;return q}
 function calc(t,r,s){if(!t||!r||!s)return null;const p=num(t.price),m=num(t.mc),both=m>0&&p>0,sup=both?supply(t,s):0;if(both&&!(sup>0))return null; /* wait for the supply reading rather than show a figure that could still move */
  const useMc=both,cur=useMc?m:p;if(!(cur>0))return null;
- const base=useMc?r.hi*sup:r.hi;if(cur>base)s.peak=Math.max(s.peak||0,cur);const ath=Math.max(base,s.peak||0),pct=(1-cur/ath)*100;return{useMc,ath,pct:pct<0?0:pct,full:r.full}}
+ const base=useMc?r.hi*sup:r.hi,prev=Math.max(base,s.peak||0),raised=cur>prev;if(raised)s.peak=cur;const ath=Math.max(prev,cur),pct=(1-cur/ath)*100;return{useMc,ath,pct:pct<0?0:pct,full:r.full,raised}}
 const fmtV=(v,mc)=>mc?'$'+chFmtM(v):'$'+chFmtP(v);
 async function poolOf(net,t){if(t.pair)return String(t.pair);
  const j=await MCH.gtGet('/networks/'+net+'/tokens/'+encodeURIComponent(t.id)+'/pools?page=1',{ttl:3e5,stale:true});
@@ -32588,21 +32594,44 @@ async function load(t){const id=t.id,s=ST.get(id)||{};s.busy=true;s.try=Date.now
   const r=hiOf(j&&j.data&&j.data.attributes&&j.data.attributes.ohlcv_list);if(r){s.r=r;s.at=Date.now();s.none=false}else if(!s.r)s.none=true}
  catch(e){/* keep any earlier value; try again later */}
  finally{s.busy=false}}
+/* ---- beat animation (the approved mock): gold glow + 3 rings + sparkles around the block, label "NEW ALL-TIME HIGH", gold value with a small pulse that fades back to white 1.2 s after the last new high ---- */
+const GOLD='233,185,90',HOLD=1200,rnd=(a,b)=>a+Math.random()*(b-a);
+const calmFx=()=>{try{if(window.__satFx&&window.__satFx.a===0)return true;return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){return false}};
+function wa(e,dur,delay,f,n){if(!e.animate)return;const kf=[];for(let i=0;i<=n;i++){const u=i/n;kf.push(Object.assign({offset:u},f(u)))}e.animate(kf,{duration:dur,delay,fill:'both',easing:'linear'})}
+function burst(el){if(calmFx()||!el.animate)return;const old=el.querySelector('.ath-fx');if(old)old.remove();
+ const fx=document.createElement('span');fx.className='ath-fx';el.appendChild(fx);
+ const mk=(css)=>{const i=document.createElement('i');i.style.cssText='left:calc(50% - 12px);top:50%;opacity:0;'+css;fx.appendChild(i);return i};
+ [[64,.10],[46,.16],[30,.22]].forEach(([r,a])=>{const g=mk('width:'+2*r+'px;height:'+2*r*.7+'px;margin:'+(-r*.7)+'px 0 0 '+(-r)+'px;background:rgb('+GOLD+')');wa(g,2200,0,u=>({opacity:Math.sin(u*Math.PI)*a*.55*1.8}),22)});
+ for(let k=0;k<3;k++){const r=mk('border:2.2px solid rgb('+GOLD+');box-sizing:border-box;transform:translate(-50%,-50%);margin:0');wa(r,1300,k*280,u=>({width:2*(18+u*95)+'px',height:2*(18+u*95)*.6+'px',opacity:Math.pow(1-u,1.6)*.8}),13)}
+ for(let k=0;k<26;k++){const a=rnd(0,6.2832),sp=rnd(40,120),sz=rnd(1.5,3.5),life=rnd(.6,1.3);
+  const q=mk('width:'+2*sz+'px;height:'+2*sz+'px;margin:'+(-sz)+'px 0 0 '+(-sz)+'px;background:rgb('+GOLD+')');
+  wa(q,life*1000,0,u=>({opacity:Math.pow(1-u,1.3),transform:'translate('+Math.cos(a)*sp*u*1.1+'px,'+(Math.sin(a)*sp*u*.8+u*u*18)+'px) scale('+(1-u*.4)+')'}),10)}
+ setTimeout(()=>{try{fx.remove()}catch(e){}},2600)}
+function pulse(v){if(calmFx()||!v.animate)return;wa(v,500,0,u=>({transform:'scale('+(1+.10*Math.sin(u*Math.PI))+')'}),10)}
+function build(row,t){const el=document.createElement('div');el.id='ath';el.className='ath';el.dataset.t=String(t.id);el.innerHTML='<span class="ath-l"></span><b class="ath-v"></b><span class="ath-d"></span>';row.appendChild(el);return el}
 function deco(){let t=null;try{t=typeof S!=='undefined'?S.cur:null}catch(e){}
  const row=document.querySelector('#th2 .th2-id');let el=document.getElementById('ath');
  if(!t||!t.id||!row){if(el)el.remove();return}
  if(el&&el.dataset.t!==String(t.id)){el.remove();el=null}
- const s=ST.get(t.id);
- const nw=Date.now();if(!s||(!s.busy&&(s.r?(nw-s.at>TTL&&nw-s.try>30000):(nw-(s.try||0)>(s.none?120000:20000)))))load(t);
+ const s=ST.get(t.id),nw=Date.now();
+ if(!s||(!s.busy&&(s.r?(nw-s.at>TTL&&nw-s.try>30000):(nw-(s.try||0)>(s.none?120000:20000)))))load(t);
  const c=s&&s.r?calc(t,s.r,s):null;
  if(!c){if(el)el.remove();return}
- const up=c.pct<0.5,lbl=c.full?'ALL-TIME HIGH':'300-DAY HIGH',d=up?'At all-time high':'\u2193 '+(c.pct>=10?c.pct.toFixed(0):c.pct.toFixed(1))+'% from ATH',
-  h='<span class="ath-l">'+lbl+'</span><b class="ath-v">'+fmtV(c.ath,c.useMc)+'</b><span class="ath-d'+(up?' up':'')+'">'+d+'</span>';
- if(!el){el=document.createElement('div');el.id='ath';el.className='ath';el.dataset.t=String(t.id);row.appendChild(el)}
- if(el.__h!==h){el.innerHTML=h;el.__h=h;el.setAttribute('aria-label',lbl.toLowerCase()+' '+fmtV(c.ath,c.useMc)+', '+d)}}
+ if(!s.t0)s.t0=nw;let doBurst=false;
+ /* a reading that beats the high only counts as a live beat once the page has been showing for 4 s (the very first readings can be ahead of a slightly stale candle) */
+ if(c.raised&&nw-s.t0>4000){s.lastHigh=nw;if(nw-(s.burstAt||0)>6000){s.burstAt=nw;doBurst=true}}
+ const age=s.lastHigh?nw-s.lastHigh:1e9,gold=age<HOLD,newLbl=age<HOLD+500,up=(c.ath-(c.useMc?t.mc:t.price))<c.ath*0.004;
+ const base=c.full?'ALL-TIME HIGH':'300-DAY HIGH',lbl=newLbl?'NEW '+base:base,val=fmtV(c.ath,c.useMc),
+  dl=up?'At all-time high':'\u2193 '+(c.pct>=10?c.pct.toFixed(0):c.pct.toFixed(1))+'% from ATH';
+ const fresh=!el;if(!el)el=build(row,t);
+ const L=el.children[0],V=el.children[1],D=el.children[2];
+ if(L.textContent!==lbl)L.textContent=lbl;if(V.textContent!==val)V.textContent=val;if(D.textContent!==dl)D.textContent=dl;
+ el.classList.toggle('gold',gold);D.classList.toggle('up',up);
+ el.setAttribute('aria-label',lbl.toLowerCase()+' '+val+', '+dl);
+ if(doBurst&&!fresh){burst(el);pulse(V)}else if(doBurst){burst(el);pulse(V)}}
 window.SatATH={_hiOf:hiOf,_calc:calc,deco};
 let busy=false;const kick=()=>{if(busy)return;busy=true;requestAnimationFrame(()=>{busy=false;try{deco()}catch(e){}})};
-new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});setInterval(()=>{try{deco()}catch(e){}},1500);
+new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});setInterval(()=>{try{deco()}catch(e){}},400);
 }catch(e){try{console.warn('ath',e)}catch(_){}}})();
 </script>
 </body></html>
