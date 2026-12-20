@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r690';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r691';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -21491,7 +21491,10 @@ const DP=window.dcPatch;if(typeof DP==='function')window.dcPatch=function(g){
       climb. Now a real reorder (a token overtaking another) plays at most every 3 s, and joins/leaves never block it. */
    {const now=Date.now(),os=new Set(old),ns=new Set(nk),co=old.filter(x=>ns.has(x)),cn=nk.filter(x=>os.has(x));
     if(co.join()!==cn.join()){if(now-LASTREORD<3000){const m=new Map(nl.map(t=>[gk(t),t]));let j=0;args=Array.prototype.slice.call(args);
-      args[2]=nk.map(x=>os.has(x)?m.get(co[j++]):m.get(x))}else{LASTREORD=now;MOVED=true}}}}
+      args[2]=nk.map(x=>os.has(x)?m.get(co[j++]):m.get(x))}else{LASTREORD=now;MOVED=true;
+      /* r691: a token that overtakes others earns the RISING tag (▲n) right in this repaint, whatever refresh moved it (live feed,
+         market refresh or price stream). Before, only the 8 s market refresh could award it, so climbs from the live feed showed no tag */
+      try{const oi=new Map(co.map((x,i)=>[x,i])),mm=new Map(nl.map(t=>[gk(t),t])),id=x=>(mm.get(x)||{id:x}).id;cn.forEach((x,i)=>{const o=oi.get(x);if(o!=null&&o>i)DC_RANK.set(id(x),{d:o-i,until:now+9000});else if(o!=null&&o<i)DC_RANK.delete(id(x))})}catch(x){}}}}}
   else LASTREORD=Date.now()}}catch(x){}
  const res=DP.apply(this,args);try{if(window.SatFlt&&g&&g.id==='grid')SatFlt.empty(g)}catch(x){}
  try{if(g&&g.id==='grid'&&g.closest('.rf-home')){CTX=k;animRows(g,before,same,all)}}catch(x){}
@@ -21694,7 +21697,7 @@ window.listTokens=function(){const ct=tab(),q=(S.q||'').trim();
  if((ct==='new'||ct==='hot')&&!q&&solNet()){const f=F[ct];if(f.list&&f.list.length){const L=f.list.slice();
   /* r301 Hot: the live stream only lists a token that has 8+ buyers in 5 min, so on a quiet minute (or just after the server restarts) it can hold 2-3. Top it up with the regular Hot ranking, live tokens stay first. */
   if(ct==='hot'&&L.length<40){try{const have=new Set(L.map(t=>t.id));for(const t of LT.apply(this,arguments)){if(L.length>=60)break;if(t&&!have.has(t.id)){have.add(t.id);L.push(t)}}}catch(e){}}
-  const out=mergeEv(ct,stable(ct,L));
+  const out=mergeEv(ct,ct==='hot'?L:stable(ct,L)); /* r691: Hot keeps the live ranking so a rising token climbs (the list's own 3 s hold keeps it calm); it was frozen for 60 s on Solana */
   HOLD.t0=0; /* r688: a short live list is shown as it is (the paged market list continues under it); it used to blank the list for 6 s */
   window.__satHold=false;return out}}
  window.__satHold=false;return LT.apply(this,arguments)};
