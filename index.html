@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r642';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r643';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -32173,6 +32173,52 @@ function apply(){if(!on())return;var by={};(Chat.list.items||[]).forEach(functio
   else if(pv.dataset.ph!==undefined){pv.innerHTML=pv.dataset.ph;delete pv.dataset.ph}})}
 setInterval(poll,6000);setInterval(apply,1000);setTimeout(poll,1500);
 var c=document.createElement('style');c.textContent='.pdot{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;background:#59e3a5;border:2px solid #060606;box-sizing:border-box}.ptyp{color:#59e3a5;font-style:italic}';document.head.appendChild(c);
+}catch(e){}})();
+</script>
+<script id="saturn-r643-xact">
+(function(){try{
+if(typeof Inbox==='undefined')return;
+var KEY='sat.xact.v1',SNAP='sat.xpm.snap',SEEN='sat.xact.seen',P='https://saturn-perps-staging.onrender.com',DAYS=3*864e5;
+function ld(k,d){try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var XS=ld(KEY,[]).filter(function(x){return x&&x.id&&x.ts});
+var seen=Number(ld(SEEN,0))||0;if(!seen){seen=Date.now();sv(SEEN,seen)}
+function usd(v){var a=Math.abs(v);return '$'+a.toLocaleString('en-US',{maximumFractionDigits:a>=100?0:2})}
+function mk(o){o.type='trade';o.xk=o.xk||'perp';o.read=o.ts<=seen;return o}
+function merge(){XS.forEach(function(x){x.read=x.ts<=seen});var b=(Inbox.items||[]).filter(function(x){return !x.xk});Inbox.items=b.concat(XS).sort(function(a,c){return (c.ts||0)-(a.ts||0)})}
+function get(u){return fetch(P+u,{headers:{accept:'application/json'},cache:'no-store',referrerPolicy:'no-referrer'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+function ms(t){t=Number(t)||0;return t&&t<1e12?t*1000:t}
+function add(list,o){if(XS.some(function(x){return x.id===o.id})||list.some(function(x){return x.id===o.id}))return;list.push(mk(o))}
+async function evmOf(w){if(/^0x[0-9a-fA-F]{40}$/.test(w))return w;var p=window.SOC&&SOC.rp&&SOC.rp[w];if(p===undefined){try{await SocialData.profile(w)}catch(e){}p=SOC.rp[w]}return p&&p.evm||''}
+async function scan(w,own){var ev=own?w.ev:await evmOf(w.w);if(!ev)return[];var out=[],now=Date.now();
+ var r=await Promise.all([get('/v1/pulse/trader?addr='+encodeURIComponent(ev)+'&venue=hl'),get('/v1/pulse/trader?addr='+encodeURIComponent(ev)+'&venue=pm')]),hl=r[0],pm=r[1],who=w.w;
+ if(hl&&hl.stats&&Array.isArray(hl.stats.orders)){hl.stats.orders.filter(function(o){return ms(o.at)>now-DAYS&&/open|close/i.test(o.dir||'')}).slice(0,6).forEach(function(o){var t=ms(o.at),cl=/close/i.test(o.dir),lg=/long/i.test(o.dir);
+  add(out,{id:'x:hl:'+who+':'+o.sym+':'+t+':'+(cl?'c':'o'),from:who,ts:t,xk:o.stock?'stock':'perp',sym:o.sym,act:cl?'close':'open',side:lg?'long':'short',usd:cl&&typeof o.usd==='number'?o.usd:null,notional:o.notional||null,own:!!own})})}
+ if(pm){var key=who+'|pm',snap=ld(SNAP,{}),had=snap[key],cur=(pm.positions||[]).map(function(p){return p.asset||p.title}).filter(Boolean);
+  if(Array.isArray(had))(pm.positions||[]).forEach(function(p){var k=p.asset||p.title;if(k&&had.indexOf(k)<0)add(out,{id:'x:pm:'+who+':'+k+':o',from:who,ts:now,xk:'pm',act:'open',title:p.title||'',outcome:p.outcome||'',own:!!own})});
+  snap[key]=cur;sv(SNAP,snap);
+  if(pm.stats&&Array.isArray(pm.stats.recent))pm.stats.recent.filter(function(c){return ms(c.at)>now-DAYS}).slice(0,6).forEach(function(c){add(out,{id:'x:pm:'+who+':'+(c.title||'').slice(0,40)+':'+ms(c.at)+':c',from:who,ts:ms(c.at),xk:'pm',act:'close',title:c.title||'',outcome:c.outcome||'',usd:typeof c.pnl==='number'?c.pnl:null,own:!!own})})}
+ return out}
+var busy=0,last=0;
+async function poll(force){if(busy||(!force&&Date.now()-last<60000))return;if(!Inbox.uid())return;busy=1;last=Date.now();
+ try{var T=[],me='',ea='';try{me=socMe();ea=(window.SaturnEVM&&SaturnEVM.Wallet&&SaturnEVM.Wallet.addr)||''}catch(e){}
+  if(me&&ea)T.push({w:me,ev:ea,own:1});var fw=[];try{fw=(SOC.fw||[]).slice(0,12)}catch(e){}fw.forEach(function(w){if(w!==me)T.push({w:w})});
+  var all=await Promise.all(T.map(function(t){return scan(t,t.own).catch(function(){return[]})}));var fresh=[];all.forEach(function(a){fresh=fresh.concat(a)});
+  if(fresh.length){XS=fresh.concat(XS).sort(function(a,b){return b.ts-a.ts}).slice(0,80);sv(KEY,XS);merge();try{Inbox.paintDot()}catch(e){}if(document.getElementById('ibx'))Inbox.paint()}}catch(e){}busy=0}
+var oL=Inbox.load;Inbox.load=async function(){var r=await oL.apply(this,arguments);try{merge();this.paintDot();if(document.getElementById('ibx'))this.paint();poll()}catch(e){}return r};
+var oP=Inbox.pref;Inbox.pref=function(){var r=oP.apply(this,arguments);try{merge()}catch(e){}return r};
+var oM=Inbox.markRead;Inbox.markRead=function(ids){var x=ids?ids.filter(function(i){return String(i).indexOf('x:')===0}):null;
+ if(!ids||x.length){seen=Math.max(seen,ids?Math.max.apply(null,XS.filter(function(q){return x.indexOf(q.id)>=0}).map(function(q){return q.ts}).concat([0])):Date.now());sv(SEEN,seen);merge();try{this.paintDot()}catch(e){}}
+ var rest=ids?ids.filter(function(i){return String(i).indexOf('x:')!==0}):null;if(ids&&!rest.length){if(document.getElementById('ibx'))this.paint();return Promise.resolve()}return oM.call(this,rest||undefined)};
+function line(x){var n=Inbox.nm(Inbox.who(x.from));if(x.own)n='<b>You</b>';else n='<b>'+n+'</b>';
+ var u=typeof x.usd==='number'?' · <span style="color:'+(x.usd>=0?'#59e3a5':'#ff6a4d')+'">'+(x.usd>=0?'+':'−')+usd(x.usd)+'</span>':'';
+ if(x.xk==='pm')return n+(x.act==='close'?' closed ':' opened ')+'a prediction: <b>'+esc(String(x.title).slice(0,70))+'</b>'+(x.outcome?' · '+esc(x.outcome):'')+u;
+ return n+(x.act==='close'?' closed a ':' opened a ')+x.side+' on <b>'+esc(x.sym)+'</b> '+(x.xk==='stock'?'<span style="color:#7d7d86">stock</span>':'<span style="color:#7d7d86">perp</span>')+u}
+var oR=Inbox.row;Inbox.row=function(x){if(!x||!x.xk)return oR.apply(this,arguments);var un=!x.read;
+ return '<div class="ibx-it'+(un?' un':'')+'" data-id="'+esc(x.id)+'"><span class="ibx-av">'+this.lk(x.from,this.av(x.from))+'</span><div class="ibx-bd"><div class="ibx-t">'+line(x)+'</div><div class="ibx-m">'+this.ago(x.ts)+'</div><a class="ibx-act d" href="#/u/'+esc(x.from)+'" data-ibx="view" data-id="'+esc(x.id)+'">View profile</a></div></div>'};
+var oS=Inbox.sum;Inbox.sum=function(x){if(x&&x.xk){try{return String(line(x)).replace(/<[^>]*>/g,'')}catch(e){return ''}}return oS.apply(this,arguments)};
+setInterval(function(){if(!document.hidden)poll()},90000);setTimeout(function(){poll()},4000);
+window.__xact={poll:function(){return poll(true)}};
 }catch(e){}})();
 </script>
 </body></html>
