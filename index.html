@@ -3606,7 +3606,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r609';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r610';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -23303,7 +23303,8 @@ const STALE=300000;
 const kU=v=>{const a=Math.abs(v);return'$'+(a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(1)+'K':a>=10?Math.round(a).toLocaleString('en-US'):a.toFixed(2))};
 const sU=v=>(v>=0?'+':'−')+kU(v);
 const mcS=v=>v>0?kU(v).replace(/\.0K$/,'K'):null;
-const tkOf=m=>{try{const t=P2.tokOf(m);if(t)return{tick:t.tick&&t.tick!=='?'?t.tick:(t.name||''),name:t.name||'',t}}catch(x){}const n=P2.NM.get(m);return{tick:n?(n.symbol||n.name):short(m),name:n?n.name:'',t:null}};
+const TKS=new Map();   /* r610: remember the last token found, so the icon does not flip to a letter badge whenever the token list refreshes without it */
+const tkOf=m=>{try{let t=P2.tokOf(m);if(t){TKS.set(m,t);if(TKS.size>600)TKS.delete(TKS.keys().next().value)}else t=TKS.get(m)||null;if(t)return{tick:t.tick&&t.tick!=='?'?t.tick:(t.name||''),name:t.name||'',t}}catch(x){}const n=P2.NM.get(m);return{tick:n?(n.symbol||n.name):short(m),name:n?n.name:'',t:null}};
 const usdOf=x=>x.usdAmt>0?x.usdAmt:(x.solAmt>0&&SU()?x.solAmt*SU():null);
 
 /* ---- P&L of one feed item (honest: null when unknown) ---- */
