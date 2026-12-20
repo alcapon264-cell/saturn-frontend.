@@ -3639,7 +3639,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r599';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r600';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -23470,7 +23470,7 @@ const PF=window.socPaintFeed;window.socPaintFeed=function(){const T=SOC.tab==='g
  /* r242 a mixed feed: tokens, perps, stocks and predictions take turns (each keeps its own newest-first order), so no one market fills the screen */
  const bk={token:[],perp:[],stock:[],predict:[]};for(const x of uniq)(bk[x.kind||'token']||bk.token).push(x);
  const fl=[];{const ks=['token','perp','stock','predict'].filter(k=>bk[k].length);let more=true;while(more){more=false;for(const k of ks){const v=bk[k].shift();if(v){fl.push(v);more=true}}}}
- {const cp=window.__socCap||40;if(fl.length>cp)fl.length=cp}   /* r599: only the newest rows are drawn (drawing 500 rows took ~2 s on a phone); more appear as you scroll down */
+ {const cp=window.__socCap||14;if(fl.length>cp)fl.length=cp;if(!window.__socCap&&!window.__socGrow)window.__socGrow=setTimeout(function(){window.__socGrow=0;if(S.view==='social'&&!window.__socCap){window.__socCap=40;try{socPaintFeed()}catch(e){}}},900)}   /* r599: only the newest rows are drawn (drawing 500 rows took ~2 s on a phone); more appear as you scroll down */
  let r;   /* r240: one row per trader at a time */T.items=fl;try{r=PF.apply(this,arguments)}finally{T.items=all}
  try{const el=document.getElementById('soc-feed');if(el&&!fl.length&&(T.st==='ok')&&!(SOC.tab==='following'&&!SOC.fw.length)){
   const other=FL.a==='perps'?'Perps':FL.a==='predict'?'Prediction':FL.a==='stocks'?'Stock':'';
@@ -23478,7 +23478,7 @@ const PF=window.socPaintFeed;window.socPaintFeed=function(){const T=SOC.tab==='g
   if(msg){el._keys=null;el.innerHTML=Empty('people2',msg[0],msg[1],'<button type="button" class="btn" data-q2="freset">Reset filters</button>')}}}catch(x){}
  return r};
 
-(function(){if(window.__socCapOn)return;window.__socCapOn=1;let busy=0;addEventListener('scroll',function(){if(busy||S.view!=='social')return;const el=document.getElementById('soc-feed');if(!el)return;const bottom=document.documentElement.scrollHeight-(scrollY+innerHeight);if(bottom>1400)return;const cp=window.__socCap||40;busy=1;window.__socCap=cp+30;setTimeout(function(){try{socPaintFeed()}catch(e){}busy=0},60)},{passive:true});addEventListener('hashchange',function(){window.__socCap=40})})();
+(function(){if(window.__socCapOn)return;window.__socCapOn=1;let busy=0;addEventListener('scroll',function(){if(busy||S.view!=='social')return;const el=document.getElementById('soc-feed');if(!el)return;const bottom=document.documentElement.scrollHeight-(scrollY+innerHeight);if(bottom>1400)return;const cp=window.__socCap||14;busy=1;window.__socCap=cp+30;setTimeout(function(){try{socPaintFeed()}catch(e){}busy=0},60)},{passive:true});addEventListener('hashchange',function(){window.__socCap=0;clearTimeout(window.__socGrow);window.__socGrow=0})})();
 /* ---- r224: perps / stocks / prediction activity from Saturn's server (big public trades only), refreshed every 15 s on Pulse ---- */
 /* r246 search finds the traders you see in Pulse by their name (same names the feed shows), also after a reload */
 (function(){const KEY='sat_seen_traders';let seen={};try{seen=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
