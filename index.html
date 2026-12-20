@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r694';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r695';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -32761,5 +32761,96 @@ window.SatATH={_hiOf:hiOf,_next:nextAth,_live:live,_calc:calc,_key:keyOf,_load:t
 let busy=false;const kick=()=>{if(busy)return;busy=true;requestAnimationFrame(()=>{busy=false;try{deco()}catch(e){}})};
 new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});setInterval(()=>{try{deco()}catch(e){}},200);
 }catch(e){try{console.warn('ath',e)}catch(_){}}})();
+</script>
+<style id="saturn-r695-alert-css">
+.pa2-sh .pa2-amt{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 0 8px}
+.pa2-sh .pa2-box{display:flex;align-items:baseline;justify-content:center;gap:2px;max-width:100%}
+.pa2-sh .pa2-cur{font-weight:800;font-size:40px;color:#e8b84f;line-height:1}
+.pa2-sh .pa2-in{width:7ch;min-width:3ch;max-width:100%;border:0;background:transparent;color:#f2f2f2;font-family:inherit;font-weight:800;font-size:48px;line-height:1.05;letter-spacing:-.03em;text-align:left;outline:none;padding:0;caret-color:#e8b84f}
+.pa2-sh .pa2-in::placeholder{color:#4a4a4a}
+.pa2-sh .pa2-dir{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 12px;border-radius:99px;font-size:13px;font-weight:600;background:rgba(255,255,255,.06);color:#9b9b9b}
+.pa2-sh .pa2-dir.up{background:rgba(99,247,174,.12);color:#63f7ae}.pa2-sh .pa2-dir.dn{background:rgba(255,106,77,.12);color:#ff8a70}
+.pa2-sh .pa2-q{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;flex-wrap:nowrap!important}.pa2-sh .pa2-q button{min-width:0!important;width:100%!important;padding:0!important}
+.pa2-sh .pa2-q button.dn{color:#ff8a70}.pa2-sh .pa2-q button.up{color:#63f7ae}
+.pa2-sh .pa2-ex{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding:10px 12px;border-radius:14px;background:rgba(232,184,79,.08);border:1px solid rgba(232,184,79,.3);font-size:14px}
+.pa2-sh .pa2-ex b{color:#e8b84f}.pa2-sh .pa2-ex button{height:36px;padding:0 14px;border-radius:99px;border:1px solid #333;background:#1b1b1b;color:#f2f2f2;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.pa2-sh .pa2-go{margin:20px 0 8px;width:100%;height:54px;border:0;border-radius:16px;background:#e8b84f;color:#111;font-family:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.pa2-sh .pa2-go:disabled{opacity:.4;cursor:default}
+.pa2-sh .pa2-note{text-align:center;padding-bottom:10px}
+#pa2-pill{display:inline-flex;align-items:center;gap:8px;height:34px;margin:10px 0 2px;padding:0 14px 0 10px;border-radius:99px;background:rgba(232,184,79,.12);border:1px solid rgba(232,184,79,.45);color:#e8b84f;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pa2-pill svg{flex:none}
+html body #sc-alert{display:none!important}
+</style>
+<script id="saturn-r695-alert">
+/* r695 PRICE ALERT SHEET (approved mock): "Set alert" (chart settings, bell) opens a bottom sheet in the same style as Chart settings,
+   instead of the box that used to open between the chart and the stats and push them down. Market cap / Price, one amount, which way it
+   triggers and how far from now, quick -25% / -10% / +10% / +25% / 2x, one Create button. Once set, a gold pill under the price shows it
+   (tap: edit / remove). Storage, checking and the "hit your alert" banner are Saturn's existing alert (SAlert) unchanged. */
+(function(){'use strict';
+try{if(window.__satPa2||!window.SAlert||typeof S==='undefined')return;window.__satPa2=1;
+const A=window.SAlert;
+const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fin=v=>typeof v==='number'?isFinite(v):(v!=null&&v!==''&&isFinite(+v));
+const parse=s=>{s=String(s||'').trim().toLowerCase().replace(/[$,\s]/g,'');const m=s.match(/^(\d*\.?\d+)([kmb])?$/);if(!m)return null;const v=parseFloat(m[1])*({k:1e3,m:1e6,b:1e9}[m[2]]||1);return v>0&&isFinite(v)?v:null};
+const mcOk=t=>{try{return !!(t&&fin(t.mc)&&+t.mc>0&&SChart.sf&&SChart.sf())}catch(x){return false}};
+const cur=(t,m)=>{const v=m==='mc'?+t.mc:+t.price;return v>0&&isFinite(v)?v:null};
+const short=(v,m)=>{if(m==='mc'){const a=Math.abs(v),f=(x,u)=>String(+x.toFixed(x>=100?0:x>=10?1:2))+u;return a>=1e9?f(v/1e9,'B'):a>=1e6?f(v/1e6,'M'):a>=1e3?f(v/1e3,'K'):String(Math.round(v))}
+ const p=Number(v.toPrecision(4));return p>=1e-6?p.toFixed(Math.max(0,Math.min(12,4-Math.floor(Math.log10(p))))).replace(/\.?0+$/,''):String(p)};
+{const F0=A.fmt;A.fmt=function(v,m){return m==='mc'?F0.call(A,v,m):'$'+short(v,m)}} /* alert texts (banner, chart line) show prices as plain decimals */
+const label=(v,m)=>{if(m!=='mc')return '$'+short(v,m);try{return A.fmt(v,m)}catch(x){return '$'+short(v,m)}}; /* prices as plain decimals ($0.000018), never 1.80e-5 */
+const pct=(v,c)=>{const p=(v/c-1)*100,a=Math.abs(p);return (p>=0?'+':'\u2212')+(a>=100?a.toFixed(0):a.toFixed(1))+'%'};
+const BELL='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+let U=null;
+function close(quick){const u=U;if(!u)return;U=null;document.removeEventListener('keydown',u.esc,true);try{document.documentElement.style.overflow=''}catch(x){}
+ if(quick){u.bd.remove();u.sh.remove();return}u.bd.classList.remove('on');u.sh.classList.remove('on');setTimeout(()=>{u.bd.remove();u.sh.remove()},260);try{u.back&&u.back.focus&&u.back.focus()}catch(x){}}
+function update(){const u=U;if(!u)return;const t=S.cur;if(!t)return;const v=parse(u.in.value),c=cur(t,u.m),d=u.sh.querySelector('.pa2-dir'),go=u.sh.querySelector('.pa2-go');
+ if(v&&c&&v!==c){const up=v>c;d.className='pa2-dir '+(up?'up':'dn');d.textContent=(up?'\u25B2 Rises above':'\u25BC Falls below')+' \u00b7 '+pct(v,c)+' from now';go.disabled=false;go.textContent='Create alert at '+label(v,u.m)}
+ else{d.className='pa2-dir';d.textContent=c?(v===c?'That is the current '+(u.m==='mc'?'market cap':'price'):'Type a '+(u.m==='mc'?'market cap, e.g. 25K':'price')):'No live '+(u.m==='mc'?'market cap':'price')+' yet';go.disabled=true;go.textContent='Create alert'}
+ u.in.style.width=Math.max(3,Math.min(10,(u.in.value||u.in.placeholder).length+0.5))+'ch'}
+function paint(){const u=U;if(!u)return;const t=S.cur;if(!t)return;const ok=mcOk(t),c=cur(t,u.m),ex=A.get();
+ const seg=(k,l,dis)=>`<button type="button" data-pa2="m" data-v="${k}" class="${u.m===k?'on':''}" aria-pressed="${u.m===k}"${dis?' disabled':''}><span>${l}</span></button>`;
+ const Q=[['-25%',.75,'dn'],['-10%',.9,'dn'],['+10%',1.1,'up'],['+25%',1.25,'up'],['2\u00d7',2,'up']];
+ const b=u.sh.querySelector('.sv2-body');
+ b.innerHTML=`<div class="sv2-l">Alert on</div><div class="sv2-seg" role="group" aria-label="Alert on">${seg('mc','Market cap',!ok)}${seg('price','Price')}</div>
+ <div class="pa2-amt"><div class="sv2-now" style="margin:0">Now: ${c?(u.m==='mc'?'MC ':'Price ')+e(label(c,u.m)):'\u2014'}</div>
+ <label class="pa2-box"><span class="pa2-cur">$</span><input class="pa2-in" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="${u.m==='mc'?'25K':'0.0001'}" aria-label="Alert level" value="${e(u.v)}"></label>
+ <div class="pa2-dir" aria-live="polite"></div></div>
+ <div class="sv2-l">Quick set</div><div class="sv2-tfs pa2-q">${Q.map(q=>`<button type="button" data-pa2="q" data-f="${q[1]}" class="${q[2]}"${c?'':' disabled'}>${q[0].replace('-','\u2212')}</button>`).join('')}</div>
+ ${ex?`<div class="pa2-ex"><span>Current alert: ${ex.metric==='mc'?'MC':'Price'} ${ex.dir==='up'?'\u2265':'\u2264'} <b>${e(label(ex.target,ex.metric))}</b></span><button type="button" data-pa2="rm">Remove</button></div>`:''}
+ <button type="button" class="pa2-go" data-pa2="go">Create alert</button>
+ <div class="sv2-now pa2-note">Notifies while Saturn is open on this device</div>`;
+ u.in=b.querySelector('.pa2-in');u.in.addEventListener('input',()=>{u.v=u.in.value;update()});u.in.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();create()}});update()}
+function open(){const t=S.cur;if(!t)return;close(true);const ok=mcOk(t),ex=A.get();
+ const m=ex?(ex.metric==='mc'&&!ok?'price':ex.metric):((SChart.mode==='mcap'&&ok)?'mc':'price');
+ const bd=document.createElement('div'),sh=document.createElement('div');bd.className='sv2-bd';sh.className='sv2-sheet sv2-mkh pa2-sh';sh.id='pa2-sh';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Price alert');
+ sh.innerHTML='<div class="sv2-grip"><i></i></div><div class="sv2-hd"><h3>Price alert</h3><button type="button" class="sv2-dn" data-pa2="x">Done</button></div><div class="sv2-body"></div>';
+ document.body.appendChild(bd);document.body.appendChild(sh);
+ U={bd,sh,m,v:ex&&ex.metric===m?short(ex.target,m):'',in:null,back:document.activeElement,esc:ev=>{if(ev.key==='Escape'){ev.stopPropagation();close()}}};
+ document.addEventListener('keydown',U.esc,true);bd.addEventListener('click',()=>close());
+ /* drag the grip down to close, like Chart settings */
+ let y0=null;const g=sh.querySelector('.sv2-grip');g.addEventListener('touchstart',ev=>{y0=ev.touches[0].clientY},{passive:true});g.addEventListener('touchmove',ev=>{if(y0!=null&&ev.touches[0].clientY-y0>60){y0=null;close()}},{passive:true});
+ paint();void sh.offsetWidth;bd.classList.add('on');sh.classList.add('on');try{document.documentElement.style.overflow='hidden'}catch(x){}
+ setTimeout(()=>{try{if(U&&U.in&&!U.v)U.in.focus({preventScroll:true})}catch(x){}},280)}
+function create(){const u=U,t=S.cur;if(!u||!t)return;const v=parse(u.in.value),c=cur(t,u.m);if(!v||!c){try{toast('Enter a valid level')}catch(x){}return}if(v===c){try{toast('Level equals current value')}catch(x){}return}
+ A.put({metric:u.m,target:v,dir:v>c?'up':'down',at:Date.now()});try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(x){}
+ try{toast('Alert set')}catch(x){}try{A.mark()}catch(x){}close();pill();try{SChart.sched&&SChart.sched()}catch(x){}}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-pa2]');if(!b||!U)return;const k=b.dataset.pa2,t=S.cur;
+ if(k==='x'){close();return}if(k==='go'){create();return}
+ if(k==='m'){if(b.disabled)return;U.m=b.dataset.v;U.v='';paint();return}
+ if(k==='q'&&t){const c=cur(t,U.m);if(!c)return;U.v=short(c*Number(b.dataset.f),U.m);U.in.value=U.v;update();return}
+ if(k==='rm'){A.put(null);try{A.mark()}catch(x){}try{toast('Alert removed')}catch(x){}U.v='';paint();pill();try{SChart.sched&&SChart.sched()}catch(x){}}},true);
+/* the pill under the price */
+function pill(){try{const t=S.cur,host=document.getElementById('r83-price');let p=document.getElementById('pa2-pill');
+ const a=t&&A.get();if(!t||!host||!a||!(a.target>0)){if(p)p.remove();return}
+ const c=cur(t,a.metric),txt='Alert at '+label(a.target,a.metric)+(a.metric==='mc'?' MC':'')+(c?' \u00b7 '+pct(a.target,c)+' to go':'')+' \u203A';
+ if(!p){p=document.createElement('button');p.type='button';p.id='pa2-pill';p.addEventListener('click',open);}
+ const at=(()=>{const m=document.getElementById('bm');return m&&m.parentNode===host.parentNode?m:host})();if(p.previousElementSibling!==at)at.insertAdjacentElement('afterend',p); /* under the price and its BUY MOMENTUM row */
+ const h=BELL+'<span>'+e(txt)+'</span>';if(p.__h!==h){p.innerHTML=h;p.__h=h;p.setAttribute('aria-label',txt.replace(' \u203A','')+'. Edit alert')}}catch(x){}}
+setInterval(pill,500);
+/* every existing way into alerts (Chart settings "Set alert", the bell) opens the sheet */
+A.toggle=function(){open()};
+window.SatAlertSheet={open,close};
+}catch(err){try{console.warn('[Saturn alert sheet]',err)}catch(x){}}
+})();
 </script>
 </body></html>
