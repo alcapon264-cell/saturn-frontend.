@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r646';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r647';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -25092,7 +25092,8 @@ async function submit(ev){
  if(pv===PX.provider){const ex=canExecute();if(!ex.ok){say(ex.why||'Trading is not available right now.');return{ok:false,reason:ex.why}}}else{const es=execStatus(pv,{symbol:P.symbol});if(es.enabled!==true){const w=(es.reasons||[])[0]||'Trading is not available for this market right now.';say(w);return{ok:false,reason:w}}}
  if(PX._busy)return{ok:false,reason:'busy'};PX._busy=true;const cf=q('#px-confirm'),cn=q('#px-cancel'),msg=q('#px-sh-msg');cf.disabled=true;if(cn)cn.disabled=true;clearInterval(PX._ttl);const t=q('#px-ttl');if(t)t.textContent='';
  setStatusX({state:'signing'});
- const r=await pv.placeOrder(P,setStatusX);PX._busy=false;PX._final=true;PX._prep=null;
+ let __sp=null;try{__sp=window.SatPerp&&SatPerp.begin(P)}catch(e){}
+ const r=await pv.placeOrder(P,function(x){setStatusX(x);try{__sp&&__sp.step(x)}catch(e){}});PX._busy=false;PX._final=true;PX._prep=null;try{__sp&&__sp.end(r)}catch(e){}
  if(!q('#px-sheet-w'))return r;
  xst(r.state||(r.ok?'done':'failed'));const bad=!r.ok;msg.className=bad?'px-err':'px-note';msg.textContent=r.message||(bad?'The transaction did not complete.':'Done.');if(r.sig){const n=document.createElement('div');n.className='px-note';n.textContent='Transaction '+r.sig.slice(0,8)+'…'+r.sig.slice(-6);msg.after(n)}
  cf.hidden=true;if(cn){cn.disabled=false;cn.textContent=r.ok?'Done':'Close';if(r.ok)cn.dataset.px='xdone'}
@@ -32252,6 +32253,39 @@ var oR=Inbox.row;Inbox.row=function(x){if(!x||!x.xk)return oR.apply(this,argumen
 var oS=Inbox.sum;Inbox.sum=function(x){if(x&&x.xk){try{return String(line(x)).replace(/<[^>]*>/g,'')}catch(e){return ''}}return oS.apply(this,arguments)};
 setInterval(function(){if(!document.hidden)poll()},90000);setTimeout(function(){poll()},4000);
 window.__xact={poll:function(){return poll(true)}};
+}catch(e){}})();
+</script>
+<script id="saturn-r647-perppill">
+(function(){try{
+var css=document.createElement('style');css.textContent='#px10 .p10-sl{--p10d:#2f9a66}#px10.p10-short .p10-sl{--p10d:#a83f49}#px10 .p10-sl:not(.p10-off) .p10-st{background:linear-gradient(100deg,var(--p10d,#2f9a66) 36%,#fff 50%,var(--p10d,#2f9a66) 64%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:p10shm 1.7s linear infinite}#px10 .p10-sl:not(.p10-off):after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.07) 50%,transparent 60%) 0 0/250% 100%;animation:p10shm 1.7s linear infinite}@keyframes p10shm{0%{background-position:150% 0}100%{background-position:-50% 0}}#sa-pill.sa-wide{left:10px;right:10px;max-width:none;width:auto;height:58px}.ibx-seg button[data-k=activity] .ibx-n{display:none!important}.ibx-it.xown.un .ibx-m:after{display:none!important}.ibx-it.xown .ibx-av,.ibx-it.xown.un .ibx-av{box-shadow:none!important;background:none!important}.ibx-it.xown .xv{margin-left:auto;font:600 14px Inter,system-ui,sans-serif;color:#fff;white-space:nowrap;padding-left:10px;align-self:center}@media (prefers-reduced-motion:reduce){#px10 .p10-sl .p10-st,#px10 .p10-sl:after{animation:none!important}}';document.head.appendChild(css);
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function usd(v){v=Math.abs(Number(v)||0);return '$'+v.toLocaleString('en-US',{maximumFractionDigits:v>=100?0:2})}
+function mIcon(){var im=document.querySelector('#app .px-th img,#app .px-thn img,#app .px-lg img'),src=im&&/^(https:\/\/|data:image\/png;base64,)/.test(im.src)?im.src:'';return src?'<img alt="" src="'+esc(src)+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">':''}
+function dIcon(){return '<span style="display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#2775ca;color:#fff;font:700 22px/1 Inter,system-ui,sans-serif">$</span>'}
+(function(){var o=window.SatAct&&SatAct.start;if(o&&!o.__w){SatAct.start=function(x){try{var pl=document.getElementById('sa-pill');if(pl)pl.classList.remove('sa-wide')}catch(e){}return o.apply(this,arguments)};SatAct.start.__w=1}})();
+(function(){var oR=(typeof Inbox!=='undefined')&&Inbox.row;if(!oR)return;Inbox.row=function(x){
+ if(!x||!x.own||(x.xk!=='perp'&&x.xk!=='stock')||x.type!=='trade')return oR.apply(this,arguments);
+ var un=!x.read,cl=x.act==='close',sym=String(x.sym||''),url='';try{url=window.satPerpLogo?(window.satPerpLogo(sym,1)||''):''}catch(e){}
+ var ic=url?'<img alt="" src="'+esc(url)+'" style="width:40px;height:40px;border-radius:50%;object-fit:cover;display:block">':'<span style="display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#1d1f27;color:#fff;font:600 14px Inter,system-ui,sans-serif">'+esc(sym.slice(0,3))+'</span>';
+ var v='';if(cl&&typeof x.usd==='number')v='<span class="xv" style="color:'+(x.usd>=0?'#59e3a5':'#ff6a4d')+'">'+(x.usd>=0?'+':'\u2212')+usd(x.usd)+'</span>';else if(x.notional>0)v='<span class="xv">'+usd(x.notional)+'</span>';
+ return '<div class="ibx-it xown'+(un?' un':'')+'" data-id="'+esc(x.id)+'" style="align-items:center"><span class="ibx-av">'+ic+'</span><div class="ibx-bd"><div class="ibx-t">You '+(cl?'closed':'opened')+' a '+esc(x.side||'')+' on <b>'+esc(sym)+'</b></div><div class="ibx-m">'+this.ago(x.ts)+'</div></div>'+v+'</div>'}})();
+window.SatPerp={begin:function(P){
+ if(!P||!window.SatAct||(P.kind!=='open'&&!(P.kind==='close'&&P.mode==='close')))return null;
+ var open=P.kind==='open',base=String(P.market||P.symbol||'').replace(/[-_ ]?PERP.*$/i,'')||'Perp',side=P.side==='short'?'Short':'Long',lev=Math.round(Number(P.leverage)||0),mg=Number(P.marginUsd)||0,size=mg*lev,
+  pos=base+' '+side+(open&&lev?' '+lev+'x':''),sub=open?(size>0?usd(size)+' \u00b7 '+pos:pos):pos,ic=mIcon();
+ var det=open?{title:'Opening position',doneTitle:'Position opened',sub:'Usually a few seconds',doneSub:'Your '+side.toLowerCase()+' is live',
+   l:{ic:dIcon(),big:mg>0?usd(mg)+' USDC':'Margin',small:'Margin'},r:{ic:ic,big:pos,small:size>0?'Size '+usd(size):'Perp'},steps:[['Submitted','Solana network'],['Confirming','Waiting for the network'],['Completed','Position is open']]}
+  :{title:'Closing position',doneTitle:'Position closed',sub:'Usually a few seconds',doneSub:'Returned to your wallet',
+   l:{ic:ic,big:pos,small:'Perp'},r:null,steps:[['Submitted','Solana network'],['Confirming','Waiting for the network'],['Completed','Position is closed']]};
+ SatAct.start({icon:ic,title:open?'Opening\u2026':'Closing\u2026',sub:sub,detail:det});try{var pl=document.getElementById('sa-pill');if(pl)pl.classList.add('sa-wide')}catch(e){}
+ try{var sh=document.getElementById('px-sheet-w');if(sh)sh.style.visibility='hidden'}catch(e){}
+ return{step:function(x){var s=x&&x.state;if(s==='confirming'||s==='verifying')SatAct.step(1)},
+  end:function(r){try{var sh=document.getElementById('px-sheet-w');if(sh)sh.style.visibility=''}catch(e){}
+   if(r&&r.ok&&r.state==='done'){SatAct.step(2);SatAct.end('ok',open?'Opened!':'Closed!',open?'+ '+(size>0?pos+' \u00b7 '+usd(size):pos):pos,6000);
+    setTimeout(function(){try{window.__xact&&__xact.poll()}catch(e){}},9000)}
+   else if(r&&r.state==='onchain')SatAct.end('warn','Pending\u2026','Check Positions',7000);
+   else if(r&&r.state==='cancelled')SatAct.hide();
+   else SatAct.end('bad',open?'Open failed':'Close failed',String((r&&r.message)||'Nothing was changed').slice(0,60),7000)}}}};
 }catch(e){}})();
 </script>
 </body></html>
