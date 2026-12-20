@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r686';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r687';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -32613,8 +32613,8 @@ function merge(k,s,p,full){const n=nextAth(s.p,p);const up=n>(s.p||0);if(up)s.p=
 function state(t){const k=keyOf(t);if(!k)return null;let s=ST.get(k);if(!s){const c=lsAll()[k];s={k,p:c&&c.p>0?c.p:0,full:!!(c&&c.full),srvAt:0,gtAt:0};ST.set(k,s)}return s}
 const API=()=>{try{return typeof BACKEND_URL==='string'&&/^https:\/\//.test(BACKEND_URL)?BACKEND_URL.replace(/\/+$/,''):''}catch(e){return''}};
 /* server first; GeckoTerminal directly only when the server can't answer. Started the moment the token header exists, in parallel with market data. */
-async function fromServer(t,s){const b=API();if(!b)throw 0;const net=chNet(t);
- const u=b+'/api/ath?network='+encodeURIComponent(net)+'&token='+encodeURIComponent(t.id)+(t.pair?'&pool='+encodeURIComponent(t.pair):'');
+async function fromServer(t,s,check){const b=API();if(!b)throw 0;const net=chNet(t);
+ const u=b+'/api/ath?network='+encodeURIComponent(net)+'&token='+encodeURIComponent(t.id)+(t.pair?'&pool='+encodeURIComponent(t.pair):'')+(check?'&check=1':'');
  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);
  try{const r=await fetch(u,{signal:ac.signal,headers:{accept:'application/json'}});if(r.status===404){s.none=true;return true}if(!r.ok)throw 0;const j=await r.json();
   if(!j||!j.ok||!(num(j.athUsd)>0))throw 0;s.none=false;merge(s.k,s,num(j.athUsd),!!j.full);return true}finally{clearTimeout(to)}}
@@ -32626,8 +32626,12 @@ async function poolOf(net,t){if(t.pair)return String(t.pair);
 async function fromGt(t,s){const net=chNet(t),pool=await poolOf(net,t);if(!pool){s.none=!s.p;return}
  const j=await MCH.gtGet('/networks/'+net+'/pools/'+encodeURIComponent(pool)+'/ohlcv/day?aggregate=1&limit='+DAY+'&currency=usd&token='+encodeURIComponent(t.id),{ttl:12e4,stale:true,nobucket:true});
  const r=hiOf(j&&j.data&&j.data.attributes&&j.data.attributes.ohlcv_list);if(r)merge(s.k,s,r.hi,false)}  /* direct = one pool only, so never marked "full" */
-function load(t,s){if(s.busy)return;s.busy=true;s.srvAt=Date.now();
- fromServer(t,s).catch(()=>{if(Date.now()-s.gtAt>60000){s.gtAt=Date.now();return fromGt(t,s).catch(()=>{})}}).finally(()=>{s.busy=false;try{deco()}catch(e){}})}
+/* r687: everything at once. The server's stored ATH (a database read, no waiting on candles), GeckoTerminal directly, and the
+   server's candle re-check all start together; each answer is merged with MAX and painted the moment it lands, whichever is first. */
+function load(t,s){if(s.busy)return;s.busy=true;s.srvAt=Date.now();const paint=()=>{try{deco()}catch(e){}};
+ const jobs=[fromServer(t,s,false).then(paint).catch(()=>{}),fromServer(t,s,true).then(paint).catch(()=>{})];
+ if(Date.now()-s.gtAt>60000){s.gtAt=Date.now();jobs.push(fromGt(t,s).then(paint).catch(()=>{}))}
+ Promise.all(jobs).finally(()=>{s.busy=false;paint()})}
 /* supply for display only: on-chain supply (r683) when known, else a median of market cap / price readings, then frozen */
 function supply(t,s){if(t.mcSupply>0&&isFinite(t.mcSupply))return t.mcSupply;if(s.sup>0)return s.sup;const p=num(t.price),m=num(t.mc);if(!(p>0&&m>0))return 0;
  const nw=Date.now();if(s.sm&&nw-s.st<350)return 0;s.st=nw;(s.sm=s.sm||[]).push(m/p);if(s.sm.length<3)return 0;const a=s.sm.slice().sort((x,y)=>x-y);s.sup=a[a.length>>1];return s.sup}
