@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r644';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r645';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -30261,7 +30261,7 @@ window.NSet={
    sc=(n,r)=>'<div class="nsy-lb">'+n+'</div><div class="nsy-cd">'+r+'</div>';
   return '<div class="nsx nsy"><button type="button" class="nsy-bk" data-nsx="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Notifications</h1><p class="nsy-sub">Choose what shows up in Saturn</p>'
    +sc('Device',rw('an','Push notifications',pd,'notif',s.notif&&perm!=='denied'))
-   +sc('Inbox',rw('user','New followers','When someone follows you','fol',s.fol)+rw('tr','Followed trader buys','Trades by traders you follow','trd',s.trd)+rw('back','Followed you back','When you can start a chat with someone','mut',NP.get('mut'))+rw('an','Announcements','News and updates from the Saturn team','adm',NP.get('adm')))
+   +sc('Inbox',rw('user','New followers','When someone follows you','fol',s.fol)+rw('tr','Followed trader buys','Trades by traders you follow','trd',s.trd)+rw('tr','Followed traders: perps, stocks, predictions','When someone you follow opens or closes a position','xf',NP.get('xf'))+rw('tr','Your own trades','Your perp, stock and prediction opens and closes','xo',NP.get('xo'))+rw('tr','Market alerts','Price moves, traction and odds changes on what you hold or watch','xa',NP.get('xa'))+'<div class="nsy-r" id="xsens-r"><div class="nsy-tx"><b>Alert sensitivity</b><small>How big a move triggers an alert</small></div><button type="button" id="xsens" data-xsens="1" style="background:none;border:0.5px solid #2a2a33;color:#e1bb69;border-radius:14px;padding:6px 14px;font:inherit;font-size:14px">'+({low:'Low',high:'High'}[localStorage.getItem('sat-xsens')]||'Normal')+'</button></div>'+rw('back','Followed you back','When you can start a chat with someone','mut',NP.get('mut'))+rw('an','Announcements','News and updates from the Saturn team','adm',NP.get('adm')))
    +sc('Chats',rw('dm','Direct messages','When someone you follow each other sends a message','msg',NP.get('msg'))+rw('grp','Group messages','New messages in groups you are in','grp',NP.get('grp'))+rw('ch','Channel posts','New posts in channels you follow','chn',NP.get('chn'))+rw('eye','Message previews','Show the last message in your chat list','prv',NP.get('prv'))+rw('badge','Unread badge','Show the unread count on the Inbox icon','bdg',NP.get('bdg'))+rw('snd','Message sounds','Play a sound for new chat messages','msd',NP.get('msd')))
    +sc('Alerts',rw('tag','Price alerts you set','When a token reaches your target price','pal',s.pal)+rw('snd','Alert sounds','Play a sound for price alerts and activity','sound',s.sound))
    +'<p class="nsy-ft">Turning an item off hides it on this device. Saturn has no push notifications for groups or channels yet.</p></div>'},
@@ -32185,7 +32185,11 @@ var XS=ld(KEY,[]).filter(function(x){return x&&x.id&&x.ts});
 var seen=Number(ld(SEEN,0))||0;if(!seen){seen=Date.now();sv(SEEN,seen)}
 function usd(v){var a=Math.abs(v);return '$'+a.toLocaleString('en-US',{maximumFractionDigits:a>=100?0:2})}
 function mk(o){o.type='trade';o.xk=o.xk||'perp';o.read=o.ts<=seen;return o}
-function merge(){XS.forEach(function(x){x.read=x.ts<=seen});var b=(Inbox.items||[]).filter(function(x){return !x.xk});Inbox.items=b.concat(XS).sort(function(a,c){return (c.ts||0)-(a.ts||0)})}
+try{NP.d.xf=true;NP.d.xo=true;NP.d.xa=true}catch(e){}
+function sm(){var v=localStorage.getItem('sat-xsens');return v==='low'?1.6:v==='high'?0.6:1}
+function okX(x){try{return x.xk==='alert'?NP.get('xa')!==false:x.own?NP.get('xo')!==false:NP.get('xf')!==false}catch(e){return true}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-xsens]');if(!b)return;e.preventDefault();e.stopPropagation();var c=localStorage.getItem('sat-xsens')||'normal',n=c==='normal'?'high':c==='high'?'low':'normal';try{localStorage.setItem('sat-xsens',n)}catch(x){}b.textContent=n==='low'?'Low':n==='high'?'High':'Normal'},true);
+function merge(){XS.forEach(function(x){x.read=x.ts<=seen});var b=(Inbox.items||[]).filter(function(x){return !x.xk});Inbox.items=b.concat(XS.filter(okX)).sort(function(a,c){return (c.ts||0)-(a.ts||0)})}
 function get(u){return fetch(P+u,{headers:{accept:'application/json'},cache:'no-store',referrerPolicy:'no-referrer'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
 function ms(t){t=Number(t)||0;return t&&t<1e12?t*1000:t}
 function add(list,o){if(XS.some(function(x){return x.id===o.id})||list.some(function(x){return x.id===o.id}))return;list.push(mk(o))}
@@ -32204,17 +32208,17 @@ function cool(k,h){var n=Date.now();if(CD[k]&&n-CD[k]<h*36e5)return false;CD[k]=
 function move(key,p,win){if(!(p>0))return null;var n=Date.now(),a=(PX[key]||[]).filter(function(x){return n-x.t<3*36e5});a.push({t:n,p:p});PX[key]=a.slice(-40);var ref=a.filter(function(x){return n-x.t>=6e5&&n-x.t<=win})[0];return ref?(p-ref.p)/ref.p:null}
 function alerts(){var out=[],me='';try{me=socMe()}catch(e){}if(!me)return out;var now=Date.now();
  if(OWN&&OWN.hl&&Array.isArray(OWN.hl.positions))OWN.hl.positions.forEach(function(p){var px=p.size>0&&p.value>0?p.value/p.size:0,m=move('hl:'+p.coin,px,36e5);
-  if(m!==null&&Math.abs(m)>=0.05&&cool('hl:'+p.coin+(m>0?'u':'d'),2))add(out,{id:'x:al:hl:'+p.coin+':'+now,from:me,ts:now,xk:'alert',kind:p.stock?'stock':'perp',title:p.sym,chg:m*100,note:'You have an open '+String(p.side||'').toLowerCase()})});
+  if(m!==null&&Math.abs(m)>=0.05*sm()&&cool('hl:'+p.coin+(m>0?'u':'d'),2))add(out,{id:'x:al:hl:'+p.coin+':'+now,from:me,ts:now,xk:'alert',kind:p.stock?'stock':'perp',title:p.sym,chg:m*100,note:'You have an open '+String(p.side||'').toLowerCase()})});
  if(OWN&&OWN.pm&&Array.isArray(OWN.pm.positions))OWN.pm.positions.forEach(function(p){var k=p.asset||p.title;if(!k||!(p.cur>=0))return;var m=move('pm:'+k,p.cur,3*36e5),ref=null;
   if(m!==null){var a=PX['pm:'+k]||[],o=a.filter(function(x){return now-x.t>=6e5})[0];ref=o?o.p:null}
-  if(ref!==null&&Math.abs(p.cur-ref)>=0.08&&cool('pm:'+k,3))add(out,{id:'x:al:pm:'+k+':'+now,from:me,ts:now,xk:'alert',kind:'pm',title:p.title||'',chg:(p.cur-ref)*100,note:(p.outcome?p.outcome+' ':'')+Math.round(ref*100)+'% to '+Math.round(p.cur*100)+'%'})});
+  if(ref!==null&&Math.abs(p.cur-ref)>=0.08*sm()&&cool('pm:'+k,3))add(out,{id:'x:al:pm:'+k+':'+now,from:me,ts:now,xk:'alert',kind:'pm',title:p.title||'',chg:(p.cur-ref)*100,note:(p.outcome?p.outcome+' ':'')+Math.round(ref*100)+'% to '+Math.round(p.cur*100)+'%'})});
  return out}
 async function tokAlerts(){var out=[],me='';try{me=socMe()}catch(e){}if(!me||typeof fetchTokens!=='function')return out;var set={};
  try{(follows||[]).forEach(function(m){set[m]=1})}catch(e){}try{HistStore.list(me).slice(-60).forEach(function(r){if(r&&r.mint)set[r.mint]=1})}catch(e){}
  var ids=Object.keys(set).slice(0,60);if(!ids.length)return out;var ts=[];try{ts=await fetchTokens(ids,true)}catch(e){return out}var now=Date.now();
  ts.forEach(function(t){var h=t&&t.pcg&&Number(t.pcg.h1),v=t&&t.vols||{},nm=t.tick||t.name||'Token';
-  if(Number.isFinite(h)&&Math.abs(h)>=10&&cool('tk:'+t.id+(h>0?'u':'d'),3))add(out,{id:'x:al:tk:'+t.id+':'+now,from:me,ts:now,xk:'alert',kind:'tok',mint:t.id,title:nm,chg:h,note:'in the last hour'});
-  else if(Number(v.m5)>1500&&Number(v.h1)>0&&Number(v.m5)*12>=3*Number(v.h1)&&cool('tk:'+t.id+'t',4))add(out,{id:'x:al:tt:'+t.id+':'+now,from:me,ts:now,xk:'alert',kind:'trac',mint:t.id,title:nm,note:'Volume is picking up fast'+(t.txns&&t.txns.m5?' · '+(t.txns.m5.buys||0)+' buys in 5m':'')})});
+  if(Number.isFinite(h)&&Math.abs(h)>=10*sm()&&cool('tk:'+t.id+(h>0?'u':'d'),3))add(out,{id:'x:al:tk:'+t.id+':'+now,from:me,ts:now,xk:'alert',kind:'tok',mint:t.id,title:nm,chg:h,note:'in the last hour'});
+  else if(Number(v.m5)>1500&&Number(v.h1)>0&&Number(v.m5)*12>=3*sm()*Number(v.h1)&&cool('tk:'+t.id+'t',4))add(out,{id:'x:al:tt:'+t.id+':'+now,from:me,ts:now,xk:'alert',kind:'trac',mint:t.id,title:nm,note:'Volume is picking up fast'+(t.txns&&t.txns.m5?' · '+(t.txns.m5.buys||0)+' buys in 5m':'')})});
  return out}
 var busy=0,last=0;
 async function poll(force){if(busy||(!force&&Date.now()-last<60000))return;if(!Inbox.uid())return;busy=1;last=Date.now();
