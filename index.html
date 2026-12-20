@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r695';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r696';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -16822,7 +16822,7 @@ const _h=SChart.header;SChart.header=function(t){const r=_h.apply(this,arguments
 /* r694: the price and stats shown here were only redrawn by the chart's 2 s timer, while the ATH (r686) follows every new price at once, so
    after a trade the ATH could move up to 2 s before the price and market cap next to it. Every applied market update (stream trade, curve
    read, poll) now redraws them on the next frame, so price, market cap and ATH change together. */
-{let q=0;const AM=window.applyMarket;if(typeof AM==='function'){window.applyMarket=function(){const r=AM.apply(this,arguments);if(!q)q=requestAnimationFrame(()=>{q=0;try{if(S.cur&&document.getElementById('r83-stats'))fill(S.cur)}catch(e){}});return r}}}
+{let q=0;const AM=window.applyMarket;if(typeof AM==='function'){window.applyMarket=function(){const r=AM.apply(this,arguments);if(!q)q=requestAnimationFrame(()=>{q=0;try{if(S.cur&&document.getElementById('r83-stats'))fill(S.cur)}catch(e){}try{SChart.sched&&SChart.sched()}catch(e){}});return r}}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#r83-tb .r83tf button');if(b)lss('sat-r83-tf',b.dataset.v);if(e.target.closest&&e.target.closest('#r83-tb')){setTimeout(sync,0);setTimeout(sync,250)}},true);
 /* tabs: Activity | Holders | Pulse. 'act' = the existing live-trade activity list, 'h' = holders, 'pulse' = the existing Pulse/community body */
 /* About tab: description, links, Transactions (real buys/sells, 5m/1H/1D) and Details */
@@ -32734,7 +32734,7 @@ function deco(){let t=null;try{t=typeof S!=='undefined'?S.cur:null}catch(e){}
  const c=calc(t,s);if(!c){if(el)el.remove();return}
  if(!s.t0)s.t0=nw;let doBurst=false;
  if(s.raisedAt===nw&&nw-s.t0>1500){s.lastHigh=nw;if(nw-(s.burstAt||0)>6000){s.burstAt=nw;doBurst=true}}
- const age=s.lastHigh?nw-s.lastHigh:1e9,gold=age<HOLD,newLbl=age<HOLD+500,up=c.pct<0.4;
+ const up=c.pct<0.4,age=s.lastHigh?nw-s.lastHigh:1e9,gold=up&&age<HOLD,newLbl=up&&age<HOLD+500; /* r696: never 'NEW ALL-TIME HIGH' next to '↓ x% from ATH' */
  const lbl=newLbl?'NEW ALL-TIME HIGH':'ALL-TIME HIGH',val=fmtV(c.ath,c.useMc),
   dl=up?'At all-time high':'\u2193 '+(c.pct>=10?c.pct.toFixed(0):c.pct.toFixed(1))+'% from ATH';
  if(!el)el=build(row,t);
@@ -32851,6 +32851,24 @@ setInterval(pill,500);
 A.toggle=function(){open()};
 window.SatAlertSheet={open,close};
 }catch(err){try{console.warn('[Saturn alert sheet]',err)}catch(x){}}
+})();
+</script>
+<script id="saturn-r696-chart-sync">
+/* r696 ONE NUMBER: the chart's last point and its green/red tag are the token's current market value - the same price x supply as the
+   header price and the Market cap stat - instead of the last trade the chart happened to keep (its own mix of stream, on-chain, DEX Screener
+   and GeckoTerminal prices, a 20 s feed-priority window and two smoothing animations made it differ by up to ~4% and freeze for seconds).
+   Only the LAST point changes; the history and candles stay as they are (the last candle's close/high/low include the current value). */
+(function(){'use strict';
+try{if(window.__satR696||typeof SChart==='undefined')return;window.__satR696=1;
+const S0=SChart.series;
+SChart.series=function(){const r=S0.apply(this,arguments);try{
+ const t=S.cur,p=r&&r.pts;if(!t||!p||!p.length||this.mint!==t.id)return r;const px=Number(t.price);if(!(px>0)||!isFinite(px))return r;
+ const m=(typeof this.mult==='function'?this.mult():1)||1,v=px*m;if(!(v>0)||!isFinite(v))return r;
+ const last=p[p.length-1];if(last.v===v)return r;
+ const pts=p.slice(0,-1).concat({...last,v});let cands=r.cands;
+ if(Array.isArray(cands)&&cands.length){const lc=cands[cands.length-1];cands=cands.slice(0,-1).concat({...lc,c:v,h:Math.max(lc.h,v),l:Math.min(lc.l,v)})}
+ return {...r,pts,cands}}catch(e){return r}};
+}catch(err){try{console.warn('[Saturn chart sync]',err)}catch(x){}}
 })();
 </script>
 </body></html>
