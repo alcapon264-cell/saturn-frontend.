@@ -3606,7 +3606,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r605';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r606';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -10873,9 +10873,9 @@ const CM=(function(){
  /* r561 Pulse shows ONE comment under a trade: the newest. Rooms already open use their live rows; otherwise ONE small read (newest 1) per room, 3 at a time, cached for 90 s. */
  const PVC=new Map();let pvBusy=0;
  function pv(k){if(!ROOM.test(k))return null;const r=rooms.get(k);if(r&&r.rows.size){const a=[...r.rows.values()].filter(x=>x.state==='ok'&&x.text).sort(cmCmp);if(a.length)return{st:'ok',row:a[a.length-1],n:r.rows.size}}
-  const c=PVC.get(k),now=Date.now();if(c&&((c.st==='busy'&&now-c.at<9000)||(c.st!=='busy'&&now-c.at<(c.st==='ok'?9e4:(c.st==='none'?15e3:6e4)))))return c;if(pvBusy>=3)return c||null;
+  const c=PVC.get(k),now=Date.now();if(c&&((c.st==='busy'&&now-c.at<26000)||(c.st!=='busy'&&now-c.at<(c.st==='ok'?9e4:(c.st==='none'?15e3:6e4)))))return c;if(pvBusy>=6)return c||null;
   const o=c&&c.st==='ok'?c:{st:'busy',at:now,row:null};PVC.set(k,o.st==='busy'?o:Object.assign({},o,{at:now}));pvBusy++;
-  Promise.race([fsLoad().then(x=>{const F=x.F;return F.getDocs(F.query(F.collection(x.db,'communityRooms',k,'messages'),F.orderBy('t','desc'),F.limit(1)))}),new Promise((_,j)=>setTimeout(j,7000))]).then(s=>{let row=null;s.docs.forEach(d=>{const y=cleanRow(d.id,d.data());if(y&&y.text&&!row)row=y});PVC.set(k,{st:row?'ok':'none',at:Date.now(),row})}).catch(()=>{PVC.set(k,{st:'none',at:Date.now(),row:null})}).finally(()=>{pvBusy--});
+  Promise.race([fsLoad().then(x=>{const F=x.F;return F.getDocs(F.query(F.collection(x.db,'communityRooms',k,'messages'),F.orderBy('t','desc'),F.limit(1)))}),new Promise((_,j)=>setTimeout(j,25000))]).then(s=>{let row=null;s.docs.forEach(d=>{const y=cleanRow(d.id,d.data());if(y&&y.text&&!row)row=y});PVC.set(k,{st:row?'ok':'none',at:Date.now(),row})}).catch(()=>{PVC.set(k,{st:'none',at:Date.now(),row:null})}).finally(()=>{pvBusy--});
   return PVC.get(k)}
  return{R,all,view,send,retry,drop,del,sync,paint,resub,older,warm,me,legacyN,legacyOpen,pv,n:k=>{const r=rooms.get(k);return r?r.rows.size:0},_rooms:rooms,_clean:cleanRow}})();
 window.CM=CM;
