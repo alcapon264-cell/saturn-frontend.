@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r589';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r590';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -23562,8 +23562,10 @@ addEventListener('hashchange',()=>{HIST.end=false;HIST.before=0;HIST.fail=0;cons
 setInterval(()=>{try{if(S.view==='social'&&SOC.tab==='global'&&!HIST.end&&!HIST.busy&&!HIST.fail){const f=document.documentElement;if(f.scrollHeight<=innerHeight+1500&&SOC.g&&SOC.g.st==='ok'&&(SOC.g.items||[]).length>8)histMore()}}catch(z){}},3000);
 setInterval(actPoll,15000);addEventListener('hashchange',()=>setTimeout(actPoll,600));setTimeout(actPoll,1500);
 /* ---- live: the P&L on visible rows follows the price; stale prices go blank ---- */
+/* r590: keep the coin picture element when only the numbers change, so it never reloads/blinks */
+function setTag(b,h){const t=document.createElement('div');t.innerHTML=h;const o=b.querySelector('.q2-ti'),n=t.querySelector('.q2-ti');if(o&&n&&o.innerHTML===n.innerHTML)n.replaceWith(o);b.replaceChildren(...t.childNodes)}
 setInterval(()=>{if(S.view!=='social'||document.hidden)return;document.querySelectorAll('#soc-feed .q2r[data-p2]').forEach(r=>{const tr=TR.get(r.dataset.p2);if(!tr)return;const P=pl(tr),b=r.querySelector('.q2-r');if(!b)return;
- const want=!P||P.stale?'n':(P.usd>=0?'g':'r')+sU(P.usd),cur=b.dataset.s||'';if(cur===want)return;b.dataset.s=want;b.innerHTML=tagHtml(tr,P,e(tr.signature));
+ const want=!P||P.stale?'n':(P.usd>=0?'g':'r')+sU(P.usd),cur=b.dataset.s||'';if(cur===want)return;b.dataset.s=want;setTag(b,tagHtml(tr,P,e(tr.signature)));
  const bd=r.querySelector('.q2-l1');if(bd&&tr.side==='buy'&&!tr.ms){const m=mile(P),old=bd.querySelector('.q2-bd.m');if(m&&!old)bd.querySelector('.q2-bd.b').insertAdjacentHTML('afterend',`<i class="q2-bd m">${m}</i>`);else if(old&&!m)old.remove();else if(old&&old.textContent!==m)old.textContent=m}})},1000);
 
 setInterval(()=>{if(S.view!=='social'||document.hidden)return;document.querySelectorAll('#soc-feed .q2r[data-p2]').forEach(r=>{let n=0;try{const tr=TR.get(r.dataset.p2);n=(tr&&tr.kind?(tr.room?R18.n(tr.room):0):R18.n(r.dataset.p2))||0}catch(x){}const c=r.querySelector('.q2-cn'),s=c&&c.querySelector('span');
