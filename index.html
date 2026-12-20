@@ -3606,7 +3606,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r619';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r620';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29531,8 +29531,34 @@ const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const usd=v=>{if(v==null||!isFinite(v))return '—';const a=Math.abs(v);return '$'+(a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e4?(a/1e3).toFixed(1)+'K':a>=1e3?(a/1e3).toFixed(2)+'K':a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))};
 const when=t=>{const d=new Date((t>1e12?t:t*1000));return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' at '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 function close(){const el=document.getElementById('t5-sh');if(!el)return;el.classList.remove('on');setTimeout(()=>el.remove(),260)}
+
+/* r620 Hyperliquid rows: same bottom sheet, built only from what Hyperliquid reports (closes with time and result; open position fields) */
+function openEx(row,k){
+ const w=(location.hash.match(/#\/u\/([^/?]+)/)||[])[1];let h=null;try{const P=SOC.pf[w];h=P&&Array.isArray(P.ex)?P.ex.find(o=>o&&o.venue==='hyperliquid'):null}catch(e){}
+ if(!h)return false;
+ const nm=((row.querySelector('.tr3-m b')||{}).textContent||'').trim(),av=(row.querySelector('.tr3-tk')||{}).innerHTML||'',isClosed=/^xc/.test(k);
+ const cl=((h.stats&&h.stats.recent)||[]).filter(c=>c&&c.sym===nm).sort((a,b)=>(b.at||0)-(a.at||0));
+ const pos=isClosed?null:(h.positions||[]).find(p=>p.sym===nm&&k==='x'+p.coin+p.side);
+ if(!cl.length&&!pos)return false;
+ const sg=v=>v==null||!isFinite(v)?'—':(v<0?'\u2212':'+')+usd(Math.abs(v)),cc=v=>v==null?'':v>=0?'g':'r',col=v=>v>=0?'#59e3a5':'#ff6a4d';
+ let sub,sm;
+ if(isClosed||!pos){const re=cl.reduce((a,c)=>a+(c.usd||0),0),vol=cl.reduce((a,c)=>a+(c.notional||0),0),wins=cl.filter(c=>c.usd>0).length;
+  sub=nm+' \u00b7 '+cl.length+' close'+(cl.length===1?'':'s');
+  sm='<div class="t5sm"><div class="'+cc(re)+'">'+sg(re)+'<small>Realized</small></div><div>'+usd(vol)+'<small>Volume</small></div><div>'+Math.round(wins/cl.length*100)+'%<small>Win rate</small></div></div>'}
+ else{sub=nm+' \u00b7 '+pos.side+(pos.lev?' '+pos.lev+'x':'');
+  sm='<div class="t5sm"><div class="'+cc(pos.pnl)+'">'+sg(pos.pnl)+'<small>Unrealized</small></div><div>'+usd(pos.value)+'<small>Value</small></div><div>'+(pos.entryPx>0?'$'+pos.entryPx.toLocaleString('en-US',{maximumFractionDigits:pos.entryPx<1?5:2}):'\u2014')+'<small>Entry</small></div></div>'}
+ const rows=cl.map(c=>'<div class="t5r"><span class="t5i">'+av+'</span><span class="t5n"><b><span class="t5tg '+(c.usd>=0?'b':'s')+'">CLOSE</span>'+esc(nm)+'</b><small>'+(c.at?when(c.at):'')+'</small></span><span class="t5a" style="color:'+col(c.usd)+'">'+sg(c.usd)+'</span></div>').join('');
+ const el=document.createElement('div');el.id='t5-sh';
+ el.innerHTML='<div class="t5d"></div><div class="t5s"><div class="t5g"></div><h2>'+esc(nm)+' \u00b7 '+(isClosed?'Trades':'Position')+'</h2><div class="t5sb">'+esc(sub)+'</div><div class="t5body">'+sm+(rows||'')+'</div></div>';
+ document.body.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+ const sh=el.querySelector('.t5s');
+ el.querySelector('.t5d').addEventListener('click',close);
+ let y0=null,dy=0;sh.addEventListener('touchstart',e=>{if(sh.scrollTop<=0){y0=e.touches[0].clientY;dy=0;sh.style.transition='none'}},{passive:true});
+ sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0)sh.style.transform='translateY('+dy+'px)';else dy=0},{passive:true});
+ sh.addEventListener('touchend',()=>{if(y0==null)return;y0=null;sh.style.transition='';if(dy>90){sh.style.transform='';close()}else sh.style.transform=''});
+ return true}
 function open(row){
- const k=row.getAttribute('data-k')||'';if(!/^[och]/.test(k))return false;const mint=k.slice(1).split('|')[0];if(!mint)return false;
+ const k=row.getAttribute('data-k')||'';if(/^x/.test(k))return openEx(row,k);if(!/^[och]/.test(k))return false;const mint=k.slice(1).split('|')[0];if(!mint)return false;
  const w=(location.hash.match(/#\/u\/([^/?]+)/)||[])[1];let T=[];try{const P=SOC.pf[w];if(P&&Array.isArray(P.trades))T=P.trades.filter(x=>x&&x.mint===mint)}catch(e){}
  if(!T.length)return false;
  T.sort((a,b)=>(b.time||0)-(a.time||0));
