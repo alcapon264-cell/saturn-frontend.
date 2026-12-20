@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r631';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r632';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -21362,15 +21362,15 @@ function animRows(g,before,same){const rows=[...g.querySelectorAll('.dcx.tk2')];
  for(const r of rows){const i=idx++,go=r.dataset.go,on=vis(r);
   const m0=r.dataset.tk2Mc0;delete r.dataset.tk2Mc0;
   if(m0!=null&&on){const t=TOK.get(go),to=t&&fin(t.mc)?Number(t.mc):null,from=Number(m0);
-   if(to!=null&&from>0&&Math.abs(to-from)/from>=0.01){const up=to>from;r.classList.remove('tk2-fu','tk2-fd');void r.offsetWidth;r.classList.add(up?'tk2-fu':'tk2-fd');setTimeout(()=>r.classList.remove('tk2-fu','tk2-fd'),2400);
+   if(to!=null&&from>0&&Math.abs(to-from)/from>=0.003){const up=to>from;r.classList.remove('tk2-fu','tk2-fd');void r.offsetWidth;r.classList.add(up?'tk2-fu':'tk2-fd');setTimeout(()=>r.classList.remove('tk2-fu','tk2-fd'),2400);
     const b=r.querySelector('.tk2-mc b');if(b&&!rm)countMc(b,from,to);
-    const mc=r.querySelector('.tk2-mc');if(mc&&!rm&&!mc.querySelector('.tk2-dl')){const p=document.createElement('span');p.className='tk2-dl '+(up?'u':'d');p.setAttribute('aria-hidden','true');p.textContent=(up?'▲ ':'▼ ')+money(Math.abs(to-from));mc.append(p);setTimeout(()=>p.remove(),3500)}}}
+    const mc=r.querySelector('.tk2-mc');if(mc&&!rm&&!mc.querySelector('.tk2-dl')){const p=document.createElement('span');p.className='tk2-dl '+(up?'u':'d');p.setAttribute('aria-hidden','true');p.textContent=(up?'+':'\u2212')+money(Math.abs(to-from)).replace('$','')+(up?' buy':' sell');mc.append(p);setTimeout(()=>p.remove(),3500)}}}
   if(r.dataset.tk2Tag){delete r.dataset.tk2Tag;if(on&&!rm){const tg=r.querySelector('.tk2-tag');if(tg)tg.classList.add('tk2-tpop')}}
   if(rm||!on)continue;
   const top=r.getBoundingClientRect().top;
-  if(before.has(go)){/* r-calm: rows never slide through each other any more; a moved row just snaps to its place */}
-  else if(before.size&&i<before.size&&!MOVED){r.classList.add('tk2-new');setTimeout(()=>r.classList.remove('tk2-new'),2700);
-   if(r.animate&&performance.now()-LASTSCR>350)r.animate([{opacity:.55},{opacity:1}],{duration:200,easing:'ease-out'})}}}
+  if(before.has(go)){const dy=before.get(go)-top;if(Math.abs(dy)>3&&r.animate&&performance.now()-LASTSCR>350){if(dy>0){r.classList.add('tk2-lift');setTimeout(()=>r.classList.remove('tk2-lift'),500)}r.animate([{transform:'translateY('+dy+'px)'},{transform:'none'}],{duration:480,easing:'cubic-bezier(.22,1,.36,1)'})}}
+  else if(before.size&&i<before.size){r.classList.add('tk2-new');setTimeout(()=>r.classList.remove('tk2-new'),2700);
+   if(r.animate&&performance.now()-LASTSCR>350)r.animate([{opacity:0,transform:'translateY(-18px)'},{opacity:1,transform:'none'}],{duration:460,easing:'cubic-bezier(.22,1,.36,1)'})}}}
 let MOVED=false,LASTREORD=0;const PRE=new Set();
 function preAv(list){try{let n=0;for(const t of list){if(n++>40)break;const u=t&&t.img;if(u&&/^https:\/\//.test(u)&&!PRE.has(u)){PRE.add(u);if(PRE.size>400)PRE.delete(PRE.values().next().value);const im=new Image();im.referrerPolicy='no-referrer';im.decoding='async';im.src=u}}}catch(e){}}
 const DP=window.dcPatch;if(typeof DP==='function')window.dcPatch=function(g){
@@ -32110,4 +32110,14 @@ function tick(){try{hook();var on=active();if(!isTok()&&window.__satPulseOpen&&D
 setInterval(tick,700);setInterval(function(){try{if(H.classList.contains('s566'))pos()}catch(e){}},250);window.addEventListener('hashchange',function(){setTimeout(tick,40)});tick();
 })();
 </script>
+<script id="saturn-r632-anim">(function(){try{var c=document.createElement('style');c.id='saturn-r632-anim-css';c.textContent=[
+'.tk2-on .rf-home #grid .dcx.tk2.tk2-new:after{background:linear-gradient(100deg,rgba(230,184,92,.30),rgba(230,184,92,0) 78%)!important;animation:tk2Fl3 2.7s ease-out!important}',
+'.tk2-on .rf-home #grid .dcx.tk2.tk2-fu:after,.tk2-on .rf-home #grid .dcx.tk2.tk2-fd:after{animation:tk2Fl3 2.4s ease-out!important}',
+'@keyframes tk2Fl3{0%{opacity:0}10%{opacity:1}45%{opacity:1}100%{opacity:0}}',
+'.tk2-fu .tk2-mc b{animation:tk2Cu3 2.2s ease-out!important}.tk2-fd .tk2-mc b{animation:tk2Cd3 2.2s ease-out!important}',
+'@keyframes tk2Cu3{0%,60%{color:#5be39c}100%{color:#fff}}@keyframes tk2Cd3{0%,60%{color:#ff6b6b}100%{color:#fff}}',
+'.tk2-dl{font:700 11px/1 Inter,system-ui,sans-serif!important;padding:5px 9px!important;border-radius:999px!important;top:1px!important;animation:tk2Dl3 2.7s ease-out forwards!important}',
+'.tk2-dl.u{background:rgba(46,229,140,.14)!important;color:#5be39c!important}.tk2-dl.d{background:rgba(255,87,87,.14)!important;color:#ff6b6b!important}',
+'@keyframes tk2Dl3{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}'
+].join('');document.head.appendChild(c)}catch(e){}})();</script>
 </body></html>
