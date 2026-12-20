@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r636';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r637';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -32147,6 +32147,22 @@ document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='chx-
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
 var P=Chat.paint;if(P&&!Chat.__r636){Chat.__r636=1;Chat.paint=function(){var r=P.apply(this,arguments);try{paintP()}catch(e){}return r}}
 var css=document.createElement('style');css.textContent='html body .chx-who small.on{color:#59e3a5}html body .chx-who small.ty{color:#59e3a5;font-style:italic}';document.head.appendChild(css);
+}catch(e){}})();
+</script>
+<script id="saturn-r637-inboxpres">
+(function(){try{
+var M={},busy=0;
+function on(){return window.Chat&&Chat.list&&Chat.list.st==='ok'&&!document.hidden&&!!document.querySelector('a.chx-row')}
+async function poll(){if(!on()||busy)return;busy=1;try{var r=await SyncService._post('/api/chat-presence-list',{},true);if(r&&r.ok&&Array.isArray(r.items)){var m={};r.items.forEach(function(i){m[i.conversation]={t:!!i.typing,s:i.seen||0}});M=m;apply()}}catch(e){}busy=0}
+function apply(){if(!on())return;var by={};(Chat.list.items||[]).forEach(function(c){if(c&&c.peer&&c.peer.wallet&&!c.group)by[c.peer.wallet]=c.conversation});
+ document.querySelectorAll('a.chx-row').forEach(function(a){var w=(a.getAttribute('href')||'').split('/').pop(),p=M[by[w]];if(!p)return;
+  var av=a.querySelector('.ibx-av'),on=p.s&&Date.now()-p.s<35000,d=av&&av.querySelector('.pdot');
+  if(av){av.style.position='relative';if(on&&!d){d=document.createElement('span');d.className='pdot';av.appendChild(d)}else if(!on&&d)d.remove()}
+  var pv=a.querySelector('.chx-pv');if(!pv)return;
+  if(p.t){if(pv.dataset.ph===undefined){pv.dataset.ph=pv.innerHTML}pv.innerHTML='<i class="ptyp">typing…</i>'}
+  else if(pv.dataset.ph!==undefined){pv.innerHTML=pv.dataset.ph;delete pv.dataset.ph}})}
+setInterval(poll,6000);setInterval(apply,1000);setTimeout(poll,1500);
+var c=document.createElement('style');c.textContent='.pdot{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;background:#59e3a5;border:2px solid #060606;box-sizing:border-box}.ptyp{color:#59e3a5;font-style:italic}';document.head.appendChild(c);
 }catch(e){}})();
 </script>
 </body></html>
