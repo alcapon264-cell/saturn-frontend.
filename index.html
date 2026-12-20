@@ -3606,7 +3606,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r606';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r607';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -31691,9 +31691,9 @@ function fill(el,ck,r){const row=r.row,sg=row.id+'|'+row.text;if(el.dataset.sg==
  el.innerHTML=`<span class="q2c-av">${av(row)}</span><span class="q2c-b"><span class="q2c-h"><b>${E(row.by||'Trader')}</b><i style="font-style:normal">${ago(row.t)}</i></span><span class="q2c-t">${E(row.text)}</span></span>`}
 function tick(){try{if(document.hidden||!window.R18||!R18.pv)return;
  document.querySelectorAll('#soc-feed .q2r .q2-c[data-ck]').forEach(el=>{const ck=el.dataset.ck;if(!ck)return;const rw=el.closest('.q2r')||el;if(io&&!rw._o){rw._o=1;io.observe(rw)}
-  if(io&&!vis.has(rw)&&!el.firstChild)return;let r=R18.pv(ck);if(r&&r.st==='ok'&&r.row)pvSave(ck,r.row);else{const c=PVL[ck];if(c&&Date.now()-c.at<864e5)r={st:'ok',row:c.row}}   /* r603: the newest comment seen on this device stays shown even when the server lookup is empty or slow */
+  if(io&&!vis.has(rw)&&!el.firstChild&&(rw.rowIndex===undefined?[].indexOf.call(rw.parentNode.children,rw):0)>14)return;let r=R18.pv(ck);if(r&&r.st==='ok'&&r.row)pvSave(ck,r.row);else{const c=PVL[ck];if(c&&Date.now()-c.at<864e5)r={st:'ok',row:c.row}}   /* r603: the newest comment seen on this device stays shown even when the server lookup is empty or slow */
   if(r&&r.st==='ok'&&r.row)fill(el,ck,r);else if(el.firstChild&&r&&r.st==='none'){el.textContent='';el.dataset.sg=''}})}catch(x){}}
-setInterval(tick,1200);setTimeout(tick,600);
+setInterval(tick,1200);setTimeout(tick,50);
 window.__satR561={tick};
 })();
 </script>
@@ -31707,7 +31707,7 @@ function snap(){document.querySelectorAll('#soc-feed .q2r[data-p2]').forEach(fun
  if(M.size>400){let n=M.size-300;for(const k of M.keys()){if(n--<=0)break;M.delete(k)}}}
 function rest(){document.querySelectorAll('#soc-feed .q2r[data-p2]').forEach(function(r){const o=M.get(r.dataset.p2);if(!o)return;const c=r.querySelector('.q2-c'),t=r.querySelector('.q2-r');
  if(c&&!c.firstChild&&o.c){c.innerHTML=o.c;if(o.sg)c.dataset.sg=o.sg}if(t&&!t.firstChild&&o.r)t.innerHTML=o.r})}
-window.socPaintFeed=function(){try{snap()}catch(e){}const r=PF.apply(this,arguments);try{rest()}catch(e){}return r};
+window.socPaintFeed=function(){try{snap()}catch(e){}const r=PF.apply(this,arguments);try{rest()}catch(e){}try{if(window.__satR561)window.__satR561.tick()}catch(e){}return r};
 })();
 </script>
 <style id="saturn-r562-trade-sheet">
