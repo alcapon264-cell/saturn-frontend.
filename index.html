@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r682';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r683';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -7327,13 +7327,13 @@ const BCurve={PROG:'6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P',slot:new Map(),
    const supply=dec!=null&&supplyRaw!=null?Number(supplyRaw)/Math.pow(10,dec):null;
    const price=num(t.price),mc=price!=null&&supply!=null?price*supply:null;
    if(!(mc>0)||!isFinite(mc))return false;
-   t.mcSrc='Pump.fun graduated token: live pool price × on-chain mint supply';
+   t.mcSrc='Pump.fun graduated token: live pool price × on-chain mint supply';t.mcSupply=supply;
    try{window.__saturnMcDiag={mint:r.mint,pda:r.pda,complete:true,decimals:dec,supplyRaw,tokenSupply:supply,priceUsd:price,mcUsd:mc,readAt:r.ts,source:'live pool price × getMintInfo supply'}}catch(e){}
    return applyMarket({mc,fdv:false},'graduated pump valuation');
   }
   const sol=solFresh()?SOLUSD:null;if(!sol)return false;
   const mcUsd=r.mcSol*sol,priceUsd=r.priceSol*sol;if(!(mcUsd>0)||!isFinite(mcUsd)||!(priceUsd>0)||!isFinite(priceUsd))return false;
-  const dexMc=t.mc;t.mcSrc='Pump.fun bonding curve (on-chain), virtual SOL × total supply ÷ virtual tokens · SOL/USD '+sol.toFixed(2);
+  t.mcSupply=mcUsd/priceUsd;const dexMc=t.mc;t.mcSrc='Pump.fun bonding curve (on-chain), virtual SOL × total supply ÷ virtual tokens · SOL/USD '+sol.toFixed(2);
   try{window.__saturnMcDiag={mint:r.mint,pda:r.pda,decimals:r.decimals,supplyRaw:r.supply,vSol:r.vSol,vTok:r.vTok,priceSol:r.priceSol,priceUsd,mcUsd,solUsd:sol,solUsdAgeMs:Date.now()-SOLUSD_AT,dexMcUsd:dexMc,readAt:r.ts,source:'getAccountInfo(bonding-curve PDA)'};
    if(devDiagEnabled()&&dexMc&&Math.abs(dexMc-mcUsd)/mcUsd>.05)console.warn('[Saturn] market-cap sources differ',JSON.stringify(window.__saturnMcDiag))}catch(e){}
   return applyMarket({price:priceUsd,mc:mcUsd,fdv:false},'bonding curve')},
@@ -8174,7 +8174,7 @@ const CanvasSChart={mint:null,tf:'5m',mode:'price',type:'candle',ptrs:new Map(),
  view:null,auto:true,cv:null,g:null,w:0,h:0,dpr:1,ro:null,timer:null,sel:null,hover:null,cs:[],geo:null,els:new Map(),drag:null,_theme:null,
  cur(){const t=S.cur;return t&&t.id===this.mint?t:null},
  tfDef(){return CH_TF.find(x=>x[0]===this.tf)||CH_TF[1]},
- sf(){const t=this.cur();return t&&t.mc&&t.price&&isFinite(t.mc/t.price)?t.mc/t.price:null},
+ sf(){const t=this.cur();if(t&&t.mcSupply>0&&isFinite(t.mcSupply))return t.mcSupply;return t&&t.mc&&t.price&&isFinite(t.mc/t.price)?t.mc/t.price:null},
  mult(){return this.mode==='mcap'&&this.sf()?this.sf():1},
  // ---------- lifecycle ----------
  mount(t,force){if(!t)return;const root=$('#sc');if(!root){return}
@@ -8377,7 +8377,7 @@ const SChart={
  mint:null,tf:'5m',mode:'mcap',type:(()=>{try{return localStorage.getItem('sat-ctype')==='line'?'line':'candle'}catch(e){return'candle'}})(),cv:null,g:null,w:0,h:0,dpr:1,ro:null,timer:null,histCtl:null,histGen:0,histTry:0,histRetryT:0,_hc:{},mountGen:0,raf:0,geo:null,pts:[],groups:[],hover:null,tradeFilter:'all',openAt:0,fallback:false,
  cur(){const t=S.cur;return t&&t.id===this.mint?t:null},
  tfDef(){return CH_TF.find(x=>x[0]===this.tf)||CH_TF[1]},
- sf(){const t=this.cur();return t&&t.mc&&t.price&&isFinite(t.mc/t.price)?t.mc/t.price:null},
+ sf(){const t=this.cur();if(t&&t.mcSupply>0&&isFinite(t.mcSupply))return t.mcSupply;return t&&t.mc&&t.price&&isFinite(t.mc/t.price)?t.mc/t.price:null},
  mult(){return this.mode==='mcap'&&this.sf()?this.sf():1},
  ccy:(()=>{try{return localStorage.getItem('sat-cc')==='sol'?'sol':'usd'}catch(e){return'usd'}})(),
  fmtX(v,k){const sol=this.ccy==='sol'&&typeof SOLUSD==='number'&&SOLUSD>0&&!(window.MCH&&MCH.isEvm(this.cur())),u=sol?v/SOLUSD:v;return (sol?'':'$')+(k==='mcap'?chFmtM(u):chFmtP(u))+(sol?' SOL':'')},
@@ -8713,6 +8713,9 @@ function applyMarket(n,src){const t=S.cur;if(!t)return false;const hadPair=!!t.p
  const canonicalMc=!!(t.mcSrc&&/^Pump\.fun (?:bonding curve|graduated token)/.test(t.mcSrc));
  if(canonicalMc&&src!=='bonding curve'&&src!=='graduated pump valuation'){delete incoming.mc;delete incoming.fdv}
  if(t.mcSrc&&/^Pump\.fun bonding curve/.test(t.mcSrc)&&src!=='bonding curve'){delete incoming.price}
+ // r683: price and market cap move together. With a known on-chain supply, every new price also sets MC = price x supply,
+ // so the header price, the Market cap stat and the chart's MC tag can't drift apart between curve reads.
+ if(canonicalMc&&t.mcSupply>0&&incoming.price>0&&isFinite(incoming.price)&&incoming.mc==null)incoming.mc=incoming.price*t.mcSupply;
  ['price','mc','fdv','chg','pcg','liq','vol','vols','txns','dex','pair'].forEach(k=>{if(incoming[k]!==undefined&&incoming[k]!==null&&JSON.stringify(incoming[k])!==JSON.stringify(t[k])){t[k]=incoming[k];changed=true}});
  LiveMarket.sample(t);
  if(changed){const mk=$('#mk');if(mk){mk.innerHTML=MarketTiles(t);mk.classList.remove('flash');void mk.offsetWidth;mk.classList.add('flash')}
