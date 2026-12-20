@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r681';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r682';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -32586,8 +32586,8 @@ function hiOf(L){if(!Array.isArray(L))return null;const nowS=Math.floor(Date.now
  return n&&hi>0?{hi,n,full:L.length<DAY}:null}
 /* pure: what to show for a token given the history high */
 /* The token's supply is measured ONCE (median of the first few market-cap / price readings, so it matches the market cap shown in the header) and then frozen, so the ATH figure cannot wobble with the live price. The ATH only changes when the current value beats it, and then it stays at that new peak. */
-function supply(t,s){if(s.sup>0)return s.sup;const p=num(t.price),m=num(t.mc);if(!(p>0&&m>0)||t.mcStale)return 0;
- const nw=Date.now();if(s.sm&&nw-s.st<1200&&s.sm.length<5)return 0;s.st=nw;(s.sm=s.sm||[]).push(m/p);if(s.sm.length<5)return 0;const a=s.sm.slice().sort((x,y)=>x-y);const q=a[a.length>>1];s.sup=q;return q}
+function supply(t,s){if(s.sup>0)return s.sup;const p=num(t.price),m=num(t.mc);if(!s.t1)s.t1=Date.now();if(!(p>0&&m>0)||(t.mcStale&&Date.now()-s.t1<3000))return 0; /* r681 faster: 3 readings 350 ms apart (was 5 at 1.2 s); a market cap flagged stale no longer blocks it for good (EVM tokens) */
+ const nw=Date.now();if(s.sm&&nw-s.st<350&&s.sm.length<3)return 0;s.st=nw;(s.sm=s.sm||[]).push(m/p);if(s.sm.length<3)return 0;const a=s.sm.slice().sort((x,y)=>x-y);const q=a[a.length>>1];s.sup=q;return q}
 function calc(t,r,s){if(!t||!r||!s)return null;const p=num(t.price),m=num(t.mc),both=m>0&&p>0,sup=both?supply(t,s):0;if(both&&!(sup>0))return null; /* wait for the supply reading rather than show a figure that could still move */
  const useMc=both,cur=useMc?m:p;if(!(cur>0))return null;
  const base=useMc?r.hi*sup:r.hi,prev=Math.max(base,s.peak||0),raised=cur>prev;if(raised)s.peak=cur;const ath=Math.max(prev,cur),pct=(1-cur/ath)*100;return{useMc,ath,pct:pct<0?0:pct,full:r.full,raised}}
@@ -32623,7 +32623,7 @@ function deco(){let t=null;try{t=typeof S!=='undefined'?S.cur:null}catch(e){}
  if(!t||!t.id||!row){if(el)el.remove();return}
  if(el&&el.dataset.t!==String(t.id)){el.remove();el=null}
  const s=ST.get(t.id),nw=Date.now();
- if(!s||(!s.busy&&(s.r?(nw-s.at>TTL&&nw-s.try>30000):(nw-(s.try||0)>(s.none?120000:20000)))))load(t);
+ if(!s||(!s.busy&&(s.r?(nw-s.at>TTL&&nw-s.try>30000):(nw-(s.try||0)>(s.none?25000:6000)))))load(t);
  const c=s&&s.r?calc(t,s.r,s):null;
  if(!c){if(el)el.remove();return}
  if(!s.t0)s.t0=nw;let doBurst=false;
