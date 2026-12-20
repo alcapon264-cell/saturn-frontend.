@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r627';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r628';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -21573,7 +21573,7 @@ function stable(ct,L){const o=ORD[ct]||(ORD[ct]={m:new Map(),at:Date.now()}),now
 window.listTokens=function(){const ct=tab(),q=(S.q||'').trim();
  if((ct==='new'||ct==='hot')&&!q&&solNet()){const f=F[ct];if(f.list&&f.list.length){const L=f.list.slice();
   /* r301 Hot: the live stream only lists a token that has 8+ buyers in 5 min, so on a quiet minute (or just after the server restarts) it can hold 2-3. Top it up with the regular Hot ranking, live tokens stay first. */
-  if(ct==='hot'&&L.length<15){try{const have=new Set(L.map(t=>t.id));for(const t of LT.apply(this,arguments)){if(L.length>=40)break;if(t&&!have.has(t.id)){have.add(t.id);L.push(t)}}}catch(e){}}
+  if(ct==='hot'&&L.length<40){try{const have=new Set(L.map(t=>t.id));for(const t of LT.apply(this,arguments)){if(L.length>=60)break;if(t&&!have.has(t.id)){have.add(t.id);L.push(t)}}}catch(e){}}
   const out=stable(ct,L);
   if(out.length<8){if(!HOLD.t0){HOLD.t0=Date.now();setTimeout(()=>{try{window.renderList()}catch(e){}},6100)}if(Date.now()-HOLD.t0<6000){window.__satHold=true;return[]}}else HOLD.t0=0;
   window.__satHold=false;return out}}
