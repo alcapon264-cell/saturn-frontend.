@@ -3606,7 +3606,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r608';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r609';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29569,6 +29569,8 @@ html body .prf.tr2.tr3:not(#t5).t5-out #pr-head .r18-av>*{opacity:0!important}
 html body .prf.tr2.tr3:not(#t5).t5-out #pr-head .pr-id>img{content:${wsvg};background:#1b1d25;padding:17px;object-fit:contain!important}
 html body .prf.tr2.tr3:not(#t5).t5-out #pr-head .t5dot{display:none!important}
 html body .prf.tr2.tr3:not(#t5).t5-out #pr-head .t5ch{color:#c9a64e;background:rgba(232,184,77,.12);display:inline-flex;align-items:center;gap:5px}
+html body .prf.tr3 #pr-head .t5cp{position:relative;z-index:5;pointer-events:auto!important;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html body .prf.tr3 #pr-head .t5cp:after{content:"";position:absolute;inset:-14px;border-radius:50%}
 html body .prf.tr2.tr3:not(#t5).t5-out #pr-head .t5cp{display:inline-grid;place-items:center;margin-left:-2px!important;vertical-align:middle;width:22px;height:22px}
 html body .prf.tr2.tr3:not(#t5).t5-out #cp-row .pr-msg{display:none!important}
 html body .prf.tr2.tr3:not(#t5) #cp-row .t5lb{flex:none;width:44px;height:44px;border-radius:12px;background:#171922;border:0;display:grid;place-items:center;padding:0;margin:0}
@@ -29603,7 +29605,7 @@ function run(){const pr=document.querySelector('.prf.tr2.tr3');if(!pr)return;con
  const inf=pr.querySelector('#pr-head .t5info');if(inf){let ns=inf.querySelector('.t5ns');if(!ns){ns=document.createElement('span');ns.className='t5ns';inf.appendChild(ns)}let lb='Not on Saturn';try{const P=SOC.pf[w];if(x0&&P&&P.exLabel&&P.exLabel!=='Loading…')lb=P.exLabel}catch(e){}if(ns.textContent!==lb)ns.textContent=lb}
  const row=pr.querySelector('#cp-row .cp-row');if(row&&!row.querySelector('.t5lb')){const b=document.createElement('button');b.type='button';b.className='t5lb';b.setAttribute('aria-label','Label wallet');b.innerHTML=PEN;row.appendChild(b)}}
 document.addEventListener('click',ev=>{const t=ev.target&&ev.target.closest&&ev.target.closest('.prf.t5-out .t5lb,.prf.t5-out .t5cp');if(!t)return;ev.preventDefault();ev.stopPropagation();const m=/^#\/u\/([^/?]+)/.exec(location.hash),w=m&&decodeURIComponent(m[1]);if(!w)return;
- if(t.classList.contains('t5lb'))sheet(w);else{try{window.SatCopy?SatCopy(w,null):navigator.clipboard.writeText(w)}catch(e){}}},true);
+ if(t.classList.contains('t5lb'))sheet(w);else{try{window.SatCopy?SatCopy(w,t):navigator.clipboard.writeText(w).then(function(){try{toast('Copied to clipboard')}catch(x){}})}catch(e){}}},true);
 window.addEventListener('hashchange',close);
 setInterval(()=>{try{run()}catch(e){}},500);try{let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{run()}catch(e){}})}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 })();
