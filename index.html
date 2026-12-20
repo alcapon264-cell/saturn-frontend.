@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r583';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r584';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -23404,7 +23404,7 @@ function actBadge(x){
   /* r290 a fill whose position change is not known yet: say what it verifiably is (a buy or a sell), never leave the tag blank */
   return`<i class="q2-bd ${x.side==='buy'?'b':'s'}">${x.lev?x.lev+'x ':''}${x.side==='buy'?'Buy':'Sell'}</i>`}
  return`<i class="q2-bd ${x.side==='buy'?'b':'s'}">${x.side==='buy'?'Buy':'Sell'}</i>`}
-function actIcon(x){if(x.kind==='predict'&&x.icon)return`<img src="${e(x.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'q2-ic q2p',textContent:'%'}))">`;
+function actIcon(x){if(x.kind==='predict'&&x.icon)return`<img src="${e(x.icon)}" alt="" loading="eager" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'q2-ic q2p',textContent:'%'}))">`;
  if(x.kind==='predict')return'<span class="q2-ic q2p">%</span>';const s=String(x.sym||'?');return`<span class="q2-ic${x.kind==='stock'?' q2sq':''}" style="background:hsl(${hue(s)},70%,62%)">${x.kind!=='stock'&&window.satPerpLogo?window.satPerpLogo(s):e(s[0]||'?')}</span>`}
 function actL2(x){const what=x.kind==='predict'?e(String(x.title||'').slice(0,80)):e(x.sym);const at=x.kind==='predict'?Math.round(x.px*100)+'¢':fpx(x.px);
  return`<span class="q2-ti">${actIcon(x)}</span><b class="${x.kind==='predict'?'q2-tt':''}">${what}</b><span class="q2-am">${kU(x.usd)} at ${at}</span>`}
@@ -26858,7 +26858,16 @@ window.satPerpLogo=function(sym,urlOnly){sym=String(sym==null?'':sym);
  const u='https://app.hyperliquid.xyz/coins/'+encodeURIComponent(sym)+'.svg';
  if(urlOnly)return u;
  const l=(sym[0]||'?').replace(/[<>&"']/g,'');
- return '<img src="'+u+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="this.replaceWith(document.createTextNode(\''+l+'\'))">'};
+ return '<img src="'+u+'" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="this.replaceWith(document.createTextNode(\''+l+'\'))">'};
+})();
+</script>
+<script id="saturn-r583-icons-js">
+/* r583 Pulse pictures: coin / market icons come from other sites and sometimes stall (blank circle, no error). Reload a stalled or empty one up to 3 times. Display only. */
+(function(){'use strict';if(window.__r583i)return;window.__r583i=1;
+function chk(){try{var L=document.querySelectorAll('#soc-feed .q2-ti img,#soc-feed .q2-pn img,#soc-feed .q2-ic img');var now=Date.now();
+ for(var i=0;i<L.length;i++){var m=L[i];if(!m.__t)m.__t=now;var bad=m.complete?m.naturalWidth===0:(now-m.__t>2500);if(!bad||(m.__n||0)>=3)continue;if(m.complete&&!m.__e&&!m.__n&&m.naturalWidth===0&&/\.svg(\?|$)/.test(m.src)){m.__n=3;continue}
+  m.__n=(m.__n||0)+1;m.__t=now;var u=(m.getAttribute('src')||'').replace(/([?&])r=\d+&?/,'$1').replace(/[?&]$/,'');m.loading='eager';m.src=u+(u.indexOf('?')<0?'?':'&')+'r='+m.__n}}catch(e){}}
+setInterval(chk,1500);
 })();
 </script>
 <script id="saturn-r312-js">
