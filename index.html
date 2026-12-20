@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r693';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r694';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -8717,6 +8717,9 @@ function applyMarket(n,src){const t=S.cur;if(!t)return false;const hadPair=!!t.p
  const canonicalMc=!!(t.mcSrc&&/^Pump\.fun (?:bonding curve|graduated token)/.test(t.mcSrc));
  if(canonicalMc&&src!=='bonding curve'&&src!=='graduated pump valuation'){delete incoming.mc;delete incoming.fdv}
  if(t.mcSrc&&/^Pump\.fun bonding curve/.test(t.mcSrc)&&src!=='bonding curve'){delete incoming.price}
+ // r694: newer market data wins. A trade price from the live stream / bonding curve is seconds newer than a DEX Screener poll, which used to
+ // overwrite it with an older price (price and market cap stepping back and forth). For 15 s after a live price, a polled price is ignored.
+ if(incoming.price!=null){if(src==='PumpAPI stream'||src==='bonding curve')t.__livePxAt=Date.now();else if(Date.now()-(t.__livePxAt||0)<15000){delete incoming.price;if(canonicalMc)delete incoming.mc}}
  // r683: price and market cap move together. With a known on-chain supply, every new price also sets MC = price x supply,
  // so the header price, the Market cap stat and the chart's MC tag can't drift apart between curve reads.
  if(canonicalMc&&t.mcSupply>0&&incoming.price>0&&isFinite(incoming.price)&&incoming.mc==null)incoming.mc=incoming.price*t.mcSupply;
@@ -16789,7 +16792,7 @@ const IC_LINE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const IC_SET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.6" fill="currentColor" stroke="none"/><circle cx="9" cy="16" r="2.6" fill="currentColor" stroke="none"/></svg>';
 const IC_FULL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2.6"/></svg>';
 const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const cp=v=>{if(v==null||!isFinite(v))return'—';const a=Math.abs(v);if(a>=1e9)return'$'+(v/1e9).toFixed(1).replace(/\.0$/,'')+'B';if(a>=1e6)return'$'+(v/1e6).toFixed(1).replace(/\.0$/,'')+'M';if(a>=1e3)return'$'+Math.round(v/1e3)+'K';return'$'+Math.round(v)};
+const cp=v=>{if(v==null||!isFinite(v))return'—';const a=Math.abs(v);if(a>=1e9)return'$'+(v/1e9).toFixed(1).replace(/\.0$/,'')+'B';if(a>=1e6)return'$'+(v/1e6).toFixed(1).replace(/\.0$/,'')+'M';if(a>=1e3)return'$'+(v/1e3).toFixed(1).replace(/\.0$/,'')+'K';return'$'+Math.round(v)}; /* r694: one decimal (was whole K: $53.6K showed as $54K, $53.4K as $53K) */
 function tbHtml(){return '<div class="r83tf" role="group" aria-label="Chart range">'+TF.map(([l,v])=>'<button type="button" data-sc="tf" data-v="'+v+'" aria-pressed="false">'+l+'</button>').join('')+'</div><div class="r83ic"><button type="button" id="r83-type" data-sc="type" data-v="candle" aria-label="Switch to candlesticks" title="Switch chart type">'+IC_CANDLE+'</button><button type="button" id="r83-set" data-sc="settings" aria-label="Chart settings" title="Chart settings" aria-expanded="false">'+IC_SET+'</button><button type="button" id="r83-full" data-sc="full" aria-label="View full chart" title="View full chart">'+IC_FULL+'</button></div>'}
 function sync(){const tb=document.getElementById('r83-tb');if(!tb)return;
  tb.querySelectorAll('.r83tf button').forEach(b=>{const on=b.dataset.v===SChart.tf;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
@@ -16816,6 +16819,10 @@ function dom(){const root=document.getElementById('sc'),ch=document.getElementBy
 const _m=SChart.mount;SChart.mount=function(){const r=_m.apply(this,arguments);try{dom()}catch(e){console.warn('r83 dom',e)}return r};
 const _s=SChart.syncChips;SChart.syncChips=function(){const r=_s.apply(this,arguments);try{sync()}catch(e){}return r};
 const _h=SChart.header;SChart.header=function(t){const r=_h.apply(this,arguments);try{fill(t)}catch(e){}return r};
+/* r694: the price and stats shown here were only redrawn by the chart's 2 s timer, while the ATH (r686) follows every new price at once, so
+   after a trade the ATH could move up to 2 s before the price and market cap next to it. Every applied market update (stream trade, curve
+   read, poll) now redraws them on the next frame, so price, market cap and ATH change together. */
+{let q=0;const AM=window.applyMarket;if(typeof AM==='function'){window.applyMarket=function(){const r=AM.apply(this,arguments);if(!q)q=requestAnimationFrame(()=>{q=0;try{if(S.cur&&document.getElementById('r83-stats'))fill(S.cur)}catch(e){}});return r}}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#r83-tb .r83tf button');if(b)lss('sat-r83-tf',b.dataset.v);if(e.target.closest&&e.target.closest('#r83-tb')){setTimeout(sync,0);setTimeout(sync,250)}},true);
 /* tabs: Activity | Holders | Pulse. 'act' = the existing live-trade activity list, 'h' = holders, 'pulse' = the existing Pulse/community body */
 /* About tab: description, links, Transactions (real buys/sells, 5m/1H/1D) and Details */
@@ -32650,6 +32657,10 @@ function hiOf(L){if(!Array.isArray(L))return null;const nowS=Math.floor(Date.now
 const nextAth=(prev,v)=>{const p=num(prev)>0?num(prev):0,x=num(v)>0?num(v):0;return Math.max(p,x)||null};
 /* pure: live-high verification. Returns the new state; a price above the ATH must be seen twice, >= 1 s apart. */
 function live(s,p,nowMs){if(!(p>0)||!(s.p>0)||p<=s.p){s.cand=null;return false}
+ /* r694: a new high up to 3x the ATH is a real trade price (stream / bonding curve / pool) and counts at once; only a bigger jump (likely a bad
+    tick) still has to be seen twice 1 s apart. Before, every new high waited ~1 s, and meanwhile the header showed the unconfirmed price as
+    the ATH and then fell back (recording: $54.1K, then $53.6K again). */
+ if(p<=s.p*3){s.cand=null;s.p=p;return true}
  if(!s.cand){s.cand={p,at:nowMs};return false}if(nowMs-s.cand.at<1000){if(p<s.cand.p)s.cand.p=p;return false}
  const v=Math.min(s.cand.p,p);s.cand={p,at:nowMs};const n=nextAth(s.p,v);if(n>s.p){s.p=n;return true}return false}
 const keyOf=t=>{const net=chNet(t);if(!net||!t||!t.id)return null;return net+':'+(net==='solana'?String(t.id):String(t.id).toLowerCase())};
@@ -32693,7 +32704,7 @@ function load(t,s){if(s.busy)return;s.busy=true;s.srvAt=Date.now();const paint=(
 /* supply for display only: on-chain supply (r683) when known, else a median of market cap / price readings, then frozen */
 function supply(t,s){if(t.mcSupply>0&&isFinite(t.mcSupply))return t.mcSupply;if(s.sup>0)return s.sup;const p=num(t.price),m=num(t.mc);if(!(p>0&&m>0))return 0;
  const nw=Date.now();if(s.sm&&nw-s.st<350)return s.sm[s.sm.length-1];s.st=nw;(s.sm=s.sm||[]).push(m/p);if(s.sm.length<3)return m/p; /* r693: show the market-cap form at once (it used to show a price first, then switch) */const a=s.sm.slice().sort((x,y)=>x-y);s.sup=a[a.length>>1];return s.sup}
-function calc(t,s){const p=num(t.price);if(!(s.p>0)||!(p>0))return null;const athP=Math.max(s.p,p),sup=num(t.mc)>0?supply(t,s):0;
+function calc(t,s){const p=num(t.price);if(!(s.p>0)||!(p>0))return null;const athP=s.p,sup=num(t.mc)>0?supply(t,s):0; /* r694: recorded ATH only */
  const useMc=sup>0;return{useMc,ath:useMc?athP*sup:athP,pct:Math.max(0,(1-p/athP)*100),full:s.full}}
 const fmtV=(v,mc)=>mc?'$'+chFmtM(v):'$'+chFmtP(v);
 /* ---- beat animation (the approved mock): gold glow + 3 rings + sparkles around the block, label "NEW ALL-TIME HIGH", gold value with a small pulse that fades back to white 1.2 s after the last new high ---- */

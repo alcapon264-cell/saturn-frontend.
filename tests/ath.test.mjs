@@ -32,7 +32,11 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
   const seen = [];
   for (const p of [100, 80, 40, 95, 105, 90]) { feed(p); seen.push(s.p); }
   assert.deepStrictEqual(seen, [100, 100, 100, 100, 105, 105]); n++;
-  // a single spike reading (not confirmed 1 s later) never becomes the ATH
+  // r694: a new high within 3x counts on the FIRST reading (real trade price), no 1 s wait
+  { const s9 = { p: 100 }; ok(A._live(s9, 110, 5) === true && s9.p === 110, 'new high within 3x is immediate'); }
+  // a display never shows an unrecorded price as the ATH
+  { const s8 = { p: 100, k: 'x' }; const c8 = A._calc({ id: 'x', price: 250, mc: 250e9, mcSupply: 1e9 }, s8); ok(Math.round(c8.ath) === 100e9 && c8.pct === 0, 'display = recorded ATH only'); }
+  // a single huge spike reading (> 3x, not confirmed 1 s later) never becomes the ATH
   A._live(s, 999, T); A._live(s, 90, T + 1500); ok(s.p === 105, 'unconfirmed spike ignored');
   // persist, then "refresh the page": new page load, same device storage
   B.store['sat-ath2'] = JSON.stringify({ [s.k]: { p: s.p, full: true, at: Date.now() } });
