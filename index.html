@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r592';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r593';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -26882,9 +26882,11 @@ const API='https://saturn-perps-staging.onrender.com/v1/stocks',M=new Map();let 
 const k=t=>String(t||'').toUpperCase();
 function load(){if(st===1||(st===2&&Date.now()-at<120000))return;st=1;
  fetch(API,{headers:{accept:'application/json'},referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.stocks))j.stocks.forEach(x=>{if(x&&x.icon&&/^https:\/\//.test(x.icon)&&x.ticker){M.set(k(x.ticker),x.icon);M.set(k(x.ticker).replace(/X$/,''),x.icon)}});st=2;at=Date.now();fill()}).catch(()=>{st=2;at=Date.now()})}
-function img(u,l){return '<img src="'+u+'" alt="" loading="eager" decoding="sync" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="this.replaceWith(document.createTextNode(\''+l+'\'))">'}
-window.satStockHtml=function(sym){sym=String(sym||'?');const l=(sym[0]||'?').replace(/[<>&"']/g,''),u=M.get(k(sym));if(!M.size)load();return u?img(u,l):l};
-function fill(){try{document.querySelectorAll('[data-sk]').forEach(n=>{if(n.querySelector('img'))return;const u=M.get(k(n.dataset.sk));if(u){const l=(n.dataset.sk[0]||'?').replace(/[<>&"']/g,'');n.innerHTML=img(u,l)}})}catch(e){}}
+function chain(sym,first){const q=encodeURIComponent(String(sym).toUpperCase());const L=[];if(first)L.push(first);L.push('https://assets.parqet.com/logos/symbol/'+q+'?format=png','https://financialmodelingprep.com/image-stock/'+q+'.png');return L}
+window.__r592n=function(m){try{const L=JSON.parse(m.dataset.l),n=(+m.dataset.n||0)+1;if(n<L.length){m.dataset.n=n;m.src=L[n]}else m.replaceWith(document.createTextNode(m.dataset.t||'?'))}catch(e){}};
+function img(sym,u,l){const L=chain(sym,u);return '<img src="'+L[0]+'" data-l=\''+JSON.stringify(L).replace(/'/g,'')+'\' data-n="0" data-t="'+l+'" alt="" loading="eager" decoding="sync" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="window.__r592n(this)">'}
+window.satStockHtml=function(sym){sym=String(sym||'?');const l=(sym[0]||'?').replace(/[<>&"']/g,''),u=M.get(k(sym));if(!M.size)load();return img(sym,u,l)};
+function fill(){try{document.querySelectorAll('[data-sk]').forEach(n=>{if(n.querySelector('img'))return;const u=M.get(k(n.dataset.sk));if(u){const l=(n.dataset.sk[0]||'?').replace(/[<>&"']/g,'');n.innerHTML=img(n.dataset.sk,u,l)}})}catch(e){}}
 setInterval(fill,2000);load();
 })();
 </script>
