@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r697';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r698';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -32874,6 +32874,46 @@ SChart.series=function(){const r=S0.apply(this,arguments);try{
  if(Array.isArray(cands)&&cands.length){const lc=cands[cands.length-1];cands=cands.slice(0,-1).concat({...lc,c:v,h:Math.max(lc.h,v),l:Math.min(lc.l,v)})}
  return {...r,pts,cands}}catch(e){return r}};
 }catch(err){try{console.warn('[Saturn chart sync]',err)}catch(x){}}
+})();
+</script>
+<style id="saturn-r698-links-css">
+html body #th2 .th2-ca{flex-wrap:wrap;row-gap:0}html body #th2 .th2-ca>span:first-child{white-space:nowrap}
+html body #th2 .th2-ln{display:inline-flex;align-items:center;gap:0;margin-left:0;flex-wrap:nowrap}
+html body #th2 .th2-ln a{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;color:var(--mu,#9b9b9b);text-decoration:none}
+html body #th2 .th2-ln a:hover,html body #th2 .th2-ln a:focus-visible{color:#f2f2f2;background:rgba(255,255,255,.06)}
+html body #th2 .th2-ln svg{width:16px;height:16px;display:block}
+html body #th2 .th2-x{display:none!important}
+</style>
+<script id="saturn-r698-links">
+/* r698 TOKEN LINKS IN THE HEADER: the token page header showed only X, while the list row for the same token shows X, website, Telegram and
+   Discord. The header now shows the same links, found the same way (the token's own socials and websites from the market data). https only;
+   links open in a new tab with no referrer. */
+(function(){'use strict';
+try{if(window.__satR698||typeof window.ThHtml!=='function')return;window.__satR698=1;
+const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ok=u=>{u=String(u||'');return /^https:\/\/[^\s"'<>]+$/i.test(u)?u:''};
+const I={
+ x:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3H21l-7 8 8.2 10h-6.4l-5-6.2L5 21H1.8l7.5-8.6L1.5 3H8l4.5 5.7L17.8 3zm-1.1 16.1h1.8L7.4 4.8H5.5l11.2 14.3z"/></svg>',
+ web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
+ tg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 4.3 2.9 11.4c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.8.7.8.5 0 .7-.2 1-.5l2.3-2.3 4.8 3.6c.9.5 1.5.2 1.7-.8l3.1-14.9c.3-1.3-.5-1.9-1.4-1.6z"/></svg>',
+ dc:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 5.3A16.6 16.6 0 0 0 15.5 4l-.5 1a15.3 15.3 0 0 0-6 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.4 16.8a16.7 16.7 0 0 0 5 2.5l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 10.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.4-4.4-.7-8.2-3.6-11.5zM8.5 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>'};
+const kindOf=s=>{const k=String((s&&(s.type||s.platform||s.label))||'').toLowerCase(),u=String((s&&s.url)||'').toLowerCase();
+ if(/^(twitter|x)$/.test(k)||/\/\/(www\.)?(x|twitter)\.com\//.test(u))return 'x';if(/telegram|^tg$/.test(k)||/\/\/(www\.)?t\.me\//.test(u))return 'tg';if(/discord/.test(k)||/discord\.(gg|com)\//.test(u))return 'dc';return ''};
+function links(t){const soc=Array.isArray(t.soc)?t.soc:[],out={};
+ for(const s of soc){const k=kindOf(s),u=ok(s&&s.url);if(k&&u&&!out[k])out[k]=u}
+ if(!out.x)out.x=ok(t.twitter);if(!out.tg)out.tg=ok(t.telegram);if(!out.dc)out.dc=ok(t.discord);
+ const w=Array.isArray(t.web)?t.web:[t.web];for(const x of w){const u=ok(typeof x==='string'?x:x&&x.url);if(u){out.web=u;break}}if(!out.web)out.web=ok(t.website);
+ const nm=e(t.name||t.tick||'Token'),L=[['x','on X'],['web','website'],['tg','on Telegram'],['dc','on Discord']];
+ const h=L.filter(([k])=>out[k]).map(([k,l])=>`<a href="${e(out[k])}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="${nm} ${l}">${I[k]}</a>`).join('');
+ return h?`<span class="th2-ln">${h}</span>`:''}
+window.__satTokLinks=links;
+const T0=window.ThHtml;
+window.ThHtml=function(t){let h=T0.apply(this,arguments);try{if(!t)return h;const ln=links(t);h=h.replace(/<a class="th2-x"[^>]*>[\s\S]*?<\/a>/,'');
+ if(ln){const i=h.indexOf('</div></div></div><div class="th2-hold"');if(i>0)h=h.slice(0,i)+ln+h.slice(i)}}catch(x){}return h};
+/* the header is drawn once per token; when its market data (socials) arrives later, add the links in place */
+setInterval(()=>{try{const t=S.cur,hd=document.querySelector('#th2 .th2-ca');if(!t||!hd)return;const ln=links(t),cur=hd.querySelector('.th2-ln');
+ if(!ln){if(cur)cur.remove();return}const tmp=document.createElement('span');tmp.innerHTML=ln;const n=tmp.firstElementChild;if(cur){if(cur.innerHTML!==n.innerHTML)cur.replaceWith(n)}else hd.appendChild(n)}catch(x){}},1000);
+}catch(err){try{console.warn('[Saturn token links]',err)}catch(x){}}
 })();
 </script>
 </body></html>
