@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r591';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r592';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -23406,7 +23406,7 @@ function actBadge(x){
   return`<i class="q2-bd ${x.side==='buy'?'b':'s'}">${x.lev?x.lev+'x ':''}${x.side==='buy'?'Buy':'Sell'}</i>`}
  return`<i class="q2-bd ${x.side==='buy'?'b':'s'}">${x.side==='buy'?'Buy':'Sell'}</i>`}
 function actIcon(x){if(x.kind==='predict'&&x.icon)return`<img src="${e(x.icon)}" alt="" loading="eager" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'q2-ic q2p',textContent:'%'}))">`;
- if(x.kind==='predict')return'<span class="q2-ic q2p">%</span>';const s=String(x.sym||'?');return`<span class="q2-ic${x.kind==='stock'?' q2sq':''}" style="background:hsl(${hue(s)},70%,62%)">${x.kind!=='stock'&&window.satPerpLogo?window.satPerpLogo(s):e(s[0]||'?')}</span>`}
+ if(x.kind==='predict')return'<span class="q2-ic q2p">%</span>';const s=String(x.sym||'?');return`<span class="q2-ic${x.kind==='stock'?' q2sq':''}"${x.kind==='stock'?` data-sk="${e(s)}"`:''} style="background:hsl(${hue(s)},70%,62%)">${x.kind==='stock'?(window.satStockHtml?window.satStockHtml(s):e(s[0]||'?')):window.satPerpLogo?window.satPerpLogo(s):e(s[0]||'?')}</span>`}
 function actL2(x){const what=x.kind==='predict'?e(String(x.title||'').slice(0,80)):e(x.sym);const at=x.kind==='predict'?Math.round(x.px*100)+'¢':fpx(x.px);
  return`<span class="q2-ti">${actIcon(x)}</span><b class="${x.kind==='predict'?'q2-tt':''}">${what}</b><span class="q2-am">${kU(x.usd)} at ${at}</span>`}
 const PL=(w,h)=>w&&SATURN_WALLET_ADDR.test(String(w))?'<a class="q2-pl" data-prof="1" href="#/u/'+encodeURIComponent(w)+'" aria-label="Open profile">'+h+'</a>':h;
@@ -26873,6 +26873,19 @@ window.satPerpLogo=function(sym,urlOnly){sym=String(sym==null?'':sym);
  if(!k){k=C[sym]={s:0,t:Date.now()};go()}else if(k.s===2&&Date.now()-k.t>60000)go();
  if(k.s===2)return l;
  return '<img src="'+u+'" alt="" loading="eager" decoding="sync" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="this.replaceWith(document.createTextNode(\''+l+'\'))">'};
+})();
+</script>
+<script id="saturn-r592-stock-logos-js">
+/* r592 stock pictures in Pulse: use the logo Saturn's Stocks tab already has for the same ticker (nothing invented); the letter badge stays when there is none. */
+(function(){'use strict';if(window.__r592)return;window.__r592=1;
+const API='https://saturn-perps-staging.onrender.com/v1/stocks',M=new Map();let st=0,at=0;
+const k=t=>String(t||'').toUpperCase();
+function load(){if(st===1||(st===2&&Date.now()-at<120000))return;st=1;
+ fetch(API,{headers:{accept:'application/json'},referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.stocks))j.stocks.forEach(x=>{if(x&&x.icon&&/^https:\/\//.test(x.icon)&&x.ticker){M.set(k(x.ticker),x.icon);M.set(k(x.ticker).replace(/X$/,''),x.icon)}});st=2;at=Date.now();fill()}).catch(()=>{st=2;at=Date.now()})}
+function img(u,l){return '<img src="'+u+'" alt="" loading="eager" decoding="sync" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="this.replaceWith(document.createTextNode(\''+l+'\'))">'}
+window.satStockHtml=function(sym){sym=String(sym||'?');const l=(sym[0]||'?').replace(/[<>&"']/g,''),u=M.get(k(sym));if(!M.size)load();return u?img(u,l):l};
+function fill(){try{document.querySelectorAll('[data-sk]').forEach(n=>{if(n.querySelector('img'))return;const u=M.get(k(n.dataset.sk));if(u){const l=(n.dataset.sk[0]||'?').replace(/[<>&"']/g,'');n.innerHTML=img(u,l)}})}catch(e){}}
+setInterval(fill,2000);load();
 })();
 </script>
 <script id="saturn-r312-js">
