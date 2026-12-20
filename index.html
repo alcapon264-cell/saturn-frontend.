@@ -3606,7 +3606,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r613';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r614';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -22678,7 +22678,7 @@ const hlPos=(st,stock)=>{const out=[];for(const a of (st&&Array.isArray(st.asset
 function hlMerge(w){const P=SOC.pf[w];if(!P||!Array.isArray(P.ex)||HLW.w!==w)return false;const m=HLW.st.main,x=HLW.st.xyz;if(!m&&!x)return false;
  const ps=[...(m?hlPos(m,false):[]),...(x?hlPos(x,true):[])],av=m&&m.marginSummary?hlN(m.marginSummary.accountValue):null,avx=x&&x.marginSummary?hlN(x.marginSummary.accountValue):null;
  let h=P.ex.find(o=>o&&o.venue==='hyperliquid');if(!h){h={ok:true,venue:'hyperliquid',addr:w,stats:null};P.ex.unshift(h)}
- h.balance=av===null&&avx===null?null:(av||0)+(avx||0);h.positions=ps;h.openPnl=ps.length&&ps.every(p=>p.pnl!==null)?ps.reduce((a,p)=>a+p.pnl,0):null;h.live=HLW.at;
+ {let bv=av===null&&avx===null?null:(av||0)+(avx||0);if(!(bv>0)&&h.spotUsd>0)bv=h.spotUsd;h.balance=bv}h.positions=ps;h.openPnl=ps.length&&ps.every(p=>p.pnl!==null)?ps.reduce((a,p)=>a+p.pnl,0):null;h.live=HLW.at;
  if(!Array.isArray(P.exHas))P.exHas=[];if(!P.exHas.includes(h)&&(ps.length||h.balance>0||(h.stats&&h.stats.trades>0)))P.exHas.push(h);
  if(P.exHas.includes(h)&&!/Hyperliquid/.test(P.exLabel||''))P.exLabel=P.exHas.some(o=>o.venue==='polymarket')?'Hyperliquid · Polymarket':'Hyperliquid';
  P.te=false;return true}
