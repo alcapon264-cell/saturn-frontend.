@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r654';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r655';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -29739,13 +29739,23 @@ function pass(I,k){const W=1000,PD=56,ms=document.createElement('canvas').getCon
  return c}
 function poster(I,k){const W=800,H=1250,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');rr(g,0,0,W,H,60);g.save();g.clip();g.fillStyle='#070707';g.fillRect(0,0,W,H);
  const bi=img('saturn-cover.jpg?v=212');if(bi.complete&&bi.naturalWidth){const s=Math.max(W/bi.naturalWidth,(H*.7)/bi.naturalHeight),iw=bi.naturalWidth*s,ih=bi.naturalHeight*s;g.drawImage(bi,(W-iw)/2,0,iw,ih)}
- const fd=g.createLinearGradient(0,H*.25,0,H*.66);fd.addColorStop(0,'rgba(7,7,7,0)');fd.addColorStop(1,'rgba(7,7,7,.96)');g.fillStyle=fd;g.fillRect(0,0,W,H);g.fillStyle='#070707';g.fillRect(0,H*.66,W,H);
- const L=60;g.textAlign='left';g.fillStyle='#e5b95c';g.font=F(700,26);g.fillText(I.lab,L,H-470);
- const full=money(I,1);let z=150;g.font='400 '+z+'px Georgia,"Times New Roman",serif';while(g.measureText(full).width>W-2*L&&z>60){z-=6;g.font='400 '+z+'px Georgia,serif'}g.fillStyle=I.up?'#ffffff':'#ff8a8a';g.fillText(money(I,k),L,H-330);
- g.fillStyle='#c4c4c4';const sub=I.tk+(I.dir?' · '+I.dir:'')+' · '+pctT(I);fit(g,sub,W-2*L,500,32,20);g.fillText(sub,L,H-270);
- g.fillStyle='#909090';g.font=F(500,26);g.fillText(I.nm.slice(0,22)+' · '+I.date,L,H-215);
+ const fd=g.createLinearGradient(0,H*.2,0,H*.6);fd.addColorStop(0,'rgba(7,7,7,0)');fd.addColorStop(1,'rgba(7,7,7,1)');g.fillStyle=fd;g.fillRect(0,0,W,H);g.fillStyle='#070707';g.fillRect(0,H*.6,W,H);
+ const L=58,R=W-58,gold='#e1bb69',gry='#7d7d78',up=I.up,acc=up?'#7be3ad':'#e8837c';g.textAlign='left';g.textBaseline='alphabetic';
+ const sp=(t,x,y,ls)=>{try{g.letterSpacing=ls+'px'}catch(e){}g.fillText(t,x,y);try{g.letterSpacing='0px'}catch(e){}};
+ /* top: ticker + direction tag, status pill */
+ g.fillStyle='#f5f0e4';const tkS=String(I.tk||'');g.font=F(800,66);let tz=66;while(g.measureText(tkS).width>W-2*L-190&&tz>34){tz-=4;g.font=F(800,tz)}g.fillText(tkS,L,112);
+ if(I.dir){const dt=String(I.dir).toUpperCase();g.font=F(700,19);try{g.letterSpacing='2px'}catch(e){}const dw=Math.min(W-2*L-190,g.measureText(dt).width+40);try{g.letterSpacing='0px'}catch(e){}rr(g,L,140,dw,42,21);g.fillStyle='rgba(225,187,105,.16)';g.fill();g.fillStyle=gold;g.font=F(700,19);sp(dt,L+20,167,2)}
+ {const st=String(I.st||'').toUpperCase();g.font=F(700,19);try{g.letterSpacing='2px'}catch(e){}const sw=g.measureText(st).width+48;try{g.letterSpacing='0px'}catch(e){}const sx=R-sw,sy=64;rr(g,sx,sy,sw,50,25);g.fillStyle='#1e180d';g.fill();g.lineWidth=2;g.strokeStyle='rgba(225,187,105,.6)';g.stroke();g.fillStyle=gold;g.font=F(700,19);sp(st,sx+24,sy+32,2)}
+ /* amount block */
+ g.fillStyle=gold;g.font=F(700,23);sp(String(I.lab||''),L,H-540,3.5);
+ const full=money(I,1);let z=128;g.font='400 '+z+'px Georgia,"Times New Roman",serif';while(g.measureText(full).width>W-2*L&&z>60){z-=6;g.font='400 '+z+'px Georgia,serif'}g.fillStyle=up?'#ffffff':'#e8837c';g.fillText(money(I,k),L-3,H-420);
+ const pt=I.pct!=null?pctT(I):'';let nx=L;if(pt){g.font=F(700,27);const pw=g.measureText(pt).width+48;rr(g,L,H-388,pw,52,26);g.fillStyle=up?'rgba(123,227,173,.16)':'rgba(232,131,124,.18)';g.fill();g.fillStyle=acc;g.fillText(pt,L+24,H-352);nx=L+pw+16;g.fillStyle='#bdbdb8';g.font=F(500,27);g.fillText('return',nx,H-352)}
+ /* stats */
+ g.fillStyle='rgba(255,255,255,.1)';g.fillRect(L,H-300,R-L,2);const cw=(R-L)/3;
+ [I.M,I.L,I.R].forEach((q,n)=>{const x=L+n*cw;g.fillStyle=gry;g.font=F(700,19);sp(String(q[0]).toUpperCase(),x,H-258,2.5);g.fillStyle='#f2f2ec';const v=hv(q[1]);fit(g,v,cw-18,800,38,22);g.fillText(v,x,H-208)});
+ g.fillStyle=gry;g.font=F(500,23);g.fillText(String(I.nm||'').slice(0,22)+' · '+I.venue+' · '+I.date,L,H-148);
  const mk=img('saturn-mark.png?v=204');if(mk.complete&&mk.naturalWidth)g.drawImage(mk,L,H-86,mk.naturalWidth*(34/mk.naturalHeight),34);g.fillStyle='#ffffff';g.font=F(700,28);g.fillText('Saturn',L+80,H-58);
- g.textAlign='right';g.fillStyle='#909090';g.font=F(500,22);g.fillText(location.host,W-L,H-58);g.restore();return c}
+ g.textAlign='right';g.fillStyle='#909090';g.font=F(500,22);g.fillText(location.host,R,H-58);g.restore();return c}
 function receipt(I,k){const W=760,rows=5,H=560+rows*20,c=document.createElement('canvas');c.width=W;c.height=H+30;const g=c.getContext('2d');
  g.fillStyle='#ffffff';g.fillRect(0,0,W,H);for(let x=0;x<W;x+=30){g.beginPath();g.moveTo(x,H);g.lineTo(x+15,H+24);g.lineTo(x+30,H);g.fill()}
  const mono=(w,s)=>w+' '+s+'px ui-monospace,Menlo,"SF Mono",monospace',ink='#101010';g.fillStyle=ink;g.textAlign='center';
