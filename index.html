@@ -3612,7 +3612,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r601';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r602';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -31698,6 +31698,19 @@ function tick(){try{if(document.hidden||!window.R18||!R18.pv)return;
   if(io&&!vis.has(rw)&&!el.firstChild)return;const r=R18.pv(ck);if(r&&r.st==='ok'&&r.row)fill(el,ck,r);else if(el.firstChild&&r&&r.st==='none'){el.textContent='';el.dataset.sg=''}})}catch(x){}}
 setInterval(tick,1200);setTimeout(tick,600);
 window.__satR561={tick};
+})();
+</script>
+<script id="saturn-r602-keep-js">
+/* r602 Pulse: when the feed is redrawn (a new trade arrives), rows keep their comment line and position card instead of going blank and filling in again */
+(function(){'use strict';if(window.__satKeep)return;window.__satKeep=1;
+const PF=window.socPaintFeed;if(typeof PF!=='function')return;
+const M=new Map();
+function snap(){document.querySelectorAll('#soc-feed .q2r[data-p2]').forEach(function(r){const c=r.querySelector('.q2-c'),t=r.querySelector('.q2-r'),k=r.dataset.p2,o=M.get(k)||{};
+ if(c&&c.firstChild){o.c=c.innerHTML;o.sg=c.dataset.sg||''}if(t&&t.firstChild)o.r=t.innerHTML;M.delete(k);M.set(k,o)});
+ if(M.size>400){let n=M.size-300;for(const k of M.keys()){if(n--<=0)break;M.delete(k)}}}
+function rest(){document.querySelectorAll('#soc-feed .q2r[data-p2]').forEach(function(r){const o=M.get(r.dataset.p2);if(!o)return;const c=r.querySelector('.q2-c'),t=r.querySelector('.q2-r');
+ if(c&&!c.firstChild&&o.c){c.innerHTML=o.c;if(o.sg)c.dataset.sg=o.sg}if(t&&!t.firstChild&&o.r)t.innerHTML=o.r})}
+window.socPaintFeed=function(){try{snap()}catch(e){}const r=PF.apply(this,arguments);try{rest()}catch(e){}return r};
 })();
 </script>
 <style id="saturn-r562-trade-sheet">
