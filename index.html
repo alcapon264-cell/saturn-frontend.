@@ -3604,7 +3604,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r585';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r586';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -26858,6 +26858,11 @@ window.satPerpLogo=function(sym,urlOnly){sym=String(sym==null?'':sym);
  const u='https://app.hyperliquid.xyz/coins/'+encodeURIComponent(sym)+'.svg';
  if(urlOnly)return u;
  const l=(sym[0]||'?').replace(/[<>&"']/g,'');
+ /* r586: keep one loaded copy alive per coin so a re-render shows the logo at once, and a logo that failed stays a letter (no logo/letter/blank flip-flop). */
+ const C=window.__plc=window.__plc||{};let k=C[sym];
+ const go=()=>{const im=new Image();k.i=im;k.s=0;im.referrerPolicy='no-referrer';im.onload=()=>{k.s=1};im.onerror=()=>{k.s=2;k.t=Date.now()};im.src=u};
+ if(!k){k=C[sym]={s:0,t:Date.now()};go()}else if(k.s===2&&Date.now()-k.t>60000)go();
+ if(k.s===2)return l;
  return '<img src="'+u+'" alt="" loading="eager" decoding="sync" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit" onerror="this.replaceWith(document.createTextNode(\''+l+'\'))">'};
 })();
 </script>
