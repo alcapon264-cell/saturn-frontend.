@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r698';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r699';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -20460,7 +20460,7 @@ const I={back:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
  close:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 const ico=(src,alt,cls)=>src?`<img class="${cls||'pm-ic'}" src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:`<span class="${cls||'pm-ic'} pm-icx">${esc(String(alt||'?').trim().charAt(0).toUpperCase())}</span>`;
 const coin=a=>{const c=COINS.find(x=>x[0]===a)||[a,a.toUpperCase(),'#777'];return `<span class="pm-coin" style="background:${c[2]}">${esc(c[1].charAt(0))}</span>`};
-const head=()=>`<div class="px-cat" role="tablist" aria-label="Discover category"><a href="#/" role="tab" aria-selected="false">Tokens</a><a href="#/perps" role="tab" aria-selected="false">Perps</a><a href="#/predict" class="on" role="tab" aria-selected="true" aria-current="page">Prediction</a></div>`;
+const head=()=>`<div class="px-cat" role="tablist" aria-label="Discover category"><a href="#/" role="tab" aria-selected="false">Tokens</a><a href="#/perps" role="tab" aria-selected="false">Perps</a><a href="#/predict" class="on" role="tab" aria-selected="true" aria-current="page" aria-label="Prediction">Predict</a></div>`;
 const pills=cat=>`<nav class="pm-pills" aria-label="Prediction categories">${CATS.map(([k,l])=>`<a href="#/predict${k==='trending'?'':'/c/'+k}" class="${cat===k?'on':''}"${cat===k?' aria-current="page"':''}>${l}</a>`).join('')}<a href="#/predict/portfolio" class="pm-mine${cat==='portfolio'?' on':''}">My bets</a></nav>`;
 const I_SHARE='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>';
 const topbar=(back,share)=>`<div class="pm-top"><a class="pm-back" href="${back}" aria-label="Back">${I.back}</a>${share?`<button type="button" class="pm-share" data-pm="share" aria-label="Share this market">${I_SHARE}</button>`:''}</div>`;
@@ -24051,7 +24051,7 @@ function body(){if(ST.err&&!ST.list)return'<div class="stk-em"><b>Stocks are una
  if(!ST.list)return Array.from({length:7},()=>'<div class="stk-r sk"><span class="stk-av"><i></i></span><span class="stk-n"><b></b><small></small></span><span class="stk-p"><b></b><span class="stk-pl"></span></span></div>').join('');
  const r=rowsOf();if(!r.length)return `<div class="stk-em"><p>${ST.filt==='watch'?'No stocks on your watchlist yet. Open a stock and tap ★ to add it.':'Nothing here right now.'}</p></div>`;return r.map(row).join('')}
 function page(){const m=market();
- return `<div class="stk"><div class="px-cat stk-4" role="tablist" aria-label="Discover category"><a href="#/" role="tab" aria-selected="false">Tokens</a><a href="#/perps" role="tab" aria-selected="false">Perps</a><a href="#/predict" role="tab" aria-selected="false">Prediction</a><a href="#/stocks" class="on" role="tab" aria-selected="true" aria-current="page">Stocks</a></div>
+ return `<div class="stk"><div class="px-cat stk-4" role="tablist" aria-label="Discover category"><a href="#/" role="tab" aria-selected="false">Tokens</a><a href="#/perps" role="tab" aria-selected="false">Perps</a><a href="#/predict" role="tab" aria-selected="false" aria-label="Prediction">Predict</a><a href="#/stocks" class="on" role="tab" aria-selected="true" aria-current="page">Stocks</a></div>
  <div class="stk-ch" role="tablist" aria-label="Filter stocks">${[['all','All'],['equity','Equities'],['etf','ETFs'],['watch','★ Watchlist']].map(([k,l])=>`<button type="button" role="tab" data-stk-f="${k}" aria-selected="${ST.filt===k}" class="${ST.filt===k?'on':''}">${l}</button>`).join('')}</div>
  <div class="stk-st" id="stk-st">${m.open?'<b class="o">US market open</b>':'<b class="c">US market closed</b>'}<span>${e(m.txt)}</span></div>
  <div class="stk-ls" id="stk-ls">${body()}</div>
@@ -24934,7 +24934,7 @@ function calc(o){const{side,lev,margin,price,mmr}=o;const out={size:null,liq:nul
 /* ---------- views ---------- */
 function head(sub){const dm=demo();
  const subs=[['markets','Markets'],['trade','Trade'],['positions','Positions']];
- return `<div class="px-cat" role="tablist" aria-label="Discover category"><a href="#/" role="tab" aria-selected="false">Tokens</a><a href="#/perps" class="on" role="tab" aria-selected="true" aria-current="page">Perps</a><a href="#/predict" role="tab" aria-selected="false">Prediction</a>${dm?'<span class="px-demo" aria-label="Demo data. Not real market data.">DEMO DATA \u00b7 NOT LIVE</span><button type="button" class="px-link px-demo-x" data-px="demo-off">Exit demo</button>':''}</div>
+ return `<div class="px-cat" role="tablist" aria-label="Discover category"><a href="#/" role="tab" aria-selected="false">Tokens</a><a href="#/perps" class="on" role="tab" aria-selected="true" aria-current="page">Perps</a><a href="#/predict" role="tab" aria-selected="false" aria-label="Prediction">Predict</a>${dm?'<span class="px-demo" aria-label="Demo data. Not real market data.">DEMO DATA \u00b7 NOT LIVE</span><button type="button" class="px-link px-demo-x" data-px="demo-off">Exit demo</button>':''}</div>
  <nav class="px-sub" aria-label="Perps sections">${subs.map(([k,l])=>`<a href="#/perps/${k}" class="${sub===k?'on':''}" ${sub===k?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`}
 const unavailable=(title,body,extra)=>`<div class="px-empty" role="status"><h2>${h(title)}</h2><p>${h(body)}</p>${extra||''}</div>`;
 const skel=()=>'<div class="px-sk"></div><div class="px-sk"></div><div class="px-sk"></div>'+(PX.provider&&!demo()?'<p class="px-note" role="status">CONNECTING\u2026</p>':'');
@@ -25446,7 +25446,7 @@ addEventListener('hashchange',()=>{if(!/^#\/perps/.test(location.hash))leave()})
 
 /* ---------- Discover: Tokens | Perps switch (additive; wraps Home output only) ---------- */
 (function(){const H0=window.Home;if(typeof H0!=='function')return;
- window.Home=function(){const s=H0.apply(this,arguments);return typeof s==='string'?s.replace('<div class="rf-home">','<div class="rf-home"><div class="px-cat" role="tablist" aria-label="Discover category"><a href="#/" class="on" role="tab" aria-selected="true" aria-current="page">Tokens</a><a href="#/perps" role="tab" aria-selected="false">Perps</a><a href="#/predict" role="tab" aria-selected="false">Prediction</a></div>'):s}})();
+ window.Home=function(){const s=H0.apply(this,arguments);return typeof s==='string'?s.replace('<div class="rf-home">','<div class="rf-home"><div class="px-cat" role="tablist" aria-label="Discover category"><a href="#/" class="on" role="tab" aria-selected="true" aria-current="page">Tokens</a><a href="#/perps" role="tab" aria-selected="false">Perps</a><a href="#/predict" role="tab" aria-selected="false" aria-label="Prediction">Predict</a></div>'):s}})();
 
 window.SaturnPerps={show,setProvider,calc,canExecute,canReview,depositVerdict,get provider(){return PX.provider},demoActive:demo,__state:PX,__submit:submit,__allowSynthetic(v){PX.__allowSynthetic=!!v}};
 })();
@@ -32916,4 +32916,5 @@ setInterval(()=>{try{const t=S.cur,hd=document.querySelector('#th2 .th2-ca');if(
 }catch(err){try{console.warn('[Saturn token links]',err)}catch(x){}}
 })();
 </script>
+<style id="saturn-r699-tabs">html body .px-cat{gap:16px!important}@media(max-width:374px){html body .px-cat{gap:8px!important}}</style>
 </body></html>
