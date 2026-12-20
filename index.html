@@ -3606,7 +3606,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r610';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r611';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -9148,7 +9148,7 @@ function feedPaintMore(T){const m=document.getElementById('soc-more');if(!m)retu
 function feedPaintPill(T){const el=$('#soc-feed');if(!el)return;let b=document.getElementById('soc-new');const n=T&&T.F?T.F.newN:0;
  if(!n){if(b)b.remove();return}
  if(!b){b=document.createElement('button');b.type='button';b.id='soc-new';b.className='soc-new';b.dataset.soc='newfeed';el.prepend(b)}
- b.textContent=n+(n>1?' new trades':' new trade')+(T.F.gap?' (and more) ':' ')+'↑'}
+ {const h='<i class="sn-d"></i>'+n+' new'+(T.F.gap?'+':'')+'<em>↑</em>';if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}}
 function socPaintFeed(){const el=$('#soc-feed');if(!el||S.view!=='social'){feedStop();return}
  const T=SOC.tab==='global'?SOC.g:SOC.f,f=T,reset=h=>{feedObserve(null);el._keys=null;el.innerHTML=h};
  if(SOC.tab==='following'&&!SOC.fw.length){reset(Empty('people2','You aren’t following anyone yet','Open a trader from the Global feed and tap Follow. Their trades will show up here.','<button type="button" class="btn pri" data-soc="tab" data-v="global">Browse Global</button>'));return}
@@ -31678,6 +31678,11 @@ html body .soc.p2.q2 #soc-feed .sf-i.q2r,html body .soc.p2.q2 #soc-rows>.sf-i.q2
 .q2-tv b{font:600 15px/18px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .q2-tv small{font:500 12px/1.2 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .q2-tg.g .q2-tv b,.q2-tg.g .q2-tv small{color:#59e3a5}.q2-tg.r .q2-tv b,.q2-tg.r .q2-tv small{color:#ff6a4d}
+</style>
+<style id="saturn-r611-newpill">
+html body #soc-new.soc-new{display:flex!important;align-items:center;gap:7px;width:max-content;min-height:0!important;height:auto!important;margin:2px auto 6px!important;padding:6px 13px!important;border:1px solid #2a2a30!important;border-radius:999px!important;background:#17171b!important;color:#fff!important;font:500 12.5px/1.2 Inter,system-ui,sans-serif!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #soc-new .sn-d{width:6px;height:6px;border-radius:50%;background:#e9b95a;display:inline-block;flex:none}
+html body #soc-new em{font-style:normal;color:#e9b95a}
 </style>
 <script id="saturn-r561-pulse-cm-js">
 /* r561 Pulse: ONE newest comment under each trade, joined to the trader by a thin line (rows ask for it only while on screen) */
