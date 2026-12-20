@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r684';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r685';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -8211,6 +8211,10 @@ const CanvasSChart={mint:null,tf:'5m',mode:'price',type:'candle',ptrs:new Map(),
   const sol=chNum(x.sol),tok=chNum(x.tok);
   this.trades.set(x.sig,{sig:x.sig,side:x.side,time,sol:sol>0?sol:null,tok:tok>0?tok:null,pu,ps:ps>0?ps:(sol>0&&tok>0?sol/tok:null),wallet:typeof x.wallet==='string'?x.wallet:null,src:x.src||'rpc'});
   if(this.trades.size>CHART_CONFIG.MAX_TRADES){const k=this.trades.keys().next().value;this.trades.delete(k)}
+  /* r685: an on-chain trade's price is the wallet's SOL change / tokens, which includes network fees, tips and account rent. On small trades that
+     makes the price look 2-3x too high and drew fake spikes on the chart. Such a trade still shows as a bubble, but it only moves the chart line
+     when its price is within 15% of the live market price (stream/PumpAPI prices are exact and always used). */
+  if(x.src!=='stream'){const ref=S.cur&&S.cur.id===this.mint?chNum(S.cur.price):null,recent=Date.now()/1000-time<600;if(ref>0&&recent&&Math.abs(pu/ref-1)>.15)return true;if(sol>0&&SOLUSD&&sol*SOLUSD<5)return true}
   this.addTick(time,pu);return true},
  pull(){const t=this.cur();if(!t||!this.cv)return;let ch=false;
   if(LiveTrades.mint===t.id)for(const it of LiveTrades.items){if(this.addTrade({sig:it.signature,side:it.side,time:it.time,sol:it.solAmt,tok:it.tokenAmt,priceUsd:it.price,wallet:it.wallet,src:'rpc'}))ch=true}
