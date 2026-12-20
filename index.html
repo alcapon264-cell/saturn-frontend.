@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r664';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r665';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -32428,11 +32428,6 @@ html.tk2-on body .rf-home .px-cat .tk2-fl svg{width:20px;height:20px}
 .sat-gear{flex:none;align-self:center;width:28px;height:36px;border:0;border-radius:10px;background:transparent;color:#ececec;display:grid;place-items:center;cursor:pointer;padding:0;margin:0 0 0 4px;-webkit-tap-highlight-color:transparent}
 .sat-gear svg{width:21px;height:21px;fill:currentColor}.sat-gear:active{background:#111}
 @media(max-width:380px){html.tk2-on body .rf-home .px-cat{gap:6px}html.tk2-on body .rf-home .px-cat a{font-size:15px}}
-html body.tk2-on .rf-home #grid .dcx.tk2,html.tk2-on body .rf-home #grid .dcx.tk2{padding:22px var(--tk2-bleed,20px) 21px!important;background:#060606!important;box-shadow:inset 0 -1px 0 #171717!important}
-html.tk2-on body .rf-home #grid .dcx.tk2:nth-child(even){background:#060606!important}
-html.tk2-on body .rf-home #grid .dcx.tk2 .tk2-l2{margin-top:17px}
-html.tk2-on body .rf-home #grid .dcx.tk2 .tk2-nm small{margin-top:6px}
-html.tk2-on body .rf-home #grid .dcx.tk2 .tk2-mc{gap:8px}
 html.sat-hp .px-cat a[href="#/perps"],html.sat-hq .px-cat a[href="#/predict"],html.sat-hs .px-cat a[href="#/stocks"]{display:none!important}
 /* flash colours */
 html.sat-ng .tk2-fu .tk2-mc b,html.sat-nr .tk2-fd .tk2-mc b{animation:none!important}
