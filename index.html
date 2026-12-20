@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r657';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r658';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -23423,7 +23423,8 @@ function pnlHtml(x,P,k){if(!P||P.stale){const w=pnlWhy(x,P);return`<span class="
 const pcS=v=>{const a=Math.abs(v);return(v>=0?'+':'−')+(a>=100?Math.round(a).toLocaleString('en-US'):a.toFixed(1))+'%'};
 function tagBg(t,c){try{const pts=typeof dcSeries==='function'&&t?dcSeries(t):null;if(!pts)return'';const ys=pts.map(q=>q.price),mn=Math.min(...ys),mx=Math.max(...ys),rg=(mx-mn)||1,n=ys.length,xy=ys.map((v,i)=>[(i/(n-1)*280).toFixed(1),(46-(v-mn)/rg*38).toFixed(1)]),pt=xy.map(a=>a.join(',')).join(' ');
  return`<svg class="q2-tgb" viewBox="0 0 280 54" preserveAspectRatio="none" aria-hidden="true"><polygon points="${pt} 280,54 0,54" fill="${c}" fill-opacity=".10"/><polyline points="${pt}" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`}catch(z){return''}}
-function tagHtml(x,P,k){if(!P||P.stale)return'';
+function tagHtml(x,P,k){const CT=window.__q2tag||(window.__q2tag=new Map());if(P&&!P.stale)CT.set(k,{P:P,t:Date.now()});else{const c=CT.get(k);if(c&&Date.now()-c.t<600000)P=c.P}/* r658: keep the last good tag so a moment of missing/stale price does not remove the row's card and make the feed jump */
+ if(!P||P.stale&&!(CT.get(k)))return'';
  const real=P.kind==='realized',up=P.usd>=0,c=up?'g':'r',col=up?'#59e3a5':'#ff6a4d';let nm='',ic='',sub='',bg='';
  if(x.kind){nm=x.kind==='predict'?String(x.title||'').slice(0,40):String(x.sym||'');ic=actIcon(x);sub=real?'Closed position':'Size '+kU(x.usd)}
  else{const T=tkOf(x.mint);nm=T.tick||short(x.mint);try{ic=prAv(x.mint,T.t,30)}catch(z){ic=''}const v=T.t&&T.t.vol>0?T.t.vol:0;
