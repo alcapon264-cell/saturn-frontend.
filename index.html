@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r638';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r639';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -32140,7 +32140,8 @@ function active(){return window.Chat&&Chat.conv&&Chat.canSend&&!Chat.peer?false:
 async function tick(typing){if(!active())return;var c=Chat.conv;if(st.c!==c){st={c:c,seen:0,typ:false,tt:0,lt:0,sent:0,off:0}}
  var b={conversation:c};if(typeof typing==='boolean')b.typing=typing;
  try{var r=await SyncService._post('/api/chat-presence',b,true);if(r&&r.ok&&r.peers&&r.peers.length===1&&Chat.conv===c){st.seen=r.peers[0].seen||0;st.typ=!!r.peers[0].typing;paintP()}}catch(e){}}
-setInterval(function(){if(!active())return;if(st.tt&&Date.now()-st.tt>4000){st.tt=0;tick(false)}else if(st.tt){st.sent=Date.now();tick(true)}else tick()},1800);
+setInterval(function(){if(!active())return;var ta=document.getElementById('chx-in'),emp=!ta||!ta.value.trim(),nm=(Chat.msgs||[]).length;if(st.nm!==nm){st.nm=nm;if(st.typ){st.typ=false;paintP()}}
+ if(st.tt&&(emp||Date.now()-st.tt>2500)){st.tt=0;tick(false)}else if(st.tt&&Date.now()-st.sent>1400){st.sent=Date.now();tick(true)}else tick()},1000);
 document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='chx-in')return;
  var has=!!t.value.trim();if(!has){if(st.tt){st.tt=0;tick(false)}return}
  var n=Date.now();st.tt=n;if(n-st.sent>1500){st.sent=n;tick(true)}},true);
