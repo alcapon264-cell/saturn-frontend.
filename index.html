@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r663';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r664';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -21333,7 +21333,7 @@ const RL=window.renderList;if(typeof RL==='function')window.renderList=function(
    - movers chips glide to their new order; the watch star pops when tapped
    Only real changes between two renders of the SAME list (same tab, network and search) animate: switching tabs, networks or searching
    never animates. Rows off screen are skipped. Reduced-motion users get the colour flash only. */
-const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(x){return false}};
+const RM=()=>{try{if(window.__satFx&&window.__satFx.a===0)return true;return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(x){return false}};
 const ctxNow=()=>{try{const tb=document.querySelector('#tabs .tab.on');return (tb?tb.dataset.v:'')+'|'+(window.MCH&&MCH.net||'')+'|'+((typeof S!=='undefined'&&S.q)||'')}catch(x){return''}};
 let CTX=null;
 const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>-40&&r.top<innerHeight+40};
@@ -21373,7 +21373,7 @@ window.tk2Morph=function(el,ne){try{
  return true}catch(x){return false}};
 let LASTSCR=0;addEventListener('scroll',()=>{LASTSCR=performance.now()},{passive:true,capture:true});
 /* r634 the row tint is painted on the row itself (inline, !important) so no stylesheet rule can hide it: peaks fast, holds, fades out over ~2.4 s */
-function tintRow(r,rgb,dir,peak,D){if(!r||RM())return;const t0=performance.now();D=D||2400;r.__tint=t0;const st=n=>{if(!r.isConnected||r.__tint!==t0){return}const k=(n-t0)/D;if(k>=1){r.style.removeProperty('background-image');return}const a=k<.1?k/.1:k<.45?1:1-(k-.45)/.55;r.style.setProperty('background-image','linear-gradient('+dir+',rgba('+rgb+','+(peak*a).toFixed(3)+'),rgba('+rgb+','+(peak*.25*a).toFixed(3)+') 75%)','important');requestAnimationFrame(st)};requestAnimationFrame(st)}
+function tintRow(r,rgb,dir,peak,D){if(!r||RM())return;{const X=window.__satFx||{};if((rgb==='46,229,140'&&X.g===0)||(rgb==='255,87,87'&&X.r===0)||(rgb==='230,184,92'&&X.y===0))return}const t0=performance.now();D=D||2400;r.__tint=t0;const st=n=>{if(!r.isConnected||r.__tint!==t0){return}const k=(n-t0)/D;if(k>=1){r.style.removeProperty('background-image');return}const a=k<.1?k/.1:k<.45?1:1-(k-.45)/.55;r.style.setProperty('background-image','linear-gradient('+dir+',rgba('+rgb+','+(peak*a).toFixed(3)+'),rgba('+rgb+','+(peak*.25*a).toFixed(3)+') 75%)','important');requestAnimationFrame(st)};requestAnimationFrame(st)}
 function animRows(g,before,same){const rows=[...g.querySelectorAll('.dcx.tk2')];
  if(!same||Date.now()-(window.__tk2Fg||0)<2500){rows.forEach(r=>{delete r.dataset.tk2Mc0;delete r.dataset.tk2Tag});return}
  const rm=RM();let idx=0;
@@ -22341,7 +22341,7 @@ function paint(w){const box=document.getElementById('tr3'),ld=document.getElemen
  try{X.lSub&&X.lSub()}catch(x){}}
 /* the message button sits in the button row (same button, moved; its mutual-follow check keeps working) */
 setInterval(()=>{const m=document.querySelector('.prf.tr3 .pr-nm .pr-msg'),row=document.querySelector('.prf.tr3 #cp-row .cp-row');if(!row)return;const all=row.querySelectorAll('.pr-msg');for(let i=1;i<all.length;i++)all[i].remove();if(m){if(all.length)m.remove();else row.appendChild(m)}},500);
-function roll(b,from,to){const t0=performance.now();cancelAnimationFrame(b._r);b.classList.remove('tr3-up','tr3-dn');void b.offsetWidth;b.classList.add(to>=from?'tr3-up':'tr3-dn');
+function roll(b,from,to){if(window.__satFx&&window.__satFx.a===0){b.textContent=money(to);return}const t0=performance.now();cancelAnimationFrame(b._r);b.classList.remove('tr3-up','tr3-dn');void b.offsetWidth;b.classList.add(to>=from?'tr3-up':'tr3-dn');
  const st=n=>{const k=Math.min(1,(n-t0)/650),z=1-Math.pow(1-k,3);b.textContent=money(from+(to-from)*z);if(k<1)b._r=requestAnimationFrame(st)};b._r=requestAnimationFrame(st)}
 /* live: price ticks from the socket re-value the open rows, the sentence and the chart's last point */
 window.__tr3Mints=()=>{const M=T.last,w=curW(),P=w&&SOC.pf[w],s=new Set(M?M.open.map(o=>o.mint):[]);((P&&P.hold)||[]).forEach(h=>{if(s.size<30)s.add(h.mint)});return[...s]};
@@ -23326,7 +23326,7 @@ function rerank(){try{if(S.view!=='social'||document.hidden||SOC.filt!=='profit'
  el._tag=null;socPaintFeed();
  el.querySelectorAll('.p2r[data-p2]').forEach(r=>{const o=old.get(r.dataset.p2),a=r.querySelector('.p2-pl');if(o){if(a&&o.v!=null)a.dataset.v=o.v;const dy=o.y-r.getBoundingClientRect().top;if(Math.abs(dy)>1){r.style.transition='none';r.style.transform=`translateY(${dy}px)`;requestAnimationFrame(()=>{r.style.transition='transform .6s cubic-bezier(.2,.8,.2,1)';r.style.transform=''})}}else r.classList.add('p2-enter')})}catch(x){}}
 /* numbers roll to the new value instead of jumping */
-function roll(a,from,to){const t0=performance.now(),d=700;cancelAnimationFrame(a._raf);const step=now=>{const k=Math.min(1,(now-t0)/d),ez=1-Math.pow(1-k,3);a.textContent=fmtU(from+(to-from)*ez);if(k<1)a._raf=requestAnimationFrame(step)};a._raf=requestAnimationFrame(step)}
+function roll(a,from,to){if(window.__satFx&&window.__satFx.a===0){a.textContent=fmtU(to);return}const t0=performance.now(),d=700;cancelAnimationFrame(a._raf);const step=now=>{const k=Math.min(1,(now-t0)/d),ez=1-Math.pow(1-k,3);a.textContent=fmtU(from+(to-from)*ez);if(k<1)a._raf=requestAnimationFrame(step)};a._raf=requestAnimationFrame(step)}
 
 /* ===== r171 Pulse opens at once: the Everyone feed comes from Saturn's live socket (it replays the last big buys the moment it connects)
    instead of scanning dozens of token histories over the slow, rate-limited RPC. The Following tab still reads each followed wallet. ===== */
@@ -32418,4 +32418,69 @@ html body #pcs .pg{margin-bottom:22px!important}
 #px9-psh .ps-ic{background:#161616!important}
 #px9-psh .ps-b a{background:#171717!important}
 </style>
+<style id="saturn-r664-settings-css">
+/* r664 Settings: gear, sheet, spaced token rows, tab spacing */
+html.tk2-on body .rf-home .px-cat{gap:10px;align-items:center}
+html.tk2-on body .rf-home .px-cat.stk-4{gap:10px}
+html.tk2-on body .rf-home .px-cat a{font-size:16px}
+html.tk2-on body .rf-home .px-cat .tk2-fl{width:28px;height:36px;border-radius:10px;color:#ececec;margin-left:auto}
+html.tk2-on body .rf-home .px-cat .tk2-fl svg{width:20px;height:20px}
+.sat-gear{flex:none;align-self:center;width:28px;height:36px;border:0;border-radius:10px;background:transparent;color:#ececec;display:grid;place-items:center;cursor:pointer;padding:0;margin:0 0 0 4px;-webkit-tap-highlight-color:transparent}
+.sat-gear svg{width:21px;height:21px;fill:currentColor}.sat-gear:active{background:#111}
+@media(max-width:380px){html.tk2-on body .rf-home .px-cat{gap:6px}html.tk2-on body .rf-home .px-cat a{font-size:15px}}
+html body.tk2-on .rf-home #grid .dcx.tk2,html.tk2-on body .rf-home #grid .dcx.tk2{padding:22px var(--tk2-bleed,20px) 21px!important;background:#060606!important;box-shadow:inset 0 -1px 0 #171717!important}
+html.tk2-on body .rf-home #grid .dcx.tk2:nth-child(even){background:#060606!important}
+html.tk2-on body .rf-home #grid .dcx.tk2 .tk2-l2{margin-top:17px}
+html.tk2-on body .rf-home #grid .dcx.tk2 .tk2-nm small{margin-top:6px}
+html.tk2-on body .rf-home #grid .dcx.tk2 .tk2-mc{gap:8px}
+html.sat-hp .px-cat a[href="#/perps"],html.sat-hq .px-cat a[href="#/predict"],html.sat-hs .px-cat a[href="#/stocks"]{display:none!important}
+/* flash colours */
+html.sat-ng .tk2-fu .tk2-mc b,html.sat-nr .tk2-fd .tk2-mc b{animation:none!important}
+html.sat-ng .tk2-dl.u,html.sat-nr .tk2-dl.d{display:none!important}
+html.sat-ng .lv-up,html.sat-nr .lv-dn{animation:none!important}
+html.sat-ng b.tr3-up,html.sat-nr b.tr3-dn{animation:none!important}
+html.sat-ny .tk2-hot{background:#060606!important}
+/* animations off */
+html.sat-na.tk2-on .rf-home #grid .dcx.tk2:after,html.sat-na .tk2-mc b,html.sat-na .tk2-ch,html.sat-na .tk2-tpop,html.sat-na .tk2-spop,html.sat-na .lv-up,html.sat-na .lv-dn,html.sat-na b.tr3-up,html.sat-na b.tr3-dn,html.sat-na #mk.flash{animation:none!important}
+html.sat-na .tk2-dl{display:none!important}
+/* sheet */
+#sset{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;background:rgba(0,0,0,.62)}
+#sset .ss{width:100%;max-height:88vh;overflow:auto;background:#0d0d0d;border:1px solid #202020;border-bottom:0;border-radius:28px 28px 0 0;padding:8px 20px calc(24px + env(safe-area-inset-bottom));font-family:Inter,system-ui,sans-serif;color:#fff;-webkit-overflow-scrolling:touch}
+#sset .ss-g{width:54px;height:4px;border-radius:2px;background:#3c3c3c;margin:0 auto 14px}
+#sset .ss-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#sset .ss-h b{font-size:17px;font-weight:700}
+#sset .ss-h button{background:none;border:0;color:#8d8d8d;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;padding:6px 0 6px 12px}
+#sset .ss-s{font-size:12px;font-weight:700;letter-spacing:.06em;color:#8d8d8d;margin:20px 0 6px;text-transform:uppercase}
+#sset .ss-r{display:flex;align-items:center;gap:12px;padding:11px 0}
+#sset .ss-d{flex:none;width:18px;height:18px;border-radius:50%}
+#sset .ss-t{flex:1;min-width:0}#sset .ss-t b{display:block;font-size:15px;font-weight:700}#sset .ss-t span{display:block;font-size:12px;color:#8d8d8d;margin-top:3px}
+#sset .ss-sw{flex:none;position:relative;width:52px;height:30px;border-radius:15px;border:0;background:#282828;cursor:pointer;padding:0;transition:background .15s}
+#sset .ss-sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#969696;transition:left .15s,background .15s}
+#sset .ss-sw[aria-checked=true]{background:#e1bb69}#sset .ss-sw[aria-checked=true] i{left:25px;background:#fff}
+#sset .ss-sw[disabled]{opacity:.45;cursor:default}
+</style>
+<script id="saturn-r664-settings">(function(){try{
+var K='sat-set',D={a:1,g:1,r:1,y:1,p:1,q:1,s:1},st;
+function load(){try{var j=JSON.parse(localStorage.getItem(K)||'{}');st=Object.assign({},D,j)}catch(e){st=Object.assign({},D)}}
+function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
+function apply(){var h=document.documentElement.classList;h.toggle('sat-na',!st.a);h.toggle('sat-ng',!st.g);h.toggle('sat-nr',!st.r);h.toggle('sat-ny',!st.y);h.toggle('sat-hp',!st.p);h.toggle('sat-hq',!st.q);h.toggle('sat-hs',!st.s);
+ window.__satFx={a:st.a?1:0,g:st.g?1:0,r:st.r?1:0,y:st.y?1:0};
+ var hs=location.hash||'';if((!st.p&&/^#\/perps/.test(hs))||(!st.q&&/^#\/predict/.test(hs))||(!st.s&&/^#\/stocks/.test(hs)))location.hash='#/'}
+load();apply();
+var GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1L14.5 2.5a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .2.2.4.5.4h4c.3 0 .5-.2.5-.4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>';
+function gear(){var f=document.querySelector('.rf-home .px-cat .tk2-fl');if(!f)return;var r=f.parentNode;if(r.querySelector('.sat-gear'))return;
+ var b=document.createElement('button');b.type='button';b.className='sat-gear';b.setAttribute('aria-label','Settings');b.innerHTML=GEAR;b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();open()});f.after(b)}
+var gt=0;new MutationObserver(function(){if(!gt)gt=requestAnimationFrame(function(){gt=0;gear()})}).observe(document.documentElement,{childList:true,subtree:true});gear();
+function row(k,name,sub,dot,locked){return '<div class="ss-r">'+(dot?'<span class="ss-d" style="background:'+dot+'"></span>':'')+'<div class="ss-t"><b>'+name+'</b><span>'+sub+'</span></div><button type="button" class="ss-sw" role="switch" data-k="'+k+'" aria-label="'+name+'" aria-checked="'+(locked?'true':!!st[k])+'"'+(locked?' disabled':'')+'><i></i></button></div>'}
+function html(){return '<div class="ss" role="dialog" aria-modal="true" aria-label="Settings"><div class="ss-g"></div><div class="ss-h"><span style="width:44px"></span><b>Settings</b><button type="button" data-reset>Reset</button></div>'
+ +'<div class="ss-s">Animations</div>'+row('a','Animations','Moving numbers and price flashes')
+ +'<div class="ss-s">Flash colors</div>'+row('g','Green','Price goes up','#59e3a5')+row('r','Red','Price goes down','#ff6a4d')+row('y','Gold','New tokens and activity','#e1bb69')
+ +'<div class="ss-s">Tabs</div>'+row('t','Tokens','Always on','',1)+row('p','Perps','Hyperliquid futures')+row('q','Prediction','Prediction markets')+row('s','Stocks','Tokenized stocks')+'</div>'}
+function close(){var o=document.getElementById('sset');if(o)o.remove()}
+function open(){close();var o=document.createElement('div');o.id='sset';o.innerHTML=html();document.body.appendChild(o);
+ o.addEventListener('click',function(e){if(e.target===o){close();return}
+  var sw=e.target.closest&&e.target.closest('.ss-sw');if(sw&&!sw.disabled){var k=sw.dataset.k;st[k]=st[k]?0:1;sw.setAttribute('aria-checked',!!st[k]);save();apply();return}
+  if(e.target.closest&&e.target.closest('[data-reset]')){st=Object.assign({},D);save();apply();o.innerHTML=html()}})}
+window.SatSettings={open:open,close:close}
+}catch(e){}})();</script>
 </body></html>
