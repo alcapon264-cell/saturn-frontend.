@@ -3606,7 +3606,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r607';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r608';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -31689,9 +31689,17 @@ function av(c){let h='';try{if(c.ph)return`<img src="${E(c.ph)}" alt="" referrer
  if(h)return h;let hue=0;const n=c.by||'?';for(let i=0;i<n.length;i++)hue=(hue*31+n.charCodeAt(i))%360;return`<span class="q2c-ini" style="background:hsl(${hue},45%,38%)">${E(n.trim().charAt(0).toUpperCase()||'?')}</span>`}
 function fill(el,ck,r){const row=r.row,sg=row.id+'|'+row.text;if(el.dataset.sg===sg)return;el.dataset.sg=sg;
  el.innerHTML=`<span class="q2c-av">${av(row)}</span><span class="q2c-b"><span class="q2c-h"><b>${E(row.by||'Trader')}</b><i style="font-style:normal">${ago(row.t)}</i></span><span class="q2c-t">${E(row.text)}</span></span>`}
-function tick(){try{if(document.hidden||!window.R18||!R18.pv)return;
+/* r608: ONE request to the backend for the newest comment of the top rows (instead of one slow database lookup per row) */
+const BAT={};let BOK=0,BLAST=0,BBUSY=0;
+function batch(){try{if(BBUSY||Date.now()-BLAST<12000||typeof BACKEND_URL!=='string'||!/^https:\/\//.test(BACKEND_URL))return;
+ const ks=[];document.querySelectorAll('#soc-feed .q2r .q2-c[data-ck]').forEach(function(el){const k=el.dataset.ck;if(k&&ks.length<40&&ks.indexOf(k)<0)ks.push(k)});if(!ks.length)return;
+ BBUSY=1;BLAST=Date.now();const ac=typeof AbortController!=='undefined'?new AbortController():null;const to=setTimeout(function(){try{ac&&ac.abort()}catch(e){}},12000);
+ fetch(BACKEND_URL.replace(/\/+$/,'')+'/api/community-latest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({rooms:ks}),signal:ac?ac.signal:undefined})
+  .then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.items){for(let i=0;i<ks.length;i++){const k=ks[i],row=j.items[k];if(row)BAT[k]={row:row,at:Date.now()};else delete BAT[k]}BOK=Date.now();tick()}})
+  .catch(function(){}).finally(function(){clearTimeout(to);BBUSY=0})}catch(x){BBUSY=0}}
+function tick(){try{if(document.hidden||!window.R18||!R18.pv)return;batch();
  document.querySelectorAll('#soc-feed .q2r .q2-c[data-ck]').forEach(el=>{const ck=el.dataset.ck;if(!ck)return;const rw=el.closest('.q2r')||el;if(io&&!rw._o){rw._o=1;io.observe(rw)}
-  if(io&&!vis.has(rw)&&!el.firstChild&&(rw.rowIndex===undefined?[].indexOf.call(rw.parentNode.children,rw):0)>14)return;let r=R18.pv(ck);if(r&&r.st==='ok'&&r.row)pvSave(ck,r.row);else{const c=PVL[ck];if(c&&Date.now()-c.at<864e5)r={st:'ok',row:c.row}}   /* r603: the newest comment seen on this device stays shown even when the server lookup is empty or slow */
+  if(io&&!vis.has(rw)&&!el.firstChild&&(rw.rowIndex===undefined?[].indexOf.call(rw.parentNode.children,rw):0)>14)return;let r=BOK&&Date.now()-BOK<60000?(BAT[ck]?{st:'ok',row:BAT[ck].row}:null):R18.pv(ck);if(r&&r.st==='ok'&&r.row)pvSave(ck,r.row);else{const c=PVL[ck];if(c&&Date.now()-c.at<864e5)r={st:'ok',row:c.row}}   /* r603: the newest comment seen on this device stays shown even when the server lookup is empty or slow */
   if(r&&r.st==='ok'&&r.row)fill(el,ck,r);else if(el.firstChild&&r&&r.st==='none'){el.textContent='';el.dataset.sg=''}})}catch(x){}}
 setInterval(tick,1200);setTimeout(tick,50);
 window.__satR561={tick};
