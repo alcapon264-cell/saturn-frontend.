@@ -26,7 +26,7 @@ var ae=EventTarget.prototype.addEventListener,re=EventTarget.prototype.removeEve
 EventTarget.prototype.addEventListener=function(t,f,o){if(typeof f==='function'&&/^(click|touchstart|touchend|pointerdown|pointerup|touchmove|scroll|hashchange|input)$/.test(t)){var m=WM.get(f);if(!m){m={};WM.set(f,m)}var w=m[t]||(m[t]=wr('on '+t,f));return ae.call(this,t,w,o)}return ae.call(this,t,f,o)};
 EventTarget.prototype.removeEventListener=function(t,f,o){var m=typeof f==='function'&&WM.get(f);return re.call(this,t,m&&m[t]?m[t]:f,o)};
 try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){LT.push(Math.round(e.duration))})}).observe({entryTypes:['longtask']})}catch(e){}
-var box;window.__rtShow=function(){};
+var box;window.__rtShow=function(){};st(function(){['SocialPage','socLoad','socPaintFeed','socItem','actRow','tagHtml','feedTok','Home','Portfolio','loadHome','ProfilePage'].forEach(function(n){var f=window[n];if(typeof f==='function'&&!f.__pm){var g=wr('fn '+n,f);g.__pm=1;try{window[n]=g}catch(e){}}})},1200);
 function show(){var rows=Object.keys(D).map(function(k){return[k,D[k]]}).sort(function(a,b){return b[1].t-a[1].t}).slice(0,9);var lt=LT.slice(-12);
  var rt=window.__rt;var h='<b>speed meter · last '+Math.round((Date.now()-W)/1000)+'s</b> · long tasks: '+(LT.length)+(lt.length?' ('+lt.join(',')+'ms)':'')+(rt?' · route '+rt.pg+' build '+rt.build+'ms reflow '+rt.reflow+'ms':'')+'<br>';
  rows.forEach(function(r){h+=Math.round(r[1].t)+'ms ×'+r[1].n+' max '+Math.round(r[1].m)+' · '+r[0].replace(/[<&]/g,'')+'<br>'});
@@ -3639,7 +3639,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r597';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r598';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
