@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r641';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r642';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -32129,7 +32129,7 @@ function fmt(t){var d=new Date(t),n=new Date(),hm=d.toLocaleTimeString([],{hour:
  if(d.toDateString()===n.toDateString())return 'last seen today at '+hm;
  var y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return 'last seen yesterday at '+hm;
  return 'last seen '+d.toLocaleDateString([],{month:'short',day:'numeric'})}
-function nameOf(u){var p=(Chat.people&&Chat.people[u])||{};return String(p.displayName||p.username||'Someone').split(' ')[0].slice(0,14)}
+function nameOf(u){var n='';(st.list||[]).forEach(function(p){if(p.u===u&&p.n)n=p.n});return String(n||'Someone').split(' ')[0].slice(0,14)}
 function paintG(){var el=document.querySelector('.chx-who small'),who=document.querySelector('.chx-who');if(!who||!window.Chat||Chat.conv!==st.c)return;
  var rc=[],ty=[];(st.list||[]).forEach(function(p){if(p.rec)rc.push(p.u);else if(p.typing)ty.push(p.u)});
  var gp=Chat.gp||{},base=gp.count?gp.count+' members':'',t='',cls='';
