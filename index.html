@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r662';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r663';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -21721,6 +21721,8 @@ function noteMissing(t){if(!t||typeof t.id!=='string'||!B58.test(t.id)||!isSol(t
  if(!DA.has(id)){DA.set(id,0);DQ.add(id);if(DA.size>6000)DA.delete(DA.keys().next().value)}
  const a=ASK.get(id)||{s:0,g:0,at:0};ASK.set(id,a);if(Date.now()<a.at)return;
  if(a.s<4&&!(e&&e.st==='bad'))SQ.add(id);else if(a.g<2)GQ.add(id)}
+/* r663 a token that still has no picture is asked again every minute (it used to give up after a few tries until the app was reloaded) */
+setInterval(()=>{try{DA.clear();PIC.forEach((v,k)=>{if(v===null)PIC.delete(k)});ASK.forEach(x=>{x.s=0;x.g=0;x.at=0})}catch(e){}},60000);
 function gotPic(id,u){if(typeof u!=='string'||!/^https:\/\//.test(u)||/missing/.test(u))return false;PIC.set(id,u);if(PIC.size>6000)PIC.delete(PIC.keys().next().value);return true}
 async function sRun(){if(sBusy||!SQ.size)return;sBusy=true;const c=[...SQ].slice(0,40);c.forEach(m=>SQ.delete(m));
  try{const r=await fetch('https://saturn-perps-staging.onrender.com/v1/tok/meta?m='+c.join(','),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'});const j=r.ok?await r.json():null;const M=j&&j.meta||{};
