@@ -1,5 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head>
+<script id="saturn-r595-lite">
+(function(){try{if(/[?&]lite=0/.test(location.search))localStorage.removeItem('sat_lite');if(/[?&]lite=1/.test(location.search))localStorage.setItem('sat_lite','1');
+if(localStorage.getItem('sat_lite')!=='1')return;
+var st=document.createElement('style');st.id='sat-lite-css';
+st.textContent='*,*:before,*:after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-iteration-count:1!important;animation-duration:.01s!important;filter:none!important;will-change:auto!important}';
+document.head.appendChild(st)}catch(e){}})();
+</script>
 <script id="saturn-r594-perf">
 /* r594 optional speed meter: open the app with ?perf=1 once (?perf=0 turns it off). It only times the app's own timers, observers and tap handlers and shows the slowest ones; it changes nothing else. */
 (function(){try{
@@ -3632,7 +3639,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r594';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r595';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
