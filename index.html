@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r632';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r633';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -21364,7 +21364,7 @@ function animRows(g,before,same){const rows=[...g.querySelectorAll('.dcx.tk2')];
   if(m0!=null&&on){const t=TOK.get(go),to=t&&fin(t.mc)?Number(t.mc):null,from=Number(m0);
    if(to!=null&&from>0&&Math.abs(to-from)/from>=0.003){const up=to>from;r.classList.remove('tk2-fu','tk2-fd');void r.offsetWidth;r.classList.add(up?'tk2-fu':'tk2-fd');setTimeout(()=>r.classList.remove('tk2-fu','tk2-fd'),2400);
     const b=r.querySelector('.tk2-mc b');if(b&&!rm)countMc(b,from,to);
-    const mc=r.querySelector('.tk2-mc');if(mc&&!rm&&!mc.querySelector('.tk2-dl')){const p=document.createElement('span');p.className='tk2-dl '+(up?'u':'d');p.setAttribute('aria-hidden','true');p.textContent=(up?'+':'\u2212')+money(Math.abs(to-from)).replace('$','')+(up?' buy':' sell');mc.append(p);setTimeout(()=>p.remove(),3500)}}}
+    const mc=r.querySelector('.tk2-mc');if(mc&&!rm&&!r.querySelector('.tk2-dl')){const p=document.createElement('span');p.className='tk2-dl '+(up?'u':'d');p.setAttribute('aria-hidden','true');p.textContent=(up?'+':'\u2212')+money(Math.abs(to-from)).replace('$','')+(up?' buy':' sell');(r.querySelector('.tk2-n')||mc).append(p);setTimeout(()=>p.remove(),3500)}}}
   if(r.dataset.tk2Tag){delete r.dataset.tk2Tag;if(on&&!rm){const tg=r.querySelector('.tk2-tag');if(tg)tg.classList.add('tk2-tpop')}}
   if(rm||!on)continue;
   const top=r.getBoundingClientRect().top;
@@ -32116,7 +32116,7 @@ setInterval(tick,700);setInterval(function(){try{if(H.classList.contains('s566')
 '@keyframes tk2Fl3{0%{opacity:0}10%{opacity:1}45%{opacity:1}100%{opacity:0}}',
 '.tk2-fu .tk2-mc b{animation:tk2Cu3 2.2s ease-out!important}.tk2-fd .tk2-mc b{animation:tk2Cd3 2.2s ease-out!important}',
 '@keyframes tk2Cu3{0%,60%{color:#5be39c}100%{color:#fff}}@keyframes tk2Cd3{0%,60%{color:#ff6b6b}100%{color:#fff}}',
-'.tk2-dl{font:700 11px/1 Inter,system-ui,sans-serif!important;padding:5px 9px!important;border-radius:999px!important;top:1px!important;animation:tk2Dl3 2.7s ease-out forwards!important}',
+'.tk2-n .tk2-dl{position:static!important;margin-left:auto!important;flex:none!important;right:auto!important;top:auto!important}','.tk2-n b{flex:0 1 auto}','.tk2-dl{font:700 11px/1 Inter,system-ui,sans-serif!important;padding:5px 9px!important;border-radius:999px!important;top:1px!important;animation:tk2Dl3 2.7s ease-out forwards!important}',
 '.tk2-dl.u{background:rgba(46,229,140,.14)!important;color:#5be39c!important}.tk2-dl.d{background:rgba(255,87,87,.14)!important;color:#ff6b6b!important}',
 '@keyframes tk2Dl3{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}'
 ].join('');document.head.appendChild(c)}catch(e){}})();</script>
