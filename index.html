@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r672';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r673';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -17252,7 +17252,7 @@ const nowS=()=>Date.now()/1000;
 function agoS(ts){const s=Math.max(0,Math.floor(nowS()-ts));return s<10?'just now':s<60?s+'s ago':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'}
 function amt(n){if(n==null)return'';const a=Math.abs(n);if(a>=1e9)return(n/1e9).toFixed(2)+'B';if(a>=1e6)return(n/1e6).toFixed(2)+'M';if(a>=1e4)return(n/1e3).toFixed(1)+'K';if(a>=1)return n.toLocaleString('en-US',{maximumFractionDigits:2});return n.toPrecision(3)}
 const usdS=n=>n==null?'':(n>=1?'$'+n.toLocaleString('en-US',{maximumFractionDigits:2}):'$'+n.toPrecision(2));
-const st=t=>{const k=tkey(t);let r=ST.get(k);if(!r){r={gt:[],gtSt:'idle',gtAt:0,shown:PAGE,olderBusy:false,olderErr:false,t};ST.set(k,r);if(ST.size>40)ST.delete(ST.keys().next().value)}r.t=t;return r};
+const st=t=>{const k=tkey(t);let r=ST.get(k);if(!r){r={gt:[],live:[],gtSt:'idle',gtAt:0,shown:PAGE,olderBusy:false,olderErr:false,t};ST.set(k,r);if(ST.size>40)ST.delete(ST.keys().next().value)}r.t=t;return r};
 const okHash=(t,h)=>evm(t)?/^0x[0-9a-fA-F]{64}$/.test(h||''):/^[1-9A-HJ-NP-Za-km-z]{64,100}$/.test(h||'');
 const okAddr=(t,a)=>evm(t)?MCH.isAddr(a):MINT.test(a||'');
 /* ---- GeckoTerminal pool trades (the pool = the pair Saturn already resolved for this token) ---- */
@@ -17320,6 +17320,7 @@ function gtBackoff(t){const r=st(t);r.gtFail=(r.gtFail||0)+1;if(r.gtRt||r.gtFail
  r.gtRt=setTimeout(()=>{r.gtRt=0;r.gtRetryAt=0;const c=S.cur;if(c&&tkey(c)===tkey(t)&&document.getElementById('ax')&&!document.hidden&&r.gtSt!=='ok')loadGt(t,true)},d)}
 /* ---- rows ---- */
 function rowsFor(t){const r=st(t),m=new Map();
+ if(evm(t)&&r.live)r.live.forEach(x=>m.set(x.id,x));
  r.gt.forEach(x=>m.set(x.id,x));
  if(!evm(t)&&typeof LiveTrades!=='undefined'&&LiveTrades.mint===t.id){
   const add=it=>{if(!it||!it.signature||(it.side!=='buy'&&it.side!=='sell')||!(it.time>0))return;
@@ -17346,7 +17347,7 @@ function body(t){const r=st(t),n=MCH.BY[nk(t)];
  if(r.gtSt==='nopair'&&!rows.length&&(!L||L.st!=='ok'))return `<div class="ax-e"><b>No activity yet.</b><span>No trading pair has been found for this token on ${esc(n.name)} yet.</span></div>`;
  const failed=(r.gtSt==='error'||r.gtSt==='na'||r.gtSt==='noprov')&&(!L||L.st==='error'||L.st==='unavailable');
  if(loading&&!failed)return skel();
- if(failed)return `<div class="ax-e"><b>Activity unavailable</b><span>${r.gtSt==='noprov'?'The trade-data provider does not list '+esc(n.name)+' yet.':r.gtSt==='na'?'The data provider has no trade history for this pool.':'Trade history couldn’t be loaded right now.'+(r.gtRt?' Retrying automatically…':'')}</span><button type="button" class="ax-btn" data-ax="retry">Retry</button></div>`;
+ if(failed)return `<div class="ax-e"><b>Activity unavailable</b><span>${r.gtSt==='noprov'?'The trade-data provider does not list '+esc(n.name)+' yet.':r.gtSt==='na'?'The data provider has no trade history for this pool.':(evm(t)&&window.__satEvmWsOk&&window.__satEvmWsOk()?'Past trades couldn’t be loaded right now. New trades will show here live as they happen.':'Trade history couldn’t be loaded right now.'+(r.gtRt?' Retrying automatically…':''))}</span><button type="button" class="ax-btn" data-ax="retry">Retry</button></div>`;
  return `<div class="ax-e"><b>No activity yet.</b><span>Confirmed buys and sells on ${esc(n.name)} will appear here as they happen.</span></div>`}
 function html(t){if(!t||!t.id)return'';ensure(t);return `<div id="ax" class="ax" data-k="${esc(tkey(t))}"><div id="ax-b">${body(t)}</div></div>`}
 function ticks(){document.querySelectorAll('#ax time[data-ts]').forEach(e=>{const s=agoS(+e.dataset.ts);if(e.textContent!==s)e.textContent=s})}
@@ -17389,7 +17390,12 @@ async function more(t){const r=st(t);if(r.olderBusy||r.autoBusy)return;r.olderEr
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ax]');if(!b)return;const t=S.cur;if(!t)return;e.preventDefault();
  if(b.dataset.ax==='retry'){const r=st(t);clearTimeout(r.gtRt);r.gtRt=0;r.gtFail=0;r.gtSt='idle';r.gtAt=0;r.gtTry=0;r.netChecked=false;if(r.net&&nk(t)==='robinhood'){r.net=null;NETIDS.delete('robinhood')}paint();loadGt(t,true);try{if(!evm(t)&&typeof pollLiveTrades==='function')pollLiveTrades(t)}catch(x){}}
  else if(b.dataset.ax==='more')more(t)});
-window.SatActivity={html,paint,_st:ST,_rows:rowsFor,_load:loadGt};
+/* r673 EVM live rows: every swap the Saturn EVM relay decodes for the open token is shown at once, without waiting for GeckoTerminal */
+function addLive(t,m){try{if(!t||!evm(t)||!m||!m.trade)return;const tr=m.trade,tx=String(tr.txHash||'').toLowerCase();if(!(tr.side==='buy'||tr.side==='sell')||!/^0x[0-9a-f]{64}$/.test(tx))return;
+ const r=st(t);if(r.live.some(x=>x.id===tx))return;
+ r.live.unshift({id:tx,side:tr.side,ts:Math.floor(Date.now()/1000),wallet:'',tok:num(tr.tokenAmount),usd:num(tr.usd),nat:null,tx});if(r.live.length>100)r.live.length=100;
+ if(document.getElementById('ax'))paint()}catch(e){}}
+window.SatActivity={html,paint,addLive,_st:ST,_rows:rowsFor,_load:loadGt};
 })();
 </script>
 <style id="r85-activity-css">
@@ -17778,6 +17784,7 @@ html body .prf .pr-blkd button{background:none;border:0;padding:0;color:var(--ac
  const validAddr=v=>/^0x[0-9a-fA-F]{40}$/.test(String(v||''));
  const current=()=>!!(W.token&&LiveMarket.id===W.token.id&&(!S.cur||(S.cur.id===W.token.id&&S.cur.chain===W.token.chain)));
  const healthy=()=>!!(W.ws&&W.ws.readyState===WebSocket.OPEN&&W.acked&&W.status==='live'&&!W.degraded);
+ window.__satEvmWsOk=()=>healthy();
  function clearRetry(){if(W.timer){clearTimeout(W.timer);W.timer=null}}
  function disconnect(){clearRetry();if(W.hideTimer){clearTimeout(W.hideTimer);W.hideTimer=null}W.closed=true;W.acked=false;W.status=null;W.degraded=false;const ws=W.ws;W.ws=null;W.chain=null;W.token=null;W.subscribeSent=false;W.lastSeq=0;W.holdPrice=0;W.holdMc=0;if(ws){try{ws.onclose=null;ws.close(1000,'token_changed')}catch(e){}}}
  function schedule(chain,delay){clearRetry();if(W.closed||!W.token||W.chain!==chain)return;W.timer=setTimeout(()=>connect(chain),delay==null?Math.min(20000,500*Math.pow(2,Math.min(W.attempt++,5))):delay)}
@@ -17827,6 +17834,7 @@ html body .prf .pr-blkd button{background:none;border:0;padding:0;color:var(--ac
    if(m.seq!=null){if(m.seq<=W.lastSeq&&!m.reorg)return;W.lastSeq=m.seq} /* never let an older update replace a newer one */
    W.events++;W.lastEventAt=Date.now();
    if(m.trigger==='recovered'||m.trigger==='snapshot'||m.trigger==='reconcile'){W.degraded=false;W.status='live'}
+   try{if(m.trigger==='swap'&&m.trade&&window.SatActivity&&SatActivity.addLive)SatActivity.addLive(S.cur,m)}catch(e){}
    apply(m);
   };
   ws.onerror=()=>{};
