@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r628';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r629';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -3866,6 +3866,13 @@ async function fetchTokens(mints,force){const need=[...new Set(mints)].filter(a=
  if(rs.length&&rs.every(r=>r.status==='rejected'))throw rs[0].reason;
  return mints.map(a=>CACHE.get(a)&&CACHE.get(a).t).filter(Boolean)}
 async function loadSol(force){try{const r=await fetchTokens([SOLM],force);if(r[0]&&r[0].price){SOLUSD=r[0].price;SOLUSD_AT=Date.now()}}catch(e){}}
+/* r629 more tokens in Discover: besides DexScreener's boosted/profile lists, read GeckoTerminal's public lists of new, trending and active Solana pools; the mints are then priced through the same DexScreener lookup as every other token (nothing invented, a failed list is skipped) */
+let GKC={t:0,ids:[]};
+async function geckoIds(){if(Date.now()-GKC.t<60000&&GKC.ids.length)return GKC.ids;
+ const B='https://api.geckoterminal.com/api/v2/networks/solana/',U=['trending_pools?page=1','new_pools?page=1','new_pools?page=2','new_pools?page=3','pools?page=1&sort=h24_tx_count_desc','pools?page=2&sort=h24_tx_count_desc'];
+ const rs=await Promise.allSettled(U.map(u=>{const ac=window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(6000):undefined;return fetch(B+u,{headers:{accept:'application/json'},referrerPolicy:'no-referrer',signal:ac}).then(r=>r.ok?r.json():null)}));
+ const out=[];rs.forEach(r=>{const d=r.status==='fulfilled'&&r.value&&Array.isArray(r.value.data)?r.value.data:[];d.forEach(p=>{const id=p&&p.relationships&&p.relationships.base_token&&p.relationships.base_token.data&&p.relationships.base_token.data.id,m=typeof id==='string'?id.replace(/^solana_/,''):'';if(MINT.test(m)&&!out.includes(m))out.push(m)})});
+ if(out.length){GKC={t:Date.now(),ids:out}}return out}
 async function loadPool(force){
  if(!force&&POOL.ids.length&&Date.now()-POOL.ts<60000)return POOL.ids.map(a=>CACHE.get(a)&&CACHE.get(a).t).filter(Boolean);
  if(POOL.p)return POOL.p;
@@ -3875,7 +3882,8 @@ async function loadPool(force){
   const ids=[];rs.forEach(r=>{if(r.status==='fulfilled'&&Array.isArray(r.value))r.value.forEach(x=>{
    if(!x||x.chainId!=='solana'||!MINT.test(x.tokenAddress||''))return;const o=PROF.get(x.tokenAddress);
    if(!o||(!o.description&&x.description))PROF.set(x.tokenAddress,x);if(!ids.includes(x.tokenAddress))ids.push(x.tokenAddress)})});
-  const list=await fetchTokens(ids.slice(0,90),true);loadSol();
+  try{const gk=await geckoIds();gk.forEach(m=>{if(!ids.includes(m))ids.push(m)})}catch(e){}
+  const list=await fetchTokens(ids.slice(0,180),true);loadSol();
   POOL.ids=list.map(t=>t.id);POOL.ts=Date.now();return list}finally{POOL.p=null}})()}
 async function searchTokens(q){const d=await jget('/latest/dex/search?q='+encodeURIComponent(q)),m=bestPerToken(d&&d.pairs);
  m.forEach((t,k)=>CACHE.set(k,{t,ts:Date.now()}));return[...m.values()].sort((a,b)=>(b.liq||0)-(a.liq||0))}
