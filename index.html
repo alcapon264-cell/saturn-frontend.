@@ -26,9 +26,9 @@ var ae=EventTarget.prototype.addEventListener,re=EventTarget.prototype.removeEve
 EventTarget.prototype.addEventListener=function(t,f,o){if(typeof f==='function'&&/^(click|touchstart|touchend|pointerdown|pointerup|touchmove|scroll|hashchange|input)$/.test(t)){var m=WM.get(f);if(!m){m={};WM.set(f,m)}var w=m[t]||(m[t]=wr('on '+t,f));return ae.call(this,t,w,o)}return ae.call(this,t,f,o)};
 EventTarget.prototype.removeEventListener=function(t,f,o){var m=typeof f==='function'&&WM.get(f);return re.call(this,t,m&&m[t]?m[t]:f,o)};
 try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){LT.push(Math.round(e.duration))})}).observe({entryTypes:['longtask']})}catch(e){}
-var box;
+var box;window.__rtShow=function(){};
 function show(){var rows=Object.keys(D).map(function(k){return[k,D[k]]}).sort(function(a,b){return b[1].t-a[1].t}).slice(0,9);var lt=LT.slice(-12);
- var h='<b>speed meter · last '+Math.round((Date.now()-W)/1000)+'s</b> · long tasks: '+(LT.length)+(lt.length?' ('+lt.join(',')+'ms)':'')+'<br>';
+ var rt=window.__rt;var h='<b>speed meter · last '+Math.round((Date.now()-W)/1000)+'s</b> · long tasks: '+(LT.length)+(lt.length?' ('+lt.join(',')+'ms)':'')+(rt?' · route '+rt.pg+' build '+rt.build+'ms reflow '+rt.reflow+'ms':'')+'<br>';
  rows.forEach(function(r){h+=Math.round(r[1].t)+'ms ×'+r[1].n+' max '+Math.round(r[1].m)+' · '+r[0].replace(/[<&]/g,'')+'<br>'});
  if(!box){box=document.createElement('div');box.style.cssText='position:fixed;left:4px;right:4px;top:58px;z-index:2147483647;background:rgba(0,0,0,.82);color:#9f9;font:10px/1.25 ui-monospace,Menlo,monospace;padding:6px 8px;border-radius:8px;pointer-events:none;word-break:break-all';document.documentElement.appendChild(box)}box.innerHTML=h}
 var LS=0;si(function(){var n=Date.now();if(n-LS>4000){LS=n;show();if(n-W>30000){D={};W=n;LT=[]}}},1500);
@@ -3639,7 +3639,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r595';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r596';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -9465,7 +9465,7 @@ setInterval(()=>{try{const t=socTok(SOLM),el=document.getElementById('s3c');if(!
 
 /*SOCIAL-END*/
 /* ============ router ============ */
-function route(force){if(typeof ONB!=='undefined'&&ONB.active)return;if(/^#\/(profile|account)(\/|\?|$)/.test(location.hash)){const rt='#/portfolio';try{history.replaceState(null,'',rt)}catch(e){location.hash=rt;return}} /* r50: retired routes (old Profile / old History) resolve to the single current You screen */closeMobileTrade();clearTimeout(LiveTrades.uiWatchdog);const p=location.hash.slice(2).split('/'),a=$('#app'),pg=p[0]||'home';S.nav++;S.req++;S.cur=null;S.view='other';closeKeyModal();SChart.stop();stopLiveTrades();LiveMarket.stop();PumpStream.stop();HolderWatch.stop();PoolTimer.stop();UI.closeAll();solChip();
+function route(force){var __t0=performance.now();if(typeof ONB!=='undefined'&&ONB.active)return;if(/^#\/(profile|account)(\/|\?|$)/.test(location.hash)){const rt='#/portfolio';try{history.replaceState(null,'',rt)}catch(e){location.hash=rt;return}} /* r50: retired routes (old Profile / old History) resolve to the single current You screen */closeMobileTrade();clearTimeout(LiveTrades.uiWatchdog);const p=location.hash.slice(2).split('/'),a=$('#app'),pg=p[0]||'home';S.nav++;S.req++;S.cur=null;S.view='other';closeKeyModal();SChart.stop();stopLiveTrades();LiveMarket.stop();PumpStream.stop();HolderWatch.stop();PoolTimer.stop();UI.closeAll();solChip();
  if(pg!=='u'&&pg!=='champions')window.CHFROM=0;document.querySelectorAll('[data-n]').forEach(e=>{const activePg=pg==='token'||pg==='perps'?'home':pg==='rewards'?'portfolio':pg==='u'?(p[1]&&WalletService.address&&p[1]===WalletService.address?'portfolio':(window.CHFROM?'champions':'social')):pg;const on=e.dataset.n===activePg;e.classList.toggle('on',on);if(on)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current')});
  if(pg==='token'){const id=p[1]||'';if(window.MCH&&MCH.evmRoute(p)){a.innerHTML=TokSkel;MCH.loadToken(p[1],p[2]||'',force===true)}else if(!MINT.test(id))a.innerHTML=Empty('search','Invalid token address','That is not a valid Solana mint address. Check it and try again.','<a class="btn pri" href="#/trade">Browse tokens</a>');else{a.innerHTML=TokSkel;loadToken(id,force===true)}}
  else if(pg==='create'){a.innerHTML=openCreate();prev()}
@@ -9488,7 +9488,7 @@ function route(force){if(typeof ONB!=='undefined'&&ONB.active)return;if(/^#\/(pr
  else if(pg==='perps'){S.view='perps';if(window.SaturnPerps)SaturnPerps.show(p,a);else a.innerHTML=''}
  else if(pg==='predict'){S.view='predict';if(window.SaturnPredict)SaturnPredict.show(p,a);else a.innerHTML=''}
  else{S.view='home';a.innerHTML=Home();loadHome(force===true);PoolTimer.start(()=>loadHome(true));if(pg==='search'&&typeof socOpenSearch==='function')socOpenSearch()}
- a.style.animation='none';a.offsetHeight;a.style.animation='';window.scrollTo(0,0)}
+ var __t1=performance.now();a.style.animation='none';a.offsetHeight;a.style.animation='';var __t2=performance.now();window.scrollTo(0,0);window.__rt={build:Math.round(__t1-__t0),reflow:Math.round(__t2-__t1),pg:pg};try{if(window.__rtShow)window.__rtShow()}catch(e){}}
 addEventListener('hashchange',route);addEventListener('popstate',()=>closeMobileTrade());
 
 /* ============ events ============ */
