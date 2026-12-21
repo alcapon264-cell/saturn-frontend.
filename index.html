@@ -11671,7 +11671,7 @@ const FOL=window.FOL={c:{},unk:{},q:[],busy:false,lastPull:0,sheet:null,opt:{},g
   SOC.fw=socLoadFw();SOC.f.st='idle';SOC.f.items=[];this.loadQ();try{this.refresh()}catch(e){}
   if(SID.wallet){this.pull(true).catch(()=>{});this.counts(SID.wallet).catch(()=>{})}},
  /* r80.4: a count is shown only when it came from a verified /api/follow-counts response (c[w].srv===true) and is not known to be stale (unk). Otherwise the honest unavailable state '…' is shown; SOC.fw (the optimistic follow list) is never used as a count. */
- cnt(w,k){const c=this.c[w];if(!c||c.srv!==true||this.unk[w+'|'+k])return'…';return Math.max(0,(+c[k]||0)+(k==='followers'?(this.opt[w]||0):0))},
+ cnt(w,k){const c=this.c[w];if(!c||c.srv!==true||this.unk[w+'|'+k]){/* r734: show the last numbers the server gave (saved on this phone) instead of … while the server is down */ if(!this.unk[w+'|'+k]){try{const L=JSON.parse(localStorage.getItem('sat-fc-'+w)||'null');if(L&&isFinite(+L[k]))return Math.max(0,+L[k])}catch(e){}}return'…'}return Math.max(0,(+c[k]||0)+(k==='followers'?(this.opt[w]||0):0))},
  optAdd(w,d){const v=(this.opt[w]||0)+d;if(v)this.opt[w]=v;else delete this.opt[w]},
  ok(r){return !!r&&r.ok===true&&r.http===200},
  needsLink(r){return !!r&&r.http===403&&typeof r.error==='string'&&/no_linked_wallet|not linked/i.test(r.error)}, // the server says this wallet is not linked to the signed-in account
@@ -11692,7 +11692,7 @@ const FOL=window.FOL={c:{},unk:{},q:[],busy:false,lastPull:0,sheet:null,opt:{},g
   const r=await p;
   if(ep!==SID.epoch)return false;
   if(this.ok(r)&&!(r.followers!=null&&r.following!=null&&isFinite(+r.followers)&&isFinite(+r.following))){try{console.warn('[Saturn] /api/follow-counts: response has no numeric followers/following; not used')}catch(e){}}
-  if(this.ok(r)&&r.followers!=null&&r.following!=null&&isFinite(+r.followers)&&isFinite(+r.following)){this.c[w]={followers:Math.max(0,+r.followers||0),following:Math.max(0,+r.following||0),srv:true};delete this.unk[w+'|followers'];delete this.unk[w+'|following'];if(dec){this.optAdd(w,-dec);const me=socMe();if(me&&me!==w)this.unk[me+'|following']=true} /* r80.4: a follow the server confirmed changed MY following count too; it stays unavailable until /api/follow-counts for me succeeds */ this.refresh();return true}
+  if(this.ok(r)&&r.followers!=null&&r.following!=null&&isFinite(+r.followers)&&isFinite(+r.following)){this.c[w]={followers:Math.max(0,+r.followers||0),following:Math.max(0,+r.following||0),srv:true};try{localStorage.setItem('sat-fc-'+w,JSON.stringify({followers:Math.max(0,+r.followers||0),following:Math.max(0,+r.following||0)}))}catch(e){}delete this.unk[w+'|followers'];delete this.unk[w+'|following'];if(dec){this.optAdd(w,-dec);const me=socMe();if(me&&me!==w)this.unk[me+'|following']=true} /* r80.4: a follow the server confirmed changed MY following count too; it stays unavailable until /api/follow-counts for me succeeds */ this.refresh();return true}
   /* r80.4: a failed or unverified count request never creates or edits a server count. The optimistic +/-1 is released; if a confirmed follow changed this count, the cached number is known to be stale and is shown as unavailable until a verified response arrives. */
   if(dec){this.optAdd(w,-dec);this.unk[w+'|followers']=true;const me=socMe();if(me&&me!==w)this.unk[me+'|following']=true;this.refresh()}
   return false},
