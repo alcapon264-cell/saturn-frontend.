@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r705';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r706';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -33023,6 +33023,33 @@ document.addEventListener('click',e=>{if(replay)return;const b=e.target.closest&
  if(to!==from)ST.push({sub:from,y:window.scrollY||0});if(ST.length>20)ST.shift()},true);
 /* leaving Settings forgets the trail */
 addEventListener('hashchange',()=>{setTimeout(()=>{if(!inSet())ST.length=0},0)});
+})();
+</script>
+<script id="saturn-r706-back-spot">
+/* ===== r706 BACK RETURNS TO THE EXACT SPOT, EVERYWHERE =====
+   Every page change scrolled to the top, so going back (Saturn's back buttons, the phone's back, a link to the page you came from)
+   always landed at the top of the previous page. Saturn now remembers how far down each page you were and, when you go back to it,
+   returns there once its content is drawn. New pages still open at the top. Touching the screen stops the restore. */
+(function(){'use strict';
+if(window.__sat706)return;window.__sat706=1;
+try{history.scrollRestoration='manual'}catch(e){}
+const NAV=[{h:location.hash||'#/',y:0}];
+const top=()=>NAV[NAV.length-1];
+let restoring=0,raf=0;
+addEventListener('scroll',()=>{if(restoring)return;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const t=top();if(t&&t.h===(location.hash||'#/'))t.y=window.scrollY||0})},{passive:true});
+function restore(y){if(!(y>0))return;const id=++restoring;let stop=false;const t0=Date.now();
+ const quit=()=>{stop=true};addEventListener('touchstart',quit,{once:true,passive:true});addEventListener('wheel',quit,{once:true,passive:true});
+ /* the page is redrawn first and its lists can arrive a moment later: keep trying for up to 3 s until the spot exists */
+ const step=()=>{if(stop||id!==restoring){if(id===restoring)restoring=0;return}
+  const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);window.scrollTo(0,Math.min(y,max));
+  if((max>=y&&Math.abs((window.scrollY||0)-y)<2&&Date.now()-t0>350)||Date.now()-t0>3000){restoring=0;const t=top();if(t)t.y=window.scrollY||0;return}
+  requestAnimationFrame(step)};
+ setTimeout(()=>requestAnimationFrame(step),0)}
+addEventListener('hashchange',()=>{const h=location.hash||'#/';
+ const back=NAV.length>1&&NAV[NAV.length-2].h===h;
+ if(back){NAV.pop();restore(top().y)}
+ else if(top().h!==h){NAV.push({h,y:0});if(NAV.length>60)NAV.shift()}});
+window.__sat706NAV=NAV;
 })();
 </script>
 </body></html>
