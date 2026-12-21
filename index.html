@@ -33474,4 +33474,24 @@ let last='';addEventListener('hashchange',()=>{const h=location.hash;if(/^#\/inb
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&/^#\/inbox/.test(location.hash)){try{Chat.loadList(true)}catch(e){}}});
 })();
 </script>
-<style id="saturn-r730-noring">html body .y2-ic a,html body .yo.yo2 .y2-ic button,html body .yo2 .y2-ic button{box-shadow:none!important;border:0!important;outline:0!important}</style><style id="saturn-r732-nobg">html body .yo.yo2 .y2-ic a,html body .yo2 .y2-ic a,html body .y2-ic a,html body .yo.yo2 .y2-ic button,html body .yo2 .y2-ic button{background:#17171b!important;box-shadow:none!important;border:0!important}html body .y2-ic circle[fill="#1a1c23"],html body .y2-ic circle[fill="#2b2d35"]{fill:transparent!important}html body .y2-ic svg{filter:none}</style></body></html>
+<style id="saturn-r730-noring">html body .y2-ic a,html body .yo.yo2 .y2-ic button,html body .yo2 .y2-ic button{box-shadow:none!important;border:0!important;outline:0!important}</style><style id="saturn-r732-nobg">html body .yo.yo2 .y2-ic a,html body .yo2 .y2-ic a,html body .y2-ic a,html body .yo.yo2 .y2-ic button,html body .yo2 .y2-ic button{background:#17171b!important;box-shadow:none!important;border:0!important}html body .y2-ic circle[fill="#1a1c23"],html body .y2-ic circle[fill="#2b2d35"]{fill:transparent!important}html body .y2-ic svg{filter:none}</style><script id="saturn-r738-smooth">
+/* r738 SMOOTH SCROLL: the home list was rebuilt up to 4x a second (live prices, flashes, re-ranking) even while the finger was scrolling,
+   so phones froze, rows reshuffled under the finger and the page could jump. Now: while you scroll (and ~1 s after) the list holds still
+   and one update runs when you stop. During an update the list keeps its height, and the scroll position is kept. Tab taps still redraw at once. */
+(function(){'use strict';
+if(window.__satR738||typeof window.renderList!=='function')return;window.__satR738=1;
+let sAt=0;const mark=()=>{sAt=Date.now()};
+addEventListener('scroll',mark,{passive:true,capture:true});addEventListener('touchmove',mark,{passive:true,capture:true});addEventListener('wheel',mark,{passive:true,capture:true});
+const busy=()=>Date.now()-sAt<1100;
+const RL=window.renderList;let pend=0;
+function home(){try{return typeof S!=='undefined'&&S.view==='home'}catch(e){return false}}
+window.renderList=function(){
+ if(home()&&busy()){if(!pend){const run=()=>{if(busy()){pend=setTimeout(run,350);return}pend=0;try{window.renderList()}catch(e){}};pend=setTimeout(run,350)}return}
+ const g=document.getElementById('grid'),y=window.scrollY||0;let held=false;
+ if(g&&home()){const h=g.offsetHeight;if(h>200){g.style.minHeight=h+'px';held=true}}
+ let r;try{r=RL.apply(this,arguments)}finally{
+  if(held)requestAnimationFrame(()=>requestAnimationFrame(()=>{try{g.style.minHeight=''}catch(e){}}));
+  if(home()&&y>120&&Math.abs((window.scrollY||0)-y)>60){try{window.scrollTo(0,y)}catch(e){}}}
+ return r};
+})();
+</script></body></html>
