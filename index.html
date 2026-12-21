@@ -33256,4 +33256,46 @@ document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&
 setInterval(function(){if(!subbed)push()},30000);
 })();
 </script>
+<style id="saturn-r719-heads-css">
+.sat-heads{display:flex;align-items:center;gap:11px;margin:2px 0 10px;padding:10px 12px;border-radius:16px;
+ background:linear-gradient(100deg,rgba(227,185,95,.13),rgba(227,185,95,.04) 55%,rgba(255,255,255,.02))}
+.sat-heads .sh-ic{flex:none;width:30px;height:30px;border-radius:10px;background:rgba(227,185,95,.16);display:grid;place-items:center}
+.sat-heads .sh-tx{flex:1;min-width:0}
+.sat-heads .sh-t{color:#E3B95F;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.sat-heads .sh-d{color:#D6D7DA;font-size:13px;line-height:1.35;font-weight:500}
+.sat-heads .sh-ok{flex:none;border:0;cursor:pointer;color:#111;background:#E3B95F;font:inherit;font-weight:800;font-size:12px;padding:7px 11px;border-radius:10px}
+.sat-heads .sh-ok:active{transform:scale(.96)}
+</style>
+<script id="saturn-r719-heads">
+/* r719 HEADS UP card on the risky token tabs (New · Soon · Graduated · Gainers · Most holders).
+   Sits under the tab chips, above Movers and the list. "Got it" hides it for that tab on this phone (localStorage). */
+(function(){'use strict';
+if(window.__sat719)return;window.__sat719=1;
+const MSG={new:'New tokens are very risky. Only trade what you can afford to lose.',
+ soon:'Soon-to-graduate tokens swing hard. Only trade what you can afford to lose.',
+ grad:'Graduated tokens move fast. Only trade what you can afford to lose.',
+ gainers:'Big gains can drop just as fast. Only trade what you can afford to lose.',
+ holders:'Many holders doesn\u2019t mean safe. Only trade what you can afford to lose.'};
+const KEY=t=>'sat-heads-'+t;
+const seen=t=>{try{return localStorage.getItem(KEY(t))==='1'}catch(x){return false}};
+const tab=()=>{try{return (typeof S!=='undefined'&&S.view!=='watch')?S.tab:null}catch(x){return null}};
+const ICON='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#E3B95F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.4 7.5 9.5 4.4-1.1 7.5-4.9 7.5-9.5V6z"/><path d="M12 8.5v4"/><path d="M12 15.8h.01"/></svg>';
+function place(){try{
+ const g=document.querySelector('.rf-home #grid');let c=document.getElementById('sat-heads');
+ const t=tab(),msg=t&&MSG[t];
+ if(!g||!msg||seen(t)){if(c)c.remove();return}
+ if(!c){c=document.createElement('div');c.id='sat-heads';c.className='sat-heads';c.setAttribute('role','note');
+  c.innerHTML='<div class="sh-ic">'+ICON+'</div><div class="sh-tx"><div class="sh-t">Heads up</div><div class="sh-d"></div></div><button type="button" class="sh-ok">Got it</button>';
+  c.querySelector('.sh-ok').addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();try{localStorage.setItem(KEY(c.dataset.t),'1')}catch(x){}c.remove()})}
+ if(c.dataset.t!==t){c.dataset.t=t;c.querySelector('.sh-d').textContent=msg}
+ const mv=document.getElementById('tk2-mv'),before=mv&&mv.parentNode===g.parentNode?mv:g;
+ if(c.nextElementSibling!==before||c.parentNode!==g.parentNode)g.parentNode.insertBefore(c,before);
+}catch(x){}}
+const RL=window.renderList;if(typeof RL==='function')window.renderList=function(){const r=RL.apply(this,arguments);place();return r};
+document.addEventListener('click',ev=>{if(ev.target&&ev.target.closest&&ev.target.closest('#tabs .tab'))setTimeout(place,0)},true);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(place,300));else setTimeout(place,300);
+setInterval(place,2000);
+window.SatHeads={place,reset(){Object.keys(MSG).forEach(t=>{try{localStorage.removeItem(KEY(t))}catch(x){}});place()}};
+})();
+</script>
 </body></html>
