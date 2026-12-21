@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r703';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r704';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -7178,9 +7178,9 @@ function renderList(){const g=$('#grid');if(!g)return;const ok=S.st==='ok',L=poo
  renderRail();
  if(S.view==='home'){renderDiscoverHero();renderPulse();if(window.dfwLoad)dfwLoad()}
  if(S.st==='error'){g.innerHTML=ErrBox(S.err);return}
- if(S.st==='loading'&&!S.items.length){g.innerHTML=S.view==='home'?`<div class="discover-cards">${Array.from({length:6},()=>`<article class="discover-card loading-card"><div class="sk" style="width:46px;height:46px;border-radius:14px"></div><div class="sk" style="height:16px;width:48%;margin-top:14px"></div><div class="sk" style="height:48px;margin-top:12px"></div><div class="sk" style="height:34px;margin-top:12px"></div></article>`).join('')}</div>`:TkSkel(10);return}
+ if(S.st==='loading'&&!S.items.length){g.innerHTML=S.view==='home'?`${window.__tkShim?__tkShim(8):''}`:TkSkel(10);return}
  const l=listTokens(),ca=S.q.trim(),addr=MINT.test(ca)&&!l.some(t=>t.id===ca);
- if(!l.length&&window.__satHold&&!ca&&S.view==='home'){g.innerHTML=`<div class="discover-cards">${Array.from({length:6},()=>`<article class="discover-card loading-card"><div class="sk" style="width:46px;height:46px;border-radius:14px"></div><div class="sk" style="height:16px;width:48%;margin-top:14px"></div><div class="sk" style="height:48px;margin-top:12px"></div><div class="sk" style="height:34px;margin-top:12px"></div></article>`).join('')}</div>`;return}
+ if(!l.length&&window.__satHold&&!ca&&S.view==='home'){g.innerHTML=`${window.__tkShim?__tkShim(8):''}`;return}
  const open=addr?`<div class="addrcard"><div><b>${short(ca)}</b><span class="mu" style="font-size:12.5px">Looks like a Solana address — open it as a token or look it up as a wallet.</span></div><div class="acts"><a class="btn pri sm" href="#/token/${esc(ca)}">Open as token</a><a class="btn sm" href="${explorerAcct(ca)}" target="_blank" rel="noopener">View wallet on Solscan ↗</a></div></div>`:'';
  const lim=S.view==='home'&&!ca?12:l.length;
  if((S.view==='home'||S.view==='watch')&&!ca&&ct!=='leaderboard'){if(l.length)dcPatch(g,open,window.DF&&S.view==='home'?DF.view(l,ct):l.slice(0,lim));else if(S.view==='watch'){if(window.DF)DF.off();g.innerHTML=open+`<div class="discover-empty"><b>Nothing on your watchlist yet</b><span>Tap the star on any token to follow it. It will show up here.</span></div>`}else{if(window.DF)DF.off();g.innerHTML=open+`<div class="discover-empty"><b>${esc(emptyMsg())}</b><span>${ct==='followed'?'Tokens you watch, and tokens bought by traders you follow on Pulse, show up here.':'Market data isn’t available right now.'}</span></div>`}}else{if(window.DF)DF.off();g.innerHTML=open+(l.length?TokenTable(l.slice(0,lim)):`<div class="empty"><div class="ei" aria-hidden="true">${ico('search')}</div>${esc(emptyMsg())}</div>`)}}
@@ -15767,7 +15767,7 @@ function evRender(){const g=$('#grid');if(!g)return;const n=BY[MCH.net]||{name:'
  updFollowBadge();if(window.DF)DF.off();renderDiscoverHero();
  let fn=document.getElementById('mn-fn');
  if(S.st==='error'){g.innerHTML=ErrBox(S.err);if(fn)fn.remove();return}
- if(S.st==='loading'&&!(MCH.net==='all'?S.items:S.items.filter(isEvm)).length){g.innerHTML=`<div class="discover-cards">${Array.from({length:6},()=>`<article class="discover-card loading-card"><div class="sk" style="width:46px;height:46px;border-radius:14px"></div><div class="sk" style="height:16px;width:48%;margin-top:14px"></div><div class="sk" style="height:48px;margin-top:12px"></div><div class="sk" style="height:34px;margin-top:12px"></div></article>`).join('')}</div>`;if(fn)fn.remove();return}
+ if(S.st==='loading'&&!(MCH.net==='all'?S.items:S.items.filter(isEvm)).length){g.innerHTML=`${window.__tkShim?__tkShim(8):''}`;if(fn)fn.remove();return}
  const l=evList(ct);
  if(l.length){if(!(window.__liveDrawsAll&&window.__liveDrawsAll()))dcPatch(g,'',(window.INF&&INF.view(l,ct,evList))||l.slice(0,30))}   /* the live list draws this grid right after (allNet): drawing a different list here first made every row flip between the two lists on every refresh */
  else g.innerHTML=`<div class="discover-empty"><b>${esc(ct==='launches'?'Token launches are Solana-only.':ct==='followed'?'Nothing followed on '+n.name+' yet.':'No '+n.name+' tokens in this list right now.')}</b><span>${esc(ct==='launches'?'Switch the network to Solana to see launches.':ct==='followed'?'Tokens you watch on '+n.name+' show up here.':'The market-data provider lists a limited set per network. Use Search to find any token by name, ticker or contract address.')}</span></div>`;
@@ -23645,7 +23645,10 @@ function mount(){const hd=document.querySelector('header .hd');if(!hd||document.
  const b=document.createElement('div');b.id='hd-bal';b.innerHTML='<b></b>';const d=document.createElement('button');d.type='button';d.id='hd-dep';d.textContent='Deposit';
  d.addEventListener('click',()=>{try{wxOpen('deposit')}catch(e){}});const sp=hd.querySelector('.sp');(sp||hd.firstChild).after(b);b.after(d)}
 function tick(){try{mount();const w=typeof WalletService!=='undefined'&&WalletService.address;document.documentElement.classList.toggle('hd-w',!!w);const el=document.querySelector('#hd-bal b');if(!el||!w)return;
- const T=pfTotals(),v=T.total!=null?T.total:T.solUsd;el.textContent=v!=null&&isFinite(v)?fmt(v):'…';
+ const T=pfTotals(),v=T.total!=null?T.total:T.solUsd,K='sat_hd_bal:'+w;
+ /* r704: a moment without prices (switching tabs) keeps the last balance instead of flashing "…"; the last balance is also shown straight away after a reload */
+ if(v!=null&&isFinite(v)){el.textContent=fmt(v);if(el.dataset.v!==String(v)){el.dataset.v=String(v);try{localStorage.setItem(K,String(v))}catch(e){}}}
+ else if(!el.dataset.v){let c=null;try{c=localStorage.getItem(K)}catch(e){}if(c!=null&&isFinite(Number(c))){el.dataset.v=c;el.textContent=fmt(Number(c))}else el.textContent='…'}
  if(Date.now()-last>30000&&!document.hidden){last=Date.now();try{refreshSolBalance()}catch(e){}}}catch(e){}}
 setInterval(tick,1500);setTimeout(tick,300)})();
 const ACTS=['Open Long','Add Long','Reduce Long','Close Long','Open Short','Add Short','Reduce Short','Close Short','Long > Short','Short > Long'];
@@ -32928,5 +32931,77 @@ setInterval(()=>{try{const t=S.cur,hd=document.querySelector('#th2 .th2-ca');if(
 .stk-av .stk-ic img{display:block;width:46px;height:46px;border-radius:0!important;object-fit:cover;transform:scale(1.5);background:none}
 /* the same logos elsewhere (token page header, search, portfolio): every Avatar of an xStocks mint (Xs...) */
 img.av[data-k^="Xs"]{border-radius:0!important;-webkit-clip-path:circle(33.333% at 50% 50%);clip-path:circle(33.333% at 50% 50%);transform:scale(1.5)}
+</style>
+<script id="saturn-r704-tabs">
+/* ===== r704 TOKEN TABS: Hot · New · Soon · Graduated · Gainers · Most holders · Followed =====
+   Losers (mostly dead -100% tokens) and Launches (only tokens made on this phone; still in the Creator dashboard) are removed.
+   Soon = Pump.fun tokens near the end of the bonding curve (Saturn's live stream), closest first.
+   Graduated = tokens that just finished the curve and moved to PumpSwap, newest first.
+   Most holders = trending / hot / just-graduated tokens with the most holders (GeckoTerminal holder counts), most first.
+   Every list is priced through the same DexScreener lookup as the rest of Discover. Broken rows (-99% or worse, impossible market caps) are hidden. */
+(function(){'use strict';
+if(window.__sat704||typeof S==='undefined'||typeof TABS==='undefined')return;window.__sat704=1;
+TABS.splice(0,TABS.length,['hot','Hot'],['new','New'],['soon','Soon'],['grad','Graduated'],['gainers','Gainers'],['holders','Most holders'],['followed','Followed']);
+if(S.tab==='losers'||S.tab==='launches')S.tab='hot';
+const API='https://saturn-perps-staging.onrender.com/v1/tok/feed?kind=',KINDS=['soon','grad','holders'];
+const F={};KINDS.forEach(k=>F[k]={list:null,at:0,busy:false,enr:0});
+const tab=()=>{try{return S.view==='watch'?'following':S.tab}catch(e){return null}};
+const ok=x=>x&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x.mint);
+const fin=v=>v!=null&&isFinite(Number(v));
+function base(x){const c=(()=>{try{const v=CACHE.get(x.mint);return v&&v.t}catch(e){return null}})();
+ const t=c?Object.assign({},c):{id:x.mint,ca:x.mint,name:x.name||x.symbol||'Token',tick:x.symbol||'?',img:x.image||null,price:x.priceUsd||null,mc:x.mcUsd||null,fdv:false,chg:x.chg!=null?x.chg:null,pcg:{},liq:null,vol:null,vols:{},
+  txns:{h1:{buys:x.buys||0,sells:x.sells||0}},born:x.born||null,dex:'pumpfun',pair:'',desc:'',web:[],soc:[],chain:'sol',holders:null,satFeed:true};
+ if(!t.img&&x.image)t.img=x.image;if((!t.name||t.name==='Token')&&x.name)t.name=x.name;if((!t.tick||t.tick==='?')&&x.symbol)t.tick=x.symbol;
+ if(x.curve!=null)t.curve=x.curve;if(x.gradAt)t.gradAt=x.gradAt;if(fin(x.holders))t.holders=Number(x.holders);
+ if(x.curve!=null&&x.curve<100&&x.mcUsd>0){t.mc=x.mcUsd;if(x.priceUsd>0)t.price=x.priceUsd}   /* on the curve: the stream's live market cap */
+ return t}
+async function load(k,force){const f=F[k];if(f.busy||(!force&&Date.now()-f.at<4000))return;f.busy=true;
+ try{const r=await fetch(API+k,{cache:'no-store',referrerPolicy:'no-referrer'});const j=r.ok?await r.json():null;
+  if(j&&j.ok&&Array.isArray(j.tokens)){const raw=j.tokens.filter(ok);f.raw=raw;f.list=raw.map(base);f.at=Date.now();
+   /* fill in name, picture, price, volume and liquidity from DexScreener (at most every 20 s per tab) */
+   if(Date.now()-f.enr>20000&&typeof fetchTokens==='function'){f.enr=Date.now();fetchTokens(raw.map(x=>x.mint).slice(0,90)).then(()=>{if(f.raw)f.list=f.raw.map(base);if(tab()===k)redraw()}).catch(()=>{})}}
+  else if(!f.list)f.list=[]}
+ catch(e){if(!f.list)f.err=1}finally{f.busy=false}}
+window.__sat704F=F;
+const junk=t=>!t||(fin(t.mc)&&Number(t.mc)>2e11)||(fin(t.chg)&&Number(t.chg)<=-99)||!(fin(t.price)||fin(t.mc));
+const LT=window.listTokens;
+window.listTokens=function(){const ct=tab(),q=(S.q||'').trim();
+ if(KINDS.includes(ct)&&!q){const f=F[ct];if(!f.list)return[];let L=f.list.filter(t=>!junk(t));
+  if(ct==='soon')L.sort((a,b)=>(b.curve||0)-(a.curve||0));else if(ct==='grad')L.sort((a,b)=>(b.gradAt||0)-(a.gradAt||0));else L.sort((a,b)=>(b.holders||0)-(a.holders||0));
+  window.__satHold=false;return L}
+ const l=LT.apply(this,arguments);return ct==='followed'||ct==='following'||q?l:l.filter(t=>!junk(t))};
+/* placeholder rows shaped like the token list (also used by Followed and the first load instead of grey cards) */
+const W=[[96,130,64,40],[120,104,58,46],[88,150,70,38],[110,118,62,44],[92,140,66,42],[124,110,60,40],[100,126,68,46],[86,146,64,38]];
+window.__tkShim=n=>'<div class="tk-shw" role="status" aria-label="Loading tokens">'+W.slice(0,n||8).map(w=>`<div class="tk-shr"><span class="tk-shc tk-shm"></span><div class="tk-shl"><span class="tk-shb tk-shm" style="width:${w[0]}px;height:15px"></span><span class="tk-shb tk-shm" style="width:${w[1]}px"></span><span class="tk-shb tk-shm" style="width:${w[1]+40}px;height:8px"></span></div><div class="tk-shp"><span class="tk-shb tk-shm" style="width:${w[2]}px;height:15px"></span><span class="tk-shb tk-shm" style="width:${w[3]}px"></span></div></div>`).join('')+'</div>';
+const MSG={soon:['Nothing about to graduate right now','Pump.fun tokens near the end of their bonding curve show up here.'],grad:['No graduations yet','Tokens that finish their bonding curve and move to PumpSwap show up here.'],holders:['Counting holders…','Holder counts are being collected. The list fills in within a minute.']};
+const RL=window.renderList;
+window.renderList=function(){const ct=tab();const r=RL.apply(this,arguments);
+ try{const g=document.getElementById('grid');if(g&&S.view==='home'&&KINDS.includes(ct)&&!(S.q||'').trim()){const f=F[ct];
+  if(!f.list){g.innerHTML=window.__tkShim(8);if(!f.busy)load(ct,true).then(redraw)}
+  else if(!listTokens().length){const m=MCH&&MCH.net&&MCH.net!=='sol'&&MCH.net!=='all'?['Solana only','This list is for Solana tokens. Switch the network to Solana or All.']:MSG[ct];g.innerHTML=`<div class="discover-empty"><b>${m[0]}</b><span>${m[1]}</span></div>`}}}catch(e){}
+ return r};
+function redraw(){try{if(S.view==='home'&&typeof window.renderList==='function')window.renderList()}catch(e){}}
+/* Soon: show how far along the curve each token is */
+const DC=window.DiscoverCard;if(typeof DC==='function')window.DiscoverCard=function(t){let h=DC.apply(this,arguments);
+ try{if(tab()==='soon'&&t&&fin(t.curve)&&t.curve<100){const p=Math.floor(t.curve);h=h.replace(/(<div class="tk2-n"><b>[\s\S]*?<\/b>)/,`$1<span class="tk2-tag bc" title="Bonding curve ${p}% complete">${p}%</span>`)}}catch(e){}return h};
+/* switching tabs: draw the list the moment it is tapped, refresh in the background */
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-act="tab"]');if(!b)return;const k=b.dataset.v;if(KINDS.includes(k))setTimeout(()=>load(k).then(redraw),0)},true);
+setInterval(async()=>{const ct=tab();if(document.hidden||!KINDS.includes(ct)||Date.now()-(window.__satTouch||0)<1500)return;try{if(S.view!=='home')return}catch(e){return}const b=F[ct].at;await load(ct);if(F[ct].at!==b)redraw()},6000);
+/* load all three in the background so each tab is ready before it is tapped */
+setTimeout(()=>{KINDS.forEach(k=>load(k))},1500);setInterval(()=>{if(!document.hidden)KINDS.forEach(k=>{if(Date.now()-F[k].at>60000)load(k)})},30000);
+/* the tab bar already on screen gets the new tabs */
+function tabsNow(){const t=document.getElementById('tabs');if(!t||t.dataset.r704)return;t.dataset.r704='1';const want=TABS.map(x=>x[0]).join(),have=[...t.querySelectorAll('[data-act="tab"]')].map(b=>b.dataset.v).join();
+ if(want!==have){t.innerHTML=TABS.map(([k,l])=>`<button type="button" class="tab ${S.tab===k?'on':''}" role="tab" aria-selected="${S.tab===k}" data-act="tab" data-v="${k}">${l}</button>`).join('')}}
+setInterval(tabsNow,800);tabsNow();
+})();
+</script>
+<style id="saturn-r704-css">
+.tk-shw{padding-top:2px}.tk-shr{display:flex;align-items:center;gap:12px;padding:14px 0}.tk-shc{flex:none;width:44px;height:44px;border-radius:50%}
+.tk-shl{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}.tk-shp{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.tk-shb{display:block;height:11px;border-radius:7px;max-width:100%}
+.tk-shm{background:linear-gradient(90deg,#141414 0%,#141414 35%,#262626 50%,#141414 65%,#141414 100%);background-size:300% 100%;animation:tkshm 1.4s linear infinite}
+@keyframes tkshm{0%{background-position:100% 0}100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.tk-shm{animation:none;background:#1a1a1a}}
+.tk2-tag.bc{background:rgba(253,191,59,.14);color:#fdbf3b}
 </style>
 </body></html>
