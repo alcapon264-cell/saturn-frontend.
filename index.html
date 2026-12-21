@@ -33304,41 +33304,43 @@ window.SatHeads={place,reset(){Object.keys(MSG).forEach(t=>{try{localStorage.rem
 })();
 </script>
 <style id="saturn-r721-chat-css">
-#sat-chat{position:fixed;inset:0;z-index:2147483000;display:none}
+#sat-chat{position:fixed;left:0;right:0;top:0;height:100%;z-index:2147483000;display:none;overflow:hidden}
 #sat-chat.on{display:block}
 #sat-chat .sc-scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .25s}
 #sat-chat.in .sc-scrim{opacity:1}
-#sat-chat .sc-sheet{position:absolute;left:0;right:0;bottom:0;top:max(12px,env(safe-area-inset-top));background:#121214;border-radius:26px 26px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:720px;margin:0 auto;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif}
+#sat-chat .sc-sheet{position:absolute;left:0;right:0;bottom:0;top:max(12px,env(safe-area-inset-top));overflow:hidden;width:100%;background:#121214;border-radius:26px 26px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:720px;margin:0 auto;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif}
 #sat-chat.in .sc-sheet{transform:none}
-#sat-chat .sc-hd{display:flex;align-items:center;gap:12px;padding:16px 16px 12px}
-#sat-chat .sc-rb{width:42px;height:42px;border-radius:50%;background:#1c1c1f;border:0;display:grid;place-items:center;flex:none;cursor:pointer;color:#fff}
+#sat-chat .sc-hd{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
+#sat-chat .sc-rb{width:38px;height:38px;border-radius:50%;background:#1c1c1f;border:0;display:grid;place-items:center;flex:none;cursor:pointer;color:#fff}
 #sat-chat .sc-lg{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F1D08A,#C99A3E 70%);display:grid;place-items:center;flex:none}
-#sat-chat .sc-tt{min-width:0;flex:1}#sat-chat .sc-tt b{display:block;font-size:17px}#sat-chat .sc-tt span{display:block;font-size:13px;color:#8D8F95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sat-chat .sc-note{margin:4px 14px 12px;padding:11px 12px;border-radius:14px;background:#19191c;display:flex;gap:9px;color:#9A9CA2;font-size:12.5px;line-height:1.42}
-#sat-chat .sc-msgs{flex:1;overflow-y:auto;padding:2px 14px 8px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
-#sat-chat .sc-bot{align-self:flex-start;max-width:84%;background:#1E1E22;border-radius:18px 18px 18px 6px;padding:11px 14px}
-#sat-chat .sc-who{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#E3B95F;margin-bottom:6px}
+#sat-chat .sc-tt{min-width:0;flex:1}#sat-chat .sc-tt b{display:block;font-size:16px}#sat-chat .sc-tt span{display:block;font-size:13px;color:#8D8F95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sat-chat .sc-note{margin:2px 14px 10px;padding:9px 11px;border-radius:12px;background:#19191c;display:flex;gap:8px;color:#9A9CA2;font-size:12px;line-height:1.4}
+#sat-chat.chatting .sc-note{display:none}
+#sat-chat .sc-msgs{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 14px 8px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+#sat-chat .sc-bot{align-self:flex-start;max-width:86%;min-width:0;background:#1E1E22;border-radius:16px 16px 16px 5px;padding:9px 12px}
+#sat-chat .sc-who{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#E3B95F;margin-bottom:4px}
 #sat-chat .sc-who .sc-lg{width:20px;height:20px}
 #sat-chat .sc-who.tm{color:#9fd3ff}
-#sat-chat .sc-bot p{font-size:14.5px;line-height:1.45;color:#E6E7EA;white-space:pre-wrap;word-wrap:break-word}
+#sat-chat .sc-bot p{font-size:14px;line-height:1.42;color:#E6E7EA;white-space:pre-wrap;overflow-wrap:anywhere}
 #sat-chat .sc-bot p.h{font-size:15px;font-weight:600;color:#fff}
 #sat-chat .sc-bot p.s{color:#C9CACE;font-size:14px;margin-top:4px}
-#sat-chat .sc-me{align-self:flex-end;max-width:80%;background:#E3B95F;color:#141414;border-radius:18px 18px 6px 18px;padding:10px 14px;font-size:14.5px;font-weight:600;white-space:pre-wrap;word-wrap:break-word}
+#sat-chat .sc-me{align-self:flex-end;max-width:80%;min-width:0;background:#E3B95F;color:#141414;border-radius:16px 16px 5px 16px;padding:8px 13px;font-size:14px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
 #sat-chat .sc-sys{align-self:center;color:#8D8F95;font-size:12px;text-align:center;padding:4px 10px;max-width:90%}
 #sat-chat .sc-typing{align-self:flex-start;background:#1E1E22;border-radius:18px;padding:12px 16px;display:flex;gap:4px}
 #sat-chat .sc-typing i{width:6px;height:6px;border-radius:50%;background:#8D8F95;animation:scd 1s infinite}
 #sat-chat .sc-typing i:nth-child(2){animation-delay:.15s}#sat-chat .sc-typing i:nth-child(3){animation-delay:.3s}
 @keyframes scd{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
-#sat-chat .sc-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:8px 14px 10px}
-#sat-chat .sc-chip{border:1.5px solid rgba(227,185,95,.55);color:#E9C77A;border-radius:22px;padding:9px 14px;font:700 13.5px Inter,-apple-system,system-ui,sans-serif;background:rgba(227,185,95,.05);cursor:pointer}
+#sat-chat .sc-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;padding:6px 14px 8px;max-width:100%}
+#sat-chat .sc-chips:empty{display:none}
+#sat-chat .sc-chip{border:1.3px solid rgba(227,185,95,.5);color:#E9C77A;border-radius:18px;padding:7px 12px;font:700 12.5px Inter,-apple-system,system-ui,sans-serif;background:rgba(227,185,95,.05);cursor:pointer;white-space:nowrap;flex:0 0 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #sat-chat .sc-chip.sp{background:#E3B95F;color:#141414;border-color:#E3B95F}
 #sat-chat .sc-chip:active{transform:scale(.96)}
-#sat-chat .sc-cmp{margin:0 14px calc(14px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:10px;background:#1c1c1f;border-radius:22px;padding:7px 7px 7px 16px}
-#sat-chat .sc-cmp textarea{flex:1;background:transparent;border:0;outline:0;color:#fff;font:15px Inter,-apple-system,system-ui,sans-serif;resize:none;max-height:110px;padding:8px 0;line-height:1.35}
+#sat-chat .sc-cmp{margin:0 14px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:10px;background:#1c1c1f;border-radius:22px;padding:7px 7px 7px 16px}
+#sat-chat .sc-cmp textarea{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:16px Inter,-apple-system,system-ui,sans-serif;resize:none;max-height:110px;padding:8px 0;line-height:1.35}
 #sat-chat .sc-cmp textarea::placeholder{color:#76787E}
 #sat-chat .sc-send{width:36px;height:36px;border-radius:50%;background:#E3B95F;border:0;display:grid;place-items:center;flex:none;cursor:pointer}
 #sat-chat .sc-send:disabled{opacity:.4}
-#sat-chat .sc-foot{text-align:center;color:#5f6167;font-size:11px;margin:-6px 0 8px}
+#sat-chat .sc-foot{display:none}
 html.sc-lock,html.sc-lock body{overflow:hidden}
 </style>
 <script id="saturn-r721-chat">
@@ -33365,7 +33367,7 @@ function build(){el=document.createElement('div');el.id='sat-chat';el.setAttribu
  <div class="sc-hd"><button type="button" class="sc-rb" data-sc="x" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="sc-lg">${planet(22)}</div><div class="sc-tt"><b>Saturn Support</b><span id="sc-sub">Saturn AI \u00b7 team can help</span></div>
   <button type="button" class="sc-rb" data-sc="x" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
- <div class="sc-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9CA2" stroke-width="2" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span id="sc-note">Saturn AI answers instantly. If you need a person, tap Speak to support and our team will reply here.</span></div>
+ <div class="sc-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9CA2" stroke-width="2" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span id="sc-note">Saturn AI answers instantly. Tap Speak to support for a person. We\u2019ll never ask for your recovery phrase.</span></div>
  <div class="sc-msgs" id="sc-msgs" aria-live="polite"></div>
  <div class="sc-chips" id="sc-chips"></div>
  <div class="sc-foot">Never share your recovery phrase or private key. Support will never ask.</div>
@@ -33389,7 +33391,8 @@ function paint(typing){if(!el)return;const box=el.querySelector('#sc-msgs');
  const chips=st.mode==='ticket'?[]:(st.chips||[]);
  el.querySelector('#sc-chips').innerHTML=chips.map(c=>`<button type="button" class="sc-chip${c===SPEAK?' sp':''}" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
  el.querySelector('#sc-sub').textContent=st.mode==='ticket'?'Saturn team \u00b7 replies here':'Saturn AI \u00b7 team can help';
- el.querySelector('#sc-note').textContent=st.mode==='ticket'?'You\u2019re connected to the Saturn team. Replies can take a little while when it\u2019s busy, and every chat gets an answer.':'Saturn AI answers instantly. If you need a person, tap Speak to support and our team will reply here.';
+ el.querySelector('#sc-note').textContent=st.mode==='ticket'?'You\u2019re connected to the Saturn team. Replies can take a little while when it\u2019s busy, and every chat gets an answer.':'Saturn AI answers instantly. Tap Speak to support for a person. We\u2019ll never ask for your recovery phrase.';
+ el.classList.toggle('chatting',st.msgs.length>0);
  el.querySelector('.sc-send').disabled=busy;
  requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight})}
 async function send(text){
@@ -33432,7 +33435,9 @@ async function resume(){ /* an open ticket from the last 7 days continues here *
    save();paint();startPoll()}}catch(e){}}
 function open(){if(!el)build();if(!st)st=load();
  el.classList.add('on');document.documentElement.classList.add('sc-lock');requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));
- paint();if(st.mode==='ticket')startPoll();else resume()}
+ fit();paint();if(st.mode==='ticket')startPoll();else resume()}
+function fit(){if(!el||!el.classList.contains('on'))return;const v=window.visualViewport;if(!v)return;el.style.top=v.offsetTop+'px';el.style.height=v.height+'px'}
+if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
 function close(){if(!el)return;el.classList.remove('in');document.documentElement.classList.remove('sc-lock');stopPoll();setTimeout(()=>el.classList.remove('on'),280)}
 window.SatChat={open,close,reset(){st=fresh();save();if(el&&el.classList.contains('on'))paint()}};
 /* Settings → Live chat opens the new chat (the old form stays reachable for nothing else) */
