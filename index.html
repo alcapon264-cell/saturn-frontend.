@@ -26911,7 +26911,7 @@ let el=null,sx=0;
 const fire=attrs=>{const b=document.createElement('button');b.type='button';for(const k in attrs)b.setAttribute(k,attrs[k]);b.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0';document.body.appendChild(b);try{b.click()}finally{b.remove()}};
 const go=h=>()=>{location.hash=h};
 function items(addr){let wn='Disconnect wallet';try{wn=WALLET_ACTION[walletKind()||'external'].label}catch(e){}
- return[['Account',[['My profile','user',go('#/u/'+addr)],['Portfolio','brief',go('#/portfolio')],['Watchlist','star',go('#/watchlist')],['Rewards','cup',go('#/rewards')]]],
+ return[['Account',[['My profile','user',go('#/portfolio')],['Portfolio','brief',go('#/portfolio')],['Watchlist','star',go('#/watchlist')],['Rewards','cup',go('#/rewards')]]],
  ['Money',[['Deposit','dep',()=>{try{wxOpen('deposit')}catch(e){}}],['Withdraw','wd',()=>{try{wxOpen('withdraw')}catch(e){}}],['Swap','swap',()=>fire({'data-act':'tsswap'})]]],
  ['Trade',[['Copy trading','copy',()=>fire({'data-cp':'activity'})],['Create token','plus',go('#/create')]]],
  ['Shortcuts',[['Messages','msg',openMsgs,0,msgUnread()],['Notifications','bell',()=>{const b=document.getElementById('bellbtn');if(b)b.click()}],['Settings','gear',go('#/settings'),1],['Live chat','head',openLive]]],
