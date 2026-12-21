@@ -26895,7 +26895,7 @@ const IC={"user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4.4 3.6
 IC.msg='<path d="M4 5h16v11H9l-5 4z"/>';IC.head='<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-1.5 2-3 2h-2"/>';
 const msgUnread=()=>{try{return Inbox.items.filter(x=>x.type==='message'&&!x.read).length}catch(e){return 0}};
 const openMsgs=()=>{try{Inbox.tab='messages'}catch(e){}if(location.hash!=='#/inbox')location.hash='#/inbox';setTimeout(()=>{try{Inbox.tab='messages';Inbox.paint();Chat.loadList()}catch(e){}},250)};
-const openLive=()=>{if(!/^#\/settings/.test(location.hash))location.hash='#/settings';setTimeout(()=>fire({'data-setsub':'livechat'}),350)};
+const openLive=()=>{try{window.SatChat.open()}catch(e){}};
 const ic=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>';
 const mob=()=>matchMedia('(max-width:719px)').matches;
 const root=document.documentElement;
@@ -33301,6 +33301,143 @@ document.addEventListener('click',ev=>{if(ev.target&&ev.target.closest&&ev.targe
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(place,300));else setTimeout(place,300);
 setInterval(place,2000);
 window.SatHeads={place,reset(){Object.keys(MSG).forEach(t=>{try{localStorage.removeItem(KEY(t))}catch(x){}});place()}};
+})();
+</script>
+<style id="saturn-r721-chat-css">
+#sat-chat{position:fixed;inset:0;z-index:2147483000;display:none}
+#sat-chat.on{display:block}
+#sat-chat .sc-scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .25s}
+#sat-chat.in .sc-scrim{opacity:1}
+#sat-chat .sc-sheet{position:absolute;left:0;right:0;bottom:0;top:max(12px,env(safe-area-inset-top));background:#121214;border-radius:26px 26px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:720px;margin:0 auto;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif}
+#sat-chat.in .sc-sheet{transform:none}
+#sat-chat .sc-hd{display:flex;align-items:center;gap:12px;padding:16px 16px 12px}
+#sat-chat .sc-rb{width:42px;height:42px;border-radius:50%;background:#1c1c1f;border:0;display:grid;place-items:center;flex:none;cursor:pointer;color:#fff}
+#sat-chat .sc-lg{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F1D08A,#C99A3E 70%);display:grid;place-items:center;flex:none}
+#sat-chat .sc-tt{min-width:0;flex:1}#sat-chat .sc-tt b{display:block;font-size:17px}#sat-chat .sc-tt span{font-size:13px;color:#8D8F95}
+#sat-chat .sc-note{margin:4px 14px 12px;padding:11px 12px;border-radius:14px;background:#19191c;display:flex;gap:9px;color:#9A9CA2;font-size:12.5px;line-height:1.42}
+#sat-chat .sc-msgs{flex:1;overflow-y:auto;padding:2px 14px 8px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+#sat-chat .sc-bot{align-self:flex-start;max-width:84%;background:#1E1E22;border-radius:18px 18px 18px 6px;padding:11px 14px}
+#sat-chat .sc-who{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#E3B95F;margin-bottom:6px}
+#sat-chat .sc-who .sc-lg{width:20px;height:20px}
+#sat-chat .sc-who.tm{color:#9fd3ff}
+#sat-chat .sc-bot p{font-size:14.5px;line-height:1.45;color:#E6E7EA;white-space:pre-wrap;word-wrap:break-word}
+#sat-chat .sc-bot p.h{font-size:15px;font-weight:600;color:#fff}
+#sat-chat .sc-bot p.s{color:#C9CACE;font-size:14px;margin-top:4px}
+#sat-chat .sc-me{align-self:flex-end;max-width:80%;background:#E3B95F;color:#141414;border-radius:18px 18px 6px 18px;padding:10px 14px;font-size:14.5px;font-weight:600;white-space:pre-wrap;word-wrap:break-word}
+#sat-chat .sc-sys{align-self:center;color:#8D8F95;font-size:12px;text-align:center;padding:4px 10px;max-width:90%}
+#sat-chat .sc-typing{align-self:flex-start;background:#1E1E22;border-radius:18px;padding:12px 16px;display:flex;gap:4px}
+#sat-chat .sc-typing i{width:6px;height:6px;border-radius:50%;background:#8D8F95;animation:scd 1s infinite}
+#sat-chat .sc-typing i:nth-child(2){animation-delay:.15s}#sat-chat .sc-typing i:nth-child(3){animation-delay:.3s}
+@keyframes scd{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+#sat-chat .sc-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:8px 14px 10px}
+#sat-chat .sc-chip{border:1.5px solid rgba(227,185,95,.55);color:#E9C77A;border-radius:22px;padding:9px 14px;font:700 13.5px Inter,-apple-system,system-ui,sans-serif;background:rgba(227,185,95,.05);cursor:pointer}
+#sat-chat .sc-chip.sp{background:#E3B95F;color:#141414;border-color:#E3B95F}
+#sat-chat .sc-chip:active{transform:scale(.96)}
+#sat-chat .sc-cmp{margin:0 14px calc(14px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:10px;background:#1c1c1f;border-radius:22px;padding:7px 7px 7px 16px}
+#sat-chat .sc-cmp textarea{flex:1;background:transparent;border:0;outline:0;color:#fff;font:15px Inter,-apple-system,system-ui,sans-serif;resize:none;max-height:110px;padding:8px 0;line-height:1.35}
+#sat-chat .sc-cmp textarea::placeholder{color:#76787E}
+#sat-chat .sc-send{width:36px;height:36px;border-radius:50%;background:#E3B95F;border:0;display:grid;place-items:center;flex:none;cursor:pointer}
+#sat-chat .sc-send:disabled{opacity:.4}
+#sat-chat .sc-foot{text-align:center;color:#5f6167;font-size:11px;margin:-6px 0 8px}
+html.sc-lock,html.sc-lock body{overflow:hidden}
+</style>
+<script id="saturn-r721-chat">
+/* r721 LIVE CHAT with Saturn AI first.
+   Saturn AI (POST /api/support-ai) answers first. "Speak to support" opens a support ticket (POST /api/support-open) with the
+   chat so far, then the team replies here (polled from /api/support-history every 6 s while open; /api/support-send to reply).
+   An open ticket from the last 7 days is resumed on open. The AI chat is kept for this browser session only. */
+(function(){'use strict';
+if(window.__sat721)return;window.__sat721=1;
+const SPEAK='Speak to support';
+const TOPICS=['Can\u2019t withdraw / send funds','Deposit not showing','Trading problem','Coin issue','Perps & predictions','Send feedback'];
+const PLANET='<svg width="__S" height="__S" viewBox="0 0 24 24" fill="none" stroke="#2a1d05" stroke-width="1.9"><circle cx="12" cy="12" r="4.5"/><ellipse cx="12" cy="12" rx="10" ry="3.3" transform="rotate(-20 12 12)"/></svg>';
+const planet=n=>PLANET.replace(/__S/g,n);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SK='sat-sc-v1';
+let el=null,st=null,poll=null,busy=false;
+const fresh=()=>({mode:'ai',msgs:[],chips:[...TOPICS,SPEAK],ticket:null,seen:0});
+function load(){try{const j=JSON.parse(sessionStorage.getItem(SK)||'null');if(j&&Array.isArray(j.msgs))return j}catch(e){}return fresh()}
+function save(){try{sessionStorage.setItem(SK,JSON.stringify(st))}catch(e){}}
+const post=(p,b)=>SyncService._post(p,b,true);
+const signedIn=()=>{try{return !!AuthService.user}catch(e){return false}};
+function build(){el=document.createElement('div');el.id='sat-chat';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Saturn Support live chat');
+ el.innerHTML=`<div class="sc-scrim" data-sc="x"></div><div class="sc-sheet">
+ <div class="sc-hd"><button type="button" class="sc-rb" data-sc="x" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="sc-lg">${planet(22)}</div><div class="sc-tt"><b>Saturn Support</b><span id="sc-sub">Saturn AI \u00b7 the team can also help</span></div>
+  <button type="button" class="sc-rb" data-sc="x" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="sc-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9CA2" stroke-width="2" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg><span id="sc-note">Saturn AI answers instantly. If you need a person, tap Speak to support and our team will reply here.</span></div>
+ <div class="sc-msgs" id="sc-msgs" aria-live="polite"></div>
+ <div class="sc-chips" id="sc-chips"></div>
+ <div class="sc-foot">Never share your recovery phrase or private key. Support will never ask.</div>
+ <form class="sc-cmp" id="sc-form"><textarea id="sc-in" rows="1" maxlength="1000" placeholder="Type a message\u2026" aria-label="Message"></textarea><button type="submit" class="sc-send" aria-label="Send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>`;
+ document.body.appendChild(el);
+ el.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sc],[data-chip]');if(!t)return;
+  if(t.dataset.sc==='x'){close();return}if(t.dataset.chip!=null){const c=t.dataset.chip;if(c===SPEAK)handoff();else send(c)}});
+ const inp=el.querySelector('#sc-in');
+ inp.addEventListener('input',()=>{inp.style.height='auto';inp.style.height=Math.min(110,inp.scrollHeight)+'px'});
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();el.querySelector('#sc-form').requestSubmit()}});
+ el.querySelector('#sc-form').addEventListener('submit',e=>{e.preventDefault();const v=inp.value.trim();if(!v||busy)return;inp.value='';inp.style.height='auto';send(v)});
+}
+function bubble(m){
+ if(m.r==='me')return `<div class="sc-me">${esc(m.t)}</div>`;
+ if(m.r==='sys')return `<div class="sc-sys">${esc(m.t)}</div>`;
+ if(m.r==='team')return `<div class="sc-bot"><div class="sc-who tm"><span class="sc-lg">${planet(13)}</span>Saturn Support</div><p>${esc(m.t)}</p></div>`;
+ if(m.r==='hello')return `<div class="sc-bot"><div class="sc-who"><span class="sc-lg">${planet(13)}</span>Saturn AI</div><p class="h">Hi \ud83d\udc4b How can we help you today?</p><p class="s">Pick a topic below or type your question.</p></div>`;
+ return `<div class="sc-bot"><div class="sc-who"><span class="sc-lg">${planet(13)}</span>Saturn AI</div><p>${esc(m.t)}</p></div>`}
+function paint(typing){if(!el)return;const box=el.querySelector('#sc-msgs');
+ box.innerHTML=[{r:'hello'},...st.msgs].map(bubble).join('')+(typing?'<div class="sc-typing"><i></i><i></i><i></i></div>':'');
+ const chips=st.mode==='ticket'?[]:(st.chips||[]);
+ el.querySelector('#sc-chips').innerHTML=chips.map(c=>`<button type="button" class="sc-chip${c===SPEAK?' sp':''}" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
+ el.querySelector('#sc-sub').textContent=st.mode==='ticket'?'Saturn team \u00b7 replies here':'Saturn AI \u00b7 the team can also help';
+ el.querySelector('#sc-note').textContent=st.mode==='ticket'?'You\u2019re connected to the Saturn team. Replies can take a little while when it\u2019s busy, and every chat gets an answer.':'Saturn AI answers instantly. If you need a person, tap Speak to support and our team will reply here.';
+ el.querySelector('.sc-send').disabled=busy;
+ requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight})}
+async function send(text){
+ if(!signedIn()){st.msgs.push({r:'me',t:text},{r:'sys',t:'Please sign in to Saturn to chat with support.'});save();paint();return}
+ st.msgs.push({r:'me',t:text});save();
+ if(st.mode==='ticket'){busy=true;paint();const r=await post('/api/support-send',{ticketId:st.ticket,text});busy=false;
+  if(!r||!r.ok){if(r&&r.error==='ticket_closed'){st.mode='ai';st.ticket=null;st.chips=[...TOPICS,SPEAK];st.msgs.push({r:'sys',t:'That conversation was closed. Saturn AI is back. Tap Speak to support to reach the team again.'})}else st.msgs.push({r:'sys',t:'Your message could not be sent. Check your connection and try again.'})}
+  save();paint();return}
+ busy=true;st.chips=[];paint(true);
+ const hist=st.msgs.filter(m=>m.r==='me'||m.r==='ai').slice(-12).map(m=>({role:m.r==='me'?'user':'assistant',text:m.t}));
+ const r=await post('/api/support-ai',{messages:hist});busy=false;
+ if(r&&r.ok&&r.reply){st.msgs.push({r:'ai',t:r.reply});st.chips=Array.isArray(r.chips)&&r.chips.length?r.chips:[SPEAK];if(!st.chips.includes(SPEAK))st.chips.push(SPEAK)}
+ else{st.msgs.push({r:'ai',t:'I can\u2019t answer right now. Tap Speak to support and our team will reply here.'});st.chips=[SPEAK]}
+ save();paint()}
+async function handoff(){
+ if(!signedIn()){st.msgs.push({r:'sys',t:'Please sign in to Saturn to chat with support.'});save();paint();return}
+ if(busy)return;busy=true;st.chips=[];st.msgs.push({r:'me',t:SPEAK});paint(true);
+ const first=(st.msgs.find(m=>m.r==='me'&&m.t!==SPEAK)||{}).t||'Live chat';
+ const lines=st.msgs.filter(m=>m.r==='me'||m.r==='ai').filter(m=>m.t!==SPEAK).map(m=>(m.r==='me'?'Customer: ':'Saturn AI: ')+m.t);
+ let message=lines.length?'Chat with Saturn AI before asking for a person:\n\n'+lines.join('\n'):'The customer asked to speak to support.';
+ if(message.length>3900)message=message.slice(0,1200)+'\n\u2026\n'+message.slice(-2600);
+ const subject=first.length<3?'Live chat':first.slice(0,110);
+ const r=await post('/api/support-open',{subject,message,category:'live-chat'});busy=false;
+ if(r&&r.ok&&r.ticket&&r.ticket.id){st.mode='ticket';st.ticket=r.ticket.id;st.seen=0;st.msgs.push({r:'sys',t:'You\u2019re connected to Saturn Support. A team member will reply here.'});save();paint();startPoll()}
+ else{st.msgs.push({r:'sys',t:r&&r.error==='support_unavailable'?'Support is temporarily unavailable. Please try again later.':'We couldn\u2019t reach support. Check your connection and try again.'});st.chips=[SPEAK];save();paint()}}
+async function pull(){if(st.mode!=='ticket'||!st.ticket||!el||!el.classList.contains('on'))return;
+ const r=await post('/api/support-history',{ticketId:st.ticket});if(!r||!r.ok)return;
+ const team=(r.messages||[]).filter(m=>m.senderRole==='agent');
+ let changed=false;for(const m of team.slice(st.seen)){st.msgs.push({r:'team',t:m.text||''});changed=true}st.seen=team.length;
+ if(r.ticket&&r.ticket.status==='closed'){st.mode='ai';st.ticket=null;st.chips=[...TOPICS,SPEAK];st.msgs.push({r:'sys',t:'This conversation was closed by Saturn Support. Need more help? Ask Saturn AI or tap Speak to support.'});changed=true;stopPoll()}
+ if(changed){save();paint()}}
+function startPoll(){stopPoll();poll=setInterval(()=>{pull().catch(()=>{})},6000);pull().catch(()=>{})}
+function stopPoll(){if(poll)clearInterval(poll);poll=null}
+async function resume(){ /* an open ticket from the last 7 days continues here */
+ if(st.mode==='ticket'||!signedIn())return;
+ try{const r=await post('/api/support-list',{});const t=r&&r.ok&&(r.tickets||[]).find(x=>x.status!=='closed'&&Date.now()-Number(x.updatedAt||0)<7*864e5);
+  if(t&&st.mode!=='ticket'){st.mode='ticket';st.ticket=t.id;st.seen=0;
+   const h=await post('/api/support-history',{ticketId:t.id});
+   if(h&&h.ok){st.msgs.push({r:'sys',t:'Your open conversation: '+(t.subject||'Support')});for(const m of (h.messages||[])){if(m.senderRole==='agent'){st.msgs.push({r:'team',t:m.text||''});st.seen++}else if(!/^Chat with Saturn AI before asking for a person/.test(m.text||''))st.msgs.push({r:'me',t:m.text||''})}}
+   save();paint();startPoll()}}catch(e){}}
+function open(){if(!el)build();if(!st)st=load();
+ el.classList.add('on');document.documentElement.classList.add('sc-lock');requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));
+ paint();if(st.mode==='ticket')startPoll();else resume()}
+function close(){if(!el)return;el.classList.remove('in');document.documentElement.classList.remove('sc-lock');stopPoll();setTimeout(()=>el.classList.remove('on'),280)}
+window.SatChat={open,close,reset(){st=fresh();save();if(el&&el.classList.contains('on'))paint()}};
+/* Settings → Live chat opens the new chat (the old form stays reachable for nothing else) */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-setsub="livechat"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();open()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&el&&el.classList.contains('on'))close()});
 })();
 </script>
 </body></html>
