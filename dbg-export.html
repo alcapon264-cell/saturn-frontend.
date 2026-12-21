@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><title>dbg</title>
+<script type="importmap">
+{"imports":{
+"react":"https://esm.sh/react@18.3.1",
+"react-dom/client":"https://esm.sh/react-dom@18.3.1/client",
+"@privy-io/react-auth":"https://esm.sh/@privy-io/react-auth@2?bundle=false&deps=react@18.3.1,react-dom@18.3.1",
+"@privy-io/react-auth/solana":"https://esm.sh/@privy-io/react-auth@2/solana?bundle=false&deps=react@18.3.1,react-dom@18.3.1"
+}}
+</script></head><body style="background:#111;color:#eee;font:14px monospace;padding:12px"><div id="o">start</div>
+<script>
+const o=document.getElementById('o');const log=t=>{const d=document.createElement('div');d.textContent=t;o.appendChild(d)};
+addEventListener('error',e=>log('ERR '+(e.message||'')+' @ '+(e.filename||(e.target&&e.target.src)||'')),true);
+addEventListener('unhandledrejection',e=>log('REJ '+String(e.reason&&(e.reason.stack||e.reason.message)||e.reason)));
+(async()=>{for(const m of ['react','react-dom/client','@privy-io/react-auth','@privy-io/react-auth/solana']){const t=performance.now();try{const x=await import(m);log('OK '+m+' '+Object.keys(x).length+' exports '+Math.round(performance.now()-t)+'ms')}catch(e){log('FAIL '+m+': '+String(e&&(e.stack||e.message)||e).slice(0,600))}}log('done')})();
+</script></body></html>
