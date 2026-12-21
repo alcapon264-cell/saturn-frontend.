@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r706';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r707';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -33050,6 +33050,27 @@ addEventListener('hashchange',()=>{const h=location.hash||'#/';
  if(back){NAV.pop();restore(top().y)}
  else if(top().h!==h){NAV.push({h,y:0});if(NAV.length>60)NAV.shift()}});
 window.__sat706NAV=NAV;
+})();
+</script>
+<script id="saturn-r707-pulse-taps">
+/* ===== r707 PULSE: EVERY PART OF A ROW DOES ONE THING =====
+   A tap on empty space in a Pulse row fell through to a row-wide action: a token trade opened the token page, a perp / stock / prediction
+   opened the comments screen, and an older handler could open the trade sheet. Now:
+     picture or name -> trader profile · coin line (icon, name, amount, market cap) -> that coin's page · P&L card -> P&L card ·
+     speech-bubble -> comments · anything else on the row (empty space, time, Buy/Sell tag) -> nothing. */
+(function(){'use strict';
+if(window.__sat707)return;window.__sat707=1;
+addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;const row=t.closest('#soc-feed .q2r[data-p2]');if(!row)return;
+ if(t.closest('a,button,input,textarea,[data-q2pl],.q2-cn,.q2-av,.q2-nm'))return;          /* their own actions */
+ const l2=t.closest('.q2-l2');
+ if(l2){if(t.closest('.q2-ti,.q2-l2>b'))return;                                        /* coin icon / name: existing handler opens the coin */
+  const b=l2.querySelector(':scope>b')||l2.querySelector('.q2-ti');if(b){ev.preventDefault();ev.stopImmediatePropagation();b.click()}return}   /* amount / market cap: the same coin page */
+ ev.preventDefault();ev.stopImmediatePropagation()},true);                               /* empty space: nothing */
+/* keyboard: Enter on a row no longer opens a hidden action; the row's parts are reachable with Tab */
+addEventListener('keydown',ev=>{const r=ev.target&&ev.target.closest&&ev.target.closest('#soc-feed .q2r[data-p2]');if(r&&ev.target===r&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();ev.stopImmediatePropagation()}},true);
+const css=document.createElement('style');css.id='saturn-r707-css';
+css.textContent='#soc-feed .q2r[data-p2]{cursor:default;-webkit-tap-highlight-color:transparent}#soc-feed .q2r .q2-l2,#soc-feed .q2r .q2-av,#soc-feed .q2r .q2-nm,#soc-feed .q2r .q2-cn,#soc-feed .q2r [data-q2pl]{cursor:pointer}';
+document.head.appendChild(css);
 })();
 </script>
 </body></html>
