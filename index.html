@@ -6475,7 +6475,7 @@ const EXPORT_CONFIG=Object.freeze({PAGE_URL:'https://saturn-frontend-v2.vercel.a
 function exportPageUrlOk(){try{const u=new URL(EXPORT_CONFIG.PAGE_URL);return u.protocol==='https:'&&!u.search&&!u.hash&&u.origin!==location.origin}catch(e){return false}}
 function exportKeyEligible(){const u=AuthService.user,w=WalletService.wallet;
  return!!(exportPageUrlOk()&&u&&AuthService.provider==='privy'&&/^did:privy:[A-Za-z0-9]+$/.test(u.uid)&&w&&w.name===PRIVY_WALLET_NAME&&WalletService.address&&PrivyWalletService.state==='ready')}
-function exportKeyUrl(){if(!exportKeyEligible())return null;return EXPORT_CONFIG.PAGE_URL.replace(/[?#].*$/,'')+'?'+new URLSearchParams({u:AuthService.user.uid,w:WalletService.address}).toString()}
+function exportKeyUrl(){if(!exportKeyEligible())return null;const P={u:AuthService.user.uid,w:WalletService.address};try{const e=window.SaturnEVM&&SaturnEVM.Wallet&&SaturnEVM.Wallet.addr;if(e&&/^0x[0-9a-fA-F]{40}$/.test(e))P.e=e}catch(x){}return EXPORT_CONFIG.PAGE_URL.replace(/[?#].*$/,'')+'?'+new URLSearchParams(P).toString()}
 /*CLAIM-START*/
 /* R65: diagnostic-only update to show Solana simulation logs for claim pre-check failures. */
 /* ============ r10: Claim Your SOL — Pump.fun creator fees (real, on-chain, non-custodial) ============
@@ -7664,7 +7664,8 @@ function exportWhyNot(){const u=AuthService.user;
  if(AuthService.provider!=='privy'||!u||!/^did:privy:[A-Za-z0-9]+$/.test(u.uid))return'LEGACY';
  if(PrivyWalletService.state!=='ready')return'Your Saturn Wallet is still being set up. Try again in a moment.';
  return null}
-function wxExportOpen(){const why=exportWhyNot();wxClose();UI.closePops&&UI.closePops();WX.mode='export';WX.addr=WalletService.address;
+function wxExportOpen(){try{window.SaturnEVM&&SaturnEVM.Wallet&&SaturnEVM.Wallet.peek&&SaturnEVM.Wallet.peek().catch(()=>{})}catch(e){} /* r736: know the EVM address before Continue */
+const why=exportWhyNot();wxClose();UI.closePops&&UI.closePops();WX.mode='export';WX.addr=WalletService.address;
  const m=document.createElement('div');m.id='wx';m.className='km';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Export private key');m.classList.add('wxe');document.body.appendChild(m);
  m.addEventListener('click',ev=>{if(ev.target===m)wxClose()});
  const head='<div class="km-c"><button type="button" class="mk-bk" data-act="wxclose" aria-label="Back">‹</button><h3>Export private key</h3><div class="mk-sub">Your Saturn Wallet</div>';
