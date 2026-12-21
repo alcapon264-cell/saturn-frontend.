@@ -4099,13 +4099,15 @@ const authErrorMessage=e=>AUTH_ERRORS[e&&e.code]||'Sign-in failed. Please try ag
 const mapUser=u=>u?{uid:String(u.uid),name:u.displayName||'',email:u.email||'',photo:u.photoURL||'',emailVerified:!!u.emailVerified}:null;
 const AuthService={status:'loading',user:null,err:'',provider:null,_fbUser:null,_fbSeen:false,_cb:[],_auth:null,_sdk:null,_ready:null,_rerr:'',
  loader:async()=>{const b='https://www.gstatic.com/firebasejs/'+FIREBASE_SDK_VERSION+'/',m=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js')]);return{...m[0],...m[1]}},
+ /* r737: the old Firebase-only Google sign-in can't get a Saturn Wallet any more (Privy is the only sign-in). If one is left over on this phone, sign it out quietly and show the normal sign-in instead of the 'custom authentication' error. */
+ _dropOldFb(){if(!isPrivyConfigured(PRIVY_CONFIG))return false;try{this._fbUser=null;if(this._sdk&&this._auth)this._sdk.signOut(this._auth).catch(()=>{})}catch(e){}if(this.provider==='privy')return true;this.provider=null;this._set('out',null,this._rerr||'');return true},
  on(f){this._cb.push(f)},_emit(){this._cb.forEach(f=>{try{f()}catch(e){}})},
  _set(st,u,err){this.status=st;this.user=u||null;this.err=err||'';this._emit()},
  init(cfg=FIREBASE_CONFIG){if(!isFirebaseConfigured(cfg)){this._set('unconfigured');return this._ready=Promise.resolve()}
   return this._ready=(async()=>{try{
    this._sdk=await this.loader();this._auth=this._sdk.getAuth(this._sdk.initializeApp(cfg));
    this._sdk.getRedirectResult(this._auth).catch(e=>{this._rerr=this.err=authErrorMessage(e);this._emit()});
-   this._sdk.onAuthStateChanged(this._auth,u=>{this._fbUser=u||null;this._fbSeen=true;if(PrivyAuth.pending||this.provider==='privy')return;this.provider=u?'firebase':null;this._set(u?'in':'out',mapUser(u),u?'':this._rerr||'')},e=>{if(PrivyAuth.pending||this.provider==='privy')return;this._set('error',null,authErrorMessage(e))})}  // session persists via the SDK's default local persistence
+   this._sdk.onAuthStateChanged(this._auth,u=>{this._fbUser=u||null;this._fbSeen=true;if(PrivyAuth.pending||this.provider==='privy')return;if(u&&this._dropOldFb())return;this.provider=u?'firebase':null;this._set(u?'in':'out',mapUser(u),u?'':this._rerr||'')},e=>{if(PrivyAuth.pending||this.provider==='privy')return;this._set('error',null,authErrorMessage(e))})}  // session persists via the SDK's default local persistence
   catch(e){this._auth=null;this._set('error',null,'Could not load Firebase (network or SDK version problem).')}})()},
  signIn(prov){return isPrivyConfigured(PRIVY_CONFIG)?PrivyAuth.signIn(prov):prov==='apple'?Promise.resolve({ok:false,message:'Apple sign-in isn’t set up on this site yet.'}):this.signInFirebase()}, // NEW sign-ins use Privy; existing Firebase users use signInFirebase()
  async signInFirebase(){if(this.status==='unconfigured')return{ok:false,reason:'unconfigured',message:'Google sign-in is not configured yet.'};
@@ -4222,7 +4224,7 @@ const PrivyAuth={pending:false,_signInPromise:null,
  _apply(user){const m=mapPrivyUser(user);if(!m)return false;AuthService.provider='privy';AuthService._set('in',m,'');return true},
  _stripCallback(){try{const h=sessionStorage.getItem(PRIVY_RET_KEY)||'';sessionStorage.removeItem(PRIVY_RET_KEY);history.replaceState(null,'',location.pathname+(h||location.hash||''))}catch(e){}},
  _fallback(){this.pending=false;if(AuthService.provider==='privy')return;
-  if(AuthService._fbSeen){const u=AuthService._fbUser;AuthService.provider=u?'firebase':null;AuthService._set(u?'in':'out',mapUser(u),u?'':AuthService._rerr||'')}
+  if(AuthService._fbSeen){const u=AuthService._fbUser;if(u&&AuthService._dropOldFb())return;AuthService.provider=u?'firebase':null;AuthService._set(u?'in':'out',mapUser(u),u?'':AuthService._rerr||'')}
   else if(AuthService.status==='unconfigured'&&isPrivyConfigured(PRIVY_CONFIG))AuthService._set('out')},
  async restore(){if(!this.pending)return false;let p=null,authFail=false;const hadCb=this.hasCallback();
   try{
