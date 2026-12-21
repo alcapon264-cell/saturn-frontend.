@@ -33304,12 +33304,14 @@ window.SatHeads={place,reset(){Object.keys(MSG).forEach(t=>{try{localStorage.rem
 })();
 </script>
 <style id="saturn-r721-chat-css">
-#sat-chat{position:fixed;left:0;right:0;top:0;height:100%;z-index:2147483000;display:none;overflow:hidden}
+#sat-chat{position:fixed;left:0;right:0;top:0;bottom:0;z-index:2147483000;display:none;overflow:hidden;background:#000;touch-action:none}
+#sat-chat .sc-sheet{touch-action:pan-y}
 #sat-chat.on{display:block}
-#sat-chat .sc-scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .25s}
+#sat-chat .sc-scrim{position:absolute;left:0;right:0;top:0;bottom:-40vh;background:#000;opacity:0;transition:opacity .25s}
 #sat-chat.in .sc-scrim{opacity:1}
-#sat-chat .sc-sheet{position:absolute;left:0;right:0;bottom:0;top:max(12px,env(safe-area-inset-top));overflow:hidden;width:100%;background:#121214;border-radius:26px 26px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:720px;margin:0 auto;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif}
+#sat-chat .sc-sheet{position:absolute;left:0;right:0;bottom:0;top:max(12px,env(safe-area-inset-top));overflow:visible;width:100%;background:#121214;border-radius:26px 26px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:720px;margin:0 auto;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif}
 #sat-chat.in .sc-sheet{transform:none}
+#sat-chat .sc-sheet::after{content:'';position:absolute;left:0;right:0;top:100%;height:60vh;background:#121214}
 #sat-chat .sc-hd{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
 #sat-chat .sc-rb{width:38px;height:38px;border-radius:50%;background:#1c1c1f;border:0;display:grid;place-items:center;flex:none;cursor:pointer;color:#fff}
 #sat-chat .sc-lg{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F1D08A,#C99A3E 70%);display:grid;place-items:center;flex:none}
@@ -33377,6 +33379,8 @@ function build(){el=document.createElement('div');el.id='sat-chat';el.setAttribu
   if(t.dataset.sc==='x'){close();return}if(t.dataset.chip!=null){const c=t.dataset.chip;if(c===SPEAK)handoff();else send(c)}});
  const inp=el.querySelector('#sc-in');
  inp.addEventListener('input',()=>{inp.style.height='auto';inp.style.height=Math.min(110,inp.scrollHeight)+'px'});
+ inp.addEventListener('focus',()=>{[60,250,500].forEach(t=>setTimeout(()=>{try{window.scrollTo(0,0)}catch(e){}fit()},t))});
+ inp.addEventListener('blur',()=>setTimeout(fit,100));
  inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();el.querySelector('#sc-form').requestSubmit()}});
  el.querySelector('#sc-form').addEventListener('submit',e=>{e.preventDefault();const v=inp.value.trim();if(!v||busy)return;inp.value='';inp.style.height='auto';send(v)});
 }
@@ -33436,7 +33440,10 @@ async function resume(){ /* an open ticket from the last 7 days continues here *
 function open(){if(!el)build();if(!st)st=load();
  el.classList.add('on');document.documentElement.classList.add('sc-lock');requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));
  fit();paint();if(st.mode==='ticket')startPoll();else resume()}
-function fit(){if(!el||!el.classList.contains('on'))return;const v=window.visualViewport;if(!v)return;el.style.top=v.offsetTop+'px';el.style.height=v.height+'px'}
+function fit(){if(!el||!el.classList.contains('on'))return;const v=window.visualViewport,sh=el.querySelector('.sc-sheet');if(!v||!sh)return;
+ /* the backdrop always covers the whole screen; only the sheet's bottom moves up to sit on top of the keyboard */
+ const kb=Math.max(0,Math.round(window.innerHeight-(v.height+v.offsetTop)));sh.style.bottom=kb+'px';sh.style.top='calc(max(12px, env(safe-area-inset-top)) + '+Math.round(v.offsetTop)+'px)';
+ const box=el.querySelector('#sc-msgs');if(box)box.scrollTop=box.scrollHeight}
 if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
 function close(){if(!el)return;el.classList.remove('in');document.documentElement.classList.remove('sc-lock');stopPoll();setTimeout(()=>el.classList.remove('on'),280)}
 window.SatChat={open,close,reset(){st=fresh();save();if(el&&el.classList.contains('on'))paint()}};
