@@ -1,15 +1,19 @@
-<!doctype html><html><head><meta charset="utf-8"><title>dbg</title>
-<script type="importmap">
-{"imports":{
-"react":"https://esm.sh/react@18.3.1",
-"react-dom/client":"https://esm.sh/react-dom@18.3.1/client",
-"@privy-io/react-auth":"https://esm.sh/@privy-io/react-auth@2?bundle=false&deps=react@18.3.1,react-dom@18.3.1",
-"@privy-io/react-auth/solana":"https://esm.sh/@privy-io/react-auth@2/solana?bundle=false&deps=react@18.3.1,react-dom@18.3.1"
-}}
-</script></head><body style="background:#111;color:#eee;font:14px monospace;padding:12px"><div id="o">start</div>
-<script>
+<!doctype html><html><head><meta charset="utf-8"><title>dbg2</title>
+<script type="importmap">{"imports":{"react":"https://esm.sh/react@18.3.1","react/jsx-runtime":"https://esm.sh/react@18.3.1/jsx-runtime","react-dom":"https://esm.sh/react-dom@18.3.1","react-dom/client":"https://esm.sh/react-dom@18.3.1/client"}}</script>
+</head><body style="background:#111;color:#eee;font:13px monospace;padding:12px"><div id="o">start</div>
+<script type="module">
 const o=document.getElementById('o');const log=t=>{const d=document.createElement('div');d.textContent=t;o.appendChild(d)};
-addEventListener('error',e=>log('ERR '+(e.message||'')+' @ '+(e.filename||(e.target&&e.target.src)||'')),true);
-addEventListener('unhandledrejection',e=>log('REJ '+String(e.reason&&(e.reason.stack||e.reason.message)||e.reason)));
-(async()=>{for(const m of ['react','react-dom/client','@privy-io/react-auth','@privy-io/react-auth/solana']){const t=performance.now();try{const x=await import(m);log('OK '+m+' '+Object.keys(x).length+' exports '+Math.round(performance.now()-t)+'ms')}catch(e){log('FAIL '+m+': '+String(e&&(e.stack||e.message)||e).slice(0,600))}}log('done')})();
+const D='deps=react@18.3.1,react-dom@18.3.1';
+const C=[
+ ['A main 2.25.0 bundle ext','https://esm.sh/@privy-io/react-auth@2.25.0?bundle&external=react,react-dom'],
+ ['A sol  2.25.0 bundle ext','https://esm.sh/@privy-io/react-auth@2.25.0/solana?bundle&external=react,react-dom'],
+ ['B main 2.25.0 nobundle','https://esm.sh/@privy-io/react-auth@2.25.0?bundle=false&'+D],
+ ['C main 2.25.0 default','https://esm.sh/@privy-io/react-auth@2.25.0?'+D],
+ ['C sol  2.25.0 default','https://esm.sh/@privy-io/react-auth@2.25.0/solana?'+D],
+ ['E main 2.20.0 default','https://esm.sh/@privy-io/react-auth@2.20.0?'+D],
+ ['F jsdelivr 2.25.0','https://cdn.jsdelivr.net/npm/@privy-io/react-auth@2.25.0/+esm'],
+ ['F jsdelivr sol','https://cdn.jsdelivr.net/npm/@privy-io/react-auth@2.25.0/solana/+esm'],
+];
+for(const[n,u]of C){const t=performance.now();try{const x=await import(u);log('OK   '+n+' '+Object.keys(x).length+' exp '+Math.round(performance.now()-t)+'ms '+(x.PrivyProvider?'[Provider]':'')+(x.useExportWallet?'[useExportWallet]':''))}catch(e){log('FAIL '+n+': '+String(e&&e.message||e).slice(0,160))}}
+log('done');
 </script></body></html>
