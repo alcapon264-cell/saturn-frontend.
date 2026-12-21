@@ -26892,6 +26892,10 @@ html.pdr-open{overflow:hidden}
 <script id="saturn-r298-js">
 (function(){
 const IC={"user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7\"/>", "brief": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18\"/>", "star": "<path d=\"M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9L3.5 9.7l5.9-.8z\"/>", "cup": "<path d=\"M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8\"/>", "dep": "<path d=\"M12 4v12M7 11l5 5 5-5M5 20h14\"/>", "wd": "<path d=\"M12 20V8M7 13l5-5 5 5M5 4h14\"/>", "swap": "<path d=\"M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"3\"/><path d=\"M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2\"/>", "plus": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8v8M8 12h8\"/>", "bell": "<path d=\"M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1\"/>", "out": "<path d=\"M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M15 8l4 4-4 4M19 12H9\"/>"};
+IC.msg='<path d="M4 5h16v11H9l-5 4z"/>';IC.head='<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-1.5 2-3 2h-2"/>';
+const msgUnread=()=>{try{return Inbox.items.filter(x=>x.type==='message'&&!x.read).length}catch(e){return 0}};
+const openMsgs=()=>{try{Inbox.tab='messages'}catch(e){}if(location.hash!=='#/inbox')location.hash='#/inbox';setTimeout(()=>{try{Inbox.tab='messages';Inbox.paint();Chat.loadList()}catch(e){}},250)};
+const openLive=()=>{if(!/^#\/settings/.test(location.hash))location.hash='#/settings';setTimeout(()=>fire({'data-setsub':'livechat'}),350)};
 const ic=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>';
 const mob=()=>matchMedia('(max-width:719px)').matches;
 const root=document.documentElement;
@@ -26908,7 +26912,7 @@ function items(addr){let wn='Disconnect wallet';try{wn=WALLET_ACTION[walletKind(
  return[['Account',[['My profile','user',go('#/u/'+addr)],['Portfolio','brief',go('#/portfolio')],['Watchlist','star',go('#/watchlist')],['Rewards','cup',go('#/rewards')]]],
  ['Money',[['Deposit','dep',()=>{try{wxOpen('deposit')}catch(e){}}],['Withdraw','wd',()=>{try{wxOpen('withdraw')}catch(e){}}],['Swap','swap',()=>fire({'data-act':'tsswap'})]]],
  ['Trade',[['Copy trading','copy',()=>fire({'data-cp':'activity'})],['Create token','plus',go('#/create')]]],
- ['Shortcuts',[['Notifications','bell',()=>{const b=document.getElementById('bellbtn');if(b)b.click()}],['Settings','gear',go('#/settings'),1]]],
+ ['Shortcuts',[['Messages','msg',openMsgs,0,msgUnread()],['Notifications','bell',()=>{const b=document.getElementById('bellbtn');if(b)b.click()}],['Settings','gear',go('#/settings'),1],['Live chat','head',openLive]]],
  ['',[[wn,'out',()=>fire({'data-act':'wmdisc'})]]]]}
 function avatarStyle(){try{const w=document.getElementById('wbtn');if(!w)return{css:'',pl:true};const c=getComputedStyle(w),bi=c.backgroundImage||'';
  if(/url\(/.test(bi))return{css:'background-image:'+bi+';background-size:'+(c.backgroundSize||'cover')+';background-position:'+(c.backgroundPosition||'center'),pl:false};
@@ -26921,7 +26925,7 @@ function build(){let addr='';try{addr=WalletService.address||''}catch(e){}if(!ad
  +(lv?'<a class="pd-lv" href="#/rewards"><span><b>Level '+lv.l+'</b><span>'+lv.to+' XP to next</span></span><span class="pd-bar"><i style="width:'+lv.pct+'%"></i></span></a>':'');
  const L=items(addr);
  L.forEach(g=>{if(g[0]==='')h+='<div class="pd-out">';else h+='<div class="pd-g">'+g[0]+'</div>';
-  g[1].forEach((it,i)=>{h+='<button type="button" class="pd-i" data-pd="i" data-g="'+esc(g[0])+'" data-n="'+i+'">'+ic(it[1])+'<span>'+esc(it[0])+'</span>'+(it[3]?'<em>›</em>':'')+'</button>'});if(g[0]==='')h+='</div>'});
+  g[1].forEach((it,i)=>{h+='<button type="button" class="pd-i" data-pd="i" data-g="'+esc(g[0])+'" data-n="'+i+'">'+ic(it[1])+'<span>'+esc(it[0])+(it[4]>0?'<i class="pd-bd">'+(it[4]>99?'99+':it[4])+'</i>':'')+'</span>'+(it[3]?'<em>›</em>':'')+'</button>'});if(g[0]==='')h+='</div>'});
  h+='</nav>';el.innerHTML=h;el._it=L;return true}
 function open(){if(!el){el=document.createElement('div');el.id='pdr';document.body.appendChild(el);
   el.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pd]');if(!t)return;const k=t.dataset.pd;
@@ -33265,6 +33269,7 @@ setInterval(function(){if(!subbed)push()},30000);
 .sat-heads .sh-d{color:#D6D7DA;font-size:13px;line-height:1.35;font-weight:500}
 .sat-heads .sh-ok{flex:none;border:0;cursor:pointer;color:#111;background:#E3B95F;font:inherit;font-weight:800;font-size:12px;padding:7px 11px;border-radius:10px}
 .sat-heads .sh-ok:active{transform:scale(.96)}
+.pd-bd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:10px;border-radius:7px;background:#6EE7A0;color:#06240F;font-style:normal;font-weight:800;font-size:12px;vertical-align:2px}
 </style>
 <script id="saturn-r719-heads">
 /* r719 HEADS UP card on the risky token tabs (New · Soon · Graduated · Gainers · Most holders).
