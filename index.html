@@ -31064,7 +31064,7 @@ html body .ibx-pmi small{display:block;font-size:12.5px;font-weight:500;color:#8
 (function(){'use strict';
 if(window.__satR528||typeof Inbox==='undefined')return;window.__satR528=1;
 const PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/><path d="M19.4 13.5a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V19a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H5a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3h0a1.6 1.6 0 001-1.5V5a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8v0a1.6 1.6 0 001.5 1H19a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg>';
+const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>';
 const I={ch:'<svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 010 6"/><path d="M19 6.5a7.5 7.5 0 010 11"/></svg>',
  gr:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><path d="M17 5v6M14 8h6"/></svg>',
  iv:'<svg viewBox="0 0 24 24"><path d="M16 11a4 4 0 10-8 0"/><path d="M3 20c.8-4 4-6 9-6s8.2 2 9 6"/><path d="M19 4v5M16.5 6.5h5"/></svg>',
@@ -33450,6 +33450,21 @@ window.SatChat={open,close,reset(){st=fresh();save();if(el&&el.classList.contain
 /* Settings → Live chat opens the new chat (the old form stays reachable for nothing else) */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-setsub="livechat"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();open()},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&el&&el.classList.contains('on'))close()});
+})();
+</script>
+<script id="saturn-r724-unread">
+/* r724: a chat you open stops showing as unread right away (the server marks it read when its history loads), and coming back to the Inbox
+   refreshes the list and the message alerts so no stale "1" stays behind. */
+(function(){'use strict';if(window.__sat724)return;window.__sat724=1;
+function clearLocal(conv){try{let hit=false;(Chat.list&&Chat.list.items||[]).forEach(c=>{if(c&&c.conversation===conv&&c.unread){c.unread=0;hit=true}});
+  (Inbox.raw||[]).concat(Inbox.items||[]).forEach(x=>{if(x&&x.type==='message'&&(x.conversation===conv||x.conv===conv))x.read=true});
+  if(hit||true){try{Inbox.paintDot()}catch(e){}if(S.view==='inbox')try{Inbox.paint()}catch(e){}}}catch(e){}}
+const P=SyncService._post.bind(SyncService);
+SyncService._post=async function(path,body,needAuth,_r){const r=await P(path,body,needAuth,_r);
+ try{if((path==='/api/chat-history'||path==='/api/chat-read')&&r&&r.ok&&body&&body.conversation&&body.before==null)clearLocal(body.conversation)}catch(e){}
+ return r};
+let last='';addEventListener('hashchange',()=>{const h=location.hash;if(/^#\/inbox(\/|\?|$)/.test(h)&&!/^#\/inbox/.test(last)){setTimeout(()=>{try{Chat.loadList(true)}catch(e){}try{Inbox.load&&Inbox.load()}catch(e){}},50)}last=h});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&/^#\/inbox/.test(location.hash)){try{Chat.loadList(true)}catch(e){}}});
 })();
 </script>
 </body></html>
