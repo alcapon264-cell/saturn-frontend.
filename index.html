@@ -3607,7 +3607,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r704';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r705';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -33004,4 +33004,25 @@ setInterval(tabsNow,800);tabsNow();
 @media (prefers-reduced-motion:reduce){.tk-shm{animation:none;background:#1a1a1a}}
 .tk2-tag.bc{background:rgba(253,191,59,.14);color:#fdbf3b}
 </style>
+<script id="saturn-r705-settings-back">
+/* ===== r705 SETTINGS BACK GOES TO WHERE YOU WERE =====
+   Every settings sub-page's back button went to the main page (Manage account) at the top, even when you came from Settings halfway down.
+   Now each page you open is remembered with its scroll position; back returns to the page you came from, at the same spot. */
+(function(){'use strict';
+if(window.__sat705)return;window.__sat705=1;
+const ST=[];let replay=false;
+const inSet=()=>{try{return S.view==='settings'&&!!document.getElementById('app')}catch(e){return false}};
+function restore(y){let moved=false;const mark=()=>{moved=true};addEventListener('touchstart',mark,{once:true,passive:true});addEventListener('wheel',mark,{once:true,passive:true});
+ [0,60,200,450].forEach(ms=>setTimeout(()=>{if(!moved)window.scrollTo(0,y)},ms));requestAnimationFrame(()=>{if(!moved)window.scrollTo(0,y)})}
+document.addEventListener('click',e=>{if(replay)return;const b=e.target.closest&&e.target.closest('[data-setsub]');if(!b||!inSet())return;
+ const to=b.dataset.setsub||'',from=window.setSub||'';
+ if(to===''&&from!==''){/* back: go to the page this one was opened from */
+  const prev=ST.pop();if(!prev)return;e.preventDefault();e.stopImmediatePropagation();
+  const t=document.createElement('button');t.type='button';t.hidden=true;t.dataset.setsub=prev.sub;document.getElementById('app').appendChild(t);
+  replay=true;try{t.click()}finally{replay=false;t.remove()}restore(prev.y);return}
+ if(to!==from)ST.push({sub:from,y:window.scrollY||0});if(ST.length>20)ST.shift()},true);
+/* leaving Settings forgets the trail */
+addEventListener('hashchange',()=>{setTimeout(()=>{if(!inSet())ST.length=0},0)});
+})();
+</script>
 </body></html>
