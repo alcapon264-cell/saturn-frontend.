@@ -33344,7 +33344,9 @@ window.SatHeads={place,reset(){Object.keys(MSG).forEach(t=>{try{localStorage.rem
 #sat-chat .sc-send{width:36px;height:36px;border-radius:50%;background:#E3B95F;border:0;display:grid;place-items:center;flex:none;cursor:pointer}
 #sat-chat .sc-send:disabled{opacity:.4}
 #sat-chat .sc-foot{display:none}
-html.sc-lock,html.sc-lock body{overflow:hidden}
+html.sc-lock,html.sc-lock body{overflow:hidden;background:#000!important}
+/* r728: while Live chat is open nothing of the app is drawn behind it (iOS shows the page through its bars above the keyboard) */
+html.sc-lock body>*:not(#sat-chat):not(script):not(style){visibility:hidden!important}
 </style>
 <script id="saturn-r721-chat">
 /* r721 LIVE CHAT with Saturn AI first.
@@ -33362,7 +33364,7 @@ const SK='sat-sc-v1';
 let el=null,st=null,poll=null,busy=false;
 const fresh=()=>({mode:'ai',msgs:[],chips:[...TOPICS,SPEAK],ticket:null,seen:0});
 function load(){try{const j=JSON.parse(sessionStorage.getItem(SK)||'null');if(j&&Array.isArray(j.msgs))return j}catch(e){}return fresh()}
-function save(){try{sessionStorage.setItem(SK,JSON.stringify(st))}catch(e){}}
+function save(){try{st.at=Date.now();sessionStorage.setItem(SK,JSON.stringify(st))}catch(e){}}
 const post=(p,b)=>SyncService._post(p,b,true);
 const signedIn=()=>{try{return !!AuthService.user}catch(e){return false}};
 function build(){el=document.createElement('div');el.id='sat-chat';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Saturn Support live chat');
@@ -33438,7 +33440,7 @@ async function resume(){ /* an open ticket from the last 7 days continues here *
    const h=await post('/api/support-history',{ticketId:t.id});
    if(h&&h.ok){st.msgs.push({r:'sys',t:'Your open conversation: '+(t.subject||'Support')});for(const m of (h.messages||[])){if(m.senderRole==='agent'){st.msgs.push({r:'team',t:m.text||''});st.seen++}else if(!/^Chat with Saturn AI before asking for a person/.test(m.text||''))st.msgs.push({r:'me',t:m.text||''})}}
    save();paint();startPoll()}}catch(e){}}
-function open(){if(!el)build();if(!st)st=load();
+function open(){if(!el)build();if(!st)st=load();if(st.mode!=='ticket'&&st.at&&Date.now()-st.at>30*60000)st=fresh();
  el.classList.add('on');document.documentElement.classList.add('sc-lock');requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));
  fit();paint();if(st.mode==='ticket')startPoll();else resume()}
 function fit(){if(!el||!el.classList.contains('on'))return;const v=window.visualViewport,sh=el.querySelector('.sc-sheet');if(!v||!sh)return;
