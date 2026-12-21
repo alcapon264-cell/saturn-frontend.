@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head>
+<link rel="manifest" href="manifest.webmanifest">
 <script id="saturn-r627-imgboot">(function(){try{var c=JSON.parse(localStorage.getItem("saturn.disc.v1")||"null"),m=window.__dimgP=window.__dimgP||{};if(!c||!Array.isArray(c.l))return;var n=0;for(var i=0;i<c.l.length&&n<30;i++){var u=c.l[i]&&c.l[i].img;if(typeof u!=="string"||!/^https:\/\//.test(u)||m[u])continue;var im=new Image();im.referrerPolicy="no-referrer";im.decoding="async";im.src=u;m[u]=im;n++;try{im.decode&&im.decode().catch(function(){})}catch(e){}}}catch(e){}})();</script>
 <script id="saturn-r604-lite-off">try{localStorage.removeItem("sat_lite");localStorage.removeItem("sat_perf")}catch(e){}</script>
 <meta charset="utf-8">
@@ -3607,7 +3608,7 @@ html body .ct .ct-btn{font-weight:700}
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r709';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r713';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -33156,6 +33157,103 @@ addEventListener('click',ev=>{const t=ev.target&&ev.target.closest&&ev.target.cl
  let w=t.dataset&&t.dataset.v;if(!w){const m=/^#\/u\/([^/?]+)/.exec(location.hash);w=m&&decodeURIComponent(m[1])}
  if(!w||!EVM.test(w))return;ev.preventDefault();ev.stopImmediatePropagation();open(w)},true);
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&sh){ev.stopPropagation();close()}},true);addEventListener('hashchange',close);
+})();
+</script>
+<script id="saturn-r713-admin-controls">
+/* r713: Saturn admin controls inside the app.
+ *  - feature switches + hidden tokens from GET /api/app-config (refreshed every 60 s): tabs hidden, routes show an "off" screen,
+ *    buys / launches / new orders of a switched-off part are refused before they leave the phone (closing positions and selling still work)
+ *  - reports successful perps / stock / prediction orders and EVM / cross-chain swaps to POST /api/activity (admin Money pages)
+ *  - web push: registers ./sw.js and the device subscription when notifications are on (POST /api/push-subscribe) */
+(function(){
+'use strict';
+var API=(typeof BACKEND_URL==='string'?BACKEND_URL:'https://saturn-backend-gilt.vercel.app').replace(/\/+$/,'');
+var CFG={features:{},hiddenTokens:[],pushKey:null},HID=new Set();
+var on=function(k){return CFG.features[k]!==false};
+var NAMES={perps:'Perps',stocks:'Stocks',prediction:'Prediction',launches:'Creating coins',solanaSwaps:'Buying coins',evmSwaps:'EVM swaps',crossChain:'Bridges'};
+var STOCKS=/^(SNDK|SPCX|SKHYNIX|TSLA|NVDA|AAPL|MSFT|GOOGL|AMZN|META|COIN|HOOD|PLTR|MSTR|AMD|NFLX|GOLD|SILVER|SPY|QQQ|CRCL|MU|INTC|ORCL|BABA|GME)(-PERP)?$/i;
+function tt(m){try{if(typeof toastShow==='function')toastShow(m);else if(typeof toast==='function')toast(m)}catch(e){}}
+var css=document.createElement('style');css.id='sat-r713-css';document.head.appendChild(css);
+function paintCss(){var r=[];
+ if(!on('perps'))r.push('.px-cat a[href="#/perps"]','a.rn-x[href="#/perps"]');
+ if(!on('prediction'))r.push('.px-cat a[href="#/predict"]','a[href="#/predict"].rn-x');
+ if(!on('stocks'))r.push('.px-cat a[href="#/stocks"]');
+ if(!on('launches'))r.push('a[href="#/create"]','[data-n="create"]');
+ var h=[];HID.forEach(function(a){var q=a.replace(/"/g,'');h.push('[data-go="'+q+'"]','[data-mint="'+q+'"]','[data-m="'+q+'"]','a[href="#/token/'+q+'"]','a[href^="#/token/'+q+'/"]')});
+ css.textContent=(r.length?r.join(',')+'{display:none!important}':'')+(h.length?h.join(',')+'{display:none!important}':'')}
+function blockedRoute(){var hsh=location.hash||'';var m;
+ if(/^#\/perps(\/|$)/.test(hsh)){m=/^#\/perps\/trade\/([^/?]+)/.exec(hsh);var sym=m?decodeURIComponent(m[1]):'';if(sym&&STOCKS.test(sym))return on('stocks')?null:'stocks';return on('perps')?null:'perps'}
+ if(/^#\/predict(\/|$)/.test(hsh))return on('prediction')?null:'prediction';
+ if(/^#\/stocks(\/|$)/.test(hsh))return on('stocks')?null:'stocks';
+ if(/^#\/create(\/|$)/.test(hsh))return on('launches')?null:'launches';
+ m=/^#\/token\/([^/?]+)/.exec(hsh);if(m&&HID.has(decodeURIComponent(m[1])))return 'hidden';
+ return null}
+function guard(){var b=blockedRoute();if(!b)return;var a=document.getElementById('app');if(!a)return;
+ var t=b==='hidden'?'This token isn\u2019t available on Saturn':(NAMES[b]||'This part of Saturn')+' is switched off for now';
+ if(document.getElementById('sat-off'))return;a.innerHTML='<div id="sat-off" class="box" style="margin:40px auto;max-width:420px;text-align:center;padding:28px 20px"><h2 style="margin:0 0 8px">'+t+'</h2><p class="mute" style="margin:0 0 16px">'+(b==='hidden'?'It was removed from Saturn.':'Check back soon.')+'</p><a class="btn pri" href="#/">Back to Discover</a></div>'}
+addEventListener('hashchange',function(){setTimeout(guard,0)});
+/* the page can fill #app later (async loads): keep the off screen while the route stays blocked */
+(function w(){var a=document.getElementById('app');if(!a)return setTimeout(w,500);new MutationObserver(function(){if(blockedRoute()&&!document.getElementById('sat-off'))guard()}).observe(a,{childList:true})})();
+function load(){fetch(API+'/api/app-config',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)return;CFG=j;HID=new Set(j.hiddenTokens||[]);paintCss();guard();push()}).catch(function(){})}
+load();setInterval(function(){if(!document.hidden)load()},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+window.SatCfg={get:function(){return CFG},on:on,hidden:function(a){return HID.has(a)}};
+
+/* ---- network layer: refuse what is switched off, report what succeeded ---- */
+var SOL='So11111111111111111111111111111111111111112',USDC='EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+var off=function(k){var e=new Error((NAMES[k]||'This')+' is switched off on Saturn for now.');e.kind='feature_off';tt(e.message);return Promise.reject(e)};
+var HLMK=null;function hlMarkets(base){if(HLMK)return HLMK;HLMK=_f(base+'/v1/perps/hl/markets').then(function(r){return r.json()}).then(function(j){var m={};(j&&j.markets||[]).forEach(function(x){if(x&&x.asset!=null)m[x.asset]=x.market});return m}).catch(function(){HLMK=null;return{}});return HLMK}
+function report(rec){try{if(typeof SyncService==='undefined'||!SyncService._post)return;SyncService._post('/api/activity',rec,true)}catch(e){}}
+function bodyJson(init){try{return init&&typeof init.body==='string'?JSON.parse(init.body):null}catch(e){return null}}
+var _f=window.fetch.bind(window);
+window.fetch=function(input,init){
+ var url='';try{url=typeof input==='string'?input:input&&input.url||''}catch(e){}
+ var post=init&&String(init.method||'').toUpperCase()==='POST',b=post?bodyJson(init):null;
+ try{
+  /* Hyperliquid orders through Saturn's relay */
+  if(post&&/\/v1\/perps\/hl\/exchange$/.test(url)&&b&&b.action&&b.action.type==='order'&&Array.isArray(b.action.orders)){
+   var os=b.action.orders,opens=os.filter(function(o){return o&&o.r!==true}),stk=os.some(function(o){return Number(o.a)>=100000});
+   if(opens.length&&!on(stk?'stocks':'perps'))return off(stk?'stocks':'perps');
+   return _f(input,init).then(function(res){res.clone().json().then(function(j){var x=j&&j.exchange,st=x&&x.status==='ok'&&x.response&&x.response.data&&x.response.data.statuses;if(!Array.isArray(st))return;
+     hlMarkets(url.replace(/\/v1\/perps\/hl\/exchange$/,'')).then(function(M){st.forEach(function(s,i){var o=os[i]||os[0];if(!o||!s)return;var f=s.filled,r=s.resting,usd=f?Number(f.totalSz)*Number(f.avgPx):r?Number(o.s)*Number(o.p):0,oid=f?f.oid:r?r.oid:null;if(!(usd>0)||oid==null)return;
+       var a=Number(o.a);report({kind:a>=100000?'stock':'perp',venue:a>=100000?'hyperliquid:xyz':'hyperliquid',market:M[a]||('asset '+a),side:o.r===true?'close':o.b?'long':'short',usd:usd,ref:'hl'+oid,wallet:b.user})})})}).catch(function(){});return res})}
+  /* Polymarket orders */
+  if(post&&/^https:\/\/clob\.polymarket\.com\/order$/.test(url)&&b&&b.order){
+   var o2=b.order,buy=String(o2.side).toUpperCase()==='BUY'||o2.side===0;
+   if(buy&&!on('prediction'))return off('prediction');
+   return _f(input,init).then(function(res){res.clone().json().then(function(j){if(!j||j.success===false||!j.orderID)return;var usd=(buy?Number(o2.makerAmount):Number(o2.takerAmount))/1e6;var m=/^#\/predict\/e\/([^/?]+)/.exec(location.hash||'');
+     if(usd>0)report({kind:'prediction',venue:'polymarket',market:m?decodeURIComponent(m[1]).replace(/-/g,' ').slice(0,80):'token '+String(o2.tokenId).slice(0,12),side:buy?'buy':'sell',usd:usd,ref:'pm'+j.orderID,wallet:o2.maker})}).catch(function(){});return res})}
+  /* Solana buys and coin launches (sells are always allowed so people can get out) */
+  if(post&&/(lite-api|api)\.jup\.ag\/swap\/v1\/swap$/.test(url)&&b&&b.quoteResponse){var q=b.quoteResponse;if(!on('solanaSwaps')&&(q.inputMint===SOL||q.inputMint===USDC)&&q.outputMint!==SOL&&q.outputMint!==USDC)return off('solanaSwaps')}
+  if(post&&/(pumpportal\.fun\/api\/trade-local|api\.pumpapi\.io)/.test(url)&&b){var act=String(b.action||'');if(act==='create'&&!on('launches'))return off('launches');if(act==='buy'&&!on('solanaSwaps'))return off('solanaSwaps')}
+  /* cross-chain swaps: report once LI.FI says DONE */
+  if(/\/api\/lifi-status/.test(url)){return _f(input,init).then(function(res){res.clone().json().then(function(j){var d=j&&(j.status?j:j.data);if(!d||d.status!=='DONE'||!d.sending)return;var s=d.sending,usd=Number(s.amountUSD);var w=(window.SaturnEVM&&SaturnEVM.Wallet&&SaturnEVM.Wallet.addr)||s.address||null;
+     if(usd>0&&w)report({kind:'evm_swap',venue:'lifi',market:((s.token&&s.token.symbol)||'?')+'>'+((d.receiving&&d.receiving.token&&d.receiving.token.symbol)||'?'),side:'buy',usd:usd,ref:'lifi'+String(s.txHash||'').slice(0,90),wallet:w})}).catch(function(){});return res})}
+ }catch(e){}
+ return _f(input,init)};
+
+/* EVM token buys/sells (0x): confirmed entries in the app's local history, priced with DexScreener once */
+var DS={eth:'ethereum',base:'base',arb:'arbitrum',poly:'polygon',bsc:'bsc',robinhood:'robinhood'},DONE_K='sat-r713-evm-rep';
+function evmScan(){try{var w=window.SaturnEVM&&SaturnEVM.Wallet&&SaturnEVM.Wallet.addr;if(!w)return;var all=JSON.parse(localStorage.getItem('saturn.evm.hist.v1')||'{}'),done=JSON.parse(localStorage.getItem(DONE_K)||'[]');
+ Object.keys(all).forEach(function(net){(all[net]||[]).forEach(function(h){if(!h||h.state!=='confirmed'||!h.hash||done.indexOf(h.hash)>=0||Date.now()-h.at>864e5||!DS[net]||!h.token)return;done.push(h.hash);
+  _f('https://api.dexscreener.com/tokens/v1/'+DS[net]+'/'+h.token).then(function(r){return r.json()}).then(function(arr){var p=(Array.isArray(arr)?arr:[]).sort(function(a,c){return (Number(c.liquidity&&c.liquidity.usd)||0)-(Number(a.liquidity&&a.liquidity.usd)||0)})[0];if(!p)return;
+   var amt=Number(h.amount),pu=Number(p.priceUsd),pn=Number(p.priceNative),usd=h.side==='buy'?(pn>0?amt*pu/pn:0):amt*pu;
+   if(usd>0)report({kind:'evm_swap',venue:'0x:'+net,market:(h.sym||'?')+' ('+net+')',side:h.side==='buy'?'buy':'sell',usd:usd,ref:'evm'+h.hash,wallet:w})}).catch(function(){})})});
+ localStorage.setItem(DONE_K,JSON.stringify(done.slice(-300)))}catch(e){}}
+setInterval(evmScan,15000);
+
+/* ---- web push ---- */
+var subbed=false;
+function b2u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+function push(){try{
+ if(subbed||!CFG.pushKey||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
+ var want=typeof UI!=='undefined'&&UI.s&&UI.s.notif&&Notification.permission==='granted';
+ if(typeof AuthService==='undefined'||!AuthService.user)return;
+ navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(function(reg){return navigator.serviceWorker.ready.then(function(){return reg})}).then(function(reg){return reg.pushManager.getSubscription().then(function(cur){
+   if(!want){if(cur){var ep=cur.endpoint;cur.unsubscribe().catch(function(){});SyncService._post('/api/push-subscribe',{remove:true,endpoint:ep},true)}return}
+   return (cur?Promise.resolve(cur):reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b2u(CFG.pushKey)})).then(function(s){subbed=true;return SyncService._post('/api/push-subscribe',{subscription:s.toJSON()},true)})})}).catch(function(){})
+}catch(e){}}
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-v="notif"]');if(t)setTimeout(function(){subbed=false;push()},1500)},true);
+setInterval(function(){if(!subbed)push()},30000);
 })();
 </script>
 </body></html>
