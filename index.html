@@ -33516,8 +33516,13 @@ window.renderList=function(){
 /* r743: the search bar is solid (the list no longer shows through it) and sits right on top of the phone keyboard while typing */
 html body .srch-bar.sfb{background:#1f1f23!important}
 html body .srch-c2{background:#1f1f23!important}
-html.sq-kb .srch-fl{bottom:8px;transition:none}
-html.sq-kb .srch-fl::before{content:"";position:absolute;left:-12px;right:-12px;top:-10px;bottom:-8px;background:#000;z-index:-1}
+.srch-fl{transition:transform .26s cubic-bezier(.2,.9,.25,1),bottom .26s cubic-bezier(.2,.9,.25,1)}
+html.sq-kb .srch-fl{bottom:10px}
+html.sq-kb body .srch-bar.sfb{height:46px;border-radius:23px!important;padding:0 6px 0 14px!important}
+html.sq-kb body .srch-bar.sfb input{height:46px;font-size:16px!important}
+html.sq-kb body .srch-bar.sfb .srch-x{width:28px;height:28px}
+html.sq-kb body .srch-c2{width:46px;height:46px}
+html.sq-kb body .srch-paste{height:32px;padding:0 12px;border-radius:16px}
 </style>
 <script id="saturn-r743-search-kb">
 /* r743 SEARCH TYPING: on iPhone the keyboard used to cover the search bar (it is fixed to the bottom of the page), so you typed blind
