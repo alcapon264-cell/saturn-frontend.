@@ -33515,8 +33515,9 @@ window.renderList=function(){
 </script><style id="saturn-r743-search-kb">
 /* r746: the search bar keeps its original look; only its position changes while typing (it sits on top of the keyboard) */
 .srch-fl{transition:top .22s cubic-bezier(.2,.9,.25,1)}
-/* r747: while typing, the space between the bar and the keyboard is plain black, so no token list shows under the bar (the bar itself is unchanged) */
-html.sq-kb .srch-fl::after{content:"";position:absolute;left:-14px;right:-14px;top:-12px;height:100vh;background:#000;z-index:-1;pointer-events:none}
+/* r748: the black area under the search bar while typing is its own layer BELOW the bar (Safari drew the old one over the text) */
+#sq-back{position:fixed;left:0;right:0;bottom:0;background:#000;z-index:84;pointer-events:none;display:none}
+html.sq-kb #sq-back{display:block}
 </style>
 <script id="saturn-r743-search-kb">
 /* r743 SEARCH TYPING: on iPhone the keyboard used to cover the search bar (it is fixed to the bottom of the page), so you typed blind
@@ -33531,7 +33532,7 @@ html.sq-kb .srch-fl::after{content:"";position:absolute;left:-14px;right:-14px;t
   const lay=document.documentElement.clientHeight||innerHeight,gap=Math.max(0,lay-(vv.offsetTop+vv.height));
   /* r745: place the bar by the TOP of the visible area (exact on iPhone, where the layout height can include the hidden toolbar) */
   if(gap>60||vv.height<lay*0.8){document.documentElement.classList.add('sq-kb');fl.style.transform='';fl.style.bottom='auto';
-   fl.style.top=Math.round(vv.offsetTop+vv.height-fl.offsetHeight-8)+'px'}
+   const tp=Math.round(vv.offsetTop+vv.height-fl.offsetHeight-8);fl.style.top=tp+'px';let bk=document.getElementById('sq-back');if(!bk){bk=document.createElement('div');bk.id='sq-back';document.body.appendChild(bk)}bk.style.top=(tp-12)+'px'}
   else{document.documentElement.classList.remove('sq-kb');fl.style.transform='';fl.style.top='';fl.style.bottom=''}}
  const q=()=>{if(!raf)raf=requestAnimationFrame(place)};
  if(vv){vv.addEventListener('resize',q);vv.addEventListener('scroll',q)}
