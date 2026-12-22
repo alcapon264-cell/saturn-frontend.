@@ -11305,7 +11305,7 @@ window.SettingsPage=function(){const s=UI.s,w=WalletService.address,u=AuthServic
  <p class="hx-note">The legal pages describe the current app and are not a substitute for independent legal or financial advice.</p>
  </div>`);
  if(sub==='livechat')return sv('Live chat',`<div class="hx-help hx-chat lc">
- <div class="chd"><span class="lc-av"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-20 12 12)"/></svg></span><div><b>Saturn Support</b><small>Private support conversation</small></div><button type="button" class="lc-rf" data-sup="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 10-2.3 5.7M20 5v5h-5"/></svg></button></div>
+ <div class="chd"><span class="lc-av"><img src="saturn-mark.png?v=753" alt="" style="width:36px;height:auto;display:block"></span><div><b>Saturn Support</b><small>Private support conversation</small></div><button type="button" class="lc-rf" data-sup="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 10-2.3 5.7M20 5v5h-5"/></svg></button></div>
  <div id="sup-status" class="lc-st" role="status" aria-live="polite">${u?'Loading your support conversations…':'Sign in with your Saturn account to contact support.'}</div>
  <div id="sup-list" class="hx-chat-list"></div>
  <div id="sup-thread" class="hx-chat-thread"></div>
@@ -33380,7 +33380,7 @@ if(window.__sat721)return;window.__sat721=1;
 const SPEAK='Speak to support';
 const TOPICS=['Can\u2019t withdraw / send funds','Deposit not showing','Trading problem','Coin issue','Perps & predictions','Send feedback'];
 const PLANET='<svg width="__S" height="__S" viewBox="0 0 24 24" fill="none" stroke="#2a1d05" stroke-width="1.9"><circle cx="12" cy="12" r="4.5"/><ellipse cx="12" cy="12" rx="10" ry="3.3" transform="rotate(-20 12 12)"/></svg>';
-const planet=n=>PLANET.replace(/__S/g,n);
+const planet=n=>'<img src="saturn-mark.png?v=753" alt="" style="width:'+Math.round(n*1.3)+'px;height:auto;display:block">';
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SK='sat-sc-v1';
 let el=null,st=null,poll=null,busy=false;
@@ -33518,5 +33518,9 @@ window.renderList=function(){
 /* r752: while Search is open, the Discover page underneath is hidden. On iPhone, Safari slides the page up when the keyboard opens,
    and the token list below the Search screen used to show between the search bar and the keyboard. Nothing else changes. */
 html.srch-lock #app{visibility:hidden}
+</style>
+<style id="saturn-r754-chat-logo">
+/* r754: support chat + live chat avatars show the gold Saturn logo on a dark circle */
+.sc-lg,.lc-av{background:#0d1016!important;border:1px solid rgba(227,185,95,.35)}
 </style>
 </body></html>
