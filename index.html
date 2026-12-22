@@ -33512,40 +33512,6 @@ window.renderList=function(){
   if(home()&&y>120&&Math.abs((window.scrollY||0)-y)>60){try{window.scrollTo(0,y)}catch(e){}}}
  return r};
 })();
-</script><style id="saturn-r743-search-kb">
-/* r746: the search bar keeps its original look; only its position changes while typing (it sits on top of the keyboard) */
-.srch-fl{transition:top .22s cubic-bezier(.2,.9,.25,1)}
-/* r748: the black area under the search bar while typing is its own layer BELOW the bar (Safari drew the old one over the text) */
-#sq-back{position:fixed;left:0;right:0;bottom:-400px;background:#000;z-index:2147483000;pointer-events:none;display:none}
-html.sq-kb #sq-back{display:block}
-html.sq-kb .srch-fl{z-index:2147483001!important}
-</style>
-<script id="saturn-r743-search-kb">
-/* r743 SEARCH TYPING: on iPhone the keyboard used to cover the search bar (it is fixed to the bottom of the page), so you typed blind
-   until Safari scrolled. While the search box has focus, the bar is lifted to sit exactly on top of the keyboard, using the
-   visual viewport (the part of the page the keyboard leaves visible), and follows it as the keyboard opens, resizes or closes. */
-(function(){'use strict';if(window.__satR743)return;window.__satR743=1;
- const vv=window.visualViewport;let raf=0;
- const bar=()=>document.querySelector('.srch-fl');
- const typing=()=>{const a=document.activeElement;return !!(a&&a.id==='sq')};
- let baseH=0;
- function place(){raf=0;const fl=bar();if(!vv)return;
-  if(!typing()){baseH=Math.max(baseH,vv.height);if(fl){fl.style.transform='';fl.style.top='';fl.style.bottom=''}document.documentElement.classList.remove('sq-kb');return}
-  if(!fl)return;baseH=Math.max(baseH,innerHeight*0.6);
-  /* r750: the keyboard is open when the visible area is clearly shorter than it was before typing (works whether or not Safari also shrinks the page) */
-  const kb=vv.height<baseH-150;
-  if(!kb){fl.style.top='';fl.style.bottom='';document.documentElement.classList.remove('sq-kb');return}
-  document.documentElement.classList.add('sq-kb');
-  const visBottom=vv.offsetTop+vv.height;fl.style.top='';fl.style.bottom='';let r=fl.getBoundingClientRect();
-  if(r.bottom>visBottom-4){fl.style.bottom='auto';fl.style.top=Math.round(visBottom-fl.offsetHeight-8)+'px';r=fl.getBoundingClientRect()}
-  let bk=document.getElementById('sq-back');if(!bk){bk=document.createElement('div');bk.id='sq-back';document.body.appendChild(bk)}
-  bk.style.top=Math.round(r.top-12)+'px'}
- if(vv)baseH=vv.height;
- const q=()=>{if(!raf)raf=requestAnimationFrame(place)};
- if(vv){vv.addEventListener('resize',q);vv.addEventListener('scroll',q)}
- document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='sq'){q();setTimeout(q,120);setTimeout(q,350);setTimeout(q,700)}});
- document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='sq')setTimeout(q,60)});
- addEventListener('hashchange',()=>setTimeout(q,50));
-})();
 </script>
+
 </body></html>
