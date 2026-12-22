@@ -33523,4 +33523,10 @@ html.srch-lock #app{visibility:hidden}
 /* r754: support chat + live chat avatars show the gold Saturn logo on a dark circle */
 .sc-lg,.lc-av{background:#0d1016!important;border:1px solid rgba(227,185,95,.35)}
 </style>
+<style id="saturn-r755-wd-review">
+/* r755: the amount-page rules (hide the "from" card, move the title) were also hitting the Review and Sent screens,
+   hiding the To address / fee / You send card. Show it again and keep the title in its written place. */
+html body .wdp.wv>.wv-card.wv-rows{display:block!important;order:0!important;border-radius:20px!important;margin:4px 0 12px!important;background:#121218!important;border:1px solid #23232e!important;padding:4px 16px!important}
+html body .wdp.wv:has(>.wv-rows)>.wv-t{order:0!important}
+</style>
 </body></html>
