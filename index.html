@@ -33512,4 +33512,31 @@ window.renderList=function(){
   if(home()&&y>120&&Math.abs((window.scrollY||0)-y)>60){try{window.scrollTo(0,y)}catch(e){}}}
  return r};
 })();
-</script></body></html>
+</script><style id="saturn-r743-search-kb">
+/* r743: the search bar is solid (the list no longer shows through it) and sits right on top of the phone keyboard while typing */
+html body .srch-bar.sfb{background:#1f1f23!important}
+html body .srch-c2{background:#1f1f23!important}
+html.sq-kb .srch-fl{bottom:8px;transition:none}
+html.sq-kb .srch-fl::before{content:"";position:absolute;left:-12px;right:-12px;top:-10px;bottom:-8px;background:#000;z-index:-1}
+</style>
+<script id="saturn-r743-search-kb">
+/* r743 SEARCH TYPING: on iPhone the keyboard used to cover the search bar (it is fixed to the bottom of the page), so you typed blind
+   until Safari scrolled. While the search box has focus, the bar is lifted to sit exactly on top of the keyboard, using the
+   visual viewport (the part of the page the keyboard leaves visible), and follows it as the keyboard opens, resizes or closes. */
+(function(){'use strict';if(window.__satR743)return;window.__satR743=1;
+ const vv=window.visualViewport;let raf=0;
+ const bar=()=>document.querySelector('.srch-fl');
+ const typing=()=>{const a=document.activeElement;return !!(a&&a.id==='sq')};
+ function place(){raf=0;const fl=bar();if(!fl)return;
+  if(!vv||!typing()){fl.style.transform='';document.documentElement.classList.remove('sq-kb');return}
+  const lay=document.documentElement.clientHeight||innerHeight,gap=Math.max(0,lay-(vv.offsetTop+vv.height));
+  if(gap>60){document.documentElement.classList.add('sq-kb');fl.style.transform='translateY('+(-gap)+'px)'}
+  else{document.documentElement.classList.remove('sq-kb');fl.style.transform=''}}
+ const q=()=>{if(!raf)raf=requestAnimationFrame(place)};
+ if(vv){vv.addEventListener('resize',q);vv.addEventListener('scroll',q)}
+ document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='sq'){q();setTimeout(q,120);setTimeout(q,350);setTimeout(q,700)}});
+ document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='sq')setTimeout(q,60)});
+ addEventListener('hashchange',()=>setTimeout(q,50));
+})();
+</script>
+</body></html>
