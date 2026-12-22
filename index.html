@@ -6488,7 +6488,7 @@ async function loadHistory(){const w=WalletService.address;if(!w||!$('#hist'))re
    Privy's supported export is the React SDK's exportWallet(): it opens a Privy-hosted modal on Privy's own origin, so the key is NEVER seen by Saturn's code.
    Saturn's vanilla (non-React) SDK has no export method, so this only opens the separate export page (see export-page/). The URL carries ONLY two public
    identifiers (the Privy user id and the wallet address) — never a token or key. Hidden unless EXPORT_CONFIG.PAGE_URL is set. */
-const EXPORT_CONFIG=Object.freeze({PAGE_URL:'https://saturn-frontend-v2.vercel.app/'}); // e.g. 'https://export.your-domain.com/' — deploy export-page/ on its OWN origin and add it to Privy's allowed origins
+const EXPORT_CONFIG=Object.freeze({PAGE_URL:'https://keys.satn.xyz/'}); /* r740: export page on Saturn's own domain */ // e.g. 'https://export.your-domain.com/' — deploy export-page/ on its OWN origin and add it to Privy's allowed origins
 /* The export page must live on its OWN origin: it runs Privy's React SDK, which shares browser storage keys with Saturn's vanilla SDK, and signing out there
    would otherwise sign Saturn out too. An https address on a different origin, with no query/hash, is the only valid value. */
 function exportPageUrlOk(){try{const u=new URL(EXPORT_CONFIG.PAGE_URL);return u.protocol==='https:'&&!u.search&&!u.hash&&u.origin!==location.origin}catch(e){return false}}
