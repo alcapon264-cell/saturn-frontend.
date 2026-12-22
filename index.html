@@ -33528,13 +33528,19 @@ html.sq-kb .srch-fl{z-index:2147483001!important}
  const vv=window.visualViewport;let raf=0;
  const bar=()=>document.querySelector('.srch-fl');
  const typing=()=>{const a=document.activeElement;return !!(a&&a.id==='sq')};
- function place(){raf=0;const fl=bar();if(!fl)return;
-  if(!vv||!typing()){fl.style.transform='';fl.style.top='';fl.style.bottom='';document.documentElement.classList.remove('sq-kb');return}
-  const lay=document.documentElement.clientHeight||innerHeight,gap=Math.max(0,lay-(vv.offsetTop+vv.height));
-  /* r745: place the bar by the TOP of the visible area (exact on iPhone, where the layout height can include the hidden toolbar) */
-  if(gap>60||vv.height<lay*0.8){document.documentElement.classList.add('sq-kb');fl.style.transform='';fl.style.bottom='auto';
-   const tp=Math.round(vv.offsetTop+vv.height-fl.offsetHeight-8);fl.style.top=tp+'px';let bk=document.getElementById('sq-back');if(!bk){bk=document.createElement('div');bk.id='sq-back';document.body.appendChild(bk)}bk.style.top=(tp-12)+'px'}
-  else{document.documentElement.classList.remove('sq-kb');fl.style.transform='';fl.style.top='';fl.style.bottom=''}}
+ let baseH=0;
+ function place(){raf=0;const fl=bar();if(!vv)return;
+  if(!typing()){baseH=Math.max(baseH,vv.height);if(fl){fl.style.transform='';fl.style.top='';fl.style.bottom=''}document.documentElement.classList.remove('sq-kb');return}
+  if(!fl)return;baseH=Math.max(baseH,innerHeight*0.6);
+  /* r750: the keyboard is open when the visible area is clearly shorter than it was before typing (works whether or not Safari also shrinks the page) */
+  const kb=vv.height<baseH-150;
+  if(!kb){fl.style.top='';fl.style.bottom='';document.documentElement.classList.remove('sq-kb');return}
+  document.documentElement.classList.add('sq-kb');
+  const visBottom=vv.offsetTop+vv.height;fl.style.top='';fl.style.bottom='';let r=fl.getBoundingClientRect();
+  if(r.bottom>visBottom-4){fl.style.bottom='auto';fl.style.top=Math.round(visBottom-fl.offsetHeight-8)+'px';r=fl.getBoundingClientRect()}
+  let bk=document.getElementById('sq-back');if(!bk){bk=document.createElement('div');bk.id='sq-back';document.body.appendChild(bk)}
+  bk.style.top=Math.round(r.top-12)+'px'}
+ if(vv)baseH=vv.height;
  const q=()=>{if(!raf)raf=requestAnimationFrame(place)};
  if(vv){vv.addEventListener('resize',q);vv.addEventListener('scroll',q)}
  document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='sq'){q();setTimeout(q,120);setTimeout(q,350);setTimeout(q,700)}});
