@@ -33516,8 +33516,9 @@ window.renderList=function(){
 /* r746: the search bar keeps its original look; only its position changes while typing (it sits on top of the keyboard) */
 .srch-fl{transition:top .22s cubic-bezier(.2,.9,.25,1)}
 /* r748: the black area under the search bar while typing is its own layer BELOW the bar (Safari drew the old one over the text) */
-#sq-back{position:fixed;left:0;right:0;bottom:0;background:#000;z-index:84;pointer-events:none;display:none}
+#sq-back{position:fixed;left:0;right:0;bottom:-400px;background:#000;z-index:2147483000;pointer-events:none;display:none}
 html.sq-kb #sq-back{display:block}
+html.sq-kb .srch-fl{z-index:2147483001!important}
 </style>
 <script id="saturn-r743-search-kb">
 /* r743 SEARCH TYPING: on iPhone the keyboard used to cover the search bar (it is fixed to the bottom of the page), so you typed blind
