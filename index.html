@@ -33516,8 +33516,8 @@ window.renderList=function(){
 /* r743: the search bar is solid (the list no longer shows through it) and sits right on top of the phone keyboard while typing */
 html body .srch-bar.sfb{background:#1f1f23!important}
 html body .srch-c2{background:#1f1f23!important}
-.srch-fl{transition:transform .26s cubic-bezier(.2,.9,.25,1),bottom .26s cubic-bezier(.2,.9,.25,1)}
-html.sq-kb .srch-fl{bottom:10px}
+.srch-fl{transition:top .22s cubic-bezier(.2,.9,.25,1)}
+html.sq-kb .srch-fl::after{content:"";position:absolute;left:-16px;right:-16px;top:-8px;height:200px;background:#000;z-index:-1}
 html.sq-kb body .srch-bar.sfb{height:46px;border-radius:23px!important;padding:0 6px 0 14px!important}
 html.sq-kb body .srch-bar.sfb input{height:46px;font-size:16px!important}
 html.sq-kb body .srch-bar.sfb .srch-x{width:28px;height:28px}
@@ -33533,10 +33533,12 @@ html.sq-kb body .srch-paste{height:32px;padding:0 12px;border-radius:16px}
  const bar=()=>document.querySelector('.srch-fl');
  const typing=()=>{const a=document.activeElement;return !!(a&&a.id==='sq')};
  function place(){raf=0;const fl=bar();if(!fl)return;
-  if(!vv||!typing()){fl.style.transform='';document.documentElement.classList.remove('sq-kb');return}
+  if(!vv||!typing()){fl.style.transform='';fl.style.top='';fl.style.bottom='';document.documentElement.classList.remove('sq-kb');return}
   const lay=document.documentElement.clientHeight||innerHeight,gap=Math.max(0,lay-(vv.offsetTop+vv.height));
-  if(gap>60){document.documentElement.classList.add('sq-kb');fl.style.transform='translateY('+(-gap)+'px)'}
-  else{document.documentElement.classList.remove('sq-kb');fl.style.transform=''}}
+  /* r745: place the bar by the TOP of the visible area (exact on iPhone, where the layout height can include the hidden toolbar) */
+  if(gap>60||vv.height<lay*0.8){document.documentElement.classList.add('sq-kb');fl.style.transform='';fl.style.bottom='auto';
+   fl.style.top=Math.round(vv.offsetTop+vv.height-fl.offsetHeight-8)+'px'}
+  else{document.documentElement.classList.remove('sq-kb');fl.style.transform='';fl.style.top='';fl.style.bottom=''}}
  const q=()=>{if(!raf)raf=requestAnimationFrame(place)};
  if(vv){vv.addEventListener('resize',q);vv.addEventListener('scroll',q)}
  document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='sq'){q();setTimeout(q,120);setTimeout(q,350);setTimeout(q,700)}});
