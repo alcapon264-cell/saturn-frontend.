@@ -24163,6 +24163,7 @@ function apply(el,h){st.raw=h;
  have.forEach(r=>r.remove());status()}
 /* status line under the chips */
 function status(){const L=document.getElementById('px-mlist');if(!L)return;const bar=L.previousElementSibling&&L.previousElementSibling.classList.contains('px-mbar')?L.previousElementSibling:document.querySelector('.px-mbar');if(!bar)return;
+ {const o=document.getElementById('px8-st');if(o)o.remove()}return;   /* r777: the 'Markets open 24/7 · N up today' line was removed */
  let s=document.getElementById('px8-st');if(!s){s=document.createElement('div');s.id='px8-st';s.className='stk-st';bar.after(s)}
  const all=(PX._mall||[]).filter(m=>m&&num(m.change24h)),up=all.filter(m=>m.change24h>=0).length;
  const h='<b class="o">Markets open 24/7</b>'+(all.length?'<span>'+up+' of '+all.length+' up today</span>':'');if(s.innerHTML!==h)s.innerHTML=h}
