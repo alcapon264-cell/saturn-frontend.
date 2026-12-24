@@ -23550,7 +23550,7 @@ let FL=(()=>{try{const o=JSON.parse(localStorage.getItem(FK)||'null');if(o&&type
 const fSave=()=>{try{localStorage.setItem(FK,JSON.stringify(FL))}catch(x){}};
 const fOn=()=>FL.a!=='all'||!FL.tr||!FL.cl||!FL.ms;
 const KA={perp:'perps',stock:'stocks',predict:'predict'};
-function pass(x){if(x.kind){if(FL.a!=='all'&&FL.a!==KA[x.kind])return false;const cl=!!(x.dir&&/^Close/.test(x.dir));return cl?!!FL.cl:!!FL.tr}
+function pass(x){if(x.kind){if(FL.a!=='all'&&FL.a!==KA[x.kind])return false;if((x.kind==='perp'||x.kind==='stock')&&!x.act)return false;   /* r764: a perp / stock row shows only once its Long/Short action is confirmed (no plain Buy/Sell) */const cl=!!(x.dir&&/^Close/.test(x.dir));return cl?!!FL.cl:!!FL.tr}
  if(FL.a!=='all'&&FL.a!=='token')return false;if(P2.keep&&!P2.keep(x))return false;
  if(!x.ms){const u=usdOf(x);if(!(u>=500))return false;   /* r240 policy: an ordinary buy or sell is meaningful only from $500 */
   }   /* a trade shows even when its P&L is not known yet (the figure stays blank, never invented) */
@@ -23723,7 +23723,7 @@ async function enrichClient(){if(enBusy||document.hidden||Date.now()<enCool||S.v
    if(Number.isFinite(szi)&&ep>0&&Math.abs(szi)>0&&(szi>0)===(c.end>0)){const pv=Number(po.positionValue),mk=pv>0?pv/Math.abs(szi):a.px,cost=Math.abs(szi)*ep,u=Number.isFinite(Number(po.unrealizedPnl))?Number(po.unrealizedPnl):(mk-ep)*szi-fd;a2.pnl={kind:'unrealized',usd:u,pct:cost>0?u/cost*100:null,now:mk,entry:ep,szi,fd,liq:Number(po.liquidationPx)>0?Number(po.liquidationPx):null}}}}
  const it=actIt(a2,Date.now());if(!it)return;{const o0=ACT.get(it.signature);if(o0&&o0.act)return;if(o0&&TR.get(it.signature))TR.set(it.signature,it)}ACT.set(it.signature,it);ACTD=1;try{actFlush()}catch(z){}
 }catch(z){}finally{enBusy=false}}
-setInterval(enrichClient,2200);
+setInterval(enrichClient,1200);   /* r764: confirm Long/Short faster (was every 2.2 s) */
 async function actPoll(){if(window.__pq||actBusy||S.view!=='social'||document.hidden)return;actBusy=true;try{
  const r=await fetch(PAPI+'/v1/pulse/activity'+(actSince?'?since='+(actSince-600000):''),{headers:{accept:'application/json'},cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!Array.isArray(j.items))return;
  const got=Date.now();let fresh=0;
