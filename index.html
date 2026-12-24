@@ -24093,7 +24093,7 @@ function body(){if(ST.err&&!ST.list)return'<div class="stk-em"><b>Stocks are una
 function page(){const m=market();
  return `<div class="stk"><div class="px-cat stk-4" role="tablist" aria-label="Discover category"><a href="#/" role="tab" aria-selected="false">Tokens</a><a href="#/perps" role="tab" aria-selected="false">Perps</a><a href="#/predict" role="tab" aria-selected="false" aria-label="Prediction">Predict</a><a href="#/stocks" class="on" role="tab" aria-selected="true" aria-current="page">Stocks</a></div>
  <div class="stk-ch" role="tablist" aria-label="Filter stocks">${[['all','All'],['equity','Equities'],['etf','ETFs'],['watch','★ Watchlist']].map(([k,l])=>`<button type="button" role="tab" data-stk-f="${k}" aria-selected="${ST.filt===k}" class="${ST.filt===k?'on':''}">${l}</button>`).join('')}</div>
- <div class="stk-st" id="stk-st">${m.open?'<b class="o">US market open</b>':'<b class="c">US market closed</b>'}<span>${e(m.txt)}</span></div>
+ 
  <div class="stk-ls" id="stk-ls">${body()}</div>
 </div>`}
 function paint(){const a=document.getElementById('app');if(!a||!isStocks())return;
