@@ -22131,7 +22131,7 @@ async function sRun(){sT=0;if(sBusy)return;sBusy=true;let got=false;
   try{const r=await fetch('https://saturn-perps-staging.onrender.com/v1/tok/meta?m='+c.join(','),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'});if(r.ok)j=await r.json()}catch(x){}
   if(!j||!j.ok){await new Promise(r=>setTimeout(r,5000));if(round>3)break;continue}
   const M=j.meta||{};for(const m of c){const v=M[m];if(v&&(v.name||v.symbol||v.image)){SM.set(m,{name:String(v.name||'').slice(0,40),symbol:String(v.symbol||'').slice(0,16),image:/^https:\/\//.test(v.image||'')?v.image:null});SQ.delete(m);got=true;try{const img=SM.get(m).image,c=CACHE.get(m);if(img&&c&&c.t&&!c.t.img)c.t.img=img}catch(_){}}
-   else{const n=(STRY.get(m)||0)+1;STRY.set(m,n);if(n>=4||!j.pending){SM.set(m,null);SQ.delete(m)}}}
+   else{const n=(STRY.get(m)||0)+1;STRY.set(m,n);if(n>=10||!j.pending&&n>=3){SM.set(m,null);SQ.delete(m);setTimeout(()=>{if(SM.get(m)===null){SM.delete(m);STRY.delete(m)}},90000)}}}
   if(got){VER++;repaint();got=false}if(j.pending)await new Promise(r=>setTimeout(r,1200))}}
  finally{sBusy=false}}
 async function gRun(){gT=0;if(gBusy)return;gBusy=true;let got=false;
@@ -23507,6 +23507,11 @@ const kU=v=>{const a=Math.abs(v);return'$'+(a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6
 const sU=v=>(v>=0?'+':'−')+kU(v);
 const mcS=v=>v>0?kU(v).replace(/\.0K$/,'K'):null;
 const TKS=new Map();   /* r610: remember the last token found, so the icon does not flip to a letter badge whenever the token list refreshes without it */
+/* r771: a coin's picture never flips back to letters: once a picture is known for a mint, the same <img> is always drawn (setTag then keeps the element) */
+const ICO=new Map();window.__icoBad=im=>{try{const m=im.dataset.m;if(m)ICO.set(m,'x');const sp=document.createElement('span');sp.className='sv';sp.style.cssText=im.dataset.st||'';sp.textContent=(m||'?').slice(0,2);im.replaceWith(sp)}catch(z){}};
+function ico(m,t,s){let u=t&&/^https:\/\//.test(t.img||'')?t.img:null;const k=ICO.get(m);if(k==='x'&&(!u||u===ICO.get(m+'|u')))u=null;else if(u){ICO.set(m,u);ICO.set(m+'|u',u)}else if(k&&k!=='x')u=k;else{try{const a=AVOK[m];if(/^https:/.test(a||'')){u=a;ICO.set(m,u)}}catch(z){}}
+ if(ICO.size>1600)ICO.clear();try{window.__satTr164&&window.__satTr164.need([m])}catch(z){}
+ if(!u)return prAv(m,t,s);return`<img class="av" src="${e(u)}" width="${s}" height="${s}" alt="" referrerpolicy="no-referrer" loading="eager" data-m="${e(m)}" data-st="--h:${socHue(m)};width:${s}px;height:${s}px;font-size:12px" onerror="window.__icoBad&&__icoBad(this)">`}
 const tkOf=m=>{try{let t=P2.tokOf(m);if(t){TKS.set(m,t);if(TKS.size>600)TKS.delete(TKS.keys().next().value)}else t=TKS.get(m)||null;if(t)return{tick:t.tick&&t.tick!=='?'?t.tick:(t.name||''),name:t.name||'',t}}catch(x){}const n=P2.NM.get(m);return{tick:n?(n.symbol||n.name):short(m),name:n?n.name:'',t:null}};
 const usdOf=x=>x.usdAmt>0?x.usdAmt:(x.solAmt>0&&SU()?x.solAmt*SU():null);
 
@@ -23589,7 +23594,7 @@ function tagHtml(x,P,k){const CT=window.__q2tag||(window.__q2tag=new Map());if(P
  if(!P||P.stale&&!(CT.get(k)))return'';
  const real=P.kind==='realized',up=P.usd>=0,c=up?'g':'r',col=up?'#59e3a5':'#ff6a4d';let nm='',ic='',sub='',bg='';
  if(x.kind){nm=x.kind==='predict'?String(x.title||'').slice(0,40):String(x.sym||'');ic=actIcon(x);sub=real?'Closed position':'Size '+kU(x.usd)}
- else{const T=tkOf(x.mint);nm=T.tick||short(x.mint);try{ic=prAv(x.mint,T.t,30)}catch(z){ic=''}const v=T.t&&T.t.vol>0?T.t.vol:0;
+ else{const T=tkOf(x.mint);nm=T.tick||short(x.mint);try{ic=ico(x.mint,T.t,30)}catch(z){ic=''}const v=T.t&&T.t.vol>0?T.t.vol:0;
   sub=(real?'Closed position':P.value>0?'Holding '+kU(P.value):'Open position')+(v>0?' · Vol '+kU(v):'');bg=tagBg(T.t,col)}
  return`<button type="button" class="q2-tg ${c}" data-q2pl="${k}" data-v="${P.usd}" aria-label="${e(nm)} ${real?'realized':'unrealized'} P&L ${e(sUp(P.usd))}. Open P&L card">${bg}<span class="q2-ti">${ic}</span><span class="q2-tn"><b>${e(nm)}</b><small>${e(sub)}</small></span><span class="q2-tv"><b>${P.pct!=null&&isFinite(P.pct)?e(pcS(P.pct)):e(sUp(P.usd))}</b>${P.pct!=null&&isFinite(P.pct)?`<small>${e(sUp(P.usd))}</small>`:''}</span></button>`}
 /* r228 position panel (FOMO/pump.fun style): value + gain, invested / avg. entry, Share. Unknown P&L says so and why. */
@@ -23626,7 +23631,7 @@ function actRow(x){const k=e(x.signature),nm=e(actName(x)),P=pl(x);let cn=0;try{
 window.socItem=function(tr){TR.set(tr.signature,tr);if(tr.kind)return actRow(tr);try{P2.tokOf(tr.mint)}catch(x){}
  const k=e(tr.signature),T=tkOf(tr.mint),tk=e(T.tick||short(tr.mint)),nm=tr.wallet?e(pnm(tr.wallet)):'Trader',P=pl(tr);
  let cn=0;try{cn=R18.n(tr.signature)||0}catch(x){}
- const av=avH(tr.wallet,36),ti=(()=>{try{return prAv(tr.mint,T.t,30)}catch(x){return''}})();
+ const av=avH(tr.wallet,36),ti=(()=>{try{return ico(tr.mint,T.t,30)}catch(x){return''}})();
  const u=usdOf(tr),mc=tr.ms?"":mcS(tr.mcAt||tr.mcIn);
  return `<article class="sf-i p2r q2r ${tr.side}" data-p2="${k}" tabindex="0" role="button" aria-label="${nm} ${tr.side==='buy'?'bought':'sold'} ${tk}. Open trade">
  <span class="q2-av">${PL(tr.wallet,av)}</span>
