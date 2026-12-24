@@ -9195,7 +9195,7 @@ function feedObserve(node){if(FEED.io){FEED.io.disconnect();FEED.io=null}if(!nod
 }
 function feedPaintMore(T){const m=document.getElementById('soc-more');if(!m)return;const F=T&&T.F;if(!F){m.innerHTML='';return}
  if(F.more==='loading')m.innerHTML='<div class="soc-more-l" role="status" aria-label="Loading"><i></i></div>';
- else if(F.more==='error')m.innerHTML='<div class="soc-more-e" role="alert">Couldn’t load older activity.</div><button type="button" class="btn" data-soc="more">Try again</button>';
+ else if(F.more==='error')m.innerHTML='<div class="soc-more-l" role="status" aria-label="Loading"><i></i></div>';
  else if(F.more==='end')m.innerHTML='<div class="soc-end">That’s everything Saturn could load from the network right now.</div>';
  else m.innerHTML='<div class="soc-more-s" aria-hidden="true"></div>';
  feedObserve(F.more==='idle'?m:null)}
@@ -23753,7 +23753,7 @@ try{window.__p2T.pAct=pAct;window.__p2T.ACT=ACT}catch(z){}
 
 /* r249 ENDLESS SCROLL: near the bottom of Everyone, older rows come from Saturn's saved history (/v1/pulse/history), page after page, like FOMO */
 const HIST={busy:false,end:false,before:0,fail:0,n:0};
-function histEl(){let m=document.getElementById('hist-ld');const f=document.getElementById('soc-feed');if(!f)return null;if(!m){m=document.createElement('div');m.id='hist-ld';m.style.cssText='display:flex;justify-content:center;padding:18px 0 90px;color:var(--mu);font-size:13px';f.after(m)}return m}
+function histEl(){let m=document.getElementById('hist-ld');const f=document.getElementById('soc-feed');if(!f)return null;if(!m){m=document.createElement('div');m.id='hist-ld';m.style.cssText='display:flex;justify-content:center;align-items:center;height:36px;padding:12px 0 90px;box-sizing:content-box;overflow:hidden;color:var(--mu);font-size:13px';f.after(m)}return m}
 const HB=/^[1-9A-HJ-NP-Za-km-z]{32,90}$/;
 function histTok(j){if(!j||typeof j.sig!=='string'||!HB.test(j.sig)||typeof j.mint!=='string'||!HB.test(j.mint)||(j.side!=='buy'&&j.side!=='sell'))return null;
  const sol=Number(j.sol),tok=Number(j.tok),su=typeof SOLUSD==='number'&&SOLUSD>0?SOLUSD:null;if(j.name||j.symbol)P2.NM.set(j.mint,{name:j.name||'',symbol:j.symbol||''});
@@ -33689,4 +33689,8 @@ function wrap(){const PF=window.socPaintFeed;if(typeof PF!=='function'||PF.__r77
 wrap();setTimeout(wrap,0);addEventListener('load',wrap);
 })();
 </script>
+<style id="saturn-r773-pulse-steady">
+/* r773: the bottom of Pulse keeps one fixed height whether a spinner shows or not, so the list never jumps while scrolling near the end */
+#soc-more{height:40px!important;min-height:40px!important;padding:10px 0 10px!important;box-sizing:content-box!important;overflow:hidden!important;justify-content:center}
+</style>
 </body></html>
