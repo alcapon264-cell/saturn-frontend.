@@ -21004,8 +21004,13 @@ async function drawTrade(){const T=P.trade,m=T&&T.m,b=q('#pm-tr');if(!b||!m)retu
   <div id="pm-quote" class="pz-det" hidden></div>
   <div id="pm-cta" class="pz-cta"></div>`;
  pzSwipe(b);drawTradeHead();subscribe([m.yes.token]);requote();account();try{btc()}catch(e){}}
-function pzSwipe(b){const h=b.querySelector('.pz-hd'),g=q('#pm-sheet-w .px-grab');[h,g].forEach(el=>{if(!el||el.dataset.sw)return;el.dataset.sw='1';let y0=null;
- el.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});el.addEventListener('touchmove',e=>{if(y0!=null&&e.touches[0].clientY-y0>70){y0=null;if(!(P.trade&&P.trade.busy))closeSheet()}},{passive:true})})}
+function pzSwipe(b){const sh=q('#pm-sheet-w .pm-sheet');if(!sh||sh.dataset.sw)return;sh.dataset.sw='1';let D=null;
+ const els=()=>[q('#pm-sheet-w .px-grab'),q('#pm-sheet-w .pz-hd')];
+ sh.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('.px-grab,.pz-hd');if(!h||(P.trade&&P.trade.busy))return;D={y0:e.clientY,dy:0,id:e.pointerId,grab:h.classList.contains('px-grab')};sh.style.transition='none';try{h.setPointerCapture(e.pointerId)}catch(x){}});
+ sh.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;D.dy=Math.max(0,e.clientY-D.y0);sh.style.transform='translateY('+D.dy+'px)'});
+ const end=e=>{if(!D||e.pointerId!==D.id)return;const d=D;D=null;sh.style.transition='transform .28s cubic-bezier(.2,.9,.3,1)';
+  if(d.dy>90||(d.grab&&d.dy<6)){sh.style.transform='translateY(110%)';const bd=q('#pm-sheet-w .px-bd');if(bd){bd.style.transition='opacity .28s';bd.style.opacity='0'}setTimeout(()=>{if(q('#pm-sheet-w .pm-sheet')===sh)closeSheet()},260)}else sh.style.transform=''};
+ sh.addEventListener('pointerup',end);sh.addEventListener('pointercancel',end);els()}
 function pzMoney(v){return v%1?usd(v):'$'+v.toLocaleString('en-US')}
 function paintAmt(){const T=P.trade,el=q('#pz-amt');if(!T||!el)return;const s=String(T.usd||'');const z=!s||!(Number(s)>0);
  el.classList.toggle('z',z);el.innerHTML='$'+esc(s?(s.indexOf('.')<0?Number(s).toLocaleString('en-US'):Number(s.split('.')[0]).toLocaleString('en-US')+'.'+s.split('.')[1]):'0')+'<i class="pz-car"></i>';
@@ -33825,6 +33830,8 @@ html body #r83-tb#r83-tb .r83tf button:first-child{padding-left:0!important}</st
 /* r779: Perps-style Prediction buy sheet, slide to buy, Your position bar + sheet */
 .px-sheet.pm-sheet.pz{background:#0a0b0e;max-height:96vh;padding:8px 18px calc(18px + env(safe-area-inset-bottom,0px));border-top:1px solid #1c1c20}
 .pm-sheet.pz>.pm-x{display:none}
+.pm-sheet.pz>.px-grab{box-sizing:content-box;width:48px;height:5px;padding:14px 60px;margin:-10px auto 0;background:#4a4b52;background-clip:content-box;cursor:grab;touch-action:none}
+.pm-sheet.pz .pz-hd{touch-action:none}
 .pz-hd{display:flex;align-items:center;gap:11px;margin-top:6px;touch-action:pan-x}
 .pz-ic{flex:none;display:grid;place-items:center;width:46px;height:46px}.pz-ic .pm-coin{width:46px;height:46px;font-size:22px}.pz-ic .pm-ic,.pz-ic img{width:46px;height:46px;border-radius:50%;object-fit:cover}
 .pz-hm{flex:1;min-width:0}.pz-hm b{display:flex;align-items:center;gap:8px;font:700 19px/1.15 var(--font,Inter,system-ui,sans-serif);color:#fff;min-width:0}.pz-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
