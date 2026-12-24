@@ -23647,7 +23647,7 @@ const PF=window.socPaintFeed;window.socPaintFeed=function(){const T=SOC.tab==='g
  /* r242 a mixed feed: tokens, perps, stocks and predictions take turns (each keeps its own newest-first order), so no one market fills the screen */
  const bk={token:[],perp:[],stock:[],predict:[]};for(const x of uniq)(bk[x.kind||'token']||bk.token).push(x);
  const fl=[];{const ks=['token','perp','stock','predict'].filter(k=>bk[k].length);let more=true;while(more){more=false;for(const k of ks){const v=bk[k].shift();if(v){fl.push(v);more=true}}}}
- {const cp=window.__socCap||14;if(fl.length>cp)fl.length=cp;if(!window.__socCap&&!window.__socGrow)window.__socGrow=setTimeout(function(){window.__socGrow=0;if(S.view==='social'&&!window.__socCap){window.__socCap=40;try{socPaintFeed()}catch(e){}}},900)}   /* r599: only the newest rows are drawn (drawing 500 rows took ~2 s on a phone); more appear as you scroll down */
+ {const cp=window.__socCap||14;window.__socAll=fl.length;if(fl.length>cp)fl.length=cp;if(!window.__socCap&&!window.__socGrow)window.__socGrow=setTimeout(function(){window.__socGrow=0;if(S.view==='social'&&!window.__socCap){window.__socCap=40;try{socPaintFeed()}catch(e){}}},900)}   /* r599: only the newest rows are drawn (drawing 500 rows took ~2 s on a phone); more appear as you scroll down */
  let r;   /* r240: one row per trader at a time */T.items=fl;try{r=PF.apply(this,arguments)}finally{T.items=all}
  try{const el=document.getElementById('soc-feed');if(el&&!fl.length&&(T.st==='ok')&&!(SOC.tab==='following'&&!SOC.fw.length)){
   const other=FL.a==='perps'?'Perps':FL.a==='predict'?'Prediction':FL.a==='stocks'?'Stock':'';
@@ -23655,7 +23655,7 @@ const PF=window.socPaintFeed;window.socPaintFeed=function(){const T=SOC.tab==='g
   if(msg){el._keys=null;el.innerHTML=Empty('people2',msg[0],msg[1],'<button type="button" class="btn" data-q2="freset">Reset filters</button>')}}}catch(x){}
  return r};
 
-(function(){if(window.__socCapOn)return;window.__socCapOn=1;let busy=0;addEventListener('scroll',function(){if(busy||S.view!=='social')return;const el=document.getElementById('soc-feed');if(!el)return;const bottom=document.documentElement.scrollHeight-(scrollY+innerHeight);if(bottom>1400)return;const cp=window.__socCap||14;busy=1;window.__socCap=cp+30;setTimeout(function(){try{socPaintFeed()}catch(e){}busy=0},60)},{passive:true});addEventListener('hashchange',function(){window.__socCap=0;clearTimeout(window.__socGrow);window.__socGrow=0})})();
+(function(){if(window.__socCapOn)return;window.__socCapOn=1;let busy=0;addEventListener('scroll',function(){if(busy||S.view!=='social')return;const el=document.getElementById('soc-feed');if(!el)return;const sc=document.documentElement.classList.contains('q2-soc')&&document.getElementById('app')||document.scrollingElement||document.documentElement;const bottom=sc.scrollHeight-(sc.scrollTop+sc.clientHeight);if(bottom>1400)return;const cp=window.__socCap||14;if(window.__socAll!=null&&cp>=window.__socAll)return;   /* r774: measure the real scroller (#app on Pulse) and redraw only when more rows exist; it used to redraw the whole list on every scroll */busy=1;window.__socCap=cp+30;setTimeout(function(){try{socPaintFeed()}catch(e){}busy=0},60)},{passive:true});addEventListener('hashchange',function(){window.__socCap=0;clearTimeout(window.__socGrow);window.__socGrow=0})})();
 /* ---- r224: perps / stocks / prediction activity from Saturn's server (big public trades only), refreshed every 15 s on Pulse ---- */
 /* r246 search finds the traders you see in Pulse by their name (same names the feed shows), also after a reload */
 (function(){const KEY='sat_seen_traders';let seen={};try{seen=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
@@ -33693,4 +33693,21 @@ wrap();setTimeout(wrap,0);addEventListener('load',wrap);
 /* r773: the bottom of Pulse keeps one fixed height whether a spinner shows or not, so the list never jumps while scrolling near the end */
 #soc-more{height:40px!important;min-height:40px!important;padding:10px 0 10px!important;box-sizing:content-box!important;overflow:hidden!important;justify-content:center}
 </style>
+<script id="saturn-r774-pulse-anchor">
+/* r774: Safari keeps no reading position when rows ABOVE the reader change (a new trade, a P&L card appearing, a row leaving), so the list jumped ("shakes").
+   Pulse now remembers the row the person is looking at and, after any change to the list, puts that row back at exactly the same place on screen. */
+(function(){if(window.__r774)return;window.__r774=1;
+const box=()=>{const a=document.getElementById('app');return a&&document.documentElement.classList.contains('q2-soc')&&a.scrollHeight>a.clientHeight?a:null};
+let A=null,raf=0,fixing=false;
+function anchor(){const a=box(),f=document.getElementById('soc-feed');A=null;if(!a||!f||a.scrollTop<20)return;const top=a.getBoundingClientRect().top+90;
+ for(const el of f.querySelectorAll('article[data-p2]')){const r=el.getBoundingClientRect();if(r.bottom>top+10){A={k:el.dataset.p2,y:r.top};return}}}
+function fix(){const a=box(),f=document.getElementById('soc-feed');if(!A||!a||!f)return;let el=null;try{el=f.querySelector('article[data-p2="'+CSS.escape(A.k)+'"]')}catch(z){}
+ if(!el){anchor();return}const d=el.getBoundingClientRect().top-A.y;if(Math.abs(d)>=1){fixing=true;a.scrollTop+=d;requestAnimationFrame(()=>{fixing=false})}anchor()}
+document.addEventListener('scroll',ev=>{if(fixing)return;const a=box();if(!a||ev.target!==a)return;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;anchor()})},true);
+let mo=null,obs=null;
+function hook(){const f=document.getElementById('soc-feed');if(!f||f===obs)return;obs=f;if(mo)mo.disconnect();mo=new MutationObserver(()=>fix());mo.observe(f,{childList:true,subtree:true,characterData:true});anchor()}
+setInterval(hook,500);hook();
+if('ResizeObserver' in window){const ro=new ResizeObserver(()=>fix());setInterval(()=>{const f=document.getElementById('soc-feed');if(f&&!f.__r774ro){f.__r774ro=1;ro.observe(f)}},500)}
+})();
+</script>
 </body></html>
