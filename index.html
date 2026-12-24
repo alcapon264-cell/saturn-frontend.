@@ -9215,7 +9215,14 @@ function socPaintFeed(){const el=$('#soc-feed');if(!el||S.view!=='social'){feedS
  if(!fl.length&&!more){reset(Empty('people2','No matching trades','No trades match this filter right now.','<button type="button" class="btn" data-soc="fset" data-v="all">Show all</button>'));return}
  const keys=fl.map(feedKey),prev=el._keys||[],tag=SOC.tab+'|'+SOC.filt;let rows=el.querySelector('#soc-rows');
  if(rows&&el._tag===tag&&keys.length>=prev.length&&prev.every((k,i)=>k===keys[i])){if(keys.length>prev.length)rows.insertAdjacentHTML('beforeend',fl.slice(prev.length).map(tr=>socItem(tr)).join(''))} // append-only: nothing above is re-rendered, scroll position is untouched
- else{el.innerHTML='<div id="soc-rows">'+fl.map(tr=>socItem(tr)).join('')+'</div><div id="soc-more"></div>'}
+ else{const fresh=fl.map(tr=>socItem(tr)).join('');
+  /* r766: rows that are already on screen are kept (their pictures stay loaded), so a new trade no longer makes every avatar and coin icon blink */
+  if(rows&&(el._tag===tag||el._tag==null)&&rows.children.length){const t=document.createElement('div');t.innerHTML=fresh;const old=new Map();for(const n of [...rows.children]){const k=n.getAttribute('data-p2')||n.getAttribute('data-k');if(k&&!old.has(k))old.set(k,n)}
+   const out=[];for(const n of [...t.children]){const k=n.getAttribute('data-p2')||n.getAttribute('data-k'),o=k&&old.get(k);
+    if(o){old.delete(k);if(o.outerHTML===n.outerHTML){out.push(o);continue}const oi=[...o.querySelectorAll('img')];n.querySelectorAll('img').forEach(im=>{const j=oi.findIndex(x=>x.getAttribute('src')===im.getAttribute('src'));if(j>=0){im.replaceWith(oi[j]);oi.splice(j,1)}})}
+    out.push(n)}
+   rows.replaceChildren(...out)}
+  else el.innerHTML='<div id="soc-rows">'+fresh+'</div><div id="soc-more"></div>'}
  el._keys=keys;el._tag=tag;if(F)F.keys=new Set(f.items.map(feedKey));
  feedPaintMore(f);feedPaintPill(f);socSparks()}
 /* stale-while-revalidate cache: the last real feed rows (with their original on-chain timestamps) are shown at once, then replaced by the live read */
