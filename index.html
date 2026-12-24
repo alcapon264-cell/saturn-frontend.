@@ -33675,4 +33675,18 @@ new MutationObserver(scan).observe(document.body,{childList:true});scan();
    The whole page now uses the profile's own colour while a trader profile is open. */
 html:has(.prf.tr2.tr3),html:has(.prf.tr2.tr3) body{background-color:#0b0c10!important}
 </style>
+<script id="saturn-r772-pulse-imgs">
+/* r772: Pulse redraws its list every few seconds (new trades, prices). Every picture used to be recreated, so all coin icons went blank for a moment.
+   Now the list is still rebuilt exactly as before (same rows, same order, nothing moves), but each picture that was already loaded is put back in place of its fresh copy. */
+(function(){if(window.__r772)return;window.__r772=1;
+function wrap(){const PF=window.socPaintFeed;if(typeof PF!=='function'||PF.__r772)return;
+ const W=function(){const f=document.getElementById('soc-feed');const old=new Map();
+  if(f)f.querySelectorAll('img').forEach(i=>{if(i.complete&&i.naturalWidth>1){const k=i.getAttribute('src');if(k){const a=old.get(k);a?a.push(i):old.set(k,[i])}}});
+  const r=PF.apply(this,arguments);
+  try{const g=document.getElementById('soc-feed');if(g&&old.size)g.querySelectorAll('img').forEach(n=>{if(n.isConnected===false)return;const a=old.get(n.getAttribute('src'));if(!a||!a.length)return;const o=a.shift();if(o===n||o.isConnected&&g.contains(o))return;
+   if(n.className!==o.className)o.className=n.className;if(n.getAttribute('style')!==o.getAttribute('style')){const st=n.getAttribute('style');st==null?o.removeAttribute('style'):o.setAttribute('style',st)}n.replaceWith(o)})}catch(z){}
+  return r};W.__r772=1;window.socPaintFeed=W;try{socPaintFeed=W}catch(z){}}
+wrap();setTimeout(wrap,0);addEventListener('load',wrap);
+})();
+</script>
 </body></html>
