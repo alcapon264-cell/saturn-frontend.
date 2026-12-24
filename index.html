@@ -10892,14 +10892,16 @@ const CM=(function(){
  async function cmPost(path,body){SyncService._fail=null;try{const t=await SyncService._tok();if(!t){SyncService._fail='no_token';return null}
   const sid=await SessionSvc.ensure(t);const r=await fetch(CM_BACKEND_URL+path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t,...SessionSvc.hdr(sid)},body:JSON.stringify(body)});const j=await r.json().catch(()=>null);if(!j){SyncService._fail='bad_response';return null}return{...j,http:r.status}}catch(e){SyncService._fail='network';return null}}
  const failText=res=>{if(!res)return SyncService._fail==='no_token'?'Your sign-in session isn’t ready. Sign in again, then retry.':SyncService._fail==='network'?'Couldn’t reach the Saturn server. Check your connection and retry.':'The Saturn server sent an unexpected response. Nothing was posted.';
-  const h=res.http;return h===400?(typeof res.error==='string'&&res.error.length<=120?res.error:'That message was rejected.'):h===401?'Your session expired. Sign in again, then retry.':h===403?'You’re not allowed to do that.':h===404?'That message no longer exists.':h===429?'You’re sending too fast. Wait a moment and retry.':(h===501||h===503)?'Community posting isn’t enabled on the server yet.':'The server couldn’t accept your message ('+(h||'no status')+(typeof res.error==='string'&&res.error&&res.error.length<=80?': '+res.error:'')+'). Nothing was posted.'};
+  const h=res.http;return h===400?(typeof res.error==='string'&&res.error.length<=120?res.error:'That message was rejected.'):h===401?'Your session expired. Sign in again, then retry.':h===403?(typeof res.error==='string'&&res.error.length<=160?res.error:'You’re not allowed to do that.'):h===404?'That message no longer exists.':h===429?'You’re sending too fast. Wait a moment and retry.':(h===501||h===503)?'Community posting isn’t enabled on the server yet.':'The server couldn’t accept your message ('+(h||'no status')+(typeof res.error==='string'&&res.error&&res.error.length<=80?': '+res.error:'')+'). Nothing was posted.'};
  async function push(r,row){row.state='sending';row.err='';paint(r.k,true);
-  const res=await cmPost('/api/community-post',{room:r.k,cid:row.cid,text:row.text,img:row.img||undefined,wallet:row.wallet||undefined});
+  const gt=window.CMGATE&&CMGATE.st(r.k);const res=await cmPost('/api/community-post',{room:r.k,cid:row.cid,text:row.text,img:row.img||undefined,wallet:row.wallet||undefined,...(gt&&gt.pm?{gate:{k:'pm',key:gt.pm}}:{})});
   if(r.pend.get(row.cid)!==row)return; // dropped, or the account changed while sending
   if(res&&res.ok===true&&res.http===200&&typeof res.id==='string'){r.pend.delete(row.cid);const x=cleanRow(res.id,{uid:typeof res.uid==='string'?res.uid:row.uid,by:typeof res.by==='string'?res.by:'Trader',ph:typeof res.ph==='string'?res.ph:'',wallet:row.wallet,text:row.text,img:row.img,t:+res.t||Date.now(),cid:row.cid});if(x)r.rows.set(x.id,x)}
   else{row.state='failed';row.err=failText(res)}
   paint(r.k,true)}
- function send(k,text,img){if(!ROOM.test(k))return{ok:false,msg:'This community isn’t available.'};const u=me();
+ function send(k,text,img){if(!ROOM.test(k))return{ok:false,msg:'This community isn’t available.'};
+  {const g=window.CMGATE&&CMGATE.st(k);if(g&&g.st!=='ok')return{ok:false,msg:g.st==='err'?'Couldn’t check your '+g.label+' holding. Try again.':g.st==='checking'?'Checking your '+g.label+' holding…':'Hold at least $2 '+(g.pm?'in ':'of ')+g.label+' to chat here.'}}
+  const u=me();
   if(!u)return{ok:false,msg:'Sign in with Google to post. Wallet-only sessions can read the community but can’t post.'};
   text=String(text||'').trim().slice(0,280);if(!text&&!img)return{ok:false,msg:''};if(img&&!safeImg(img))return{ok:false,msg:'That image can’t be sent.'};
   const r=R(k),now=Date.now();if(now-r.last<1200)return{ok:false,msg:'Slow down — wait a second between messages.'};r.last=now;
@@ -15952,7 +15954,13 @@ const TR0=window.TrustHtml;window.TrustHtml=function(t){if(!isEvm(t))return TR0.
 
 /* ---------- community: chain-aware room (index-58) ---------- */
 const roomOf=t=>isEvm(t)?t.chain+'_'+String(t.id).toLowerCase():t.id;MCH.roomOf=roomOf;
-window.socTokenSection=function(t){if(!t||!t.id)return'';
+/* r781: hold-to-chat for token rooms (Solana + EVM): you need at least $2 of THIS token to send in its chat */
+window.cmGateTok=function(t,room){if(!window.CMGATE||!t||!t.id)return;room=room||roomOf(t);const label=String(t.tick||t.sym||t.symbol||'this token').replace(/^\$/,'');
+ CMGATE.set(room,{label,check:async()=>{const w=WalletService.address;if(!w)return 0;
+  if(isEvm(t)){let a=null;try{a=await X.Wallet.peek()}catch(e){}if(!a||!isAddr(a))return 0;const raw=await readTokBal(t.chain,t.id,a);const d=Number(t.dec!=null?t.dec:t.decimals!=null?t.decimals:18),px=Number(t.price);if(!(px>0))return null;return Number(raw)/Math.pow(10,d)*px}
+  return CMGATE.solUsd(w,t.id,Number(t.price))},
+  buy:()=>{const b=[...document.querySelectorAll('.tp [data-act="mbuy"],.tp [data-act="trade"],.tp .mbar button,.tp button')].find(x=>x.offsetParent&&!x.disabled&&/^(Buy|Deposit to buy)\b/i.test(x.textContent.trim()));if(b)b.click()}})};
+window.socTokenSection=function(t){if(!t||!t.id)return'';try{cmGateTok(t)}catch(e){}
  return `<section class="soc-tok" id="soc-tok" aria-label="Community"><div class="soc-tok-c">${R18.cm(roomOf(t))}</div></section>`};
 /* ---------- EVM holders (index-58): reads Saturn's backend /api/evm-holders (provider-backed). Nothing is invented; if the backend can't serve it the tab says so. ---------- */
 const HOLD=new Map(),HPAGE=50;
@@ -17042,7 +17050,7 @@ P+'.r18-cin .in::placeholder{color:#858585;opacity:1}',
 P+'.r18-cin .cm-att{order:2;flex:none;width:40px;height:40px;margin:0 10px 0 6px;border:0;background:none;color:#858585;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}',
 P+'.r18-cin .cm-send,'+P+'.r18-cin:has(.in:placeholder-shown) .cm-send{order:3;flex:none;width:40px;height:40px;margin:0;border:0;border-radius:50%;background:#e1b863;color:#0d0d0d;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}'
 ].join('\n');document.head.appendChild(st);
-const fix=()=>{document.querySelectorAll('.tb-pulse .r18-cin input.in').forEach(i=>{if(i.placeholder!=='Send a message…')i.placeholder='Send a message…'});
+const fix=()=>{document.querySelectorAll('.tb-pulse .r18-cin input.in').forEach(i=>{if(!i.disabled&&i.placeholder!=='Send a message…')i.placeholder='Send a message…'});
  document.querySelectorAll('sup.tb-cnt[data-tbk]').forEach(c=>{try{const v=R18.n(c.dataset.tbk)||0;c.hidden=!(v>0);const t=v>=30?'30+':String(v);if(c.textContent!==t)c.textContent=t}catch(x){}})};
 setInterval(fix,700);})();
 
@@ -20719,7 +20727,7 @@ function drawEvent(my){const e=P.e,b=q('#pm-body');if(!b||!e)return;const o=e.ou
 const EVX={tab:'m',amt:10,tm:0};
 function evTabsHtml(){return `<div class="udx-tabs" role="tablist"><button type="button" role="tab" data-ev-t="m" class="${EVX.tab==='m'?'on':''}">Messages<sup id="ev-cnt" hidden></sup></button><button type="button" role="tab" data-ev-t="a" class="${EVX.tab==='a'?'on':''}">About</button></div><div id="udx-pn"></div>`}
 function evCnt(){const c=q('#ev-cnt'),e=P.e;if(!c||!e||!window.R18||!R18.n)return;try{const v=R18.n(udRoom(e.slug));c.hidden=!(v>0);c.textContent=v>=30?'30+':String(v)}catch(x){}}
-function evFix(pn){evCnt();const i=pn.querySelector('.r18-cin input.in');if(i&&i.placeholder!=='Send a message…')i.placeholder='Send a message…';pn.querySelectorAll('.cm-empty p').forEach(x=>{if(/this token/.test(x.textContent))x.textContent=x.textContent.replace('this token','this market')})}
+function evFix(pn){evCnt();const i=pn.querySelector('.r18-cin input.in');if(i&&!i.disabled&&i.placeholder!=='Send a message…')i.placeholder='Send a message…';pn.querySelectorAll('.cm-empty p').forEach(x=>{if(/this token/.test(x.textContent))x.textContent=x.textContent.replace('this token','this market')})}
 const evDur=ms=>{if(ms<=0)return 'Closed';const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d>0?d+'d '+String(h).padStart(2,'0')+'h':h>0?h+'h '+String(m%60).padStart(2,'0')+'m':String(m)+'m '+String(Math.floor(ms/1000)%60).padStart(2,'0')+'s'};
 function evAboutHtml(e){const o=e.outcomes[P.sel]||e.outcomes[0],single=e.kind==='single',src=e.resolutionSource,end=Date.parse(e.endDate||''),st=Date.parse(e.startDate||''),hasBar=n(end)&&n(st)&&end>st,st3=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
  return `<div class="ua-hero" id="ev-hero" style="margin-top:16px"><div class="ua-live"><span id="ev-lv" style="color:#858585"><i style="background:#63f7ae;box-shadow:0 0 10px #63f7ae;animation:none"></i>OPEN</span><span>${n(end)?'ENDS '+esc(day(e.endDate)).toUpperCase():''}</span></div><div class="ua-big" id="ev-cd" style="font-size:46px">—</div><div class="ua-sub" id="ev-sub">left until this market closes</div>${hasBar?`<div class="ev-pb"><i id="ev-pf"></i></div><div class="ev-pl"><span>${esc(day(e.startDate))}</span><span id="ev-pp"></span><span>${esc(day(e.endDate))}</span></div>`:''}</div>
@@ -20742,7 +20750,7 @@ function evAboutRun(e){clearInterval(EVX.tm);const single=e.kind==='single';
   const w=(pr,a,b)=>{if(!(n(pr)&&pr>0)){q(a).textContent='—';q(b).innerHTML='&nbsp;';return}const t=A/pr;q(a).textContent=uaMoney(t);q(b).textContent='+'+uaMoney(t-A)};w(py,'#ev-wu','#ev-wu2');w(pn,'#ev-wd','#ev-wd2')};
  EVX.tk=tick;tick();EVX.tm=setInterval(tick,1000)}
 function evPanel(e){const pn=q('#udx-pn');if(!pn||!e)return;
- if(EVX.tab==='m'){clearInterval(EVX.tm);pn.innerHTML=(window.R18&&R18.cm)?R18.cm(udRoom(e.slug)):'<p class="pm-note">Messages aren’t available right now.</p>';evFix(pn);clearInterval(EVX.ct);EVX.ct=setInterval(evCnt,2000);if(EVX.mo)EVX.mo.disconnect();try{EVX.mo=new MutationObserver(()=>evFix(pn));EVX.mo.observe(pn,{childList:true,subtree:true})}catch(x){}return}
+ if(EVX.tab==='m'){clearInterval(EVX.tm);try{const o0=e.outcomes[P.sel]||e.outcomes[0];pmGate(udRoom(e.slug),e.slug,'this market',e.outcomes||[],o0&&o0.slug)}catch(x){}pn.innerHTML=(window.R18&&R18.cm)?R18.cm(udRoom(e.slug)):'<p class="pm-note">Messages aren’t available right now.</p>';evFix(pn);clearInterval(EVX.ct);EVX.ct=setInterval(evCnt,2000);if(EVX.mo)EVX.mo.disconnect();try{EVX.mo=new MutationObserver(()=>evFix(pn));EVX.mo.observe(pn,{childList:true,subtree:true})}catch(x){}return}
  if(EVX.mo){EVX.mo.disconnect();EVX.mo=null}clearInterval(EVX.ct);pn.innerHTML=evAboutHtml(e);evAboutRun(e);evCnt()}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-pm-all]');if(a){const l=q('#pm-ol');if(l){const cut=l.classList.toggle('cut');P.evAll=!cut;a.textContent=cut?'Show more':'Show less'}return}const c=e.target.closest&&e.target.closest('[data-ev-t],[data-ev-more]');if(!c)return;
  if(c.dataset.evT){EVX.tab=c.dataset.evT;qa('[data-ev-t]').forEach(b=>b.classList.toggle('on',b.dataset.evT===EVX.tab));evPanel(P.e)}
@@ -20753,10 +20761,15 @@ document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matche
    About = Polymarket's own volume / liquidity and the window timeline. The sheet reads Polymarket's live order book and price history. */
 const UDX={tab:'m',sh:null,st:{tab:'r',tok:'up',grp:1,range:'1d',spend:0,book:null,hist:null},tm:0};
 const udRoom=slug=>{const AL='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';let h=2166136261;const t='pm:'+slug;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}let o='';for(let i=0;i<44;i++){h=(Math.imul(h,1103515245)+12345)>>>0;o+=AL[(h>>>8)%58]}return o};
+/* r781: hold-to-chat for prediction rooms: at least $2 (value now) of shares in THIS market (Up/Down: the current window). Source: Polymarket Data API positions for your Polymarket wallet. */
+async function pmPosList(){if(POSX.list&&Date.now()-POSX.at<20000)return POSX.list;const X=PMX();if(!X)return[];await X.config();const st=await X.locate();if(!st||!st.dw||!st.deployed){POSX.list=[];POSX.at=Date.now();return[]}POSX.list=await X.positions();POSX.at=Date.now();return POSX.list}
+function pmGate(room,key,label,outs,buySlug){if(!window.CMGATE)return;CMGATE.set(room,{label,pm:key,check:async()=>{if(!WalletService.address)return 0;const L=await pmPosList();let v=0;
+ for(const o of outs){for(const p of L){if(!(p.size>0)||!p.asset)continue;if(p.asset===o.yes.token||(o.no&&p.asset===o.no.token)){const now=live(p.asset,n(p.curPrice)?p.curPrice:null);v+=n(now)?p.size*now:(n(p.currentValue)?p.currentValue:0)}}}return v},
+ buy:()=>{if(buySlug)openTrade(buySlug,'yes')}})}
 const udTime=s=>new Date(s*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
 function udTabsHtml(u){return `<div class="udx-tabs" role="tablist"><button type="button" role="tab" data-udx-t="m" class="${UDX.tab==='m'?'on':''}">Messages<sup id="udx-cnt" hidden></sup></button><button type="button" role="tab" data-udx-t="a" class="${UDX.tab==='a'?'on':''}">About</button></div><div id="udx-pn"></div>`}
 function udCnt(){const c=q('#udx-cnt'),u=P.udCur;if(!c||!u||!window.R18||!R18.n)return;try{const o=u.outcomes[0],k=udRoom('ud:'+u.asset+':'+u.interval),v=R18.n(k);c.hidden=!(v>0);c.textContent=v>=30?'30+':String(v)}catch(e){}}
-function udFix(pn){udCnt();const i=pn.querySelector('.r18-cin input.in');if(i&&i.placeholder!=='Send a message…')i.placeholder='Send a message…';pn.querySelectorAll('.cm-empty p').forEach(x=>{if(/this token/.test(x.textContent))x.textContent=x.textContent.replace('this token','this market')})}
+function udFix(pn){udCnt();const i=pn.querySelector('.r18-cin input.in');if(i&&!i.disabled&&i.placeholder!=='Send a message…')i.placeholder='Send a message…';pn.querySelectorAll('.cm-empty p').forEach(x=>{if(/this token/.test(x.textContent))x.textContent=x.textContent.replace('this token','this market')})}
 
 /* ---------- About tab (cool design): countdown hero, live gauge vs target, price line, odds, win calculator, round steps ---------- */
 const uaMul=u=>{const o=u.outcomes[0],up=live(o.yes.token,o.yes.price),dn=n(up)?1-up:o.no.price;return{up:n(up)&&up>0?up:null,dn:n(dn)&&dn>0?dn:null}};
@@ -20811,7 +20824,7 @@ function udAboutRun(u){clearInterval(UDX.tm);const o=u.outcomes[0],key=u.asset+'
   
  };UDX.tk=tick;tick();UDX.tm=setInterval(tick,500)}
 function udPanel(u){const pn=q('#udx-pn');if(!pn||!u)return;const o=u.outcomes[0];
- if(UDX.tab==='m'){pn.innerHTML=(window.R18&&R18.cm)?R18.cm(udRoom('ud:'+u.asset+':'+u.interval)):'<p class="pm-note">Messages aren’t available right now.</p>';udFix(pn);clearInterval(UDX.ct);UDX.ct=setInterval(udCnt,2000);if(UDX.mo)UDX.mo.disconnect();try{UDX.mo=new MutationObserver(()=>udFix(pn));UDX.mo.observe(pn,{childList:true,subtree:true})}catch(e){}return}
+ if(UDX.tab==='m'){try{pmGate(udRoom('ud:'+u.asset+':'+u.interval),'ud:'+u.asset+':'+u.interval,u.asset.toUpperCase()+' Up or Down',[u.outcomes[0]],u.outcomes[0].slug)}catch(x){}pn.innerHTML=(window.R18&&R18.cm)?R18.cm(udRoom('ud:'+u.asset+':'+u.interval)):'<p class="pm-note">Messages aren’t available right now.</p>';udFix(pn);clearInterval(UDX.ct);UDX.ct=setInterval(udCnt,2000);if(UDX.mo)UDX.mo.disconnect();try{UDX.mo=new MutationObserver(()=>udFix(pn));UDX.mo.observe(pn,{childList:true,subtree:true})}catch(e){}return}
  if(UDX.mo){UDX.mo.disconnect();UDX.mo=null}
 UDX.amt=UDX.amt||10;pn.innerHTML=udAboutHtml(u);udAboutRun(u)}
 const udBuckets=(lv,g)=>{const m=new Map();lv.forEach(l=>{const k=Math.round(l.p*100/g)*g;const e=m.get(k)||{p:k/100,s:0,v:0};e.s+=l.s;e.v+=l.s*l.p;m.set(k,e)});return [...m.values()]};
@@ -33889,4 +33902,41 @@ html body .tp .tb-pulse .cm-empty .cm-pl{display:none!important}
 html body .tp .tb-pulse .cm-empty b{font:700 15px/1.3 var(--font,Inter,system-ui,sans-serif)!important;color:#ffffff!important;letter-spacing:0!important}
 html body .tp .tb-pulse .cm-empty p{margin:0!important;max-width:none!important;font:600 13px/1.4 var(--font,Inter,system-ui,sans-serif)!important;color:#858585!important}
 </style>
+<script id="saturn-r781-holdchat">
+/* r781: hold-to-chat. Each chat (token, stock, prediction market) only lets you send if you hold at least $2 of THAT asset; reading stays open for everyone.
+   Pages register their room with CMGATE.set(room,{label,check,buy}); the composer of that room is locked until check() returns >= $2.
+   The Saturn server checks token rooms again before saving a message, so the lock can't be skipped by going around the app. */
+window.CMGATE=(()=>{const G=new Map(),MIN=2,WSOL='So11111111111111111111111111111111111111112';
+ const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function jpx(mint){try{const r=await fetch('https://lite-api.jup.ag/price/v3?ids='+mint,{cache:'no-store'});const j=await r.json();const v=j&&j[mint]&&Number(j[mint].usdPrice);return v>0?v:null}catch(e){return null}}
+ async function solUsd(w,mint,fb){const px=(await jpx(mint))||(fb>0?fb:null);if(!px)return null;let a=0;
+  if(mint===WSOL){const b=await solRpc('getBalance',[w,{commitment:'confirmed'}]);a+=(Number(b&&b.value!=null?b.value:b)||0)/1e9}
+  const r=await solRpc('getTokenAccountsByOwner',[w,{mint},{encoding:'jsonParsed',commitment:'confirmed'}]);
+  for(const x of ((r&&r.value)||[])){const t=x&&x.account&&x.account.data&&x.account.data.parsed&&x.account.data.parsed.info&&x.account.data.parsed.info.tokenAmount;const u=t?Number(t.uiAmountString||t.uiAmount):0;if(u>0)a+=u}
+  return a*px}
+ function set(room,o){const g=G.get(room);if(g&&g.label===o.label&&g.w===(window.WalletService&&WalletService.address)){g.check=o.check;g.buy=o.buy;g.pm=o.pm;run(room);return}
+  G.set(room,{label:o.label,check:o.check,buy:o.buy,pm:o.pm,st:'checking',usd:null,at:0,w:window.WalletService&&WalletService.address});run(room,true)}
+ async function run(room,force){const g=G.get(room);if(!g||g.busy)return;const w=window.WalletService&&WalletService.address;if(g.w!==w){g.w=w;g.st='checking';force=true}
+  if(!force&&Date.now()-g.at<(g.st==='ok'?45000:15000))return;g.busy=1;let v=null;try{v=await g.check()}catch(e){v=undefined}
+  g.busy=0;g.at=Date.now();if(v===undefined||v===null){if(g.st!=='ok')g.st='err'}else{g.usd=v;g.st=v>=MIN?'ok':'no'}paint()}
+ function st(room){return G.get(room)||null}
+ function paint(){document.querySelectorAll('.r18cm[data-k]').forEach(el=>{const k=el.dataset.k,g=G.get(k),cin=el.querySelector('.r18-cin');if(!cin)return;const i=cin.querySelector('input.in');
+  const lock=!!g&&g.st!=='ok';cin.classList.toggle('cm-lk',lock);let b=cin.querySelector('.cm-gbuy');
+  if(!lock){if(b)b.remove();if(i&&i.disabled){i.disabled=false;i.placeholder='Send a message…'}return}
+  const txt=g.st==='checking'?'Checking your '+g.label+' holding…':g.st==='err'?'Couldn’t check your '+g.label+' holding':(g.pm?'Hold $2+ of shares to chat':'Hold $2+ of '+g.label+' to chat');
+  if(i){if(!i.disabled){i.disabled=true;i.value=''}if(i.placeholder!==txt)i.placeholder=txt;i.setAttribute('aria-label',txt)}
+  const bt=g.st==='err'?'Retry':g.st==='checking'?'':'Buy';
+  if(!bt){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.type='button';b.className='cm-gbuy';cin.appendChild(b)}
+  if(b.textContent!==bt)b.textContent=bt;b.dataset.room=k})}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.cm-gbuy');if(!b)return;e.preventDefault();e.stopPropagation();const g=G.get(b.dataset.room);if(!g)return;
+  if(b.textContent==='Retry'){g.st='checking';paint();run(b.dataset.room,true)}else{try{g.buy&&g.buy()}catch(x){}}},true);
+ setInterval(()=>{if(document.hidden)return;document.querySelectorAll('.r18cm[data-k]').forEach(el=>{if(G.has(el.dataset.k))run(el.dataset.k)});paint()},700);
+ return Object.freeze({set,st,run,paint,solUsd,MIN})})();
+(()=>{const st=document.createElement('style');st.id='saturn-r781-holdchat-css';st.textContent=`
+.r18-cin.cm-lk .cm-send,.r18-cin.cm-lk .cm-att,.r18-cin.cm-lk .cm-emo{display:none!important}
+.r18-cin.cm-lk input.in{opacity:1;cursor:not-allowed}.r18-cin.cm-lk input.in::placeholder{color:#8a8a92!important;opacity:1}
+.r18-cin .cm-gbuy{order:5;flex:none;height:40px;margin:0 0 0 8px;padding:0 18px;border:0;border-radius:20px;background:#e1b863;color:#120d03;font:800 14px var(--font,Inter,system-ui,sans-serif);cursor:pointer;white-space:nowrap}
+#udx-pn .r18-cin .cm-gbuy{position:relative;width:76px;padding:0;margin-left:-92px}#udx-pn .r18-cin.cm-lk input.in{padding-right:110px!important}`;document.head.appendChild(st)})();
+</script>
 </body></html>
