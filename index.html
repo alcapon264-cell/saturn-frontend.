@@ -20552,6 +20552,13 @@ window.SaturnPMX=Object.freeze({version:'r143',config,geoblock,locate,createWall
 .cbs .cta{display:block;width:100%;text-align:center;background:var(--pm-up);color:var(--pm-on);font-weight:800;font-size:16px;border-radius:14px;padding:15px;border:0}.cbs .cta[disabled]{opacity:.45}
 .cbs .fine{text-align:center;color:#8d8d8d;font-size:11.5px;margin-top:10px;line-height:1.4}.cbs .err{color:#ff8a8a;font-size:13px;margin:0 0 10px;line-height:1.4}
 </style>
+<style id="saturn-r822-buy-sheet">
+#pm-tr .pz-qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#pm-tr .pz-qa button{height:46px;padding:0;border-radius:12px;background:#111217;border:1px solid #1c1e25;font:800 15px var(--font,Inter,system-ui,sans-serif);color:#fff}
+#pm-tr .pz-qa button:last-child{color:#8a8d98}
+#pm-tr .pz-kp button{font-weight:800}
+#pm-tr .pz-ft{justify-content:flex-end}
+</style>
 <style id="saturn-r818-combo-sheet">
 .pm-sheet.pz>.cbs2{flex:1;min-height:0;display:flex;flex-direction:column}
 .pm-sheet.pz .cbs2>.pz-amt,.pm-sheet.pz .cbs2>.pz-rows,.pm-sheet.pz .cbs2>.pz-kp{margin-top:auto}
@@ -21465,11 +21472,11 @@ async function drawTrade(){const T=P.trade,m=T&&T.m,b=q('#pm-tr');if(!b||!m)retu
   <div class="pz-seg" id="pm-trh"></div>
   <div class="pz-lab">Amount</div><div class="pz-amt z" id="pz-amt" aria-live="polite"></div><input id="pm-usd" type="hidden" value="${esc(T.usd)}">
   <div class="pz-win" id="pz-win">To win —</div>
-  <div class="pz-qa">${[1,5,10,100].map(x=>`<button type="button" data-pm-add="${x}">+$${x}</button>`).join('')}<button type="button" data-pm="max">Max</button></div>
-  <div class="pz-rows"><div><small>Avg price</small><b id="pz-avg">—</b></div><div><small>Est. shares</small><b id="pz-sh">—</b></div><div><small>Min $1 order</small></div><div id="pm-acct"><small>Prediction balance</small><b class="pz-g">…</b></div></div>
+  <div class="pz-qa">${[5,10,25].map(x=>`<button type="button" data-pm-add="${x}">+$${x}</button>`).join('')}<button type="button" data-pm="max">Max</button></div>
+  <div class="pz-rows"><div><small>Avg price</small><b id="pz-avg">—</b></div><div id="pm-acct"><small>Prediction balance</small><b class="pz-g">…</b></div></div>
   <p class="pz-warn" id="pz-warn" hidden></p>
   <div class="pz-kp" role="group" aria-label="Amount keypad">${pzKeys.map(k=>`<button type="button" data-pm-key="${k}" aria-label="${k==='del'?'Delete':k}">${k==='del'?pzDel:k}</button>`).join('')}</div>
-  <div class="pz-ft"><b>Polymarket</b><button type="button" data-pm="det" aria-expanded="false">Order details <i>⌄</i></button></div>
+  <div class="pz-ft"><b hidden id="pz-sh"></b><button type="button" data-pm="det" aria-expanded="false">Order details <i>⌄</i></button></div>
   <div id="pm-quote" class="pz-det" hidden></div>
   <div id="pm-cta" class="pz-cta"></div>`;
  pzSwipe(b);drawTradeHead();subscribe([m.yes.token]);requote();account();try{btc()}catch(e){}}
