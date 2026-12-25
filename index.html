@@ -21049,7 +21049,7 @@ function pzSwipe(b){const sh=q('#pm-sheet-w .pm-sheet');if(!sh||sh.dataset.sw)re
  document.documentElement.classList.add('pz-lock');
  sh.style.transform='translateY(100%)';requestAnimationFrame(()=>requestAnimationFrame(()=>{sh.style.transition='transform .34s cubic-bezier(.2,.9,.25,1)';sh.style.transform='translateY(0)'}));
  const skip='button,input,a,.pz-sl,.pz-kp,.pz-qa,.pz-det,[data-pm]';
- sh.addEventListener('pointerdown',e=>{if(P.trade&&P.trade.busy)return;const grab=!!(e.target.closest&&e.target.closest('.px-grab'));if(!grab&&e.target.closest&&e.target.closest(skip))return;
+ sh.addEventListener('pointerdown',e=>{if(P.trade&&P.trade.busy)return;const grab=!!(e.target.closest&&e.target.closest('.px-grab'));if(!grab&&e.target.closest&&e.target.closest(skip))return;if(!grab&&!sh.querySelector('.pz-kp'))return;
   D={y0:e.clientY,dy:0,id:e.pointerId,grab,t0:performance.now()};sh.style.transition='none'},true);
  sh.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;D.dy=Math.max(0,e.clientY-D.y0);if(D.dy>4&&!D.cap){D.cap=1;try{sh.setPointerCapture(e.pointerId)}catch(x){}}
   if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(D)sh.style.transform='translateY('+(D.dy>4?D.dy:0)+'px)'})},true);
@@ -21058,7 +21058,7 @@ function pzSwipe(b){const sh=q('#pm-sheet-w .pm-sheet');if(!sh||sh.dataset.sw)re
   else{sh.style.transition='transform .26s cubic-bezier(.2,.9,.3,1)';sh.style.transform='translateY(0)'}};
  sh.addEventListener('pointerup',end,true);sh.addEventListener('pointercancel',end,true);
  /* r792: on iPhone a touch on the sheet also scrolled the page behind it, so taps on buttons were often eaten as scrolls; touches on the sheet never scroll the page now */
- sh.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+ sh.addEventListener('touchmove',e=>{if(e.cancelable&&sh.querySelector('.pz-kp'))e.preventDefault()},{passive:false});   /* r795: only the buy screen is locked; setup / Add funds scroll */
  /* r793: iPhone Safari sometimes drops the click after a tap on this sheet, so a clean tap on a button runs it straight from the touch (the late native click is ignored) */
  let TP=null;const act='button,[data-pm],[data-pm-key],[data-pm-side],[data-pm-add]';
  sh.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest(act);TP=el&&!e.target.closest('.pz-sl,input,a')&&e.pointerType!=='mouse'?{el,x:e.clientX,y:e.clientY,id:e.pointerId}:null},true);
@@ -34023,6 +34023,9 @@ window.CMGATE=(()=>{const G=new Map(),MIN=2,WSOL='So1111111111111111111111111111
 .pm-sheet.pz #pm-tr>.pz-seg,.pm-sheet.pz #pm-tr>.pz-lab,.pm-sheet.pz #pm-tr>.pz-rows,.pm-sheet.pz #pm-tr>.pz-kp{margin-top:auto}
 /* r793: nothing in the sheet gets squashed (the Up/Down switch was crushed when the setup note showed); with the note the keypad gets shorter instead */
 .pm-sheet.pz #pm-tr>*{flex-shrink:0}
+/* r795: setup and Add funds screens (no keypad) scroll, so everything below the fold (send-it-yourself address, Back) can be reached */
+.px-sheet.pm-sheet.pz:not(:has(.pz-kp)){overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pm-sheet.pz:not(:has(.pz-kp))>#pm-tr{flex:none;display:block;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
 .pm-sheet.pz:has(.pz-warn:not([hidden])) .pz-kp button{height:clamp(32px,5vh,50px)}
 .pm-sheet.pz:has(.pz-warn:not([hidden])) .pz-amt{font-size:clamp(40px,7vh,60px)}
 .pm-sheet.pz #pm-tr>.pz-seg{min-height:0}.pm-sheet.pz #pm-tr>.pz-hd{margin-bottom:12px}.pm-sheet.pz #pm-tr>.pz-seg{margin-bottom:10px}.pm-sheet.pz #pm-tr>.pz-qa{margin-bottom:12px}.pm-sheet.pz #pm-tr>.pz-rows{margin-bottom:12px}
