@@ -20422,8 +20422,9 @@ async function fundingInfo(){
  const [b,a]=await Promise.all([bridge(),j('/v1/pm/x/bridge-assets')]);const svm=b.addresses&&b.addresses.svm;
  if(!svm||!B58.test(svm))throw new PmxErr('bridge','Polymarket didn’t return a Solana deposit address.');
  const list=(a.assets&&Array.isArray(a.assets.supportedAssets)?a.assets.supportedAssets:[]).filter(x=>x&&/solana/i.test(String(x.chainName||'')));
- const pick=sym=>{const x=list.find(z=>z.token&&String(z.token.symbol).toUpperCase()===sym);if(!x)return null;const addr=String(x.token.address||'');
-  if(sym==='USDC'&&addr!==USDC_SOL)return null;if(sym==='SOL'&&!NATIVE_SOL.has(addr))return null;
+ /* r794: the bridge lists native SOL twice (0xEeee… placeholder first, then 111…1); pick the entry whose address Saturn accepts instead of only the first, so SOL shows again */
+ const okA=(sym,addr)=>sym==='USDC'?addr===USDC_SOL:sym==='SOL'?NATIVE_SOL.has(addr):false;
+ const pick=sym=>{const x=list.find(z=>z.token&&String(z.token.symbol).toUpperCase()===sym&&okA(sym,String(z.token.address||'')));if(!x)return null;
   return{symbol:sym,min:Number(x.minCheckoutUsd)>0?Number(x.minCheckoutUsd):null,decimals:sym==='USDC'?6:9,mint:sym==='USDC'?USDC_SOL:null}};
  const assets={USDC:pick('USDC'),SOL:pick('SOL')};
  if(!assets.USDC&&!assets.SOL)throw new PmxErr('bridge','Polymarket’s bridge doesn’t list SOL or USDC on Solana right now, so Saturn won’t send.');
