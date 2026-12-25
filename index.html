@@ -29959,6 +29959,20 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
 #p13 .p13-dn{margin-top:14px;width:100%;height:50px;border-radius:16px;border:0;background:#1f2229;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
 @media (max-height:760px){#p13 .p13-kp button{height:42px;font-size:25px}#p13 .p13-v{font-size:32px}}
 </style>
+<style id="saturn-r832-css">
+/* r832: Trade sheet: $ quick bar in the gap, bigger bold keypad, tighter cards. Layout only. */
+#p13{padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+#p13 .p13-fl{flex:none}
+#p13 .p13-c{padding:18px 20px}#p13 .p13-pl{top:16px}#p13 .p13-v{font-size:40px;margin-top:10px}#p13 .p13-bl{margin-top:6px}#p13 .p13-rc{margin-top:10px}
+#p13 .p13-msg{min-height:0;margin:0}#p13 .p13-msg:not(:empty){margin:6px 0}
+#p13 .p13-qa{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:14px 0 10px;flex:none}
+#p13 .p13-qa button{height:46px;border:1px solid #1b1d23;border-radius:14px;background:#0e0f12;color:#fff;font-size:17px;font-weight:800;padding:0;cursor:pointer}
+#p13 .p13-qa button:active{background:#16181d}#p13 .p13-qa button:disabled{opacity:.4;cursor:default}
+#p13 .p13-kp{flex:1 1 0;min-height:0;max-height:240px;grid-template-rows:repeat(4,minmax(0,1fr));margin:0 0 2px}
+#p13 .p13-kp button{height:auto!important;min-height:0;padding:0;font-size:32px!important;font-weight:800!important;display:grid;place-items:center}
+#p13 .p13-mk{margin-bottom:10px}
+@media (max-height:760px){#p13 .p13-qa{margin:8px 0 6px}#p13 .p13-qa button{height:38px;font-size:15px}#p13 .p13-kp button{font-size:26px!important}#p13 .p13-c{padding:14px 18px}#p13 .p13-v{font-size:32px;margin-top:8px}}
+</style>
 <script id="saturn-r382">
 /* r382: Trade sheet (Swap design). Under it the Trade form still does every check, quote and signature; this mirrors the numbers and sends the same taps.
    Slide = tap the form's button; the live pill takes over (no Review trade screen). */
@@ -29969,9 +29983,11 @@ const tx=s=>{const e=$(s);return e?e.textContent.trim():''};
 const FL='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4"/></svg>';
 const CV='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 const SK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M12 6l6 6-6 6"/></svg>';
+const DEL='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M13 9.5l5 5M18 9.5l-5 5"/></svg>';
 const SOLC='<span style="display:grid;place-items:center;background:#0b0b0d"><svg width="60%" height="60%" viewBox="0 0 24 24"><defs><linearGradient id="p13g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19fb9b"/><stop offset="1" stop-color="#9945ff"/></linearGradient></defs><path d="M5 17h13l1.5-2H6.5zM5 7h13l1.5 2H6.5zM6.5 11h13L18 13H5z" fill="url(#p13g)"/></svg></span>';
 let det=false,D=null;
 const amtEl=()=>$('#ts-root #amt');
+function solPx(){try{return typeof SOLUSD==='number'&&SOLUSD>0&&Date.now()-SOLUSD_AT<600000?SOLUSD:null}catch(e){return null}}
 const live=()=>{const r=R(),a=amtEl();return !!(r&&a&&a.isConnected&&r.querySelector('#ts-lbl')&&r.querySelector('#ts-go'))};
 const buyNow=()=>{const b=$('#ts-root .ts-tabs button.on');return !b||b.dataset.v!=='sell'};
 function setAmt(v){const a=amtEl();if(!a)return;a.value=v;a.dispatchEvent(new Event('input',{bubbles:true}))}
@@ -29986,7 +30002,8 @@ function build(){const r=R();if(!r||O())return;const o=document.createElement('d
 <button type="button" class="p13-fl" data-q="flip" aria-label="Switch Buy and Sell">${FL}</button>
 <div class="p13-c"><span class="p13-pl">You receive</span><div class="p13-r"><span class="p13-av" id="p13av"></span><span class="p13-nm"><b id="p13n"></b><small id="p13i"></small></span></div><div class="p13-rc" id="p13rc"></div></div>
 <div class="p13-msg" id="p13m"></div>
-<div class="p13-kp">${['1','2','3','4','5','6','7','8','9','.','0','b'].map(k=>`<button type="button" data-k="${k}" aria-label="${k==='b'?'Delete':k}">${k==='b'?'⌫':k}</button>`).join('')}</div>
+<div class="p13-qa" id="p13q"></div>
+<div class="p13-kp">${['1','2','3','4','5','6','7','8','9','.','0','b'].map(k=>`<button type="button" data-k="${k}" aria-label="${k==='b'?'Delete':k}">${k==='b'?DEL:k}</button>`).join('')}</div>
 <div class="p13-mk"><span id="p13f"></span><button type="button" data-q="det">Order details ${CV}</button></div>
 <div class="p13-sl p13-off" id="p13sl" aria-label="Slide to trade"><span class="p13-sf"></span><span class="p13-sk">${SK}</span><span class="p13-st" id="p13t">Enter an amount</span></div>`;
  r.appendChild(o)}
@@ -30006,6 +30023,7 @@ function paint(){const o=O();if(!o)return;const a=amtEl();if(a&&document.activeE
  const am=document.getElementById('p13a');if(am){am.classList.toggle('p13-e',!v);set('p13a',(v?E(v):'0')+'<u></u>');am.style.fontSize=v.length>12?'26px':v.length>9?'32px':''}
  const bl=tx('#ts-root #ts-balline').replace(/^Balance\s*/i,'Bal ');set('p13b',E(bl||'Bal …'));
  const hm=[...document.querySelectorAll('#ts-root #ts-chips button')].filter(b=>/^(25|50)%$|^Max$/.test(b.textContent.trim())).map(b=>`<button type="button" data-q="chip" data-i="${E(b.textContent.trim())}"${b.disabled?' disabled':''}>${E(b.textContent.trim())}</button>`).join('');set('p13h',hm);
+ {let qh='';if(buy){const px=solPx();qh=[5,10,25,50].map(n=>`<button type="button" data-q="usd" data-v="${n}"${px?'':' disabled'}>$${n}</button>`).join('')}else{qh=[...document.querySelectorAll('#ts-root #ts-chips button')].map(b=>({t:b.textContent.trim(),d:b.disabled})).filter(x=>/^(25|50|75)%$|^Max$/.test(x.t)).map(x=>`<button type="button" data-q="chip" data-i="${E(x.t)}"${x.d?' disabled':''}>${E(x.t)}</button>`).join('')}set('p13q',qh)}
  const av=$('#ts-root .ts-tk-av');set('p13av',av?av.innerHTML:'');set('p13n',E(tx('#ts-root .ts-tk-id b')));set('p13i',E(tx('#ts-root .ts-tk-id i')));
  const rc=tx('#ts-root #ts-recv'),sl=$('#ts-root #slip'),slp=sl?sl.value:'';
  set('p13rc',E([rc&&rc!=='—'?rc:'',slp?slp+' slippage':''].filter(Boolean).join(' · ')));
@@ -30026,6 +30044,7 @@ document.addEventListener('click',e=>{const o=O();if(!o||o.hidden||!o.contains(e
  if(a==='buy')click('.ts-tabs [data-v="buy"]');else if(a==='sell')click('.ts-tabs [data-v="sell"]');
  else if(a==='flip')click('.ts-tabs button:not(.on)');
  else if(a==='chip'){const t=q.dataset.i;const b=[...document.querySelectorAll('#ts-root #ts-chips button')].find(x=>x.textContent.trim()===t);if(b)b.click()}
+ else if(a==='usd'){const px=solPx(),n=parseFloat(q.dataset.v);if(px&&n>0){setAmt((n/px).toFixed(4).replace(/\.?0+$/,''));paint()}}
  else if(a==='det'){det=!det;paint()}
  else if(a==='slip'){const s=$('#ts-root #slip');if(s){s.value=q.dataset.v;s.dispatchEvent(new Event('change',{bubbles:true}))}paint()}
  setTimeout(sync,60)},true);
