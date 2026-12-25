@@ -3637,6 +3637,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')close();if((
 })();
 </script>
 <style id="saturn-r847-css">
+#ts-root .pk-cw{position:relative;display:inline-grid;flex:none}#ts-root .pk-bdg{position:absolute;right:-4px;bottom:-4px;display:grid;border-radius:50%;box-shadow:0 0 0 2px #0a0b0f}#ts-root .pk-bdg .mn-li{--bs:18px!important}#ts-root .pk-list>.pk-it:has(.pk-ck) .pk-bdg{box-shadow:0 0 0 2px #12141a}
 #ts-root .pk-sh>.ts-lbl{margin:20px 6px 6px!important;font-size:11.5px!important;font-weight:800!important;letter-spacing:.7px!important;text-transform:uppercase!important;color:#6b6f7a!important}
 #ts-root .pk-sh .ts-paste{background:#12141a!important;border:0!important;border-radius:14px!important;min-height:48px!important;margin:0!important;font:600 14px ui-monospace,Menlo,monospace!important}
 #ts-root .pk-sh .ts-cta,#ts-root .pk-sh .ts-cta.ghost{min-height:50px!important;border-radius:14px!important;background:#4a9bff!important;color:#fff!important;font:800 15px/1 Inter,-apple-system,system-ui,sans-serif!important;margin-top:12px!important;box-shadow:none!important}
@@ -14148,12 +14149,13 @@ function paintSwap(){
  else if(v.ok&&v.noexec)setMsg('Quote only: Saturn\u2019s verified signing path swaps against SOL. To swap '+sw.from.sym+' for '+sw.to.sym+', do '+sw.from.sym+' \u2192 SOL first, then SOL \u2192 '+sw.to.sym+'.','');
  else setMsg('','');
  const go=$q('#ts-go');if(go)go.disabled=!(v.ok&&!v.noexec&&sw.qs==='ok')||st.busy}
+function pkBadge(a){try{const k=xsEvm(a)?a.chain:'sol';if(window.MCH&&MCH.BY&&MCH.BY[k]&&MCH.lg){const h=MCH.lg(k,18,'mn-li');if(h)return '<span class="pk-bdg">'+h+'</span>'}}catch(e){}return ''}
 function pickHtml(){
  const side=st.pick,sw=st.sw,L=xsPickList(),sel=side==='from'?sw.from:sw.to,X=SaturnEVM;
  const ck='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#4a9bff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
  const row=(a,i)=>{const net=xsNet(a),nat=a.native,dis=side==='from'&&xsEvm(a)&&(X.status(a.chain).state!=='live'||!X.Wallet.usable());
   const sub=dis?(X.Wallet.usable()?'Not live on Saturn\u2019s server':'Needs Saturn Wallet'):a.sym+' \u00b7 '+net;
-  return `<button type="button" class="pk-it" data-ts="pickset" data-i="${i}"${dis?' disabled style="opacity:.45"':''} data-s="${E((a.sym+' '+a.name+' '+net).toLowerCase())}">${swCoin(a)}<span class="pk-t"><b>${E(a.name)}</b><small>${E(sub)}</small></span>${xsSameA(a,sel)?`<span class="pk-ck">${ck}</span>`:''}</button>`};
+  return `<button type="button" class="pk-it" data-ts="pickset" data-i="${i}"${dis?' disabled style="opacity:.45"':''} data-s="${E((a.sym+' '+a.name+' '+net).toLowerCase())}">${nat?swCoin(a):'<span class="pk-cw">'+swCoin(a)+pkBadge(a)+'</span>'}<span class="pk-t"><b>${E(a.name)}</b><small>${E(sub)}</small></span>${xsSameA(a,sel)?`<span class="pk-ck">${ck}</span>`:''}</button>`};
  const nets=[],toks=[];L.forEach((a,i)=>{(a.native?nets:toks).push(row(a,i))});
  return `<button type="button" class="pk-bd" data-ts="pickback" aria-label="Close"></button>
  <div class="pk-sh" role="dialog" aria-modal="true" aria-label="${side==='from'?'Swap from':'Swap to'}"><div class="pk-gr"><i></i></div>
