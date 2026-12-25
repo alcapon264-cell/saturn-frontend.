@@ -20752,6 +20752,10 @@ async function cbPlace(){const k=cbCalc();if(!COMBO_PLACE||!k||k.n<2||CB.busy)re
  CB.busy=false;CB.stage='';cbSheetDraw()}
 function cbDone(){CB.quote=null;CB.done=null;CB.perr='';closeSheet();cbBar()}
 function cbReview(){if(!cbCalc()||CB.picks.size<2)return;CB.quote=null;CB.need=0;CB.perr='';CB.done=null;sheet('<div id="cb-sh" class="cbs"></div>');cbSheetDraw()}
+/* r818: every category screen redraws the chip row from scratch, which put it back at the start. Keep the chosen chip in view. */
+if(!window.__pmChipObs&&window.MutationObserver){window.__pmChipObs=1;
+ const fix=()=>{document.querySelectorAll('.pm-pills:not([data-ch])').forEach(nv=>{nv.dataset.ch='1';const a=nv.querySelector('a.on');if(!a)return;const x=a.offsetLeft-(nv.clientWidth-a.offsetWidth)/2;if(x>0)nv.scrollLeft=x})};
+ new MutationObserver(()=>fix()).observe(document.body,{childList:true,subtree:true});fix()}
 if(!window.__cbBound){window.__cbBound=1;
  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cb],[data-cbx]');if(!t)return;
   if(t.dataset.cb){const [slug,side]=t.dataset.cb.split('|');cbToggle(slug,side==='1'?1:0);return}
