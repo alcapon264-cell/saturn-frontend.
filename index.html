@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r872';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r873';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -15978,7 +15978,7 @@ const TK0=window.TkRow;if(typeof TK0==='function')window.TkRow=function(t,i){let
 window.folEmpty=function(g){let pop=[];try{const f=new Set(follows);const L=(MCH&&MCH.net==='all'?S.items:S.items.filter(isEvm)).filter(t=>!f.has(t.id));
   /* only vetted trending tokens: hotTokens() already drops honeypot/rug flags, thin liquidity, low volume, few trades, tiny holder counts and pools under an hour old; on top of that no absurd gains, no impossible market caps, and a real price */
   pop=hotTokens(L).filter(t=>{const fin=v=>v!=null&&isFinite(Number(v));return fin(t.price)&&Number(t.price)>0&&fin(t.mc)&&Number(t.mc)<2e11&&fin(t.chg)&&Number(t.chg)<=1000&&Number(t.liq)>=2e4&&t.honeypot!==true&&t.rug!==true}).slice(0,10)}catch(e){}
- const open='<div class="fe"><div class="fe-c"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4a9bff" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div><h3>No followed tokens yet</h3><p>Tap the star on any token to keep it here and watch its price.</p><button type="button" class="fe-b" data-fe="hot">Browse hot tokens</button></div>'+(pop.length?'<div class="fe-s">POPULAR TO FOLLOW</div>':'');
+ const open='<div class="fe"><div class="fe-c"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4a9bff" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div><h3>No followed tokens yet</h3><p>Tap the star on any token to keep it here and watch its price.</p></div>'+(pop.length?'<div class="fe-s">POPULAR TO FOLLOW</div>':'');
  if(pop.length)dcPatch(g,open,pop);else g.innerHTML=open};
 const evList=ct=>{const l=MCH.net==='all'?S.items.slice():S.items.filter(isEvm);
  if(ct==='launches')return MCH.net==='all'?l:[];
@@ -30088,6 +30088,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
 window.SAT_WN=[
+{v:'r873',d:'25 Dec 2026',n:['Removed the Browse hot tokens button from the empty Followed tab']},
 {v:'r872',d:'25 Dec 2026',n:['Followed tab: Browse hot tokens button made more reliable']},
 {v:'r871',d:'25 Dec 2026',n:['The "Updated to" message is gone; the version only shows in Settings']},
 {v:'r870',d:'25 Dec 2026',n:['Tapping the heart no longer moves it','Smoother scrolling in Pulse']},
