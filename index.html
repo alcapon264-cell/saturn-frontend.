@@ -3626,6 +3626,22 @@ html body .ct.ct-s1 .up-ic{background:none;width:auto;height:auto}
 html body .ct.ct-s1 textarea.in{resize:none}
 html body .ct .ct-btn{font-weight:700}
 </style>
+<style id="saturn-r845-css">
+#ts-root .pk-sh{background:#0a0b0f!important;border-top:1px solid #15171d;border-radius:26px 26px 0 0!important;padding:0 16px calc(20px + env(safe-area-inset-bottom,0px))!important}
+#ts-root .pk-gr i{background:#2a2d36!important}
+#ts-root .pk-h{font:800 22px/1.2 Inter,system-ui,-apple-system,sans-serif!important;margin:2px 4px 12px!important}
+#ts-root .pk-s{background:#12141a!important;border:0!important;border-radius:14px!important;min-height:46px!important}
+#ts-root .pk-lb{margin:18px 6px 6px!important;font-size:11.5px!important;font-weight:800!important;letter-spacing:.7px!important;text-transform:uppercase!important;color:#6b6f7a!important}
+#ts-root .pk-nets{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#ts-root .pk-nets::-webkit-scrollbar{display:none}
+#ts-root .pk-nets .pk-it{flex:none;width:auto;min-height:0;gap:8px;padding:8px 12px 8px 8px;background:#12141a;border:1px solid #1b1d23;border-radius:14px;color:#9a9ea9}
+#ts-root .pk-nets .pk-it .pk-t{flex:none;display:block}#ts-root .pk-nets .pk-it .pk-t b{font:700 13.5px Inter,system-ui,sans-serif;white-space:nowrap}#ts-root .pk-nets .pk-it .pk-t small{display:none}
+#ts-root .pk-nets .pk-it .fd-coin{width:24px;height:24px;font-size:11px}#ts-root .pk-nets .pk-it .pk-lg .mn-li{--bs:24px!important}
+#ts-root .pk-nets .pk-it:has(.pk-ck){background:#101a2b;border-color:#4a9bff;color:#fff}#ts-root .pk-nets .pk-it .pk-ck{display:none}
+#ts-root .pk-list>.pk-it{padding:8px 10px;border-radius:14px;min-height:54px}
+#ts-root .pk-list>.pk-it:has(.pk-ck){background:#12141a}
+#ts-root .pk-list>.pk-it .fd-coin{width:38px;height:38px}#ts-root .pk-list>.pk-it .pk-lg .mn-li{--bs:38px!important}
+#ts-root .pk-list>.pk-it .pk-t{display:block}#ts-root .pk-list>.pk-it .pk-t b{display:block;font:800 15px/1.25 Inter,system-ui,sans-serif}#ts-root .pk-list>.pk-it .pk-t small{display:block;margin-top:2px;font-size:12px;font-weight:600;color:#6b6f7a}
+</style>
 <style id="saturn-r844-css">.fe{text-align:center;padding:26px 20px 6px}.fe-c{width:64px;height:64px;margin:0 auto 14px;border-radius:18px;background:#12141a;border:1px solid #1b1d23;display:grid;place-items:center}.fe h3{font-size:19px;font-weight:800;margin:0}.fe p{margin:7px auto 0;max-width:270px;font-size:13.5px;line-height:1.4;color:#7d818c}.fe-b{margin-top:16px;border:0;background:#4a9bff;color:#fff;font-weight:800;font-size:14px;font-family:inherit;padding:13px 26px;border-radius:14px}.fe-s{padding:26px 2px 6px;font-size:12px;font-weight:800;letter-spacing:.6px;color:#6b6f7a}</style>
 <style id="saturn-r843-css">html,body{overscroll-behavior-y:none}</style>
 <style id="saturn-r833-css">
@@ -14117,7 +14133,7 @@ function paintSwap(){
  const go=$q('#ts-go');if(go)go.disabled=!(v.ok&&!v.noexec&&sw.qs==='ok')||st.busy}
 function pickHtml(){
  const side=st.pick,sw=st.sw,L=xsPickList(),sel=side==='from'?sw.from:sw.to,X=SaturnEVM;
- const ck='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e6b45a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+ const ck='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#4a9bff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
  const row=(a,i)=>{const net=xsNet(a),nat=a.native,dis=side==='from'&&xsEvm(a)&&(X.status(a.chain).state!=='live'||!X.Wallet.usable());
   const sub=dis?(X.Wallet.usable()?'Not live on Saturn\u2019s server':'Needs Saturn Wallet'):a.sym+' \u00b7 '+net;
   return `<button type="button" class="pk-it" data-ts="pickset" data-i="${i}"${dis?' disabled style="opacity:.45"':''} data-s="${E((a.sym+' '+a.name+' '+net).toLowerCase())}">${swCoin(a)}<span class="pk-t"><b>${E(a.name)}</b><small>${E(sub)}</small></span>${xsSameA(a,sel)?`<span class="pk-ck">${ck}</span>`:''}</button>`};
@@ -14126,7 +14142,7 @@ function pickHtml(){
  <div class="pk-sh" role="dialog" aria-modal="true" aria-label="${side==='from'?'Swap from':'Swap to'}"><div class="pk-gr"><i></i></div>
  <h2 class="pk-h">${side==='from'?'Swap from':'Swap to'}</h2>
  <label class="pk-s"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#858585" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="pk-q" type="search" placeholder="Search token or network" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Search token or network"></label>
- <div class="pk-list"><div class="ts-lbl" style="margin:2px 2px 0;font-size:11px">Networks</div>${nets.join('')}<div class="ts-lbl" style="margin:8px 2px 0;font-size:11px">Tokens</div>${toks.join('')}
+ <div class="pk-list"><div class="ts-lbl pk-lb">Network</div><div class="pk-nets">${nets.join('')}</div><div class="ts-lbl pk-lb">Stablecoins &amp; tokens</div>${toks.join('')}
  <p class="pk-none" id="pk-none" hidden>No matching token or network.</p></div>
  <p class="pk-nt">Listing a network doesn\u2019t mean a route exists. A route is shown only when Saturn\u2019s routing provider returns a live, executable quote.</p>
  <div class="ts-lbl">Or paste a Solana token address</div><input id="ts-paste" class="ts-paste" type="text" placeholder="Token mint address" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
