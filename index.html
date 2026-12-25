@@ -20552,6 +20552,24 @@ window.SaturnPMX=Object.freeze({version:'r143',config,geoblock,locate,createWall
 .cbs .cta{display:block;width:100%;text-align:center;background:var(--pm-up);color:var(--pm-on);font-weight:800;font-size:16px;border-radius:14px;padding:15px;border:0}.cbs .cta[disabled]{opacity:.45}
 .cbs .fine{text-align:center;color:#8d8d8d;font-size:11.5px;margin-top:10px;line-height:1.4}.cbs .err{color:#ff8a8a;font-size:13px;margin:0 0 10px;line-height:1.4}
 </style>
+<style id="saturn-r818-combo-sheet">
+.cbs2{display:block}
+.cbs2 .pz-hd{position:relative;z-index:8}
+.cb2-lw{position:relative;margin-top:12px}
+.cb2-legs{background:#121318;border-radius:16px;padding:2px 14px}
+.cb2-legs.open{position:absolute;left:0;right:0;top:0;z-index:9;max-height:min(360px,52vh);overflow-y:auto;overscroll-behavior:contain;border:1px solid #23252e;box-shadow:0 22px 44px rgba(0,0,0,.65)}
+.cb2-dim{position:fixed;inset:0;z-index:7;background:rgba(5,6,9,.58)}
+.cb2-leg{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #1f2027}
+.cb2-leg i{width:8px;height:8px;border-radius:50%;background:#4f9bff;flex:none}
+.cb2-leg div{flex:1;min-width:0;font:700 14.5px var(--font,Inter,system-ui,sans-serif);color:#fff}
+.cb2-leg small{display:block;margin-top:2px;color:#8a8b93;font:500 12px var(--font,Inter,system-ui,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb2-leg em{font:700 14px var(--font,Inter,system-ui,sans-serif);font-style:normal;color:#fff}
+.cb2-leg button{border:0;background:none;color:#6d707b;font-size:22px;line-height:1;padding:4px 2px 4px 6px;cursor:pointer}
+.cb2-mr{text-align:center;padding:7px 0 9px}
+.cb2-mr button{border:0;border-radius:16px;background:#1c2a44;color:#4f9bff;font:700 13.5px var(--font,Inter,system-ui,sans-serif);padding:6px 16px;cursor:pointer}
+.cb2-mr i{font-style:normal}
+.pz-ic .cb-ic{width:22px;height:22px;color:#4f9bff}.cbs2 .pz-ic{display:grid;place-items:center;border-radius:50%;background:#1b2740;flex:none;width:40px;height:40px}
+</style>
 <script id="saturn-r143-prediction">
 /* ===== Saturn r143 — PREDICTION (live Polymarket markets + real trading) =====
    Layout follows the reference video (Pump.fun "Predict"): filled category pills, white "All" sub-pills, a swipeable hero carousel with dots,
@@ -20707,7 +20725,7 @@ document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest
  const g=e.target.closest&&e.target.closest('[data-lv-go]');if(g&&!e.target.closest('button,a')){location.hash=g.dataset.lvGo.slice(1)}});
 /* ===== r815: Combos (pick winners in 2+ games, one price). Browse + price + Polymarket quote. Placing is OFF until a verified quote path exists. ===== */
 const COMBO_PLACE=true;
-const CB={picks:new Map(),games:new Map(),stake:10,quote:null,busy:false,err:'',stage:'',perr:'',done:null,need:0};
+const CB={picks:new Map(),games:new Map(),stake:10,quote:null,busy:false,err:'',stage:'',perr:'',done:null,need:0,usd:'10',open:false,lh:0,bal:null};
 const cbOk=c=>{const T=lvTeams(c);return !!(T&&!T.draw&&c.ml&&c.ml.yes&&c.ml.no&&c.ml.yes.token&&c.ml.no.token&&!gmState(c).fin)};
 const cbTok=(c,k)=>k?c.ml.no.token:c.ml.yes.token;
 const cbPrice=(c,k)=>lvP(lvTeams(c).o[k]);
@@ -20729,29 +20747,72 @@ function cbRedraw(slug){const g=CB.games.get(slug),el=q('[data-cbg="'+slug.repla
 function cbToggle(slug,side){const g=CB.games.get(slug);if(!g||!(side===0||side===1))return;const cur=CB.picks.get(slug);
  if(cur&&cur.side===side)CB.picks.delete(slug);else{if(!cur&&CB.picks.size>=10){typeof toast==='function'&&toast('A Combo can have up to 10 picks.');return}CB.picks.set(slug,{slug,side})}
  CB.quote=null;CB.err='';CB.perr='';cbRedraw(slug);if(q('#cb-sh'))cbSheetDraw()}
+const CB_MAX=100;
+function cbAmt(){const v=Number(String(CB.usd||'').replace(/[^0-9.]/g,''));return n(v)&&v>0?Math.floor(v*100)/100:0}
+const cbMoney=v=>v%1?usd(v):'$'+v.toLocaleString('en-US');
+function cbAmtH(){const s0=String(CB.usd||''),z=!(Number(s0)>0);let t='0';if(s0){const d=s0.split('.');t=Number(d[0]||0).toLocaleString('en-US')+(s0.indexOf('.')<0?'':'.'+(d[1]||''))}return{z,h:'$'+esc(t)+'<i class="pz-car"></i>'}}
+function cbRowsH(k){const v=cbAmt(),pr=k.p,sh=v>0&&pr>0?v/pr:null;return `<div><small>Avg price</small><b>${(pr*100).toFixed(1)}¢</b></div><div><small>Est. shares</small><b>${sh?sh.toLocaleString('en-US',{maximumFractionDigits:2}):'—'}</b></div><div><small>Min $1 order</small></div><div><small>Prediction balance</small><b class="pz-g" id="cb-bal">${n(CB.bal)?usd(CB.bal):CB.balX?'—':'…'}</b></div>`}
+function cbCtaH(k){const v=cbAmt();
+ if(CB.busy)return `<div class="pz-sl done pzu"><span class="pz-slt"><i class="pz-spin"></i>${esc(CB.stage||'Placing…')}</span></div>`;
+ const off=t=>`<div class="pz-sl pzu"><span class="pz-slt">${esc(t)}</span><span class="pz-th" aria-hidden="true">»</span></div>`;
+ if(v<1)return off('Enter at least $1');
+ if(v>CB_MAX)return off('Max $'+CB_MAX+' per Combo for now');
+ const need=CB.need||(n(CB.bal)&&CB.bal+1e-6<v?v-CB.bal:0);
+ if(need>0)return `<button type="button" class="pz-btn pzu" data-cbx="fund|${need.toFixed(2)}">Add funds${n(CB.bal)?' (balance '+usd(CB.bal)+')':''}</button>`;
+ return `<div class="pz-sl on pzu" data-cb-sl="1"><i class="pz-fill"></i><span class="pz-slt"><em class="pz-shim">Slide to place Combo</em>&nbsp;<b>${cbMoney(v)}</b></span><span class="pz-th" role="slider" tabindex="0" aria-label="Slide to place Combo for ${cbMoney(v)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">»</span></div>`}
+function cbUpd(){const k=cbCalc();if(!k||!q('#cb-sh'))return;const A=cbAmtH(),a=q('#pz-amt');if(a){a.classList.toggle('z',A.z);a.innerHTML=A.h}
+ const w=q('#pz-win');if(w)w.textContent='To win '+(cbAmt()>0?usd(cbAmt()*k.x):'—');const r=q('#cb-rows');if(r)r.innerHTML=cbRowsH(k);
+ const c=q('#pm-cta');if(c)c.innerHTML=cbCtaH(k);const e=q('#pz-warn');if(e){e.hidden=!CB.perr;e.textContent=CB.perr||''}}
 function cbSheetDraw(){const el=q('#cb-sh');if(!el)return;const k=cbCalc(),L=[...CB.picks.values()];
  if((!k||k.n<2)&&!CB.done){closeSheet();return}
- if(CB.done){const D=CB.done;el.innerHTML=`<h3>Combo placed ✓</h3><div class="mu">${D.k.n} picks · every pick must win</div><div class="sum" style="margin-top:14px"><p>You paid<b>${usd(D.quote.cost)}</b></p><p>Polymarket’s price<b>${n(D.quote.price)?(D.quote.price*100).toFixed(1)+'¢':'—'}</b></p><p class="big">If all ${D.k.n} win<b>${usd(D.quote.shares)}</b></p></div>${D.res.txHash?`<div class="fine"><a href="https://polygonscan.com/tx/${esc(D.res.txHash)}" target="_blank" rel="noopener" style="color:#4f9bff">View on Polygonscan</a></div>`:''}<button type="button" class="cta" style="margin-top:14px" data-cbx="done">Done</button>`;return}
- const Q=CB.quote&&!CB.quote.err?CB.quote:null,est=CB.stake*k.x;
- const legs=L.map(x=>{const g=CB.games.get(x.slug),T=lvTeams(g);return `<div class="leg"><i class="${x.side?'v':''}"></i><div>${esc(cbName(g,x.side))} to win<small>${esc(T.A)} vs ${esc(T.B)} · ${esc(lvLeague(g))}</small></div><em>${pct(cbPrice(g,x.side))}</em><button type="button" data-cbx="rm|${esc(x.slug)}" aria-label="Remove pick">×</button></div>`}).join('');
- const chips=[5,10,25,50].map(v=>`<button type="button" class="${CB.stake===v?'on':''}" data-cbx="stake|${v}">$${v}</button>`).join('');
- const sum=Q?`<p>Polymarket's price<b>${n(Q.price)?(Q.price*100).toFixed(1)+'¢':'—'}</b></p><p>You pay<b>${usd(Q.cost)}</b></p><p class="big">If all ${k.n} win<b>${usd(Q.shares)}</b></p>`
-  :`<p>Combined chance<b>${cbPct(k.p)}</b></p><p>Your stake<b>${usd(CB.stake)}</b></p><p class="big">If all ${k.n} win<b>≈ ${usd(est)}</b></p>`;
- const cta=CB.need?`<button type="button" class="cta" data-cbx="fund|${CB.need.toFixed(2)}">Add funds</button>`:`<button type="button" class="cta" data-cbx="place"${CB.busy?' disabled':''}>${CB.busy?esc(CB.stage||'Placing…'):'Place Combo · $'+CB.stake}</button>`;
- el.innerHTML=`<h3>Your Combo</h3><div class="mu">${k.n} picks · every pick must win</div>${legs}<div class="amt">${chips}</div><div class="sum">${sum}</div>${CB.quote&&CB.quote.err?`<p class="err">${esc(CB.quote.err)}</p>`:''}${CB.perr?`<p class="err">${esc(CB.perr)}</p>`:''}${cta}<div class="fine">An estimate from today’s prices. You pay at most $${CB.stake}, fees included. Polymarket sets the final price.</div>`}
+ if(CB.done){const D=CB.done,Q=D.quote||{};el.innerHTML=`<div class="pz-hd"><span class="pz-ic">${CBICON}</span><div class="pz-hm"><b><span class="pz-t">Combo placed ✓</span></b><small>${D.k.n} picks · every pick must win</small></div></div>
+  <div class="pz-rows" style="margin-top:30px"><div><small>You paid</small><b>${n(Q.cost)?usd(Q.cost):usd(D.stake)}</b></div><div><small>Polymarket’s price</small><b>${n(Q.price)?(Q.price*100).toFixed(1)+'¢':'—'}</b></div><div><small>If all ${D.k.n} win</small><b class="pz-g">${n(Q.shares)?usd(Q.shares):'—'}</b></div><div><small>Transaction</small><b>${D.res.txHash?`<a href="https://polygonscan.com/tx/${esc(D.res.txHash)}" target="_blank" rel="noopener" style="color:#4f9bff">View</a>`:'—'}</b></div></div>
+  <button type="button" class="pz-btn pzu" style="margin-top:34px" data-cbx="done">Done</button>`;return}
+ if(k.n<=2)CB.open=false;
+ const row=x=>{const g=CB.games.get(x.slug),T=lvTeams(g);return `<div class="cb2-leg"><i></i><div>${esc(cbName(g,x.side))} to win<small>${esc(T.A)} vs ${esc(T.B)} · ${esc(lvLeague(g))}</small></div><em>${pct(cbPrice(g,x.side))}</em><button type="button" data-cbx="rm|${esc(x.slug)}" aria-label="Remove pick">×</button></div>`};
+ const ex=k.n-2,legs=CB.open?L.map(row).join('')+`<div class="cb2-mr"><button type="button" data-cbx="less">Show less <i>⌃</i></button></div>`:L.slice(0,2).map(row).join('')+(ex>0?`<div class="cb2-mr"><button type="button" data-cbx="more">+${ex} more pick${ex>1?'s':''} <i>⌄</i></button></div>`:'');
+ const A=cbAmtH();
+ el.className='cbs2'+(CB.open?' cb2-open':'');
+ el.innerHTML=`<div class="pz-hd"><span class="pz-ic">${CBICON}</span><div class="pz-hm"><b><span class="pz-t">Your Combo</span></b><small>${k.n} picks · every pick must win</small></div><div class="pz-hr"><b>${cbPct(k.p)}</b><small class="pz-mu">chance</small></div></div>
+  ${CB.open?'<div class="cb2-dim" data-cbx="less"></div>':''}<div class="cb2-lw" style="${CB.open&&CB.lh?'height:'+CB.lh+'px':''}"><div class="cb2-legs${CB.open?' open':''}" ontouchmove="event.stopPropagation()">${legs}</div></div>
+  <div class="pz-lab">Amount</div><div class="pz-amt${A.z?' z':''}" id="pz-amt" aria-live="polite">${A.h}</div>
+  <div class="pz-win" id="pz-win">To win ${cbAmt()>0?usd(cbAmt()*k.x):'—'}</div>
+  <div class="pz-qa">${[1,5,10,100].map(x=>`<button type="button" data-cbx="add|${x}">+$${x}</button>`).join('')}<button type="button" data-cbx="max">Max</button></div>
+  <div class="pz-rows" id="cb-rows">${cbRowsH(k)}</div>
+  <p class="pz-warn" id="pz-warn"${CB.perr?'':' hidden'}>${esc(CB.perr||'')}</p>
+  <div class="pz-kp" role="group" aria-label="Amount keypad">${pzKeys.map(x=>`<button type="button" data-cbx="key|${x}" aria-label="${x==='del'?'Delete':x}">${x==='del'?pzDel:x}</button>`).join('')}</div>
+  <div class="pz-ft"><b>Polymarket</b><span style="color:#8a8b93;font-weight:600;font-size:13px">Price set at placing · max $${CB_MAX}</span></div>
+  <div id="pm-cta" class="pz-cta">${cbCtaH(k)}</div>`}
+function cbKey(k){if(CB.busy)return;let s0=String(CB.usd||'');
+ if(k==='del')s0=s0.slice(0,-1);
+ else if(k==='.'){if(s0.indexOf('.')<0)s0=(s0||'0')+'.'}
+ else{const d=s0.split('.');if(d[1]!=null&&d[1].length>=2)return;if(d[1]==null&&d[0].length>=5)return;s0=s0==='0'?k:s0+k}
+ CB.usd=s0;CB.perr='';CB.need=0;cbUpd()}
+function cbAdd(x){if(CB.busy)return;const v=Math.min(CB_MAX,Math.round((cbAmt()+x)*100)/100);CB.usd=v%1?v.toFixed(2):String(v);CB.perr='';CB.need=0;cbUpd()}
+function cbMax(){if(CB.busy)return;if(!n(CB.bal)){typeof toast==='function'&&toast('Your balance hasn’t loaded yet.');return}const v=Math.floor(Math.min(CB.bal,CB_MAX)*100)/100;if(v<1){CB.perr='Your prediction balance is '+usd(CB.bal)+'. Add funds to place a Combo.';cbUpd();return}CB.usd=v%1?v.toFixed(2):String(v);CB.perr='';CB.need=0;cbUpd()}
+async function cbBal(){try{const X=PMX();await X.config().catch(()=>null);await X.locate();const b=await X.balance();CB.bal=n(b)?b:null;CB.balX=!n(b)}catch(e){CB.balX=1}if(q('#cb-sh')&&!CB.busy)cbUpd()}
+/* slide to place: drag the handle to the end; letting go early springs back and nothing is placed */
+(()=>{if(window.__cbSl)return;window.__cbSl=1;let D=null;const geo=sl=>{const th=sl.querySelector('.pz-th');return{max:sl.clientWidth-th.offsetWidth-8}};
+ const set=(sl,x,max)=>{const th=sl.querySelector('.pz-th'),fl=sl.querySelector('.pz-fill'),tx=sl.querySelector('.pz-slt');th.style.transform='translateX('+x+'px)';if(fl)fl.style.width=(x+th.offsetWidth+4)+'px';if(tx)tx.style.opacity=String(Math.max(0,1-x/max*1.5));th.setAttribute('aria-valuenow',String(Math.round(x/max*100)))};
+ const back=sl=>{sl.classList.add('pz-back');set(sl,0,1);setTimeout(()=>sl.classList.remove('pz-back'),320)};
+ document.addEventListener('pointerdown',e=>{const th=e.target.closest&&e.target.closest('[data-cb-sl] .pz-th');if(!th||CB.busy)return;const sl=th.closest('[data-cb-sl]');D={sl,x0:e.clientX,max:geo(sl).max,x:0,id:e.pointerId};sl.classList.remove('pz-back');try{th.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+ document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;D.x=Math.max(0,Math.min(D.max,e.clientX-D.x0));set(D.sl,D.x,D.max)});
+ const up=e=>{if(!D||e.pointerId!==D.id)return;const d=D;D=null;if(d.x>=d.max*0.9){set(d.sl,d.max,d.max);cbPlace()}else back(d.sl)};
+ document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+ document.addEventListener('keydown',e=>{const th=e.target.closest&&e.target.closest('[data-cb-sl] .pz-th');if(!th||!(e.key==='Enter'||e.key===' '))return;e.preventDefault();const sl=th.closest('[data-cb-sl]');set(sl,geo(sl).max,geo(sl).max);cbPlace()})})();
 async function cbQuote(){const k=cbCalc();if(!k||k.n<2||CB.busy)return;CB.busy=true;CB.quote=null;cbSheetDraw();
  try{if(!PMX())throw new Error('Saturn’s Prediction trading module didn’t load.');const toks=[...CB.picks.values()].map(x=>cbTok(CB.games.get(x.slug),x.side));CB.quote=await PMX().comboQuote(toks,CB.stake)}
  catch(e){CB.quote={err:(e&&e.message)||'Couldn’t get a price.'}}
  CB.busy=false;cbSheetDraw()}
-async function cbPlace(){const k=cbCalc();if(!COMBO_PLACE||!k||k.n<2||CB.busy)return;
- CB.busy=true;CB.perr='';CB.need=0;CB.stage='Placing…';cbSheetDraw();const ref=null,stake=CB.stake;
+async function cbPlace(){const k=cbCalc();if(!COMBO_PLACE||!k||k.n<2||CB.busy)return;const stake=cbAmt();if(stake<1||stake>CB_MAX){CB.perr=stake<1?'The minimum is $1.':'The maximum is $'+CB_MAX+' per Combo for now.';cbSheetDraw();return}
+ CB.busy=true;CB.perr='';CB.need=0;CB.stage='Placing…';cbSheetDraw();const ref=null;
  try{if(!PMX()||!PMX().comboPlace)throw new Error('Saturn’s Prediction trading module didn’t load.');const toks=[...CB.picks.values()].map(x=>cbTok(CB.games.get(x.slug),x.side));
   const res=await PMX().comboPlace(toks,stake,ref,s=>{CB.stage=s==='sign'?'Signing…':s==='send'?'Sending to Polymarket…':'Waiting for Polymarket…';cbSheetDraw()});
   CB.done={res,k,stake,quote:res.quote};CB.picks.clear();for(const g of CB.games.keys())cbRedraw(g);if(typeof toast==='function'&&!q('#cb-sh'))toast('Combo placed ✓')}
  catch(e){if(e&&e.kind==='funds'&&e.need)CB.need=e.need;CB.perr=(e&&e.message)||'Couldn’t place the Combo. Nothing was placed.';if(typeof toast==='function'&&!q('#cb-sh'))toast(CB.perr)}
  CB.busy=false;CB.stage='';cbSheetDraw()}
 function cbDone(){CB.quote=null;CB.done=null;CB.perr='';closeSheet();cbBar()}
-function cbReview(){if(!cbCalc()||CB.picks.size<2)return;CB.quote=null;CB.need=0;CB.perr='';CB.done=null;sheet('<div id="cb-sh" class="cbs"></div>');cbSheetDraw()}
+function cbReview(){if(!cbCalc()||CB.picks.size<2)return;CB.quote=null;CB.need=0;CB.perr='';CB.done=null;CB.open=false;CB.balX=0;CB.usd=CB.usd||'10';sheet('<div id="cb-sh" class="cbs2"></div>');const sw=q('#pm-sheet-w .pm-sheet');if(sw)sw.classList.add('pz');cbSheetDraw();pzSwipe(sw);cbBal()}
 /* r818: every category screen redraws the chip row from scratch, which put it back at the start. Keep the chosen chip in view. */
 if(!window.__pmChipObs&&window.MutationObserver){window.__pmChipObs=1;
  const fix=()=>{document.querySelectorAll('.pm-pills:not([data-ch])').forEach(nv=>{nv.dataset.ch='1';const a=nv.querySelector('a.on');if(!a)return;const x=a.offsetLeft-(nv.clientWidth-a.offsetWidth)/2;if(x>0)nv.scrollLeft=x})};
@@ -20760,7 +20821,7 @@ if(!window.__cbBound){window.__cbBound=1;
  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cb],[data-cbx]');if(!t)return;
   if(t.dataset.cb){const [slug,side]=t.dataset.cb.split('|');cbToggle(slug,side==='1'?1:0);return}
   const [a,v]=String(t.dataset.cbx).split('|');
-  if(a==='review')cbReview();else if(a==='quote')cbQuote();else if(a==='place')cbPlace();else if(a==='fund'){CB.need=0;CB.perr='';if(!P.trade){P.trade={step:'fund'};sheet('<div id="pm-tr"></div>')}fund(Number(v)||null)}else if(a==='done')cbDone();
+  if(a==='review')cbReview();else if(a==='quote')cbQuote();else if(a==='key')cbKey(v);else if(a==='add')cbAdd(Number(v)||0);else if(a==='max')cbMax();else if(a==='more'){const w=q('.cb2-lw');CB.lh=w?w.offsetHeight:0;CB.open=true;cbSheetDraw()}else if(a==='less'){CB.open=false;cbSheetDraw()}else if(a==='place')cbPlace();else if(a==='fund'){CB.need=0;CB.perr='';if(!P.trade){P.trade={step:'fund'};sheet('<div id="pm-tr"></div>')}fund(Number(v)||null)}else if(a==='done')cbDone();
   else if(a==='stake'){const x=Number(v);if([5,10,25,50].includes(x)&&!CB.busy){CB.stake=x;CB.quote=null;CB.perr='';CB.need=0;cbSheetDraw()}}
   else if(a==='rm'){if(CB.busy)return;CB.picks.delete(v);CB.quote=null;CB.perr='';cbRedraw(v);cbSheetDraw()}});
  addEventListener('hashchange',()=>{if(q('#cb-sh'))closeSheet()})}
