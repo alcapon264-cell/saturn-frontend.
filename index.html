@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r866';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r867';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -14888,7 +14888,7 @@ html body .tp #act #soc-tok .cm-empty{padding:10px 0 14px}
 .soc-more-e{color:#ff9a8a}
 /* stability: chart empty-state Retry must be tappable (overlay itself stays click-through); smoother long Pulse lists */
 .sc-empty button,.sc-empty .btn{pointer-events:auto}.sc-empty .spin{display:inline-block;vertical-align:-3px;margin-right:6px}
-#soc-rows>.sf-i{content-visibility:auto;contain-intrinsic-size:auto 96px}
+/* r867: no content-visibility here: rows are ~160px, not 96px, so the list jumped as rows came into view */
 .soc-new{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:6;display:block;margin:0 auto 8px;min-height:40px;padding:0 18px;border:0;border-radius:99px;background:#e8b850;color:#0d0d0d;font-weight:700;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer}
 @media(prefers-reduced-motion:reduce){.soc-more-l i{animation:none}}
 </style>
@@ -30072,6 +30072,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
 window.SAT_WN=[
+{v:'r867',d:'25 Dec 2026',n:['Pulse feed no longer shakes or jumps while scrolling']},
 {v:'r866',d:'25 Dec 2026',n:['Pulse hearts no longer blink or shift names when the feed refreshes']},
 {v:'r865',d:'25 Dec 2026',n:['Like button (heart) on Pulse posts']},
 {v:'r864',d:'25 Dec 2026',n:['Admin System page shows Firebase, Render and Vercel status']},
