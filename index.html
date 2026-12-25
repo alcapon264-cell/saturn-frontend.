@@ -20726,20 +20726,57 @@ function line(pts,col,H){if(!pts||pts.length<2)return '<div class="pm-nochart">N
  const xy=pts.map(p=>[((p.t-t0)/((t1-t0)||1))*(W-8),H-6-((p.p-mn)/rg)*(H-14)]),d=xy.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '),L=xy[xy.length-1],id='g'+Math.random().toString(36).slice(2,7);
  return `<svg class="pm-line" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Price line"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".22"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d} L ${L[0].toFixed(1)} ${H} L 0 ${H} Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${L[0].toFixed(1)}" cy="${L[1].toFixed(1)}" r="3.5" fill="${col}"/></svg>`}
 async function loadChart(token,my){const box=q('#pm-chartbox');if(!box||!token)return;box.innerHTML='<div class="pm-nochart">Loading…</div>';qa('[data-pm-range]').forEach(b=>b.classList.toggle('on',b.dataset.pmRange===P.range));
- try{const r=await j('/v1/pm/history?token='+token+'&range='+P.range,P.range==='1d'?60000:300000);if(my!==P.gen)return;box.innerHTML=line(r.points,'#5aa2ff',170)}catch(e){if(my===P.gen)box.innerHTML='<div class="pm-nochart">Price history didn’t load.</div>'}}
+ try{const r=await j('/v1/pm/history?token='+token+'&range='+P.range,P.range==='1d'?60000:300000);if(my!==P.gen)return;box.innerHTML=(P.game&&P.e&&P.game.o.yes.token===token&&q('#gm-sc'))?gameLine(r.points,P.game,190):line(r.points,'#5aa2ff',170)}catch(e){if(my===P.gen)box.innerHTML='<div class="pm-nochart">Price history didn’t load.</div>'}}
 const rangesHtml=()=>`<div class="pm-ranges">${RANGES.map(([k,l])=>`<button type="button" data-pm-range="${k}" class="${P.range===k?'on':''}">${l}</button>`).join('')}</div>`;
 const rules=(d,s)=>`<details class="pm-rules"><summary>Rules</summary><p>${esc(d||'Polymarket has not published rules text for this market.').replace(/\n+/g,'<br><br>')}</p>${s?`<p class="pm-note">Resolution source: <a href="${esc(s)}" target="_blank" rel="noopener noreferrer">${esc(s.replace(/^https:\/\//,'').slice(0,60))}</a></p>`:''}</details>`;
 /* ---------- event + Up/Down pages ---------- */
 async function showEvent(a,slug,my){a.innerHTML=`<div class="pxr pm" data-pm-root="1">${topbar('#/predict',1)}<div id="pm-body">${skel(2)}</div></div>`;
  let e;try{e=(await j('/v1/pm/event?slug='+enc(slug),10000)).event}catch(x){if(my===P.gen)q('#pm-body').innerHTML=x.status===404?'<div class="pm-empty"><h2>This market isn’t open</h2><p>Polymarket has no open outcomes for it right now.</p></div>':failBox(why(x));return}
  if(my!==P.gen)return;P.e=e;P.sel=0;drawEvent(my)}
-function drawEvent(my){const e=P.e,b=q('#pm-body');if(!b||!e)return;const o=e.outcomes[P.sel]||e.outcomes[0],single=e.kind==='single',p=live(o.yes.token,o.yes.price);
- b.innerHTML=`<div class="pm-eh">${ico(e.image,e.title,'pm-ic xl')}<div><div class="pm-meta">${esc((e.category||'').toUpperCase())}${e.count>1?' · '+e.count+' markets':''}</div><h1 class="pm-h">${esc(e.title)}</h1><div class="pm-meta">${big(e.volume)} vol · Ends ${day(e.endDate)}</div></div></div>
-  <div class="pm-big"><b>${pct(p)}</b><span>${single?'chance '+esc(yesL(o)):esc(o.groupTitle||o.question)}</span></div><div id="pm-chartbox" class="pm-chartbox"></div>${rangesHtml()}
-  ${single?`<div class="pm-buys"><button type="button" class="pm-bup lg pm-pays" data-pm-buy="${esc(o.slug)}|yes" data-pm-tok="${esc(o.yes.token)}" data-pm-lbl="${esc(yesL(o))}">${bt(yesL(o),p)}</button><button type="button" class="pm-bdn lg pm-pays" data-pm-buy="${esc(o.slug)}|no" data-pm-tokn="${esc(o.yes.token)}" data-pm-lbl="${esc(noL(o))}">${bt(noL(o),n(p)?1-p:o.no.price)}</button></div>`
+/* r799: sports game page (like the live game screens on other apps): LIVE tag, scoreboard (teams, score, quarter/clock or kickoff time), the moneyline as a two-team
+   chance chart on a fixed 0–100% scale, and big team buy buttons. Data: Polymarket's event (live, score, period, elapsed, startTime) via Saturn's server, refreshed every 20 s. */
+function gameOf(e){if(!e||e.category!=='sports'||!e.startTime||!Array.isArray(e.outcomes))return null;
+ let i=e.outcomes.findIndex(o=>o&&o.yesNo===false&&!o.groupTitle);if(i<0)i=e.outcomes.findIndex(o=>o&&o.yesNo===false&&/^moneyline$/i.test(o.groupTitle||''));if(i<0)return null;
+ const o=e.outcomes[i],A=yesL(o),B=noL(o);if(!A||!B||/^(yes|no|over|under)$/i.test(A))return null;
+ const m=/^[a-z]+-([a-z0-9]{2,5})-([a-z0-9]{2,5})-\d{4}-\d\d-\d\d$/i.exec(e.slug||''),ab3=t=>String(t).replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).pop().slice(0,3).toUpperCase();
+ return{i,o,A,B,a:m?m[1].toUpperCase():ab3(A),b:m?m[2].toUpperCase():ab3(B)}}
+function gmState(e){const sc=/(\d+)\s*-\s*(\d+)/.exec(e.score||''),st=Date.parse(e.startTime||''),per=String(e.period||'').trim(),pu=per.toUpperCase();
+ const fin=e.ended||/^(FT|F|FINAL|AOT|AET|PEN|FT\/OT)$/.test(pu),started=!!sc||e.live||(n(st)&&Date.now()>=st&&pu&&pu!=='NS');
+ return{sa:sc?sc[1]:null,sb:sc?sc[2]:null,live:e.live&&!fin,fin,started,per:pu==='NS'?'':per,el:String(e.elapsed||'').trim(),st}}
+function gmClockHtml(e){const S=gmState(e);if(S.fin)return '<span class="gm-ft">Final</span>';
+ if(S.live||S.started)return `<span class="gm-ck">${esc(S.per||'Live')}${S.el?' · '+esc(S.el):''}</span>`;
+ if(n(S.st)){const d=new Date(S.st),ms=S.st-Date.now(),today=d.toDateString()===new Date().toDateString();return `<span class="gm-ko">${today?'Today':d.toLocaleDateString([], {month:'short',day:'numeric'})} ${d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</span>${ms>0&&ms<864e5?`<em class="gm-in">in ${evDur(ms).replace(/ \d+s$/,'')}</em>`:''}`}
+ return ''}
+function gmHead(e,G){const S=gmState(e),o=G.o,p=live(o.yes.token,o.yes.price),pb=n(p)?1-p:o.no.price,lead=n(p)&&p<0.5?1:0;
+ return `<div class="gm-cat"><span>${esc((e.league||e.category||'').toUpperCase())}${e.count>1?' · '+e.count+' markets':''}</span><span class="gm-live" id="gm-live"${S.live?'':' hidden'}>LIVE</span></div>
+ <h1 class="pm-h gm-h">${esc(e.title)}</h1>
+ <div class="gm-sb"><div class="gm-tm"><span class="gm-lg a">${esc(G.a)}</span><b>${esc(G.A)}</b></div>
+  <div class="gm-mid"><div class="gm-sc" id="gm-sc">${S.sa!=null?`<b>${esc(S.sa)}</b><i>–</i><b>${esc(S.sb)}</b>`:'<i class="gm-vs">vs</i>'}</div><div class="gm-cl" id="gm-cl">${gmClockHtml(e)}</div></div>
+  <div class="gm-tm"><span class="gm-lg b">${esc(G.b)}</span><b>${esc(G.B)}</b></div></div>
+ <div class="gm-big ${lead?'b':'a'}"><b data-pm-tok${lead?'n':''}="${esc(o.yes.token)}">${pct(lead?pb:p)}</b><span>${esc(lead?G.B:G.A)} to win</span></div>`}
+function gameLine(pts,G,H){if(pts&&pts.length){const lp=live(G.o.yes.token,G.o.yes.price),nt=Math.floor(Date.now()/1000);if(n(lp)&&nt>pts[pts.length-1].t)pts=pts.concat([{t:nt,p:lp}])}if(!pts||pts.length<2)return '<div class="pm-nochart">No price data for this window yet.</div>';
+ const W=360,R=356,t0=pts[0].t,t1=pts[pts.length-1].t,X=t=>((t-t0)/((t1-t0)||1))*R,Y=v=>6+(1-Math.min(1,Math.max(0,v)))*(H-12);
+ const pa=pts.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.p).toFixed(1)).join(' '),pb=pts.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(1-p.p).toFixed(1)).join(' '),L=pts[pts.length-1],ya=Y(L.p),yb=Y(1-L.p);
+ const st=Date.parse((P.e&&P.e.startTime)||'')/1000,ko=n(st)&&st>t0&&st<t1?X(st):null,g=[.25,.5,.75].map(v=>`<line x1="0" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#16181e" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('');
+ let la=ya,lb=yb;if(Math.abs(la-lb)<34){const m=(la+lb)/2,s=la<lb?-1:1;la=m+s*17;lb=m-s*17}
+ const lab=(y,cl,ab,v)=>`<div class="gm-tag ${cl}" style="top:${(Math.min(H-24,Math.max(0,y-18))/H*100).toFixed(2)}%"><small>${esc(ab)}</small><b>${pct(v)}</b></div>`;
+ return `<div class="gm-cw"><svg class="pm-line gm-ln" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(G.A)} and ${esc(G.B)} chance to win over time"><defs><linearGradient id="gmga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c9aff" stop-opacity=".22"/><stop offset="1" stop-color="#4c9aff" stop-opacity="0"/></linearGradient></defs>${g}
+  ${ko!=null?`<line x1="${ko.toFixed(1)}" x2="${ko.toFixed(1)}" y1="2" y2="${H}" stroke="#ff4d4d" stroke-opacity=".55" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`:''}
+  <path d="${pa} L ${X(L.t).toFixed(1)} ${H} L 0 ${H} Z" fill="url(#gmga)"/><path d="${pb}" fill="none" stroke="#a878ff" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" opacity=".9"/><path d="${pa}" fill="none" stroke="#4c9aff" stroke-width="2.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+  <circle cx="${X(L.t).toFixed(1)}" cy="${ya.toFixed(1)}" r="3.5" fill="#4c9aff"/><circle cx="${X(L.t).toFixed(1)}" cy="${yb.toFixed(1)}" r="3" fill="#a878ff"/></svg>
+  ${lab(la,'a',G.a,L.p)}${lab(lb,'b',G.b,1-L.p)}${ko!=null?`<span class="gm-kick" style="left:calc((100% - 52px) * ${(ko/W).toFixed(4)})">Kickoff</span>`:''}</div>`}
+function gmTick(){clearInterval(P.gmT);P.gmT=setInterval(async()=>{const e=P.e;if(!e||!q('#gm-sc')||!P.game){clearInterval(P.gmT);return}if(document.hidden)return;
+ try{const r=await j('/v1/pm/event?slug='+enc(e.slug),15000),x=r&&r.event;if(!x||P.e!==e)return;Object.assign(e,{live:x.live,ended:x.ended,score:x.score,period:x.period,elapsed:x.elapsed,startTime:x.startTime});
+  const S=gmState(e),sc=q('#gm-sc'),cl=q('#gm-cl'),lv=q('#gm-live');const h=S.sa!=null?`<b>${esc(S.sa)}</b><i>–</i><b>${esc(S.sb)}</b>`:'<i class="gm-vs">vs</i>';if(sc&&sc.innerHTML!==h){const pop=sc.innerHTML.indexOf('<b>')>=0;sc.innerHTML=h;if(pop){sc.classList.remove('pop');void sc.offsetWidth;sc.classList.add('pop')}}
+  const c=gmClockHtml(e);if(cl&&cl.innerHTML!==c)cl.innerHTML=c;if(lv)lv.hidden=!S.live}catch(z){}},20000)}
+function drawEvent(my){const e=P.e,b=q('#pm-body');if(!b||!e)return;const G=P.game=gameOf(e);if(G&&P.gmSlug!==e.slug){P.gmSlug=e.slug;P.sel=G.i;P.range='1d'}const o=e.outcomes[P.sel]||e.outcomes[0],single=e.kind==='single',p=live(o.yes.token,o.yes.price),gmo=G&&P.sel===G.i;
+ b.innerHTML=`${G?gmHead(e,G):''}<div class="pm-eh"${G?' hidden':''}>${ico(e.image,e.title,'pm-ic xl')}<div><div class="pm-meta">${esc((e.category||'').toUpperCase())}${e.count>1?' · '+e.count+' markets':''}</div><h1 class="pm-h">${esc(e.title)}</h1><div class="pm-meta">${big(e.volume)} vol · Ends ${day(e.endDate)}</div></div></div>
+  <div class="pm-big"${gmo?' hidden':''}><b>${pct(p)}</b><span>${single?'chance '+esc(yesL(o)):esc(o.groupTitle||o.question)}</span></div><div id="pm-chartbox" class="pm-chartbox${gmo?' gm-box':''}"></div>${rangesHtml()}
+  ${G?`<div class="pm-buys gm-buys"><button type="button" class="pm-bup lg pm-pays" data-pm-buy="${esc(G.o.slug)}|yes" data-pm-tok="${esc(G.o.yes.token)}" data-pm-lbl="${esc(G.a)}">${bt(G.a,live(G.o.yes.token,G.o.yes.price))}</button><button type="button" class="pm-bdn lg pm-pays" data-pm-buy="${esc(G.o.slug)}|no" data-pm-tokn="${esc(G.o.yes.token)}" data-pm-lbl="${esc(G.b)}">${bt(G.b,(v=>n(v)?1-v:G.o.no.price)(live(G.o.yes.token,G.o.yes.price)))}</button></div>`:''}
+  ${G&&single?'':single?`<div class="pm-buys"><button type="button" class="pm-bup lg pm-pays" data-pm-buy="${esc(o.slug)}|yes" data-pm-tok="${esc(o.yes.token)}" data-pm-lbl="${esc(yesL(o))}">${bt(yesL(o),p)}</button><button type="button" class="pm-bdn lg pm-pays" data-pm-buy="${esc(o.slug)}|no" data-pm-tokn="${esc(o.yes.token)}" data-pm-lbl="${esc(noL(o))}">${bt(noL(o),n(p)?1-p:o.no.price)}</button></div>`
   :`<div class="pm-olist${e.outcomes.length>4&&!(P.evAll||P.sel>=4)?' cut':''}" id="pm-ol">${e.outcomes.map((x,i)=>{const px=live(x.yes.token,x.yes.price);return `<div class="pm-orow${i===P.sel?' sel':''}" data-pm-sel="${i}"><span class="pm-ol">${esc(x.groupTitle||x.question)}<small>${big(x.volume)} vol</small></span><b class="pm-op">${pct(px)}</b><button type="button" class="pm-bup sm" data-pm-buy="${esc(x.slug)}|yes">Yes ${cents(px)}</button><button type="button" class="pm-bdn sm" data-pm-buy="${esc(x.slug)}|no">No ${cents(n(px)?1-px:x.no.price)}</button></div>`}).join('')}</div>${e.outcomes.length>4?`<button type="button" class="pm-showmore" data-pm-all>${P.evAll||P.sel>=4?'Show less':'Show more'}</button>`:''}`}
   ${evTabsHtml()}`;evPanel(e);
- loadChart(o.yes.token,my);wire(my);posLoad()}
+ loadChart(o.yes.token,my);wire(my);posLoad();if(G){gmTick();subscribe([G.o.yes.token])}}
 
 /* ---------- Other market pages: Messages | About (same system as the Up/Down page; chat room id = hash of the event slug) ---------- */
 const EVX={tab:'m',amt:10,tm:0};
@@ -34102,5 +34139,24 @@ window.CMGATE=(()=>{const G=new Map(),MIN=2,WSOL='So1111111111111111111111111111
 .pm-sheet.pz:has(.pz-warn:not([hidden])) .pz-kp button{height:clamp(32px,5vh,50px)}
 .pm-sheet.pz:has(.pz-warn:not([hidden])) .pz-amt{font-size:clamp(40px,7vh,60px)}
 .pm-sheet.pz #pm-tr>.pz-seg{min-height:0}.pm-sheet.pz #pm-tr>.pz-hd{margin-bottom:12px}.pm-sheet.pz #pm-tr>.pz-seg{margin-bottom:10px}.pm-sheet.pz #pm-tr>.pz-qa{margin-bottom:12px}.pm-sheet.pz #pm-tr>.pz-rows{margin-bottom:12px}
+</style>
+<style id="saturn-r799-game">
+.gm-cat{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#8a8b93;font:700 12.5px var(--font,Inter,system-ui,sans-serif);letter-spacing:.4px;margin-top:4px}
+.gm-live{display:inline-flex;align-items:center;gap:6px;background:rgba(255,77,77,.12);border:1px solid rgba(255,77,77,.35);color:#ff5d5d;font:800 11.5px/1 var(--font,Inter,system-ui,sans-serif);letter-spacing:.6px;border-radius:7px;padding:4px 8px}
+.gm-live[hidden]{display:none}.gm-live:before{content:'';width:7px;height:7px;border-radius:4px;background:#ff4d4d;box-shadow:0 0 8px #ff4d4d;animation:gmp 1.2s infinite}@keyframes gmp{50%{opacity:.3}}
+.gm-h{margin-top:8px!important}
+.gm-sb{display:flex;align-items:center;justify-content:space-between;margin-top:14px;background:#0e0f13;border:1px solid #1a1c22;border-radius:18px;padding:14px 12px}
+.gm-tm{display:flex;flex-direction:column;align-items:center;gap:6px;width:92px;min-width:0}.gm-tm b{font:700 13px var(--font,Inter,system-ui,sans-serif);color:#c9cad0;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gm-lg{width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;font:900 13px var(--font,Inter,system-ui,sans-serif);color:#fff;background:#111520}.gm-lg.a{box-shadow:inset 0 0 0 3px #4c9aff}.gm-lg.b{box-shadow:inset 0 0 0 3px #a878ff}
+.gm-mid{text-align:center;flex:1;min-width:0}.gm-sc{font:800 38px/1 var(--font,Inter,system-ui,sans-serif);letter-spacing:-1px;font-variant-numeric:tabular-nums;color:#fff}.gm-sc i{font-style:normal;color:#5d5f68;margin:0 10px;font-weight:600}.gm-sc .gm-vs{font-size:20px;margin:0}
+.gm-sc.pop{animation:gmpop .7s ease-out}@keyframes gmpop{0%{transform:scale(1.18);color:#e1b863}100%{transform:none}}
+.gm-cl{margin-top:7px;font:700 13px var(--font,Inter,system-ui,sans-serif)}.gm-ck{color:#ff6b6b}.gm-ft{color:#8a8b93}.gm-ko{color:#c9cad0}.gm-in{display:block;font-style:normal;color:#e1b863;font-size:12px;margin-top:3px}
+.gm-big{margin-top:16px}.gm-big b{display:block;font:800 44px/1 var(--font,Inter,system-ui,sans-serif);letter-spacing:-1.5px}.gm-big.a b{color:#6aaeff}.gm-big.b b{color:#b994ff}.gm-big span{display:block;color:#8a8b93;font:600 13px var(--font,Inter,system-ui,sans-serif);margin-top:5px}
+.gm-cw{position:relative;padding-right:52px}.gm-cw .gm-ln{width:100%;height:190px;display:block}
+.gm-tag{position:absolute;right:0;text-align:right;font-family:var(--font,Inter,system-ui,sans-serif)}.gm-tag small{display:block;font-size:11px;font-weight:800}.gm-tag b{font-size:17px;font-weight:800;letter-spacing:-.3px}.gm-tag.a{color:#6aaeff}.gm-tag.b{color:#b994ff}
+.gm-kick{position:absolute;bottom:-16px;transform:translateX(-50%);color:#ff6b6b;font:700 10px var(--font,Inter,system-ui,sans-serif);white-space:nowrap}
+.pm-chartbox.gm-box{margin-bottom:22px}
+.pm-eh[hidden],.pm-big[hidden]{display:none!important}
+.gm-buys{margin-top:12px}
 </style>
 </body></html>
