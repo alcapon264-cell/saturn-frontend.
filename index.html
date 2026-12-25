@@ -3706,7 +3706,9 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 .ct-fb2 .fb-tot b{color:#fff}
 .ct-fb2 .fb-tot button{background:none;border:0;color:#7d8696;font:600 14px Inter,system-ui,sans-serif;padding:6px 0}
 .ct-fb2 .fb-tot button i{font-style:normal;display:inline-block;transition:transform .15s}.ct-fb2 .fb-tot button.open i{transform:rotate(180deg)}
-.ct-fb2 .fb-det{background:#12141a;border-radius:16px;margin-top:8px;overflow:hidden}
+.ct-fb2 .fb-tot{position:relative}
+.ct-fb2 .fb-det{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:6;background:#15181f;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.6);color:#fff}
+.ct-fb2 .fb-det[hidden]{display:none}
 .ct-fb2 .fb-det div{display:flex;justify-content:space-between;padding:11px 14px;font-size:14px}.ct-fb2 .fb-det div+div{border-top:1px solid rgba(255,255,255,.06)}
 .ct-fb2 .fb-det span{color:#7d8696}.ct-fb2 .fb-det p{margin:0;padding:10px 14px;color:#7d8696;font-size:12.5px;border-top:1px solid rgba(255,255,255,.06)}
 .ct-fb2 .fb-sl{position:relative;height:56px;border-radius:999px;background:#12141a;margin-top:6px;overflow:hidden;touch-action:none;user-select:none}
@@ -8209,11 +8211,12 @@ function fbPaint(){const r=document.querySelector('.ct-fb2');if(!r)return;const 
  const t=r.querySelector('.fb-tot b');if(t)t.textContent='\u2248 '+ctSol(BigInt(Math.round(tot*1e9)))+' SOL';
  const o=r.querySelector('.fb-det');if(o){o.innerHTML=[['First buy',n>0?ctSol(BigInt(Math.round(n*1e9)))+' SOL':'None'],['Launch cost (est.)','\u2248 '+ctSol(CT_CREATE_LAM)+' SOL'],['Network fee','\u2248 '+ctSol(CT_FEE_LAM)+' SOL'],['Total','\u2248 '+ctSol(BigInt(Math.round(tot*1e9)))+' SOL']].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')+'<p>You\u2019ll approve it in your wallet. Launching can\u2019t be undone.</p>'}
  r.querySelectorAll('.fb-chips button').forEach(c=>{const v=c.dataset.v;c.classList.toggle('on',v!=='max'&&a!==''&&Number(v)===n);if(v==='max'){const m=fbMax();c.disabled=m==null||m<=0}});
- const er=r.querySelector('.fb-err');if(er){const m=fbMax();er.textContent=n>PUMP_CONFIG.MAX_DEV_BUY_SOL?'First buy can be at most '+PUMP_CONFIG.MAX_DEV_BUY_SOL+' SOL.':(m!=null&&n>m?'Not enough SOL for this first buy plus launch costs.':'')}}
+ const er=r.querySelector('.fb-err');if(er){const m=fbMax();er.textContent=(S.ctBalL!=null&&Number(S.ctBalL)===0)?'Your wallet has 0 SOL. Add a little SOL to pay Solana\u2019s network fee.':n>PUMP_CONFIG.MAX_DEV_BUY_SOL?'First buy can be at most '+PUMP_CONFIG.MAX_DEV_BUY_SOL+' SOL.':(m!=null&&n>m?'Not enough SOL for this first buy plus launch costs.':'')}}
 function fbKey(k){let a=S.fbAmt||'';if(k==='del')a=a.slice(0,-1);else if(k==='.'){if(a.indexOf('.')<0)a=(a||'0')+'.'}else if(/^\d$/.test(k)){if(a==='0')a=k;else{const[i,f]=a.split('.');if(f!==undefined?f.length>=4:i.length>=2)return;a+=k}}
  S.fbAmt=a;fbPaint()}
 function fbSet(v){if(v==='max'){const m=fbMax();if(m==null||m<=0)return;S.fbAmt=String(m)}else S.fbAmt=String(v);fbPaint()}
 function fbGo(){const n=S.fbAmt===''?0:Number(S.fbAmt),d=S.createDraft;if(!d)return false;const mx=fbMax();
+ if(WalletService.address&&S.ctBalL!=null&&Number(S.ctBalL)===0){toast('Your wallet has 0 SOL. Add a little SOL for the network fee, then try again.');return false}
  if(!isFinite(n)||n<0||n>PUMP_CONFIG.MAX_DEV_BUY_SOL){toast('First buy must be between 0 and '+PUMP_CONFIG.MAX_DEV_BUY_SOL+' SOL.');return false}
  if(mx!=null&&n>mx){toast('Not enough SOL for this first buy plus launch costs.');return false}
  const dr={...d,devBuySol:n},pv=validatePumpDraft(dr);if(!pv.ok){toast(Object.values(pv.errors)[0]);return false}
@@ -8224,7 +8227,7 @@ function CreateFirstBuy(){setTimeout(()=>{fbPaint();if(WalletService.address)sol
  <div class="fb-amt z"><b>0</b><u></u><span>SOL</span></div><div class="fb-usd">\u2248 $0.00</div><div class="fb-pay">Pay with <b id="fb-bal">\u2026</b> SOL</div><div class="fb-err" role="alert"></div>
  <div class="fb-chips">${['0.1','0.5','1'].map(v=>`<button type="button" data-fk="chip" data-v="${v}">${v}</button>`).join('')}<button type="button" data-fk="chip" data-v="max">Max</button></div>
  <div class="fb-kp">${['1','2','3','4','5','6','7','8','9','.','0','del'].map(k=>`<button type="button" data-fk="key" data-v="${k}" aria-label="${k==='del'?'Delete':k}">${k==='del'?FB_DEL:k}</button>`).join('')}</div>
- <div class="fb-tot"><span>Total <b>\u2248 0.02 SOL</b></span><button type="button" data-fk="det">Order details <i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button></div><div class="fb-det" hidden></div>
+ <div class="fb-tot"><span>Total <b>\u2248 0.02 SOL</b></span><button type="button" data-fk="det">Order details <i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="fb-det" hidden></div></div>
  <div class="fb-sl" id="fbsl" role="slider" aria-label="Slide to launch"><div class="fb-fill"></div><span>Slide to launch</span><div class="fb-knob"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></div>`}
 (function(){if(window.__fbInit)return;window.__fbInit=1;
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fk]');if(!b||!b.closest('.ct-fb2'))return;const k=b.dataset.fk;if(k==='key')fbKey(b.dataset.v);else if(k==='chip')fbSet(b.dataset.v);else if(k==='det'){const o=document.querySelector('.fb-det');if(o){o.hidden=!o.hidden;b.classList.toggle('open',!o.hidden)}}});
