@@ -9215,7 +9215,10 @@ function socPaintFeed(){const el=$('#soc-feed');if(!el||S.view!=='social'){feedS
  if(!fl.length&&!more){reset(Empty('people2','No matching trades','No trades match this filter right now.','<button type="button" class="btn" data-soc="fset" data-v="all">Show all</button>'));return}
  const keys=fl.map(feedKey),prev=el._keys||[],tag=SOC.tab+'|'+SOC.filt;let rows=el.querySelector('#soc-rows');
  if(rows&&el._tag===tag&&keys.length>=prev.length&&prev.every((k,i)=>k===keys[i])){if(keys.length>prev.length)rows.insertAdjacentHTML('beforeend',fl.slice(prev.length).map(tr=>socItem(tr)).join(''))} // append-only: nothing above is re-rendered, scroll position is untouched
- else{el.innerHTML='<div id="soc-rows">'+fl.map(tr=>socItem(tr)).join('')+'</div><div id="soc-more"></div>'}
+ else{/* r787: keep the row you're reading in the same place when the list is redrawn (iPhone Safari has no scroll anchoring, so the feed shook) */
+  let ak=null,ay=0,sc=null;try{sc=document.documentElement.classList.contains('q2-soc')&&document.getElementById('app')||document.scrollingElement;if(rows&&sc&&sc.scrollTop>40){const top=sc===document.scrollingElement?0:sc.getBoundingClientRect().top;for(const r of rows.children){const b=r.getBoundingClientRect();if(b.bottom>top+60&&r.dataset&&r.dataset.p2){ak=r.dataset.p2;ay=b.top;break}}}}catch(x){}
+  el.innerHTML='<div id="soc-rows">'+fl.map(tr=>socItem(tr)).join('')+'</div><div id="soc-more"></div>';
+  if(ak&&sc){try{const n=el.querySelector('#soc-rows [data-p2="'+CSS.escape(ak)+'"]');if(n){const d=n.getBoundingClientRect().top-ay;if(Math.abs(d)>0.5)sc.scrollTop+=d}}catch(x){}}}
  el._keys=keys;el._tag=tag;if(F)F.keys=new Set(f.items.map(feedKey));
  feedPaintMore(f);feedPaintPill(f);socSparks()}
 /* stale-while-revalidate cache: the last real feed rows (with their original on-chain timestamps) are shown at once, then replaced by the live read */
