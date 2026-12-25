@@ -14092,6 +14092,11 @@ function swCoin(a){const s=(a.sym||'').toUpperCase();
  if(a.native)return FD_SOLCOIN;
  if(s==='USDC')return '<span class="fd-coin" style="background:#2775ca"><b>$</b></span>';
  if(s==='USDT')return '<span class="fd-coin" style="background:#63f7ae"><b>\u20ae</b></span>';
+ /* r852: any other token shows its real picture (same finder as the token lists); the letter is only the fallback */
+ try{if(a.mint&&typeof Avatar==='function'){let img=a.img||a.image||a.logoURI||a.icon||null;
+  if(!img){try{const c=CACHE.get(a.mint);if(c&&c.t&&c.t.img)img=c.t.img}catch(e){}}
+  if(!img){try{const it=(S.items||[]).find(x=>x.id===a.mint||x.ca===a.mint);if(it&&it.img)img=it.img}catch(e){}}
+  return '<span class="fd-coin pk-av" style="background:#1b1b1b">'+Avatar({id:a.mint,img:img,name:a.name||s,tick:s},40)+'</span>'}}catch(e){}
  return `<span class="fd-coin" style="background:#1b1b1b;color:#e6b45a"><b>${E(s.slice(0,1)||'?')}</b></span>`}
 function swapHtml(bg){
  const sw=st.sw;let h;
@@ -29994,6 +29999,7 @@ document.addEventListener('touchend',end,{capture:true});document.addEventListen
 </script>
 <style id="saturn-r851-css">#ts-root .pk-gr{cursor:pointer;padding:14px 0 10px!important}#ts-root .pk-sh{touch-action:pan-y}</style>
 <style id="saturn-r849-css">
+.fd-coin.pk-av{overflow:hidden;padding:0}.fd-coin.pk-av>*{width:100%!important;height:100%!important;border-radius:50%;display:block;object-fit:cover}
 /* r849: Swap sheet: amount on the left, coin pill on the right, USD / Half / Max / balance underneath, a bigger even keypad */
 html body #ts-root #p11 .p11-ci,html body #p11 .p11-ci{width:32px!important;height:32px!important;min-width:32px;border-radius:50%;overflow:hidden;position:relative;flex:none}
 html body #ts-root #p11 .p11-ci>*,html body #ts-root #p11 .p11-ci .fd-coin,html body #ts-root #p11 .p11-ci .pk-lg,html body #ts-root #p11 .p11-ci .nw-lg,html body #ts-root #p11 .p11-ci img{width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;font-size:14px;position:static!important;margin:0!important}
