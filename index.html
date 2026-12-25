@@ -20553,11 +20553,27 @@ window.SaturnPMX=Object.freeze({version:'r143',config,geoblock,locate,createWall
 .cbs .fine{text-align:center;color:#8d8d8d;font-size:11.5px;margin-top:10px;line-height:1.4}.cbs .err{color:#ff8a8a;font-size:13px;margin:0 0 10px;line-height:1.4}
 </style>
 <style id="saturn-r818-combo-sheet">
-.cbs2{display:block}
+.pm-sheet.pz>.cbs2{flex:1;min-height:0;display:flex;flex-direction:column}
+.pm-sheet.pz .cbs2>.pz-amt,.pm-sheet.pz .cbs2>.pz-rows,.pm-sheet.pz .cbs2>.pz-kp{margin-top:auto}
+.pm-sheet.pz .cbs2>*{flex-shrink:0}
+.pm-sheet.pz .cbs2 .pz-kp button{height:clamp(44px,6.9vh,60px);font-size:clamp(26px,3.7vh,32px);font-weight:800}.pm-sheet.pz .cbs2 .pz-amt{font-size:clamp(46px,8vh,62px)}.cb2-leg{padding:7px 0}
+.pm-sheet.pz .cbs2>.cb2-top{margin-bottom:6px}.pm-sheet.pz .cbs2>.pz-qa{margin-bottom:12px}.pm-sheet.pz .cbs2>.pz-rows{margin-bottom:12px}
+.pm-sheet.pz:not(:has(.pz-kp))>.cbs2{flex:none;display:block;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
 .cbs2 .pz-hd{position:relative;z-index:8}
-.cb2-lw{position:relative;margin-top:12px}
+.pm-sheet.pz:has(.cbs2)>.px-grab{background:none!important}
+.cb2-lw{position:relative;height:0}
 .cb2-legs{background:#121318;border-radius:16px;padding:2px 14px}
-.cb2-legs.open{position:absolute;left:0;right:0;top:0;z-index:9;max-height:min(360px,52vh);overflow-y:auto;overscroll-behavior:contain;border:1px solid #23252e;box-shadow:0 22px 44px rgba(0,0,0,.65)}
+.cb2-legs.open{position:absolute;left:0;right:0;top:6px;z-index:9;max-height:min(360px,52vh);overflow-y:auto;overscroll-behavior:contain;border:1px solid #23252e;box-shadow:0 22px 44px rgba(0,0,0,.65)}
+.cb2-top{position:relative;z-index:8;display:flex;justify-content:center;align-items:center;min-height:44px}
+.cb2-x{position:absolute;left:0;top:50%;transform:translateY(-50%);border:0;background:none;color:#fff;font-size:26px;line-height:1;padding:8px 10px 8px 2px;cursor:pointer}
+.cb2-pill{display:flex;align-items:center;gap:9px;height:42px;padding:0 15px;border-radius:10px;border:1px solid #2a2d36;background:#12141a;color:#6fb2ff;font:800 15px var(--font,Inter,system-ui,sans-serif);letter-spacing:2px;cursor:pointer;white-space:nowrap}
+.cb2-pill .cb-ic{width:22px;height:22px;color:#4f9bff}.cb2-pill b{font-weight:800}.cb2-pill i{font-style:normal;letter-spacing:0;color:#8a8d98;font-size:14px}
+.cb2-sub{text-align:center;color:#8a8b93;font:500 14.5px var(--font,Inter,system-ui,sans-serif);margin-top:8px}
+.cbs2 .pz-qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.cbs2 .pz-qa button{height:46px;padding:0;border-radius:12px;background:#111217;border:1px solid #1c1e25;font:800 15px var(--font,Inter,system-ui,sans-serif);color:#fff}.cbs2 .pz-qa button:last-child{color:#8a8d98}
+.cbs2 .pz-kp button{font-weight:800}
+.cbs2 #cb-bal{color:#fff}
+.cb2-od{display:flex;justify-content:flex-end;margin-top:2px}.cb2-od button{border:0;background:none;color:#8a8b93;font:700 14px var(--font,Inter,system-ui,sans-serif);padding:6px 0;cursor:pointer}.cb2-od i{font-style:normal}
+.cb2-det{margin-top:4px;padding:10px 12px;border-radius:12px;background:#121318;color:#8a8b93;font:500 12.5px/1.4 var(--font,Inter,system-ui,sans-serif)}.cb2-det p+p{margin-top:4px}.cb2-det b{color:#fff}
 .cb2-dim{position:fixed;inset:0;z-index:7;background:rgba(5,6,9,.58)}
 .cb2-leg{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #1f2027}
 .cb2-leg i{width:8px;height:8px;border-radius:50%;background:#4f9bff;flex:none}
@@ -20725,7 +20741,7 @@ document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest
  const g=e.target.closest&&e.target.closest('[data-lv-go]');if(g&&!e.target.closest('button,a')){location.hash=g.dataset.lvGo.slice(1)}});
 /* ===== r815: Combos (pick winners in 2+ games, one price). Browse + price + Polymarket quote. Placing is OFF until a verified quote path exists. ===== */
 const COMBO_PLACE=true;
-const CB={picks:new Map(),games:new Map(),stake:10,quote:null,busy:false,err:'',stage:'',perr:'',done:null,need:0,usd:'10',open:false,lh:0,bal:null};
+const CB={picks:new Map(),games:new Map(),stake:10,quote:null,busy:false,err:'',stage:'',perr:'',done:null,need:0,usd:'10',open:false,lh:0,bal:null,det:false};
 const cbOk=c=>{const T=lvTeams(c);return !!(T&&!T.draw&&c.ml&&c.ml.yes&&c.ml.no&&c.ml.yes.token&&c.ml.no.token&&!gmState(c).fin)};
 const cbTok=(c,k)=>k?c.ml.no.token:c.ml.yes.token;
 const cbPrice=(c,k)=>lvP(lvTeams(c).o[k]);
@@ -20751,7 +20767,7 @@ const CB_MAX=100;
 function cbAmt(){const v=Number(String(CB.usd||'').replace(/[^0-9.]/g,''));return n(v)&&v>0?Math.floor(v*100)/100:0}
 const cbMoney=v=>v%1?usd(v):'$'+v.toLocaleString('en-US');
 function cbAmtH(){const s0=String(CB.usd||''),z=!(Number(s0)>0);let t='0';if(s0){const d=s0.split('.');t=Number(d[0]||0).toLocaleString('en-US')+(s0.indexOf('.')<0?'':'.'+(d[1]||''))}return{z,h:'$'+esc(t)+'<i class="pz-car"></i>'}}
-function cbRowsH(k){const v=cbAmt(),pr=k.p,sh=v>0&&pr>0?v/pr:null;return `<div><small>Avg price</small><b>${(pr*100).toFixed(1)}¢</b></div><div><small>Est. shares</small><b>${sh?sh.toLocaleString('en-US',{maximumFractionDigits:2}):'—'}</b></div><div><small>Min $1 order</small></div><div><small>Prediction balance</small><b class="pz-g" id="cb-bal">${n(CB.bal)?usd(CB.bal):CB.balX?'—':'…'}</b></div>`}
+function cbRowsH(k){return `<div><small>Avg price</small><b>${(k.p*100).toFixed(1)}¢</b></div><div><small>Prediction balance</small><b class="pz-g" id="cb-bal">${n(CB.bal)?usd(CB.bal):CB.balX?'—':'…'}</b></div>`}
 function cbCtaH(k){const v=cbAmt();
  if(CB.busy)return `<div class="pz-sl done pzu"><span class="pz-slt"><i class="pz-spin"></i>${esc(CB.stage||'Placing…')}</span></div>`;
  const off=t=>`<div class="pz-sl pzu"><span class="pz-slt">${esc(t)}</span><span class="pz-th" aria-hidden="true">»</span></div>`;
@@ -20768,20 +20784,21 @@ function cbSheetDraw(){const el=q('#cb-sh');if(!el)return;const k=cbCalc(),L=[..
  if(CB.done){const D=CB.done,Q=D.quote||{};el.innerHTML=`<div class="pz-hd"><span class="pz-ic">${CBICON}</span><div class="pz-hm"><b><span class="pz-t">Combo placed ✓</span></b><small>${D.k.n} picks · every pick must win</small></div></div>
   <div class="pz-rows" style="margin-top:30px"><div><small>You paid</small><b>${n(Q.cost)?usd(Q.cost):usd(D.stake)}</b></div><div><small>Polymarket’s price</small><b>${n(Q.price)?(Q.price*100).toFixed(1)+'¢':'—'}</b></div><div><small>If all ${D.k.n} win</small><b class="pz-g">${n(Q.shares)?usd(Q.shares):'—'}</b></div><div><small>Transaction</small><b>${D.res.txHash?`<a href="https://polygonscan.com/tx/${esc(D.res.txHash)}" target="_blank" rel="noopener" style="color:#4f9bff">View</a>`:'—'}</b></div></div>
   <button type="button" class="pz-btn pzu" style="margin-top:34px" data-cbx="done">Done</button>`;return}
- if(k.n<=2)CB.open=false;
+ if(k.n<2)CB.open=false;
  const row=x=>{const g=CB.games.get(x.slug),T=lvTeams(g);return `<div class="cb2-leg"><i></i><div>${esc(cbName(g,x.side))} to win<small>${esc(T.A)} vs ${esc(T.B)} · ${esc(lvLeague(g))}</small></div><em>${pct(cbPrice(g,x.side))}</em><button type="button" data-cbx="rm|${esc(x.slug)}" aria-label="Remove pick">×</button></div>`};
- const ex=k.n-2,legs=CB.open?L.map(row).join('')+`<div class="cb2-mr"><button type="button" data-cbx="less">Show less <i>⌃</i></button></div>`:L.slice(0,2).map(row).join('')+(ex>0?`<div class="cb2-mr"><button type="button" data-cbx="more">+${ex} more pick${ex>1?'s':''} <i>⌄</i></button></div>`:'');
  const A=cbAmtH();
  el.className='cbs2'+(CB.open?' cb2-open':'');
- el.innerHTML=`<div class="pz-hd"><span class="pz-ic">${CBICON}</span><div class="pz-hm"><b><span class="pz-t">Your Combo</span></b><small>${k.n} picks · every pick must win</small></div><div class="pz-hr"><b>${cbPct(k.p)}</b><small class="pz-mu">chance</small></div></div>
-  ${CB.open?'<div class="cb2-dim" data-cbx="less"></div>':''}<div class="cb2-lw" style="${CB.open&&CB.lh?'height:'+CB.lh+'px':''}"><div class="cb2-legs${CB.open?' open':''}" ontouchmove="event.stopPropagation()">${legs}</div></div>
-  <div class="pz-lab">Amount</div><div class="pz-amt${A.z?' z':''}" id="pz-amt" aria-live="polite">${A.h}</div>
+ el.innerHTML=`<div class="cb2-top"><button type="button" class="cb2-x" data-cbx="close" aria-label="Close">✕</button><button type="button" class="cb2-pill" data-cbx="${CB.open?'less':'more'}" aria-expanded="${CB.open}">${CBICON}<b>${k.n}× COMBO</b><i>${CB.open?'⌃':'⌄'}</i></button></div>
+  ${CB.open?'<div class="cb2-dim" data-cbx="less"></div>':''}<div class="cb2-lw">${CB.open?`<div class="cb2-legs open" ontouchmove="event.stopPropagation()">${L.map(row).join('')}</div>`:''}</div>
+  <div class="pz-amt${A.z?' z':''}" id="pz-amt" aria-live="polite">${A.h}</div>
   <div class="pz-win" id="pz-win">To win ${cbAmt()>0?usd(cbAmt()*k.x):'—'}</div>
-  <div class="pz-qa">${[1,5,10,100].map(x=>`<button type="button" data-cbx="add|${x}">+$${x}</button>`).join('')}<button type="button" data-cbx="max">Max</button></div>
+  <div class="cb2-sub">All ${k.n} picks must win · ${cbPct(k.p)} chance</div>
   <div class="pz-rows" id="cb-rows">${cbRowsH(k)}</div>
   <p class="pz-warn" id="pz-warn"${CB.perr?'':' hidden'}>${esc(CB.perr||'')}</p>
-  <div class="pz-kp" role="group" aria-label="Amount keypad">${pzKeys.map(x=>`<button type="button" data-cbx="key|${x}" aria-label="${x==='del'?'Delete':x}">${x==='del'?pzDel:x}</button>`).join('')}</div>
-  <div class="pz-ft"><b>Polymarket</b><span style="color:#8a8b93;font-weight:600;font-size:13px">Price set at placing · max $${CB_MAX}</span></div>
+  <div class="pz-qa">${[5,10,25].map(x=>`<button type="button" data-cbx="add|${x}">+$${x}</button>`).join('')}<button type="button" data-cbx="max">Max</button></div>
+  <div class="pz-kp" role="group" aria-label="Amount keypad">${pzKeys.map(x=>`<button type="button" data-cbx="key|${x}" aria-label="${x==='del'?'Delete':x}">${x==='del'?'‹':x}</button>`).join('')}</div>
+  <div class="cb2-od"><button type="button" data-cbx="det" aria-expanded="${!!CB.det}">Order details <i>${CB.det?'⌃':'⌄'}</i></button></div>
+  ${CB.det?`<div class="cb2-det"><p>You pay at most <b>${cbMoney(Math.max(cbAmt(),0))}</b>, fees included.</p><p>Polymarket sets the final price when you place it. Every pick must win to pay out.</p><p>Limit: $1 to $${CB_MAX} per Combo for now.</p></div>`:''}
   <div id="pm-cta" class="pz-cta">${cbCtaH(k)}</div>`}
 function cbKey(k){if(CB.busy)return;let s0=String(CB.usd||'');
  if(k==='del')s0=s0.slice(0,-1);
@@ -20812,7 +20829,7 @@ async function cbPlace(){const k=cbCalc();if(!COMBO_PLACE||!k||k.n<2||CB.busy)re
  catch(e){if(e&&e.kind==='funds'&&e.need)CB.need=e.need;CB.perr=(e&&e.message)||'Couldn’t place the Combo. Nothing was placed.';if(typeof toast==='function'&&!q('#cb-sh'))toast(CB.perr)}
  CB.busy=false;CB.stage='';cbSheetDraw()}
 function cbDone(){CB.quote=null;CB.done=null;CB.perr='';closeSheet();cbBar()}
-function cbReview(){if(!cbCalc()||CB.picks.size<2)return;CB.quote=null;CB.need=0;CB.perr='';CB.done=null;CB.open=false;CB.balX=0;CB.usd=CB.usd||'10';sheet('<div id="cb-sh" class="cbs2"></div>');const sw=q('#pm-sheet-w .pm-sheet');if(sw)sw.classList.add('pz');cbSheetDraw();pzSwipe(sw);cbBal()}
+function cbReview(){if(!cbCalc()||CB.picks.size<2)return;CB.quote=null;CB.need=0;CB.perr='';CB.done=null;CB.open=false;CB.balX=0;CB.det=false;CB.usd=CB.usd||'10';sheet('<div id="cb-sh" class="cbs2"></div>');const sw=q('#pm-sheet-w .pm-sheet');if(sw)sw.classList.add('pz');cbSheetDraw();pzSwipe(sw);cbBal()}
 /* r818: every category screen redraws the chip row from scratch, which put it back at the start. Keep the chosen chip in view. */
 if(!window.__pmChipObs&&window.MutationObserver){window.__pmChipObs=1;
  const fix=()=>{document.querySelectorAll('.pm-pills:not([data-ch])').forEach(nv=>{nv.dataset.ch='1';const a=nv.querySelector('a.on');if(!a)return;const x=a.offsetLeft-(nv.clientWidth-a.offsetWidth)/2;if(x>0)nv.scrollLeft=x})};
@@ -20821,7 +20838,7 @@ if(!window.__cbBound){window.__cbBound=1;
  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cb],[data-cbx]');if(!t)return;
   if(t.dataset.cb){const [slug,side]=t.dataset.cb.split('|');cbToggle(slug,side==='1'?1:0);return}
   const [a,v]=String(t.dataset.cbx).split('|');
-  if(a==='review')cbReview();else if(a==='quote')cbQuote();else if(a==='key')cbKey(v);else if(a==='add')cbAdd(Number(v)||0);else if(a==='max')cbMax();else if(a==='more'){const w=q('.cb2-lw');CB.lh=w?w.offsetHeight:0;CB.open=true;cbSheetDraw()}else if(a==='less'){CB.open=false;cbSheetDraw()}else if(a==='place')cbPlace();else if(a==='fund'){CB.need=0;CB.perr='';if(!P.trade){P.trade={step:'fund'};sheet('<div id="pm-tr"></div>')}fund(Number(v)||null)}else if(a==='done')cbDone();
+  if(a==='review')cbReview();else if(a==='quote')cbQuote();else if(a==='key')cbKey(v);else if(a==='add')cbAdd(Number(v)||0);else if(a==='max')cbMax();else if(a==='more'){CB.open=true;cbSheetDraw()}else if(a==='close'){closeSheet()}else if(a==='det'){CB.det=!CB.det;cbSheetDraw()}else if(a==='less'){CB.open=false;cbSheetDraw()}else if(a==='place')cbPlace();else if(a==='fund'){CB.need=0;CB.perr='';if(!P.trade){P.trade={step:'fund'};sheet('<div id="pm-tr"></div>')}fund(Number(v)||null)}else if(a==='done')cbDone();
   else if(a==='stake'){const x=Number(v);if([5,10,25,50].includes(x)&&!CB.busy){CB.stake=x;CB.quote=null;CB.perr='';CB.need=0;cbSheetDraw()}}
   else if(a==='rm'){if(CB.busy)return;CB.picks.delete(v);CB.quote=null;CB.perr='';cbRedraw(v);cbSheetDraw()}});
  addEventListener('hashchange',()=>{if(q('#cb-sh'))closeSheet()})}
