@@ -29976,6 +29976,26 @@ document.addEventListener('keydown',e=>{if(ST.open&&e.key==='Escape')closeSheet(
 addEventListener('hashchange',()=>{if(ST.open)closeSheet()});
 })();
 </script>
+<style id="saturn-r849-css">
+/* r849: Swap sheet: amount on the left, coin pill on the right, USD / Half / Max / balance underneath, a bigger even keypad */
+html body #p11 .p11-c{padding:14px 16px 12px;margin-top:12px;border-radius:22px}
+html body #p11 .p11-t{display:flex;align-items:center;justify-content:space-between;gap:10px}
+html body #p11 .p11-t .p11-v{flex:1;min-width:0;font-size:38px;font-weight:800;letter-spacing:-.5px;line-height:1.1;margin:0}
+html body #p11 .p11-t .p11-o{font-size:30px}
+html body #p11 .p11-tk{flex:none;background:#0a0b0f;border-radius:22px;padding:6px 12px 6px 6px;gap:8px;max-width:58%}
+html body #p11 .p11-ci{width:32px;height:32px;margin:0}html body #p11 .p11-ci>*{width:32px!important;height:32px!important;min-width:32px}
+html body #p11 .p11-nm b{font-size:16px;font-weight:800}html body #p11 .p11-nm small{font-size:10.5px;margin-top:1px;white-space:nowrap}
+html body #p11 .p11-b2{display:flex;align-items:center;gap:8px;margin-top:8px;min-height:30px}
+html body #p11 .p11-b2 .p11-u{flex:1;font-size:14px;font-weight:700;color:#6b717b;min-width:0}
+html body #p11 .p11-b2 .p11-hm{gap:6px;flex:none}html body #p11 .p11-b2 .p11-hm button{padding:6px 10px;font-weight:800}
+html body #p11 .p11-b2 .p11-bl{flex:none;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:700;color:#9aa0a9}
+html body #p11 .p11-b2 .p11-hm+.p11-bl{margin-left:2px}
+html body #p11 .p11-kp{flex:1 1 0;min-height:200px;max-height:264px;grid-template-rows:repeat(4,minmax(0,1fr));margin:8px 0 4px}
+html body #p11 .p11-kp button{font-size:clamp(26px,3.8vh,32px);font-weight:800;display:grid;place-items:center;color:#fff}
+html body #p11 .p11-kp button svg{display:block}
+html body #p11 .p11-one{margin-top:8px;min-height:16px}html body #p11 .p11-msg{margin-top:2px;min-height:16px}
+html body #p11 .p11-sl:not(.p11-off){background:#12141a;border-color:#1b1d23}
+</style>
 <style id="saturn-r336-css">html body .px-mbar{margin-left:0!important;margin-right:0!important}html body .px-mcats.stk-ch,html body .px-mcats{padding-left:4px!important;padding-right:12px!important}</style>
 <style id="saturn-r338-css">
 /* r338: the Swap sheet (big amount, keypad, blue slide). It only mirrors and drives the swap page that is already under it. */
@@ -30050,14 +30070,13 @@ function key(k){const a=amtEl();if(!a)return;let v=a.value||'';
  if(v.replace('.','').length>14)return;setAmt(v);paint()}
 function build(){const r=R();if(!r||O())return;const o=document.createElement('div');o.id='p11';
  o.innerHTML=`<div class="p11-gr" id="p11g" aria-label="Close"><i></i></div><h2>Swap</h2>
-<div class="p11-c"><div class="p11-r"><button type="button" class="p11-tk" data-q="pickf"><span class="p11-ci" id="p11cf"></span><span class="p11-nm"><b><span id="p11sf"></span>${CH}</b><small id="p11nf"></small></span></button><span class="p11-pl">You pay</span></div>
-<div class="p11-bg"><div class="p11-v p11-e" id="p11a"></div><div class="p11-u" id="p11uf"></div></div>
-<div class="p11-bl"><span id="p11b">Balance …</span><span class="p11-hm"><button type="button" data-q="half">Half</button><button type="button" data-q="max">Max</button></span></div></div>
+<div class="p11-c"><div class="p11-t"><div class="p11-v p11-e" id="p11a"></div><button type="button" class="p11-tk" data-q="pickf"><span class="p11-ci" id="p11cf"></span><span class="p11-nm"><b><span id="p11sf"></span>${CH}</b><small id="p11nf"></small></span></button></div>
+<div class="p11-b2"><span class="p11-u" id="p11uf"></span><span class="p11-hm"><button type="button" data-q="half">Half</button><button type="button" data-q="max">Max</button></span><span class="p11-bl" id="p11b">Balance …</span></div></div>
 <button type="button" class="p11-fl" data-q="flip" aria-label="Switch direction">${FL}</button>
-<div class="p11-c"><div class="p11-r"><button type="button" class="p11-tk" data-q="pickt"><span class="p11-ci" id="p11ct"></span><span class="p11-nm"><b><span id="p11st"></span>${CH}</b><small id="p11nt"></small></span></button><span class="p11-pl">You receive</span></div>
-<div class="p11-bg"><div class="p11-v p11-o p11-e" id="p11o">—</div><div class="p11-u" id="p11ut"></div></div></div>
+<div class="p11-c"><div class="p11-t"><div class="p11-v p11-o p11-e" id="p11o">—</div><button type="button" class="p11-tk" data-q="pickt"><span class="p11-ci" id="p11ct"></span><span class="p11-nm"><b><span id="p11st"></span>${CH}</b><small id="p11nt"></small></span></button></div>
+<div class="p11-b2"><span class="p11-u" id="p11ut"></span></div></div>
 <div class="p11-one" id="p11r"></div><div class="p11-msg" id="p11m"></div>
-<div class="p11-kp">${['1','2','3','4','5','6','7','8','9','.','0','b'].map(k=>`<button type="button" data-k="${k}" aria-label="${k==='b'?'Delete':k}">${k==='b'?'⌫':k}</button>`).join('')}</div>
+<div class="p11-kp">${['1','2','3','4','5','6','7','8','9','.','0','b'].map(k=>`<button type="button" data-k="${k}" aria-label="${k==='b'?'Delete':k}">${k==='b'?'<svg viewBox="0 0 24 24" width="30" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h10a2 2 0 012 2v10a2 2 0 01-2 2H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>':k}</button>`).join('')}</div>
 <div class="p11-mk"><span id="p11f"></span><button type="button" data-q="det">Order details ${CH}</button></div>
 <div class="p11-sl p11-off" id="p11sl" aria-label="Slide to swap"><span class="p11-sf"></span><span class="p11-sk">»</span><span class="p11-st" id="p11t">Enter an amount</span></div>`;
  r.appendChild(o)}
