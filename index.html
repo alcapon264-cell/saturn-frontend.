@@ -21000,15 +21000,24 @@ function drawTradeHead(){const T=P.trade;if(!T||!T.m)return;const h=q('#pm-trh')
  const pc=q('#pz-pc');if(pc)pc.textContent=cents(T.side==='no'?pn:py)}
 /* r779: buy sheet in the Perps order-sheet layout: market header, Up/Down switch, big amount + keypad, To win, Avg price / shares / balance, Order details, slide to buy */
 const tUD=m=>{const u=P.udCur;return u&&u.outcomes&&u.outcomes[0]&&m&&u.outcomes[0].slug===m.slug?u:null};
-const tShort=m=>{const u=tUD(m);if(u)return u.asset.toUpperCase();const g=String((m&&(m.groupTitle||m.question))||'');return g.length>26?g.slice(0,25)+'…':g};
-const tIcon=(m,cls)=>{const u=tUD(m);return u?coin(u.asset):ico(m&&m.image,m&&m.question,cls||'pm-ic')};
+/* r789: every crypto "Up or Down" market (15 min, hourly, daily) gets the same header as the mock: BTC · Up or Down · 1 hour, live price, time left */
+const tUDx=m=>{const u=tUD(m);if(u)return{asset:u.asset,lab:u.interval==='15m'?'15 min':'5 min',end:u.windowEnd};const q0=String(m&&(m.question||m.groupTitle)||'');
+ const mm=/^(bitcoin|btc|ethereum|eth|solana|sol|xrp|dogecoin|doge|bnb)\s+up\s+or\s+down/i.exec(q0);if(!mm)return null;
+ const asset={bitcoin:'btc',ethereum:'eth',solana:'sol',dogecoin:'doge'}[mm[1].toLowerCase()]||mm[1].toLowerCase();
+ let lab='1 hour';const r=/(\d{1,2}):(\d{2})\s*([AP]M)\s*-\s*(\d{1,2}):(\d{2})\s*([AP]M)/i.exec(q0);
+ if(r){const t=(h,mi,ap)=>((+h%12)+(/p/i.test(ap)?12:0))*60+ +mi;let d=t(r[4],r[5],r[6])-t(r[1],r[2],r[3]);if(d<=0)d+=1440;lab=d>=60?(d/60)+' hour'+(d>60?'s':''):d+' min'}
+ else if(!/\d{1,2}\s*[AP]M/i.test(q0))lab='1 day';
+ const e=Date.parse(m.endDate||m.endDateIso||'');return{asset,lab,end:n(e)?Math.floor(e/1000):0}};
+setInterval(()=>{try{const now=Date.now()/1000;document.querySelectorAll('[data-pz-end]').forEach(el=>{const s=Math.max(0,Math.floor(+el.dataset.pzEnd-now)),h=Math.floor(s/3600),mi=Math.floor(s%3600/60),se=s%60,t=(h?h+':'+String(mi).padStart(2,'0'):String(mi).padStart(2,'0'))+':'+String(se).padStart(2,'0');if(el.textContent!==t)el.textContent=t})}catch(e){}},1000);
+const tShort=m=>{const u=tUDx(m);if(u)return u.asset.toUpperCase();const g=String((m&&(m.groupTitle||m.question))||'');return g.length>26?g.slice(0,25)+'…':g};
+const tIcon=(m,cls)=>{const u=tUDx(m);return u?coin(u.asset):ico(m&&m.image,m&&m.question,cls||'pm-ic')};
 const pzKeys=['1','2','3','4','5','6','7','8','9','.','0','del'];
 const pzDel='<svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5h15.5v17H8L1.5 10z"/><path d="M12.5 6.5l7 7m0-7l-7 7" stroke-linecap="round"/></svg>';
 async function drawTrade(){const T=P.trade,m=T&&T.m,b=q('#pm-tr');if(!b||!m)return;
  if(!(m.acceptingOrders&&!m.closed)){b.innerHTML=`<h2 class="pm-h2">${esc(m.question)}</h2><p class="pm-note">This market isn’t accepting orders on Polymarket right now.</p>`;return}
- const sw=q('#pm-sheet-w .pm-sheet');if(sw)sw.classList.add('pz');const u=tUD(m);
- b.innerHTML=`<div class="pz-hd"><span class="pz-ic">${tIcon(m,'pm-ic')}</span><div class="pz-hm"><b><span class="pz-t">${esc(tShort(m))}</span><i class="pz-tag pzu" id="pz-tag"></i></b><small>${u?'Up or Down · '+(u.interval==='15m'?'15 min':'5 min'):esc(m.question)}</small></div>
-  <div class="pz-hr">${u?`<b data-pm-px="${u.asset}">—</b><small class="pz-cd"><span class="pm-cd" data-pm-end="${u.windowEnd}">●</span> left</small>`:`<b id="pz-pc">—</b><small class="pz-mu">per share</small>`}</div></div>
+ const sw=q('#pm-sheet-w .pm-sheet');if(sw)sw.classList.add('pz');const u=tUD(m),ux=tUDx(m);
+ b.innerHTML=`<div class="pz-hd"><span class="pz-ic">${tIcon(m,'pm-ic')}</span><div class="pz-hm"><b><span class="pz-t">${esc(tShort(m))}</span><i class="pz-tag pzu" id="pz-tag"></i></b><small>${ux?'Up or Down · '+ux.lab:esc(m.question)}</small></div>
+  <div class="pz-hr">${u?`<b data-pm-px="${u.asset}">—</b><small class="pz-cd"><span class="pm-cd" data-pm-end="${u.windowEnd}">●</span> left</small>`:ux?`<b data-pm-px="${ux.asset}">—</b>${ux.end?`<small class="pz-cd"><span class="pm-cd" data-pz-end="${ux.end}">●</span> left</small>`:''}`:`<b id="pz-pc">—</b><small class="pz-mu">per share</small>`}</div></div>
   <div class="pz-seg" id="pm-trh"></div>
   <div class="pz-lab">Amount</div><div class="pz-amt z" id="pz-amt" aria-live="polite"></div><input id="pm-usd" type="hidden" value="${esc(T.usd)}">
   <div class="pz-win" id="pz-win">To win —</div>
