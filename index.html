@@ -20317,10 +20317,24 @@ const A={eoa:null,dw:null,deployed:false,approved:null,creds:null,geo:null,bal:n
 /* fail closed: only an OK response with an explicit boolean `blocked` counts; anything else keeps trading off */
 async function geoblock(){try{const r=await fetch('https://polymarket.com/api/geoblock',{credentials:'omit',cache:'no-store'});const v=await r.json();if(!r.ok||!v||typeof v.blocked!=='boolean')throw new Error('bad geoblock response');A.geo={ok:true,blocked:v.blocked===true,country:String(v.country||'').slice(0,4),region:String(v.region||'').slice(0,8)}}
  catch(e){A.geo={ok:false,blocked:true,country:'',error:'Saturn couldn’t confirm your region with Polymarket, so trading stays off.'}}return A.geo}
+/* r791: the deposit wallet is the canonical one Polymarket's relayer expects, derived the same way as Polymarket's own client (builder-relayer-client deriveDepositWalletAddress):
+   UUPS wallet if it is already deployed, otherwise the beacon-proxy wallet from the factory's beacon. The relayer's params "address" is not used for this any more
+   (it returned a wallet the relayer then refused as "not the canonical wallet for signer"). */
+const DW_IMPL='0x58CA52ebe0DadfdF531Cde7062e76746de4Db1eB',DW_F=()=>(CFG&&CFG.contracts&&CFG.contracts.factory)||'0x00000000000Fb5C9ADea0298D729A0CB3823Cc07';
+function dwArgs(o){return cat(new Uint8Array(12),bytesOf(DW_F()),new Uint8Array(12),bytesOf(o))}
+function dwC2(salt,ih){return hexOf(keccak(cat(new Uint8Array([255]),bytesOf(DW_F()),salt,ih)).slice(12))}
+function dwPre(base,n){return bytesOf((base+(BigInt(n)<<56n)).toString(16).padStart(20,'0'))}
+function dwUups(o){const g=dwArgs(o);return dwC2(keccak(g),keccak(cat(dwPre(0x61003d3d8160233d3973n,g.length),bytesOf(DW_IMPL),bytesOf('6009'),bytesOf('5155f3363d3d373d3d363d7f360894a13ba1a3210667c828492db98dca3e2076'),bytesOf('cc3735a920a3ca505d382bbc545af43d6000803e6038573d6000fd5b3d6000f3'),g)))}
+function dwBeacon(o,bc){const g=dwArgs(o);return dwC2(keccak(g),keccak(cat(dwPre(0x6100523d8160233d3973n,g.length),bytesOf(bc),bytesOf('60195155f3363d3d373d3d363d602036600436635c60da'),bytesOf('1b60e01b36527fa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6c'),bytesOf('b3582b35133d50545afa5036515af43d6000803e604d573d6000fd5b3d6000f3'),g)))}
+async function dwExpected(o){const u=dwUups(o);let bc='0x'+'0'.repeat(40);try{const r=await call(DW_F(),'0x49493a4d');if(r&&r.length>=66)bc='0x'+r.slice(-40)}catch(e){}
+ if(/^0x0{40}$/.test(bc))return u;if(await code(u))return u;return dwBeacon(o,bc)}
+window.__pmDw={dwUups,dwBeacon};
 async function locate(){const a=await eoa();A.eoa=a;if(!a){A.dw=null;return A}
  const v=await relayer('GET','/v1/account/transactions/params?address='+a+'&type=WALLET');
- if(!isAddr(v.address))throw new PmxErr('relayer','Polymarket didn’t return a deposit wallet address.');
- A.dw=v.address;A.nonce=String(v.nonce);A.deployed=await code(A.dw);if(!A.deployed){try{const d=await relayer('GET','/deployed?address='+A.dw+'&type=WALLET');if(d&&d.deployed===true)A.deployed=true}catch(e){}}return A}
+ let dw=null;try{dw=await dwExpected(a)}catch(e){}
+ if(!isAddr(dw))dw=v.address;
+ if(!isAddr(dw))throw new PmxErr('relayer','Polymarket didn’t return a deposit wallet address.');
+ A.dw=dw;A.nonce=String(v.nonce);A.deployed=await code(A.dw);if(!A.deployed){try{const d=await relayer('GET','/deployed?address='+A.dw+'&type=WALLET');if(d&&d.deployed===true)A.deployed=true}catch(e){}}return A}
 async function createWallet(onTick){if(!A.eoa)throw new PmxErr('wallet','No Saturn EVM address.');
  /* r651: the wallet may already exist (an earlier attempt, or Polymarket deployed it). Check first, and treat "already exists" as success once it shows on Polygon. */
  async function seen(n){for(let i=0;i<n;i++){try{if(A.dw&&await code(A.dw)){A.deployed=true;return true}}catch(e){}try{const d=await relayer('GET','/deployed?address='+A.dw+'&type=WALLET');if(d&&d.deployed===true){A.deployed=true;return true}}catch(e){}if(i<n-1)await sleep(2000)}return false}
