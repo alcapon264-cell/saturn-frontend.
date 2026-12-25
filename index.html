@@ -21057,7 +21057,14 @@ function pzSwipe(b){const sh=q('#pm-sheet-w .pm-sheet');if(!sh||sh.dataset.sw)re
   else{sh.style.transition='transform .26s cubic-bezier(.2,.9,.3,1)';sh.style.transform='translateY(0)'}};
  sh.addEventListener('pointerup',end,true);sh.addEventListener('pointercancel',end,true);
  /* r792: on iPhone a touch on the sheet also scrolled the page behind it, so taps on buttons were often eaten as scrolls; touches on the sheet never scroll the page now */
- sh.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false})}
+ sh.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+ /* r793: iPhone Safari sometimes drops the click after a tap on this sheet, so a clean tap on a button runs it straight from the touch (the late native click is ignored) */
+ let TP=null;const act='button,[data-pm],[data-pm-key],[data-pm-side],[data-pm-add]';
+ sh.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest(act);TP=el&&!e.target.closest('.pz-sl,input,a')&&e.pointerType!=='mouse'?{el,x:e.clientX,y:e.clientY,id:e.pointerId}:null},true);
+ sh.addEventListener('pointerup',e=>{const t=TP;TP=null;if(!t||e.pointerId!==t.id||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12||t.el.disabled||!sh.contains(t.el))return;const h=document.elementFromPoint(e.clientX,e.clientY);if(!h||!(h===t.el||t.el.contains(h)))return;
+  sh._tapAt=performance.now();t.el.click()},true);
+ sh.addEventListener('pointercancel',()=>{TP=null},true);
+ sh.addEventListener('click',e=>{if(e.isTrusted&&sh._tapAt&&performance.now()-sh._tapAt<700){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true)}
 function pzMoney(v){return v%1?usd(v):'$'+v.toLocaleString('en-US')}
 function paintAmt(){const T=P.trade,el=q('#pz-amt');if(!T||!el)return;const s=String(T.usd||'');const z=!s||!(Number(s)>0);
  el.classList.toggle('z',z);el.innerHTML='$'+esc(s?(s.indexOf('.')<0?Number(s).toLocaleString('en-US'):Number(s.split('.')[0]).toLocaleString('en-US')+'.'+s.split('.')[1]):'0')+'<i class="pz-car"></i>';
@@ -34013,6 +34020,10 @@ window.CMGATE=(()=>{const G=new Map(),MIN=2,WSOL='So1111111111111111111111111111
 .pm-sheet.pz,.pm-sheet.pz *{font-family:SatInter,Inter,-apple-system,system-ui,sans-serif!important}
 /* spare height is shared between the gaps like the mock (header / switch / amount / details / keypad), not all dumped above the keypad */
 .pm-sheet.pz #pm-tr>.pz-seg,.pm-sheet.pz #pm-tr>.pz-lab,.pm-sheet.pz #pm-tr>.pz-rows,.pm-sheet.pz #pm-tr>.pz-kp{margin-top:auto}
+/* r793: nothing in the sheet gets squashed (the Up/Down switch was crushed when the setup note showed); with the note the keypad gets shorter instead */
+.pm-sheet.pz #pm-tr>*{flex-shrink:0}
+.pm-sheet.pz:has(.pz-warn:not([hidden])) .pz-kp button{height:clamp(32px,5vh,50px)}
+.pm-sheet.pz:has(.pz-warn:not([hidden])) .pz-amt{font-size:clamp(40px,7vh,60px)}
 .pm-sheet.pz #pm-tr>.pz-seg{min-height:0}.pm-sheet.pz #pm-tr>.pz-hd{margin-bottom:12px}.pm-sheet.pz #pm-tr>.pz-seg{margin-bottom:10px}.pm-sheet.pz #pm-tr>.pz-qa{margin-bottom:12px}.pm-sheet.pz #pm-tr>.pz-rows{margin-bottom:12px}
 </style>
 </body></html>
