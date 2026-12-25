@@ -33901,6 +33901,8 @@ html body .tp .tb-pulse .cm-empty,html body .tp #act .tb-pulse .cm-empty{display
 html body .tp .tb-pulse .cm-empty .cm-pl{display:none!important}
 html body .tp .tb-pulse .cm-empty b{font:700 15px/1.3 var(--font,Inter,system-ui,sans-serif)!important;color:#ffffff!important;letter-spacing:0!important}
 html body .tp .tb-pulse .cm-empty p{margin:0!important;max-width:none!important;font:600 13px/1.4 var(--font,Inter,system-ui,sans-serif)!important;color:#858585!important}
+/* r784: the Pulse tab can scroll its last line clear of the fixed Send bar (iPhone Safari draws the page under its bottom toolbar) */
+html body .tp #act .token-tab-body.tb-pulse{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))!important}
 </style>
 <script id="saturn-r781-holdchat">
 /* r781: hold-to-chat. Each chat (token, stock, prediction market) only lets you send if you hold at least $2 of THAT asset; reading stays open for everyone.
