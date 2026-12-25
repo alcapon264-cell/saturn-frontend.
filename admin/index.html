@@ -570,6 +570,14 @@ try{
   const [a,b]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js')]);
   fb=b;auth=b.getAuth(a.initializeApp(CFG.firebase));await start();
 }catch(e){$('#boot').textContent='Could not load sign-in. Check your connection.'}
+
+/* r856: token pictures. The market feed often has no image, so fill gaps from Saturn's own picture lookup. */
+(function(){var C={},Q=[],run=0,MET='https://saturn-perps-staging.onrender.com/v1/tok/meta?m=';
+function put(el,u){if(!u||!el.isConnected||el.querySelector('img'))return;var i=new Image();i.alt='';i.referrerPolicy='no-referrer';i.onerror=function(){i.remove()};i.onload=function(){el.style.background='var(--panel3)';el.textContent='';el.appendChild(i)};i.src=u}
+function pump(){while(run<4&&Q.length){var j=Q.shift();run++;(function(j){var m=j.m;(C[m]=C[m]||fetch(MET+encodeURIComponent(m),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'}).then(function(r){return r.ok?r.json():null}).then(function(x){var d=x&&x.meta&&x.meta[m],u=d&&/^https:\/\//.test(d.image||'')?d.image:'';return u||('https://dd.dexscreener.com/ds-data/tokens/solana/'+m+'.png')}).catch(function(){return ''})).then(function(u){put(j.el,u)}).then(function(){run--;pump()})})(j)}}
+var t=0;function scan(){t=0;document.querySelectorAll('[data-m] .av:not([data-pf])').forEach(function(el){if(el.querySelector('img'))return;var h=el.closest('[data-m]'),m=h&&h.getAttribute('data-m');if(!m||m.length<32)return;el.setAttribute('data-pf','1');Q.push({el:el,m:m})});pump()}
+new MutationObserver(function(){if(!t)t=setTimeout(scan,150)}).observe(document.documentElement,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
