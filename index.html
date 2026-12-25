@@ -20715,9 +20715,22 @@ async function sparks(my){for(const el of qa('[data-pm-spark]')){if(el.dataset.d
 /* r144.4 LIVE LINE: the same Saturn chart (same orange line, same look) now moves. The 1-minute history is followed by the live price added
    every second (/v1/pm/px), and on the Up/Down page the end of the line glides to each new price (about 60 frames a second) instead of jumping. */
 function livePts(el,tail){const cd=el._cd||[],lv=el._lv||[],t0=lv.length?lv[0].t:Infinity;const pts=cd.filter(x=>x.t<t0-1).concat(lv);if(tail)pts.push(tail);return pts}
-function drawLive(el,tail){const pts=livePts(el,tail);const html=line(pts,'#f39b2b',120);const old=el.querySelector('svg.pm-line,.pm-nochart');
+/* r804: Up/Down charts show the target (price to beat) as a dashed line with a label; the scale always includes it, and the area between the price and
+   the target is tinted blue above (Up is winning) and purple below (Down is winning) */
+function udTarget(el){const c=el&&el.closest('[data-ud],.udx-card,.pm-hero,.ud-card')||document,d=c.querySelector('[data-pm-diff]');const t=d?Number(String(d.dataset.pmDiff||'').split('|')[1]):NaN;if(n(t)&&t>0)return t;const u=P.udCur;return u&&n(u.priceToBeat)?u.priceToBeat:NaN}
+function udLine(pts,col,H,tg){if(!pts||pts.length<2||!n(tg))return line(pts,col,H);
+ const W=360,t0=pts[0].t,t1=pts[pts.length-1].t,ps=pts.map(p=>p.p).concat([tg]),mn0=Math.min(...ps),mx0=Math.max(...ps),pad=((mx0-mn0)||Math.abs(mx0)*0.0005||1)*0.12,mn=mn0-pad,mx=mx0+pad,rg=mx-mn;
+ const Y=v=>H-6-((v-mn)/rg)*(H-14),xy=pts.map(p=>[((p.t-t0)/((t1-t0)||1))*(W-8),Y(p.p)]),d=xy.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '),L=xy[xy.length-1],ty=Y(tg),id='u'+Math.random().toString(36).slice(2,7);
+ return `<svg class="pm-line" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Price line with target" data-ty="${(ty/H).toFixed(4)}"><defs><clipPath id="${id}a"><rect x="0" y="0" width="${W}" height="${ty.toFixed(1)}"/></clipPath><clipPath id="${id}b"><rect x="0" y="${ty.toFixed(1)}" width="${W}" height="${(H-ty).toFixed(1)}"/></clipPath></defs>
+  <path d="${d} L ${L[0].toFixed(1)} ${ty.toFixed(1)} L 0 ${ty.toFixed(1)} Z" fill="#4c9aff" fill-opacity=".12" clip-path="url(#${id}a)"/><path d="${d} L ${L[0].toFixed(1)} ${ty.toFixed(1)} L 0 ${ty.toFixed(1)} Z" fill="#a878ff" fill-opacity=".12" clip-path="url(#${id}b)"/>
+  <line x1="0" x2="${W}" y1="${ty.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#c9cad0" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+  <path d="${d}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${L[0].toFixed(1)}" cy="${L[1].toFixed(1)}" r="3.5" fill="${col}"/></svg>`}
+function udTgLabel(el,tg){const sv=el.querySelector('svg.pm-line');let b=el.querySelector('.pm-tgl');if(!sv||!sv.dataset.ty||!n(tg)){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.className='pm-tgl';b.setAttribute('aria-hidden','true');el.append(b)}const r=sv.getBoundingClientRect(),hr=el.getBoundingClientRect(),y=r.top-hr.top+(+sv.dataset.ty)*r.height;
+ const tx='Target '+usd(tg);if(b.textContent!==tx)b.textContent=tx;b.style.transform='translateY('+(y-9).toFixed(1)+'px)'}
+function drawLive(el,tail){const pts=livePts(el,tail),tg=udTarget(el);const html=udLine(pts,'#f39b2b',120,tg);const old=el.querySelector('svg.pm-line,.pm-nochart');
  if(old){const tmp=document.createElement('div');tmp.innerHTML=html;old.replaceWith(tmp.firstElementChild)}else el.insertAdjacentHTML('afterbegin',html);
- el.dataset.last=pts.length?pts[pts.length-1].p:'';markEnd(el)}
+ el.dataset.last=pts.length?pts[pts.length-1].p:'';markEnd(el);try{udTgLabel(el,tg)}catch(e){}}
 function pushLive(){if(!P.px||P.px.src!=='live')return;const now=Date.now()/1000;
  for(const el of qa('[data-pm-spark]')){const [a,ws]=el.dataset.pmSpark.split('|'),v=P.px.m[a];if(!n(v)||!el.dataset.d)continue;const lv=el._lv||(el._lv=[]);
   const L=lv[lv.length-1];if(L&&now-L.t<0.25)continue;lv.push({t:now,p:v});while(lv.length&&lv[0].t<+ws-60)lv.shift();if(lv.length>1200)lv.splice(0,lv.length-1200);
@@ -20734,14 +20747,19 @@ function flowPts(el,td){const cd=el._cd||[],lv=el._lv||[],t0=lv.length?lv[0].t:I
 function flow(el){if(el._fl)return;let tp=performance.now();const step=now=>{el._fl=0;if(!el.isConnected)return;
   const dt=Math.min(.25,(now-tp)/1000);tp=now;const td=Date.now()/1000-FLOW_LAG,pts=flowPts(el,td);
   if(pts.length<2){el._fl=requestAnimationFrame(step);return}
-  const vis=pts.filter(x=>x.t>=td-FLOW_WIN).map(x=>x.p),lo=Math.min(...vis),hi=Math.max(...vis),mid=(lo+hi)/2,half=Math.max((hi-lo)/2*1.18,Math.abs(mid)*0.00003,1e-9);
+  const tg=udTarget(el),vis=pts.filter(x=>x.t>=td-FLOW_WIN).map(x=>x.p).concat(n(tg)?[tg]:[]),lo=Math.min(...vis),hi=Math.max(...vis),mid=(lo+hi)/2,half=Math.max((hi-lo)/2*1.18,Math.abs(mid)*0.00003,1e-9);
   const f=el._fy||(el._fy={mn:mid-half,mx:mid+half}),a=1-Math.exp(-dt/0.35);f.mn+=(mid-half-f.mn)*a;f.mx+=(mid+half-f.mx)*a;
   paintFlow(el,pts,td,f);el.dataset.last=pts[pts.length-1].p;markEnd(el);el._fl=requestAnimationFrame(step)};
  el._fl=requestAnimationFrame(step)}
 function paintFlow(el,pts,td,f){const W=360,H=120,x0=td-FLOW_WIN,rg=(f.mx-f.mn)||1;
  const xy=pts.map(p=>[(p.t-x0)/FLOW_WIN*(W-8),H-6-((p.p-f.mn)/rg)*(H-14)]),d=xy.map((p,i)=>(i?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' '),L=xy[xy.length-1];
- let svg=el.querySelector('svg.pm-line');if(!svg||!svg._fp){drawLive(el);svg=el.querySelector('svg.pm-line');if(!svg)return;const ps=svg.querySelectorAll('path');svg._fp=[ps[0],ps[1],svg.querySelector('circle')]}
- const [ar,ln,c]=svg._fp;ar.setAttribute('d',d+' L '+L[0].toFixed(2)+' '+H+' L '+xy[0][0].toFixed(2)+' '+H+' Z');ln.setAttribute('d',d);c.setAttribute('cx',L[0].toFixed(2));c.setAttribute('cy',L[1].toFixed(2))}
+ let svg=el.querySelector('svg.pm-line');if(!svg||!svg._fp){drawLive(el);svg=el.querySelector('svg.pm-line');if(!svg)return;const ps=svg.querySelectorAll('path');svg._fp=svg.dataset.ty?{t:1,fa:ps[0],fb:ps[1],ln:ps[2],c:svg.querySelector('circle'),tl:svg.querySelector('line'),ra:svg.querySelector('clipPath rect'),rb:svg.querySelectorAll('clipPath rect')[1]}:{t:0,ar:ps[0],ln:ps[1],c:svg.querySelector('circle')}}
+ const F=svg._fp;F.ln.setAttribute('d',d);F.c.setAttribute('cx',L[0].toFixed(2));F.c.setAttribute('cy',L[1].toFixed(2));
+ if(!F.t){F.ar.setAttribute('d',d+' L '+L[0].toFixed(2)+' '+H+' L '+xy[0][0].toFixed(2)+' '+H+' Z');if(n(udTarget(el))&&pts.length>1)drawLive(el);return}
+ /* r804: target line, its label and the blue/purple tint follow the flowing scale */
+ const tg=udTarget(el);if(!n(tg))return;const ty=Math.max(0,Math.min(H,H-6-((tg-f.mn)/rg)*(H-14))),area=d+' L '+L[0].toFixed(2)+' '+ty.toFixed(2)+' L '+xy[0][0].toFixed(2)+' '+ty.toFixed(2)+' Z';
+ F.fa.setAttribute('d',area);F.fb.setAttribute('d',area);F.tl.setAttribute('y1',ty.toFixed(2));F.tl.setAttribute('y2',ty.toFixed(2));F.ra.setAttribute('height',ty.toFixed(2));F.rb.setAttribute('y',ty.toFixed(2));F.rb.setAttribute('height',(H-ty).toFixed(2));
+ svg.dataset.ty=(ty/H).toFixed(4);if(!el._tgT||performance.now()-el._tgT>120){el._tgT=performance.now();udTgLabel(el,tg)}}
 function glide(el){if(el._gl)return;const step=()=>{el._gl=0;if(!el.isConnected||!el._tw)return;const w=el._tw,k=Math.min(1,(performance.now()-w.t0)/900),e=1-Math.pow(1-k,3),lv=el._lv;
   if(k>=1||lv.length<2){drawLive(el);return}
   const last=lv[lv.length-1],save=lv;el._lv=lv.slice(0,-1);drawLive(el,{t:last.t,p:w.from+(w.to-w.from)*e});el._lv=save;el._gl=requestAnimationFrame(step)};
@@ -20755,7 +20773,7 @@ function markEnd(el){const svg=el&&el.querySelector('svg.pm-line'),c=svg&&svg.qu
  d.firstChild.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
  const a=String(el.dataset.pmSpark||'').split('|')[0],fresh=P.px&&Date.now()-P.px.at<15000,v=fresh&&n(P.px.m[a])?P.px.m[a]:Number(el.dataset.last);
  const t=d.lastChild,txt=n(v)&&v>0?usd(v):'';if(t.textContent!==txt)t.textContent=txt;t.hidden=!txt;t.style.transform=`translateY(${(y-11).toFixed(1)}px)`}
-addEventListener('resize',()=>qa('.pm-hasle').forEach(markEnd));
+addEventListener('resize',()=>qa('.pm-hasle').forEach(e=>{markEnd(e);try{udTgLabel(e,udTarget(e))}catch(x){}}));
 /* Polymarket market WebSocket: live best bid/ask -> probability. Heartbeat PING every 10 s (documented). */
 let WS=null,wsSubs=new Set(),wsPing=0,wsBack=1000,wsLast=0,wsRetryT=0;
 /* tokens the current screen actually shows (cards, page, Up/Down Down token, open buy sheet) */
@@ -34300,5 +34318,8 @@ window.satPulse=function(host,x,y,col,key){try{if(!host)return;key=key||'a';let 
 .sat-pz:after{content:"";position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--pz);box-shadow:0 0 12px var(--pz);opacity:0;animation:satPz 1.8s ease-out infinite}
 @keyframes satPz{0%{transform:scale(.35);opacity:.9}100%{transform:scale(1.6);opacity:0}}
 @media(prefers-reduced-motion:reduce){.sat-pz:after{animation:none;opacity:.35}}
+</style>
+<style id="saturn-r804-target">
+.pm-tgl{position:absolute;left:0;top:0;height:18px;padding:0 7px;border-radius:6px;background:rgba(20,21,26,.92);border:1px solid rgba(201,202,208,.35);color:#c9cad0;font:700 10.5px/16px ui-monospace,SFMono-Regular,Menlo,monospace;pointer-events:none;z-index:2;white-space:nowrap}
 </style>
 </body></html>
