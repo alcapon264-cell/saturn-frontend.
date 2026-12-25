@@ -20558,6 +20558,8 @@ window.SaturnPMX=Object.freeze({version:'r143',config,geoblock,locate,createWall
 #pm-tr .pz-qa button:last-child{color:#8a8d98}
 #pm-tr .pz-kp button{font-weight:800}
 #pm-tr .pz-ft{justify-content:flex-end}
+/* r823: the buy / Combo sheet sits above the whole app (top bar included); Add funds stays above it */
+#pm-sheet-w .px-sheet.pm-sheet.pz{z-index:2147482000}
 </style>
 <style id="saturn-r818-combo-sheet">
 .pm-sheet.pz>.cbs2{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -20567,7 +20569,6 @@ window.SaturnPMX=Object.freeze({version:'r143',config,geoblock,locate,createWall
 .pm-sheet.pz .cbs2>.cb2-top{margin-bottom:6px}.pm-sheet.pz .cbs2>.pz-qa{margin-bottom:12px}.pm-sheet.pz .cbs2>.pz-rows{margin-bottom:12px}
 .pm-sheet.pz:not(:has(.pz-kp))>.cbs2{flex:none;display:block;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
 .cbs2 .pz-hd{position:relative;z-index:8}
-.pm-sheet.pz:has(.cbs2)>.px-grab{background:none!important}
 .cb2-lw{position:relative;height:0}
 .cb2-legs{background:#121318;border-radius:16px;padding:2px 14px}
 .cb2-legs.open{position:absolute;left:0;right:0;top:6px;z-index:9;max-height:min(360px,52vh);overflow-y:auto;overscroll-behavior:contain;border:1px solid #23252e;box-shadow:0 22px 44px rgba(0,0,0,.65)}
@@ -20795,7 +20796,7 @@ function cbSheetDraw(){const el=q('#cb-sh');if(!el)return;const k=cbCalc(),L=[..
  const row=x=>{const g=CB.games.get(x.slug),T=lvTeams(g);return `<div class="cb2-leg"><i></i><div>${esc(cbName(g,x.side))} to win<small>${esc(T.A)} vs ${esc(T.B)} · ${esc(lvLeague(g))}</small></div><em>${pct(cbPrice(g,x.side))}</em><button type="button" data-cbx="rm|${esc(x.slug)}" aria-label="Remove pick">×</button></div>`};
  const A=cbAmtH();
  el.className='cbs2'+(CB.open?' cb2-open':'');
- el.innerHTML=`<div class="cb2-top"><button type="button" class="cb2-x" data-cbx="close" aria-label="Close">✕</button><button type="button" class="cb2-pill" data-cbx="${CB.open?'less':'more'}" aria-expanded="${CB.open}">${CBICON}<b>${k.n}× COMBO</b><i>${CB.open?'⌃':'⌄'}</i></button></div>
+ el.innerHTML=`<div class="cb2-top"><button type="button" class="cb2-pill" data-cbx="${CB.open?'less':'more'}" aria-expanded="${CB.open}">${CBICON}<b>${k.n}× COMBO</b><i>${CB.open?'⌃':'⌄'}</i></button></div>
   ${CB.open?'<div class="cb2-dim" data-cbx="less"></div>':''}<div class="cb2-lw">${CB.open?`<div class="cb2-legs open" ontouchmove="event.stopPropagation()">${L.map(row).join('')}</div>`:''}</div>
   <div class="pz-amt${A.z?' z':''}" id="pz-amt" aria-live="polite">${A.h}</div>
   <div class="pz-win" id="pz-win">To win ${cbAmt()>0?usd(cbAmt()*k.x):'—'}</div>
