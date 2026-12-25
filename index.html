@@ -3664,6 +3664,23 @@ html body .ct.ct-s1 .ct-lw.open{display:block}
 html body .ct.ct-s1 .ct-lw .ct-l{margin:0}
 html body .ct.ct-s1 .ct-lw .in{box-shadow:none!important;outline:0!important;border-radius:0!important;background:transparent!important;border:0!important;min-height:30px;padding:2px 0 0;margin:0}
 html body .ct .ct-btn.gold,html body .ct>.ct-btn.gold{border-radius:14px}
+/* r836: First buy sized like the reference (smaller type, more space) */
+html body .ct.ct-fb2 .ct-top{justify-content:center;position:relative;border-bottom:1px solid #15171c;margin:0 -16px;padding:0 16px 10px}
+html body .ct.ct-fb2 .ct-top h1{font:600 20px Inter,system-ui,sans-serif;margin:0}
+html body .ct.ct-fb2 .ct-top .ct-back{position:absolute;left:16px}
+html body .ct.ct-fb2 .ct-pg{margin:8px 0 0}
+html body .ct.ct-fb2 .ct-pg span{display:none}
+html body .ct.ct-fb2 .fb-sub{text-align:center;color:#8a8f99;font-size:15px;margin-top:14px}
+html body .ct.ct-fb2 .fb-amt{margin-top:40px;color:#8e929b;font-weight:800;gap:6px;align-items:center}
+html body .ct.ct-fb2 .fb-amt:not(.z){color:#fff}
+html body .ct.ct-fb2 .fb-amt u{width:2px;height:.9em}
+html body .ct.ct-fb2 .fb-amt span{font-size:.92em;color:#8e929b}
+html body .ct.ct-fb2 .fb-usd{font-size:15px;color:#6e7480;margin-top:6px}
+html body .ct.ct-fb2 .fb-pay{margin-top:30px}
+html body .ct.ct-fb2 .fb-chips button{height:40px;border:0;border-radius:14px;background:#0d0e11;color:#8e929b;font-size:15px;font-weight:700}
+html body .ct.ct-fb2 .fb-chips button.on{color:#4a9bff}
+html body .ct.ct-fb2 .fb-chips{margin-top:12px}
+html body .ct.ct-fb2 .fb-kp button{height:54px;font-size:26px;font-weight:700}
 html body:has(.ct-fb2) header{display:none!important}
 html body:has(.ct-fb2) .ct.ct-fb2{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
 html body:has(.ct-fb2) nav.rn,html body:has(.ct-fb2) .rn{display:none!important}
@@ -8149,7 +8166,7 @@ const CT_BACK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 const CT_CAM='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.2-2h5.6L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg>';
 const CT_IMG_HINT='PNG, JPG, WEBP or GIF. Square works best.';
 function ctSteps(n,done,lab){const L=['Details','Review','Launch'];return `<div class="ct-pg" id="ctsteps" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${n}"><div class="ct-pgb">${[1,2,3].map(k=>`<i class="${done||k<=n?'on':''}"></i>`).join('')}</div><span>Step ${n} of 3 · ${lab||L[n-1]}</span></div>`}
-function ctHead(back){return `<div class="ct-top"><button type="button" class="ct-back" ${back} aria-label="Back">${CT_BACK}</button><h1>Create token</h1></div>`}
+function ctHead(back,ttl){return `<div class="ct-top"><button type="button" class="ct-back" ${back} aria-label="Back">${CT_BACK}</button><h1>${ttl||'Create token'}</h1></div>`}
 function ctBack(){if(history.length>1)history.back();else location.hash='#/'}
 function ctUp(el){const a=el.selectionStart,b=el.selectionEnd,u=el.value.toUpperCase();if(u!==el.value){el.value=u;try{el.setSelectionRange(a,b)}catch(e){}}}
 function lkT(id){const i=$('#'+id);if(!i)return;const w=i.closest('.ct-lw')||i.parentNode;document.querySelectorAll('.ct-lki .ct-lw').forEach(x=>{x.classList.toggle('open',x===w&&!x.classList.contains('open'))});if(w.classList.contains('open'))setTimeout(()=>{try{i.focus()}catch(e){}},30);const b=$('#lb-'+id);if(b)b.classList.toggle('on',!!i.value.trim()||w.classList.contains('open'))}
@@ -8182,11 +8199,11 @@ const ctSol=l=>{const v=Number(l)/1e9;return (v>=0.01?v.toFixed(3):v>=0.001?v.to
 function ctNeed(d){let fb=0n;try{const n=Number(d&&d.devBuySol)||0;if(n>0)fb=BigInt(Math.round(n*1e9))}catch(e){}return{fb,total:fb+CT_CREATE_LAM+CT_FEE_LAM}}
 function ctShort(){const d=S.createDraft;if(!d||S.createSig||S.createSt!=='failed')return false;if(!/Custom\W{1,4}1\b|insufficient|not enough|0x1\b|lamports/i.test(String(S.createErr||'')))return false;return S.ctBalL==null||S.ctBalL<ctNeed(d).total}
 async function ctLoadBal(){try{const l=await solBalNow(true);S.ctBalL=l;const el=$('#ct-bal'),d=S.createDraft;if(el){el.textContent=l==null?'Unavailable':ctSol(l)+' SOL';el.parentNode.classList.toggle('low',l!=null&&d&&l<ctNeed(d).total)}}catch(e){}}
-const FB_DEL='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9.5l-5 5M12 9.5l5 5"/></svg>';
+const FB_DEL='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 function fbPx(){try{return typeof SOLUSD==='number'&&SOLUSD>0?SOLUSD:null}catch(e){return null}}
 function fbMax(){const b=S.ctBalL;if(b==null)return null;const m=(Number(b)-Number(CT_CREATE_LAM+CT_FEE_LAM))/1e9-0.005;return Math.max(0,Math.min(PUMP_CONFIG.MAX_DEV_BUY_SOL,Math.floor(m*10000)/10000))}
 function fbPaint(){const r=document.querySelector('.ct-fb2');if(!r)return;const a=S.fbAmt||'',n=Number(a)||0,px=fbPx(),big=r.querySelector('.fb-amt'),tot=(n*1e9+Number(CT_CREATE_LAM+CT_FEE_LAM))/1e9;
- if(big){big.innerHTML=`<b>${esc(a||'0')}</b><u></u><span>SOL</span>`;big.classList.toggle('z',!a);big.style.fontSize=(a.length>7?44:a.length>5?56:68)+'px'}
+ if(big){big.innerHTML=`<b>${esc(a||'0')}</b><u></u><span>SOL</span>`;big.classList.toggle('z',!a);big.style.fontSize=(a.length>7?36:a.length>5?44:54)+'px'}
  const u=r.querySelector('.fb-usd');if(u)u.textContent=px?'\u2248 $'+(n*px).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'\u2248 $\u2014';
  const bl=r.querySelector('#fb-bal');if(bl)bl.textContent=S.ctBalL==null?'\u2026':ctSol(S.ctBalL);
  const t=r.querySelector('.fb-tot b');if(t)t.textContent='\u2248 '+ctSol(BigInt(Math.round(tot*1e9)))+' SOL';
@@ -8203,7 +8220,7 @@ function fbGo(){const n=S.fbAmt===''?0:Number(S.fbAmt),d=S.createDraft;if(!d)ret
  S.createDraft=dr;S.createStep='review';S.createSt='idle';S.createErr=null;S.createSig=null;S.createMint=null;$('#app').innerHTML=Create();
  if(!WalletService.address)openWM();else setTimeout(()=>{const b=document.querySelector('.ct-rv [data-act="launch"]');if(b&&!b.disabled)b.click()},60);return true}
 function CreateFirstBuy(){setTimeout(()=>{fbPaint();if(WalletService.address)solBalNow(true).then(l=>{S.ctBalL=l;fbPaint()}).catch(()=>{})},0);
- return `<div class="ct ct-fb2">${ctHead('data-act="createback"')}${ctSteps(2,false,'First buy')}
+ return `<div class="ct ct-fb2">${ctHead('data-act="createback"','First buy')}${ctSteps(2,false,'First buy')}<div class="fb-sub">(Optional) Buy your own coin before it goes live.</div>
  <div class="fb-amt z"><b>0</b><u></u><span>SOL</span></div><div class="fb-usd">\u2248 $0.00</div><div class="fb-pay">Pay with <b id="fb-bal">\u2026</b> SOL</div><div class="fb-err" role="alert"></div>
  <div class="fb-chips">${['0.1','0.5','1'].map(v=>`<button type="button" data-fk="chip" data-v="${v}">${v}</button>`).join('')}<button type="button" data-fk="chip" data-v="max">Max</button></div>
  <div class="fb-kp">${['1','2','3','4','5','6','7','8','9','.','0','del'].map(k=>`<button type="button" data-fk="key" data-v="${k}" aria-label="${k==='del'?'Delete':k}">${k==='del'?FB_DEL:k}</button>`).join('')}</div>
