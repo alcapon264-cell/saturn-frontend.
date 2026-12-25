@@ -3644,6 +3644,26 @@ html body .ct .ct-btn.gold,html body .ct>.ct-btn.gold{background:#4a9bff;color:#
 html body .ct.ct-rv .ct-rows .tot b{color:#4a9bff}
 html body .ct.ct-rv .ct-s2,html body .ct.ct-rv .ct-rows{background:#12141a;border:0}
 html body .ct.ct-rv .ct-act .ct-btn.ghost{background:#12141a;border:0;border-radius:999px}
+html body .ct.ct-s1 .up-t small{display:block;margin-top:4px;color:#4b5260;font-size:10.5px;font-weight:600;text-align:center}
+html body .ct.ct-s1 .ct-lab2{display:flex;justify-content:space-between;margin:14px 0 8px;font:700 11px Inter,system-ui,sans-serif;letter-spacing:.06em;color:#7d8696}
+html body .ct.ct-s1 .ct-lab2 em{font-style:normal;color:#4b5260;font-weight:600}
+html body .ct.ct-s1 .ct-pv{margin:0}
+html body .ct.ct-s1 .ct-pvc{background:#12141a;border:0;border-radius:16px;padding:12px 14px}
+html body .ct.ct-s1 .ct-pvr{display:flex;align-items:center;gap:12px}
+html body .ct.ct-s1 .ct-pvm{flex:1;min-width:0}
+html body .ct.ct-s1 .ct-pvt b{font-size:15px}html body .ct.ct-s1 .ct-pvt span{color:#7d8696;margin-left:6px;font-weight:600}
+html body .ct.ct-s1 .ct-pvm small{display:block;color:#7d8696;font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .ct.ct-s1 .ct-badge{font:800 10px Inter,system-ui,sans-serif;letter-spacing:.06em;color:#4a9bff;background:rgba(74,155,255,.14);padding:4px 8px;border-radius:999px;font-style:normal}
+html body .ct.ct-s1 .ct-pvx{margin-top:8px;color:#7d8696;font-size:12.5px}
+html body .ct.ct-s1 .ct-lkc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+html body .ct.ct-s1 .ct-lkc button{height:46px;border:1px solid #1b1d23;border-radius:14px;background:#0e0f12;color:#cfd5df;font:700 14px Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;padding:0}
+html body .ct.ct-s1 .ct-lkc button.on{border-color:#2b4a78;color:#fff}
+html body .ct.ct-s1 .ct-lkc svg{width:17px;height:17px;stroke:#7d8696;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body .ct.ct-s1 .ct-lw{display:none;margin-top:8px;background:#12141a;border-radius:16px;padding:10px 14px}
+html body .ct.ct-s1 .ct-lw.open{display:block}
+html body .ct.ct-s1 .ct-lw .ct-l{margin:0}
+html body .ct.ct-s1 .ct-lw .in{box-shadow:none!important;outline:0!important;border-radius:0!important;background:transparent!important;border:0!important;min-height:30px;padding:2px 0 0;margin:0}
+html body .ct .ct-btn.gold,html body .ct>.ct-btn.gold{border-radius:14px}
 html body:has(.ct-fb2) nav.rn,html body:has(.ct-fb2) .rn{display:none!important}
 html body .ct.ct-s1 .up-ic{color:#4a9bff}
 /* first buy step */
@@ -8130,29 +8150,31 @@ function ctSteps(n,done,lab){const L=['Details','Review','Launch'];return `<div 
 function ctHead(back){return `<div class="ct-top"><button type="button" class="ct-back" ${back} aria-label="Back">${CT_BACK}</button><h1>Create token</h1></div>`}
 function ctBack(){if(history.length>1)history.back();else location.hash='#/'}
 function ctUp(el){const a=el.selectionStart,b=el.selectionEnd,u=el.value.toUpperCase();if(u!==el.value){el.value=u;try{el.setSelectionRange(a,b)}catch(e){}}}
+function lkT(id){const i=$('#'+id);if(!i)return;const w=i.closest('.ct-lw')||i.parentNode;document.querySelectorAll('.ct-lki .ct-lw').forEach(x=>{x.classList.toggle('open',x===w&&!x.classList.contains('open'))});if(w.classList.contains('open'))setTimeout(()=>{try{i.focus()}catch(e){}},30);const b=$('#lb-'+id);if(b)b.classList.toggle('on',!!i.value.trim()||w.classList.contains('open'))}
 function setFB(v){const i=$('#cdb');if(!i)return;i.value=v;fieldCheck(i);prev()}
 function ctSync(){try{window.__satLaunchScene&&window.__satLaunchScene(S.createSt)}catch(e){}const r=document.querySelector('.ct-rv');if(!r)return;const st=S.createSt,busy=['uploading','preparing','verifying','building','approve','sending','confirming'].includes(st),done=st==='confirmed';
  r.classList.toggle('ct-busy',busy);r.classList.toggle('ct-done',done);r.classList.toggle('ct-fail',st==='failed');
  const sp=$('#ctsteps');if(sp)sp.outerHTML=ctSteps(busy||done?3:2,done);
  const lb=r.querySelector('[data-act="launch"]');if(lb){lb.disabled=busy||done||!WalletService.address;const sh=st==='failed'&&ctShort();lb.dataset.act=sh?'ctaddsol':'launch';lb.textContent=WalletService.address?(st==='failed'?(sh?'Add SOL':'Try again'):'Confirm & launch'):'Connect wallet to continue'}
  const bb=r.querySelector('[data-act="createback"]');if(bb)bb.disabled=busy||done}
-function Create(){if(S.createStep==='review')return CreateReview();if(S.createStep==='firstbuy')return CreateFirstBuy();
+function Create(){if(S.createStep==='review')return CreateReview();if(S.createStep!=='firstbuy')setTimeout(()=>{try{prev()}catch(e){}},0);if(S.createStep==='firstbuy')return CreateFirstBuy();
  const d=S.createDraft||{},g=(id,v)=>v==null?'':esc(v),pm=S.createMode==='pump'&&pumpUiOn(),fe=id=>`<div class="ferr" id="e-${id}" role="alert"></div>`,ev='oninput="prev();cnt(this);fieldCheck(this,1)" onblur="fieldCheck(this)"',
   lab=(id,t,n,x)=>`<div class="ct-l"><label for="${id}">${t}</label>${n?`<span class="cnt" id="n-${id}">${x}/${n}</span>`:''}</div>`,
-  lk=(id,t,ph,v)=>`${lab(id,t,0)}<input class="in" id="${id}" type="text" placeholder="${ph}" inputmode="url" enterkeyhint="next" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" value="${g(id,v)}" oninput="prev()">`,
+  lk=(id,t,ph,v)=>`<div class="ct-lw${v?' open':''}">${lab(id,t,0)}<input class="in" id="${id}" type="text" placeholder="${ph}" inputmode="url" enterkeyhint="next" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" value="${g(id,v)}" oninput="prev();document.getElementById('lb-${id}').classList.toggle('on',!!this.value.trim())"></div>`,
   fbv=d.devBuySol?String(d.devBuySol):'';
 return `<div class="ct ct-s1">${ctHead('onclick="ctBack()"')}${ctSteps(1)}${PUMP_UI_TEMP_BRANDING?'':pumpModeSelector()}
- <div class="ct-r13"><div class="ct-up"><div class="upw"><label class="up-img${S.img?' has':''}" for="img" aria-label="Choose token image"><img id="imgp" class="up-prev" alt="Selected token image" ${S.img?`src="${esc(S.img)}"`:'hidden'}><span class="up-ic" aria-hidden="true">${CT_CAM}</span><span class="up-t">Add image</span></label></div><div class="ct-upt"><b>Token image</b><span id="imgl">${S.img?'✓ Image selected — tap to change':CT_IMG_HINT}</span><button type="button" class="ct-mini" id="rmimg" data-act="rmimg" ${S.img?'':'hidden'}>Remove</button></div></div><input id="img" type="file" accept="image/*" hidden onchange="pickImg(this)">
+ <div class="ct-r13"><div class="ct-up"><div class="upw"><label class="up-img${S.img?' has':''}" for="img" aria-label="Choose token image"><img id="imgp" class="up-prev" alt="Selected token image" ${S.img?`src="${esc(S.img)}"`:'hidden'}><span class="up-ic" aria-hidden="true">${CT_CAM}</span><span class="up-t">Add image<small>under 100 KB</small></span></label></div><div class="ct-upt"><b>Token image</b><span id="imgl">${S.img?'✓ Image selected — tap to change':CT_IMG_HINT}</span><button type="button" class="ct-mini" id="rmimg" data-act="rmimg" ${S.img?'':'hidden'}>Remove</button></div></div><input id="img" type="file" accept="image/*" hidden onchange="pickImg(this)">
  <div class="ct-col"><div class="ct-f">${lab('cn','NAME',32,(d.name||'').length)}<input class="in" id="cn" maxlength="32" placeholder="e.g. Rocket Cat" autocomplete="off" enterkeyhint="next" value="${g('cn',d.name)}" ${ev}>${fe('cn')}</div>
  <div class="ct-f">${lab('ct','TICKER',10,(d.symbol||'').length)}<input class="in" id="ct" maxlength="10" placeholder="RCAT" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="next" value="${g('ct',d.symbol)}" oninput="ctUp(this);prev();cnt(this);fieldCheck(this,1)" onblur="fieldCheck(this)">${fe('ct')}</div></div></div>
  ${pm?'':`<div class="ct-two"><div>${lab('dec','DECIMALS',0)}<input class="in" id="dec" type="number" min="0" max="9" step="1" value="${d.decimals!=null?d.decimals:6}" ${ev}>${fe('dec')}</div><div>${lab('sup','INITIAL SUPPLY',0)}<input class="in" id="sup" type="text" inputmode="numeric" placeholder="e.g. 1000000000" value="${g('sup',d.supply)}" ${ev}>${fe('sup')}</div></div><p class="ct-note">Whole numbers only. Supply is minted to your wallet in the same transaction.</p>`}
  <div class="ct-f ct-fd">${lab('cd','DESCRIPTION',500,(d.description||'').length)}<textarea class="in" id="cd" rows="3" maxlength="500" placeholder="What is this token about?" oninput="cnt(this);prev()">${g('cd',d.description)}</textarea>${fe('cd')}</div>
  ${pm?'':`<p class="ct-note">This creates a real SPL (Token-2022) token on Solana mainnet, signed by your connected wallet. Image and metadata are stored permanently.</p>`}
  ${pm?`<input id="cdb" type="hidden" value="${esc(fbv)}">`:''}
- <details class="ct-lk"${(d.website||d.twitter||d.telegram)?' open':''}><summary><span><b>Links</b><em>Website, X, Telegram · optional</em></span><i aria-hidden="true">›</i></summary>
- ${lk('c1','WEBSITE','https://yoursite.xyz',d.website)}${lk('c2','X / TWITTER','https://x.com/yourhandle',d.twitter)}${lk('c3','TELEGRAM','https://t.me/yourgroup',d.telegram)}</details>
- <div id="pv" class="ct-pv" hidden></div>
- <button class="ct-btn gold" type="button" data-act="review">${pm?'Next':'Review'}</button><p class="ct-foot">You’ll approve everything in your wallet before anything is sent.${pm?'':'<br>'+launchFeeNote()}</p></div>`}
+ <div class="ct-lab2" id="pvl"><span>PREVIEW</span><em>updates as you type</em></div><div id="pv" class="ct-pv"></div>
+ <div class="ct-lab2"><span>LINKS</span><em>optional</em></div><div class="ct-lkc">${[['c1','Website',d.website,'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'],['c2','X',d.twitter,'<path d="M4 4l16 16M20 4L4 20"/>'],['c3','Telegram',d.telegram,'<path d="M21 4L3 11l6 2 2 6 3-4 5 3z"/>']].map(x=>`<button type="button" class="${x[2]?'on':''}" id="lb-${x[0]}" onclick="lkT('${x[0]}')"><svg viewBox="0 0 24 24" aria-hidden="true">${x[3]}</svg>${x[1]}</button>`).join('')}</div>
+ <div class="ct-lki">${lk('c1','WEBSITE','https://yoursite.xyz',d.website)}${lk('c2','X / TWITTER','https://x.com/yourhandle',d.twitter)}${lk('c3','TELEGRAM','https://t.me/yourgroup',d.telegram)}</div>
+ 
+ <button class="ct-btn gold" type="button" data-act="review">${pm?'Next \u00b7 First buy':'Review'}</button>${pm?'':'<p class="ct-foot">You’ll approve everything in your wallet before anything is sent.<br>'+launchFeeNote()+'</p>'}</div>`}
 const CT_CREATE_LAM=20000000n,CT_FEE_LAM=50000n;
 const ctSol=l=>{const v=Number(l)/1e9;return (v>=0.01?v.toFixed(3):v>=0.001?v.toFixed(4):v.toFixed(5)).replace(/0+$/,'').replace(/\.$/,'')||'0'};
 function ctNeed(d){let fb=0n;try{const n=Number(d&&d.devBuySol)||0;if(n>0)fb=BigInt(Math.round(n*1e9))}catch(e){}return{fb,total:fb+CT_CREATE_LAM+CT_FEE_LAM}}
@@ -8205,8 +8227,7 @@ function CreateReview(){const d=S.createDraft,row=(l,x,c)=>`<div class="kvr${c?'
 function prev(){const pv=$('#pv');if(!pv)return;const g=i=>(($('#'+i)||{}).value||''),name=g('cn').trim(),sym=g('ct').trim().toUpperCase(),desc=g('cd').trim(),pm=S.createMode==='pump'&&pumpUiOn(),fb=$('#cdb');
  const t={id:sym||'x',name:name||'Token name',tick:sym||'TICK',img:S.img},fv=fb?fb.value.trim():null,fn=fv===''?0:Number(fv),ln=[['Website',g('c1').trim()],['X',g('c2').trim()],['Telegram',g('c3').trim()]].filter(x=>x[1]);
  if(fb){document.querySelectorAll('#ctchips .ct-chip').forEach(c=>c.classList.toggle('on',isFinite(fn)&&Number(c.dataset.v)===fn))}
- pv.innerHTML=`<article class="ct-pvc"><div class="ct-pvr">${Avatar(t,44)}<div class="ct-pvm"><div class="ct-pvt"><b>${esc(t.name)}</b><span>${esc(t.tick)}</span><i class="ct-badge">${pm?'LAUNCHPAD':'TOKEN'}</i></div><small>Not launched yet · MC —</small></div><div class="ct-pvp"><b>—</b><small>Price at start</small></div></div>
- <p class="ct-pvd">${desc?esc(desc):'<span>Your description appears here.</span>'}</p>${fb&&isFinite(fn)&&fn>0?`<div class="ct-pvx">First buy <b>${esc(String(fn))} SOL</b></div>`:''}${ln.length?`<div class="ct-pvl">${ln.map(x=>`<span>${x[0]}</span>`).join('')}</div>`:''}<small class="ct-pvn">Price and market cap appear once trading starts.</small></article>`}
+ pv.innerHTML=`<article class="ct-pvc"><div class="ct-pvr">${Avatar(t,44)}<div class="ct-pvm"><div class="ct-pvt"><b>${esc(t.name)}</b><span>${esc(t.tick)}</span></div><small>${desc?esc(desc.slice(0,60))+(desc.length>60?'\u2026':''):'Not launched yet \u00b7 price appears once trading starts'}</small></div><i class="ct-badge">${pm?'LAUNCHPAD':'TOKEN'}</i></div>${fb&&isFinite(fn)&&fn>0?`<div class="ct-pvx">First buy <b>${esc(String(fn))} SOL</b></div>`:''}</article>`}
 const readDataUrl=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('Could not read that image.'));r.readAsDataURL(f)});
 const loadImg=u=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('That file is not a readable image.'));im.src=u});
 const canvasBlob=(c,type,q)=>new Promise(res=>c.toBlob(b=>res(b),type,q));
