@@ -30116,6 +30116,38 @@ html body #px9-dock .px9-btns .sh{background:#ff5122!important;color:#fff!import
 html body #px9-dock .px9-btns b{font:700 18px/1 Inter,system-ui,sans-serif!important;letter-spacing:0!important}
 </style>
 
+<style id="saturn-r831-css">
+/* r831: Withdraw sheet in the new Swap / buy-sheet style. Same ids and handlers as before; only the layout changed. */
+#p12 .p12-gr i{width:36px;height:4px;background:#46474d}
+#p12 .p12-hd{justify-content:space-between;margin-top:0}
+#p12 .p12-hd h2{font-size:27px;font-weight:800}
+#p12 .p12-cp{display:flex;align-items:center;gap:8px;height:36px;border-radius:18px;background:#12141a;border:0;padding:0 12px 0 6px;color:#f2f4f7;font-weight:700;font-size:14.5px;cursor:pointer}
+#p12 .p12-cp .p12-cn{width:24px;height:24px;font-size:12px}
+#p12 .p12-cp svg{color:#8a8d98}
+#p12 .p12-cd{padding:14px 18px;margin-top:12px}
+#p12 .p12-fr{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #1d2028}
+#p12 .p12-fn{display:block;font-size:16px;font-weight:700;margin-top:2px}
+#p12 .p12-fm{text-align:right}#p12 .p12-fm small{display:block;color:#8a8d98;font-size:12.5px;font-weight:500}#p12 .p12-fm span{display:block;color:#c9ccd4;font-size:14px;font-weight:700;margin-top:2px}
+#p12 .p12-to{margin-top:10px}
+#p12 .p12-ad{margin-top:0}
+#p12 .p12-ad input{font-size:16px;font-weight:600}
+#p12 .p12-pa{background:#1b1e26;color:#f2f4f7;border-radius:16px;padding:9px 15px;font-weight:800;font-size:14px}
+#p12 .p12-rc button{border-radius:14px}
+#p12 .p12-bg{flex-direction:column;align-items:center;gap:2px;margin-top:12px}
+#p12 .p12-am{display:flex;align-items:baseline;justify-content:center;gap:8px;max-width:100%}
+#p12 .p12-v{font-size:56px;font-weight:800;letter-spacing:-1px;color:#f2f4f7;text-align:center}
+#p12 .p12-v.p12-e{color:#4a4c55}
+#p12 .p12-un{font-size:21px;font-weight:700;color:#8a8d98;flex:none}
+#p12 .p12-u{font-size:15px;font-weight:600;color:#8a8d98;min-height:20px}
+#p12 .p12-qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+#p12 .p12-qa button{height:42px;border-radius:13px;background:#111217;border:1px solid #1c1e25;color:#fff;font-weight:800;font-size:15px;cursor:pointer;padding:0}
+#p12 .p12-qa button:last-child{color:#8a8d98}
+#p12 .p12-msg{margin-top:4px}
+#p12 .p12-kp{flex:1 1 0;min-height:0;max-height:200px;grid-template-rows:repeat(4,minmax(0,1fr));margin:6px 0 4px}
+#p12 .p12-kp button{height:auto;min-height:0;padding:0;font-size:clamp(24px,3.5vh,30px);font-weight:800}
+#p12 .p12-fe{margin:2px 2px 12px;font-size:14.5px}
+#p12 .p12-sl{height:56px;flex:0 0 auto}
+</style>
 <script id="saturn-r339">
 /* r339: Withdraw sheet. Under it the Withdraw page still does every check, fee estimate, review and signature; this shows the coins you hold on each
    network, then sends the same taps and fills the same fields (network, amount, address, Half/Max, "Review withdrawal"). Sliding = tapping "Review
@@ -30136,14 +30168,14 @@ function build(){if(O())return;const o=document.createElement('div');o.id='p12';
 function skeleton(){const b=document.getElementById('p12b');if(!b||b.dataset.st===stage)return false;b.dataset.st=stage;
  if(stage==='list'){b.innerHTML=`<div class="p12-hd"><button type="button" class="p12-bk" data-q="close" aria-label="Back">${BK}</button><h2>Select a coin to send</h2></div>
 <div class="p12-sch">${SR}<input id="p12s" type="text" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search for coins" aria-label="Search for coins"></div><div class="p12-ls" id="p12ls"></div>`;return true}
- b.innerHTML=`<div class="p12-hd"><button type="button" class="p12-bk" data-q="back" aria-label="Back to coins">${BK}</button><h2>Withdraw</h2></div>
-<div class="p12-c"><div class="p12-r"><button type="button" class="p12-tk" data-q="back" aria-label="Change coin"><span id="p12ci"></span><span class="p12-nm"><b><span style="margin:0" id="p12sy"></span>${CH}</b><small id="p12nn"></small></span></button><span class="p12-pl">You send</span></div>
-<div class="p12-bg"><div class="p12-v p12-e" id="p12a"></div><div class="p12-u" id="p12uf"></div></div>
-<div class="p12-bl"><span id="p12bal">Balance …</span><span class="p12-hm"><button type="button" data-q="half">Half</button><button type="button" data-q="max">Max</button></span></div></div>
-<div class="p12-c"><div class="p12-lb">To address</div><div id="p12ad" class="p12-ad"></div><div id="p12rc" class="p12-rc" hidden></div></div>
-<div class="p12-fe"><span>Network fee</span><b id="p12fe"></b></div><button type="button" class="p12-tl" id="p12tl" data-q="tok" hidden>Send an ERC-20 token instead</button>
-<div class="p12-msg" id="p12m"></div>
+ b.innerHTML=`<div class="p12-hd"><h2>Withdraw</h2><button type="button" class="p12-cp" data-q="back" aria-label="Change coin"><span id="p12ci"></span><b id="p12sy"></b>${CH}</button></div>
+<div class="p12-c p12-cd"><div class="p12-fr"><div><div class="p12-lb">From</div><b class="p12-fn">Saturn wallet</b></div><div class="p12-fm"><small id="p12nn"></small><span id="p12bal">Balance …</span></div></div>
+<div class="p12-to"><div id="p12ad" class="p12-ad"></div></div><div id="p12rc" class="p12-rc" hidden></div></div>
+<div class="p12-bg"><div class="p12-am"><div class="p12-v p12-e" id="p12a"></div><span class="p12-un" id="p12un"></span></div><div class="p12-u" id="p12uf"></div></div>
+<div class="p12-qa"><button type="button" data-q="pct" data-v="25">25%</button><button type="button" data-q="pct" data-v="50">50%</button><button type="button" data-q="pct" data-v="75">75%</button><button type="button" data-q="max">Max</button></div>
+<div class="p12-msg" id="p12m"></div><button type="button" class="p12-tl" id="p12tl" data-q="tok" hidden>Send an ERC-20 token instead</button>
 <div class="p12-kp">${['1','2','3','4','5','6','7','8','9','.','0','b'].map(k=>`<button type="button" data-k="${k}" aria-label="${k==='b'?'Delete':k}">${k==='b'?'⌫':k}</button>`).join('')}</div>
+<div class="p12-fe"><span>Network fee</span><b id="p12fe"></b></div>
 <div class="p12-sl p12-off" id="p12sl" aria-label="Slide to withdraw"><span class="p12-sf"></span><span class="p12-sk">»</span><span class="p12-st" id="p12t">Enter an amount</span></div>`;return true}
 const set=(id,h)=>{const e=document.getElementById(id);if(e&&e.dataset.s!==h){e.dataset.s=h;e.innerHTML=h}return e};
 function paintList(){const ls=document.getElementById('p12ls');if(!ls)return;let h='';
@@ -30155,7 +30187,7 @@ function paintList(){const ls=document.getElementById('p12ls');if(!ls)return;let
   h+=`<div class="p12-nt">${have.length?'Only coins you hold are shown, on every network.':''}${miss.length?` Couldn’t read ${miss.length===1&&miss[0]==='all'?'your wallet':miss.length+' network'+(miss.length>1?'s':'')}. <button type="button" data-q="retry">Retry</button>`:''}</div>`}
  if(ls.dataset.s!==h){ls.dataset.s=h;ls.innerHTML=h}}
 function paintSheet(){const c=sel||{k:'sol',n:'Solana',s:'SOL',c:'#9945ff',d:9};const a=document.getElementById('wx-amt'),v=a?a.value:'';
- set('p12ci',cn(c));set('p12sy',E(c.s));set('p12nn',E(c.n));
+ set('p12ci',cn(c));set('p12sy',E(c.s));set('p12un',E(c.s));set('p12nn',E(c.n));
  const am=document.getElementById('p12a');if(am){am.classList.toggle('p12-e',!v);set('p12a',(v?E(v):'0')+'<u></u>');am.style.fontSize=v.length>11?'30px':v.length>8?'38px':''}
  const us=(document.getElementById('wv-usd')||{}).textContent||'',mm=/≈\s*(\$[\d,.,]+)/.exec(us);set('p12uf',mm&&v?E(mm[1]):'');
  const av=(document.getElementById('wdp-av')||{}).textContent||'';const bm=/^\s*([\d,.]+)/.exec(av);set('p12bal',bm?'Balance '+E(bm[1])+' '+E(c.s):av&&!/Loading/i.test(av)?E(av):'Balance …');
@@ -30192,6 +30224,7 @@ document.addEventListener('click',e=>{const o=O();if(!o||o.hidden||!o.contains(e
  else if(a==='retry'){busyH=false;coins=null;load()}
  else if(a==='pick'){const c=(coins||[]).find(x=>x.k===b.dataset.v);if(c&&window.SaturnWd&&window.SaturnWd.select(c.k)){sel=c;stage='sheet';setTimeout(()=>{sync();paint()},30)}}
  else if(a==='half')click('[data-act="wdpct"][data-v="50"]');
+ else if(a==='pct'){const pv=b.dataset.v;click('[data-act="wdpct"][data-v="'+(pv==='25'||pv==='75'?pv:'50')+'"]')}
  else if(a==='max')click('[data-act="wxmax"]');
  else if(a==='paste')click('[data-act="wdpaste"]');
  else if(a==='chg')click('[data-act="wdnew"]');
