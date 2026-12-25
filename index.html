@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r862';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r863';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -24564,7 +24564,7 @@ let pnBusy=false;setInterval(async()=>{if(pnBusy||S.view!=='social'||document.hi
  const r=await fetch(PAPI+'/v1/pulse/activity',{headers:{accept:'application/json'},cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!Array.isArray(j.items))return;const got=Date.now();
  for(const a of j.items){const it=actIt(a,got);if(!it)continue;const sig=it.signature,o=ACT.get(sig);if(!o)continue;
   if(!it.pnl&&o.pnl){it.pnl=o.pnl;it.got=o.got}ACT.set(sig,it);if(TR.get(sig))TR.set(sig,it)}
-}catch(z){}finally{pnBusy=false}},4000);
+}catch(z){}finally{pnBusy=false}},8000);
 function pAct(a){const it=actIt(a,Date.now());if(!it)return;const o=ACT.get(it.signature);ACT.set(it.signature,it);if(o){if(TR.get(it.signature))TR.set(it.signature,it);return}
  actSince=Math.max(actSince,Number(a.at)||0);const cut=Date.now()/1000-30*86400;for(const [k,v] of ACT)if(v.time<cut)ACT.delete(k);while(ACT.size>6000)ACT.delete(ACT.keys().next().value);
  ACTD=1;actFlush()}
@@ -30072,6 +30072,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
 window.SAT_WN=[
+{v:'r863',d:'25 Dec 2026',n:['Pulse feed scrolls and updates more smoothly']},
 {v:'r862',d:'25 Dec 2026',n:['The update message now shows the right version']},
 {v:'r861',d:'25 Dec 2026',n:['Tap Version in Settings to see what changed']},
 {v:'r860',d:'25 Dec 2026',n:['Follow Saturn on X from Settings']},
@@ -30079,6 +30080,18 @@ window.SAT_WN=[
 {v:'r849',d:'25 Dec 2026',n:['New Swap screen with a bigger keypad and Half / Max','Real network logos on every token','Drag the Swap picker down to close']},
 {v:'r846',d:'25 Dec 2026',n:['Terms, Privacy and FAQ updated for new networks and launching']},
 {v:'r843',d:'25 Dec 2026',n:['Fixed the Tokens page dimming when pulling down']}];
+</script>
+<style id="saturn-r863-css">#soc-rows>*{contain:layout style}</style>
+<script id="saturn-r863-perf">
+/* r863 Pulse smoothness: the feed redraw (merge + sort of up to 6000 trades) is the heaviest step and was triggered many times a second by live events.
+   Now repeat calls inside 400 ms collapse into one trailing redraw, so the feed still updates within a blink but the phone does the work once. */
+(function(){function install(){try{var F=window.socPaintFeed;if(typeof F!=='function'||F.__r863)return;var last=0,t=0,ctxt=null,args=null;
+ var W=function(){if(!(window.S&&S.view==='social'))return F.apply(this,arguments);var n=Date.now();
+  if(n-last>=400&&!t){last=n;return F.apply(this,arguments)}
+  ctxt=this;args=arguments;if(!t)t=setTimeout(function(){t=0;last=Date.now();try{F.apply(ctxt,args)}catch(e){}},Math.max(60,400-(n-last)))};
+ W.__r863=1;window.socPaintFeed=W;try{socPaintFeed=W}catch(e){}}catch(e){}}
+ addEventListener('load',function(){setTimeout(install,1500)});
+})();
 </script>
 <style id="saturn-r851-css">#ts-root .pk-gr{cursor:pointer;padding:14px 0 10px!important}#ts-root .pk-sh{touch-action:pan-y}</style>
 <style id="saturn-r849-css">
