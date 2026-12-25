@@ -33974,7 +33974,7 @@ window.CMGATE=(()=>{const G=new Map(),MIN=2,WSOL='So1111111111111111111111111111
 .pm-sheet.pz .pz-kp{margin-top:auto;padding-top:6px}.pm-sheet.pz .pz-kp button{height:clamp(40px,6.6vh,58px);padding:0;font-size:clamp(22px,3.4vh,28px)}
 .pm-sheet.pz .pz-cta{margin-top:10px}.pm-sheet.pz .pz-sl,.pm-sheet.pz .pz-btn{height:clamp(54px,7.4vh,62px);border-radius:31px}.pm-sheet.pz .pz-th{top:5px;width:clamp(44px,6.2vh,52px);height:clamp(44px,6.2vh,52px)}
 .pm-sheet.pz .pz-det{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);margin:0;z-index:5;background:#14161a;border:1px solid #23272e;box-shadow:0 12px 40px rgba(0,0,0,.6)}
-html.pz-lock,html.pz-lock body{overflow:hidden}
+/* r786: no overflow lock on html/body (on iPhone Safari it shifted where taps land, so nothing in the sheet could be tapped); the sheet covers the page instead */
 @media (max-height:700px){.pm-sheet.pz .pz-kp button{height:36px}.pm-sheet.pz .pz-rows{margin-top:8px}.pm-sheet.pz{padding-top:calc(env(safe-area-inset-top,0px) + 28px)}}
 </style>
 </body></html>
