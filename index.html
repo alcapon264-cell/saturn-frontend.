@@ -20403,6 +20403,26 @@ async function submitBuy(m,side,usd,maxPrice,onStage){
  if(!r.ok||v.success===false){throw new PmxErr('rejected_by_polymarket',v.errorMsg||v.error||('Polymarket returned '+r.status),{status:r.status,response:v})}
  return{request:s.amt,response:v,orderID:v.orderID||v.orderId||null}}
 async function orderStatus(id){const r=await clobGet('/data/order/'+enc(id),'');if(!r.ok)throw new PmxErr('status','Couldn’t read the order status ('+r.status+').');return r.v}
+/* ---------- r815 Combos: QUOTE ONLY. Polymarket docs: docs.polymarket.com/trading/combos/requesters. Creating a request moves no funds; nothing here signs or places an order. ---------- */
+const RFQ='https://combos-rfq-gateway-requester-api.polymarket.com',RFQP='/v1/requester/rfq';
+async function comboQuote(tokens,usd){
+ const ids=Array.isArray(tokens)?tokens.map(String):[];
+ if(ids.length<2||ids.length>50||new Set(ids).size!==ids.length||!ids.every(x=>/^[0-9]{6,90}$/.test(x)))throw new PmxErr('combo','Pick at least 2 different games.');
+ const amt=Number(usd);if(!(amt>=1&&amt<=100000))throw new PmxErr('combo','Enter an amount of at least $1.');
+ await config();const g=await geoblock();if(g.blocked)throw new PmxErr('geoblocked','Polymarket doesn’t allow new orders from your region.');
+ await locate();if(!A.eoa)throw new PmxErr('signin','Sign in with your Saturn Wallet first.');
+ if(!A.dw||!A.deployed)throw new PmxErr('setup','Set up your Polymarket wallet first: open any market and tap Buy once.');
+ await auth();
+ const body=JSON.stringify({signer_address:A.dw,maker_address:A.dw,signature_type:3,leg_position_ids:ids,direction:'BUY',side:'YES',requested_size:{unit:'notional',value_e6:to6(Math.floor(amt*100)/100)}}),path=RFQP+'/requests';let r;
+ try{r=await fetch(RFQ+path,{method:'POST',headers:Object.assign({accept:'application/json','content-type':'application/json'},await l2('POST',path,body)),body,credentials:'omit'})}
+ catch(e){throw new PmxErr('rfq_unreachable','Polymarket’s Combos service couldn’t be reached from your browser. Nothing was sent.')}
+ let v=null;try{v=await r.json()}catch(e){}
+ const emsg=v&&(typeof v.error==='string'?v.error:v.error&&(v.error.message||v.error.code)||v.message)||'';
+ if(r.status===429)throw new PmxErr('rate_limited','Polymarket is limiting Combo requests. Wait a minute and try again.',{status:429});
+ if(!r.ok)throw new PmxErr('rfq_http_'+r.status,'Polymarket answered '+r.status+(emsg?': '+String(emsg).slice(0,140):'.'),{status:r.status,response:v});
+ if(!v||v.status==='FAILED'||!v.quote){const code=v&&v.error&&v.error.code;throw new PmxErr(code==='NO_QUOTES'?'no_quotes':'rfq_failed',code==='NO_QUOTES'?'No market maker is quoting this combination right now.':'Polymarket couldn’t price this Combo'+(emsg?': '+String(emsg).slice(0,140):'.'),{response:v})}
+ const Q=v.quote,e6=x=>{const k=Number(x);return Number.isFinite(k)?k/1e6:null};
+ return{rfqId:v.rfq_id||null,status:v.status||null,expiresAt:Number(v.expires_at)||null,price:e6(Q.blended_price_e6),cost:e6(Q.total_required_e6),shares:e6(Q.taker_amount_e6),at:Date.now()}}
 async function positions(){if(!A.dw)return[];const v=await j('/v1/pm/positions?user='+A.dw);return v.positions||[]}
 async function balance(){if(!A.dw||!A.deployed)return null;A.bal=await pusdBalance(A.dw);return A.bal}
 async function bridge(){if(!A.dw)throw new PmxErr('wallet','Set up your Polymarket wallet first.');return j('/v1/pm/x/bridge-deposit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({address:A.dw})})}
@@ -20464,10 +20484,31 @@ async function fundSend(plan,onStage){const W=solWallet();if(W.address!==plan.fr
   if(v&&(v.confirmationStatus==='confirmed'||v.confirmationStatus==='finalized'))return{sig,confirmed:true}}
  return{sig,confirmed:false}}
 async function bridgeStatus(addr){return j('/v1/pm/x/bridge-status?address='+enc(addr))}
-window.SaturnPMX=Object.freeze({version:'r143',config,geoblock,locate,createWallet,missingApprovals,approve,auth,balance,positions,bridge,fundingInfo,fundPlan,fundSend,bridgeStatus,solBalances,submitBuy,orderStatus,buyAmounts,state:()=>({...A,creds:!!A.creds}),
+window.SaturnPMX=Object.freeze({version:'r143',config,geoblock,locate,createWallet,missingApprovals,approve,auth,balance,positions,bridge,fundingInfo,fundPlan,fundSend,bridgeStatus,solBalances,submitBuy,orderStatus,buyAmounts,comboQuote,state:()=>({...A,creds:!!A.creds}),
  _test:Object.freeze({digest,hashStruct,domainSeparator,encodeType,ORDER_TYPE,ORDER_FIELDS,exchangeDomain:m=>exchangeDomain(m),bytesOf,hexOf}),PmxErr});
 })();
 </script>
+<style id="saturn-r815-combos">
+.pm-pills a .cb-ic{margin-right:6px;flex:none}
+.cb-note{font-size:13px;color:var(--pm-mu,#8d8d8d);margin:12px 2px 12px;line-height:1.45;text-align:center}
+.cbb.dim{opacity:.38}.cbb.sel{filter:none}
+.cb-bar{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));background:#1c1c1c;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;z-index:60}
+.cb-bar[hidden]{display:none}
+.cb-bar b{font-size:15px;color:#fff;display:block}.cb-bar small{display:block;color:#8d8d8d;font-size:12px;margin-top:2px}
+.cb-bar .go{margin-left:auto;background:#4f9bff;color:#08101f;font-weight:800;border-radius:12px;padding:12px 18px;font-size:15px;border:0}
+.cb-bar .go[disabled]{opacity:.4}
+.cbs{--pm-up:#4f9bff;--pm-dn:#a97bff;--pm-on:#08101f;--pm-mu:#8d8d8d}
+.cbs h3{margin:0 0 2px;font-size:18px;color:#fff}.cbs .mu{color:#8d8d8d;font-size:12.5px}
+.cbs .leg{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #1d1d1d}.cbs .leg:last-of-type{border:0}
+.cbs .leg i{width:8px;height:8px;border-radius:4px;flex:none;background:var(--pm-up)}.cbs .leg i.v{background:var(--pm-dn)}
+.cbs .leg div{flex:1;min-width:0;font-size:14px;color:#fff;font-weight:700}.cbs .leg div small{display:block;color:#8d8d8d;font-weight:500;font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbs .leg em{font-style:normal;font-size:14px;font-weight:800;color:#fff}
+.cbs .leg button{background:none;border:0;color:#8d8d8d;font-size:20px;padding:0 4px;margin-left:4px}
+.cbs .amt{display:flex;gap:8px;margin:12px 0}.cbs .amt button{flex:1;background:#1c1c1c;border:0;border-radius:10px;padding:10px 0;font-size:14px;font-weight:700;color:#cfcfcf}.cbs .amt button.on{background:#fff;color:#000}
+.cbs .sum{background:#181818;border-radius:14px;padding:12px 14px;margin:0 0 12px}.cbs .sum p{display:flex;justify-content:space-between;margin:6px 0;font-size:13.5px;color:#8d8d8d}.cbs .sum p b{color:#fff}.cbs .sum p.big b{font-size:18px;color:var(--pm-up)}
+.cbs .cta{display:block;width:100%;text-align:center;background:var(--pm-up);color:var(--pm-on);font-weight:800;font-size:16px;border-radius:14px;padding:15px;border:0}.cbs .cta[disabled]{opacity:.45}
+.cbs .fine{text-align:center;color:#8d8d8d;font-size:11.5px;margin-top:10px;line-height:1.4}.cbs .err{color:#ff8a8a;font-size:13px;margin:0 0 10px;line-height:1.4}
+</style>
 <script id="saturn-r143-prediction">
 /* ===== Saturn r143 — PREDICTION (live Polymarket markets + real trading) =====
    Layout follows the reference video (Pump.fun "Predict"): filled category pills, white "All" sub-pills, a swipeable hero carousel with dots,
@@ -20479,8 +20520,9 @@ window.SaturnPMX=Object.freeze({version:'r143',config,geoblock,locate,createWall
 (function(){'use strict';
 if(window.SaturnPredict)return;
 const API='https://saturn-perps-staging.onrender.com',WSS='wss://ws-subscriptions-clob.polymarket.com/ws/market';
-const CATS=[['trending','Trending'],['breaking','Breaking'],['new','New'],['live','Live'],['politics','Politics'],['sports','Sports'],['esports','Esports'],['crypto','Crypto'],['compute','Compute'],['iran','Iran'],['finance','Finance'],['geopolitics','Geopolitics'],['elections','Elections'],['tech','Tech'],['economy','Economy'],['culture','Culture'],['weather','Weather'],['mentions','Mentions']];
+const CATS=[['trending','Trending'],['breaking','Breaking'],['combos','Combos'],['new','New'],['live','Live'],['politics','Politics'],['sports','Sports'],['esports','Esports'],['crypto','Crypto'],['compute','Compute'],['iran','Iran'],['finance','Finance'],['geopolitics','Geopolitics'],['elections','Elections'],['tech','Tech'],['economy','Economy'],['culture','Culture'],['weather','Weather'],['mentions','Mentions']];
 const CATN=Object.fromEntries(CATS);
+const CBICON='<svg class="cb-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="9" height="13" rx="2.2"/><rect x="8" y="3.5" width="9" height="13" rx="2.2"/><path d="M21 8.5v8a2.2 2.2 0 0 1-2.2 2.2"/></svg>';
 const SECTIONS=['politics','sports','crypto','esports','finance','geopolitics','elections','tech','economy','culture'];
 const COINS=[['btc','BTC','#f7931a'],['eth','ETH','#627eea'],['sol','SOL','#9945ff'],['xrp','XRP','#8a96a8'],['doge','DOGE','#c2a633'],['bnb','BNB','#f3ba2f']];
 const PAL=['#b44be1','#2b8a99','#8b5a34','#5b4be1','#c2417a','#3d7fbf','#9a6b1f','#6b55c9'];
@@ -20516,7 +20558,7 @@ const ico=(src,alt,cls)=>src?`<img class="${cls||'pm-ic'}" src="${esc(src)}" alt
 const coinImg=c=>`<img class="pm-cimg${['eth','xrp'].includes(c[0])?' lt':''}" src="https://app.hyperliquid.xyz/coins/${esc(c[1])}.svg" alt="" loading="lazy" onerror="this.remove()">`;
 const coin=a=>{const c=COINS.find(x=>x[0]===a)||[a,a.toUpperCase(),'#777'];return `<span class="pm-coin" style="background:${c[2]}">${esc(c[1].charAt(0))}${coinImg(c)}</span>`};
 const head=()=>`<div class="px-cat" role="tablist" aria-label="Discover category"><a href="#/" role="tab" aria-selected="false">Tokens</a><a href="#/perps" role="tab" aria-selected="false">Perps</a><a href="#/predict" class="on" role="tab" aria-selected="true" aria-current="page" aria-label="Prediction">Predict</a></div>`;
-const pills=cat=>`<nav class="pm-pills" aria-label="Prediction categories">${CATS.map(([k,l])=>`<a href="#/predict${k==='trending'?'':'/c/'+k}" class="${cat===k?'on':''}"${cat===k?' aria-current="page"':''}>${l}</a>`).join('')}<a href="#/predict/portfolio" class="pm-mine${cat==='portfolio'?' on':''}">My bets</a></nav>`;
+const pills=cat=>`<nav class="pm-pills" aria-label="Prediction categories">${CATS.map(([k,l])=>`<a href="#/predict${k==='trending'?'':'/c/'+k}" class="${cat===k?'on':''}"${cat===k?' aria-current="page"':''}>${k==='combos'?CBICON:''}${l}</a>`).join('')}<a href="#/predict/portfolio" class="pm-mine${cat==='portfolio'?' on':''}">My bets</a></nav>`;
 const I_SHARE='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>';
 const topbar=(back,share)=>`<div class="pm-top"><a class="pm-back" href="${back}" aria-label="Back">${I.back}</a>${share?`<button type="button" class="pm-share" data-pm="share" aria-label="Share this market">${I_SHARE}</button>`:''}</div>`;
 /* r143.4 share: model built from THIS page's details; live() re-reads the live odds every second while the share card is open */
@@ -20620,8 +20662,67 @@ async function showLive(a,my){a.innerHTML=`<div class="pxr pm" data-pm-root="1">
  await lvLoad(my,true);clearInterval(LV.tm);LV.tm=setInterval(()=>{if(my!==P.gen||!q('#lv')){clearInterval(LV.tm);return}if(!document.hidden&&!(window.__pmPress&&Date.now()-window.__pmPress<1500))lvLoad(my,false)},20000)}
 document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('[data-lv-f]');if(f){LV.f=f.dataset.lvF;lvDraw(P.gen);return}
  const g=e.target.closest&&e.target.closest('[data-lv-go]');if(g&&!e.target.closest('button,a')){location.hash=g.dataset.lvGo.slice(1)}});
+/* ===== r815: Combos (pick winners in 2+ games, one price). Browse + price + Polymarket quote. Placing is OFF until a verified quote path exists. ===== */
+const COMBO_PLACE=false;
+const CB={picks:new Map(),games:new Map(),stake:10,quote:null,busy:false,err:''};
+const cbOk=c=>{const T=lvTeams(c);return !!(T&&!T.draw&&c.ml&&c.ml.yes&&c.ml.no&&c.ml.yes.token&&c.ml.no.token&&!gmState(c).fin)};
+const cbTok=(c,k)=>k?c.ml.no.token:c.ml.yes.token;
+const cbPrice=(c,k)=>lvP(lvTeams(c).o[k]);
+const cbName=(c,k)=>{const T=lvTeams(c);return k?T.B:T.A};
+function cbCalc(){const L=[...CB.picks.values()];let p=1;for(const x of L){const g=CB.games.get(x.slug);if(!g)return null;const pr=cbPrice(g,x.side);if(!n(pr)||!(pr>0&&pr<1))return null;p*=pr}return{n:L.length,p,x:1/p}}
+const cbPct=p=>!n(p)?'—':p<0.001?'<0.1%':(p*100).toFixed(1)+'%';
+function cbCard(c){const T=lvTeams(c),sc=lvScore(c),S=gmState(c),st=Date.parse(c.startTime||''),ms=st-Date.now(),up=!S.started&&!S.fin&&n(st)&&ms>0,pk=CB.picks.get(c.slug);
+ const mid=sc&&!up?`<b>${esc(sc[0])} – ${esc(sc[1])}</b>`:'<b class="vs">vs</b>',sub=S.live||S.started?`<small>${esc(S.per||'Live')}${S.el?' · '+esc(S.el):''}</small>`:n(st)?`<small class="k">${esc(new Date(st).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}))}</small>`:'';
+ const b=(k,cl,lbl)=>{const on=!!pk&&pk.side===k,p=cbPrice(c,k);return `<button type="button" class="${cl} lg pm-pays cbb${on?' sel':''}${pk&&!on?' dim':''}" data-cb="${esc(c.slug)}|${k}" aria-pressed="${on}"><span>${on?'✓ ':''}${esc(lbl)} ${pct(p)}</span><small>Pays ${paysX(p)}</small></button>`};
+ return `<div class="pm-card pc-gm" data-cbg="${esc(c.slug)}"><div class="pc-gh"><span>${lvSport(c)} ${esc(lvLeague(c))}</span>${S.live?'<span class="gm-live">LIVE</span>':up&&ms<7*864e5?`<span class="pc-in">in ${esc(evDur(ms).replace(/ \d+s$/,''))}</span>`:''}</div>
+ <div class="pc-sc"><div class="pc-tm"><span class="gm-lg a">${esc(T.a)}</span><b>${esc(T.A)}</b></div><div class="pc-mid">${mid}${sub}</div><div class="pc-tm r"><b>${esc(T.B)}</b><span class="gm-lg b">${esc(T.b)}</span></div></div>
+ <div class="pm-buys lv-bt">${b(0,'pm-bup',T.A)}${b(1,'pm-bdn',T.B)}</div></div>`}
+function cbBar(){const bar=q('#cb-bar');if(!bar)return;const k=CB.calc=cbCalc();
+ if(!CB.picks.size||!k){bar.hidden=true;return}
+ bar.hidden=false;
+ if(k.n<2){bar.innerHTML='<div><b>1 pick</b><small>Add at least one more game</small></div><button type="button" class="go" disabled>Review</button>';return}
+ bar.innerHTML=`<div><b>${k.n}-pick Combo</b><small>${cbPct(k.p)} chance · Pays ${paysX(k.p)}</small></div><button type="button" class="go" data-cbx="review">Review</button>`}
+function cbRedraw(slug){const g=CB.games.get(slug),el=q('[data-cbg="'+slug.replace(/["\\]/g,'')+'"]');if(g&&el)el.outerHTML=cbCard(g);cbBar()}
+function cbToggle(slug,side){const g=CB.games.get(slug);if(!g||!(side===0||side===1))return;const cur=CB.picks.get(slug);
+ if(cur&&cur.side===side)CB.picks.delete(slug);else{if(!cur&&CB.picks.size>=10){typeof toast==='function'&&toast('A Combo can have up to 10 picks.');return}CB.picks.set(slug,{slug,side})}
+ CB.quote=null;CB.err='';cbRedraw(slug);if(q('#cb-sh'))cbSheetDraw()}
+function cbSheetDraw(){const el=q('#cb-sh');if(!el)return;const k=cbCalc(),L=[...CB.picks.values()];
+ if(!k||k.n<2){closeSheet();return}
+ const Q=CB.quote&&!CB.quote.err?CB.quote:null,est=CB.stake*k.x;
+ const legs=L.map(x=>{const g=CB.games.get(x.slug),T=lvTeams(g);return `<div class="leg"><i class="${x.side?'v':''}"></i><div>${esc(cbName(g,x.side))} to win<small>${esc(T.A)} vs ${esc(T.B)} · ${esc(lvLeague(g))}</small></div><em>${pct(cbPrice(g,x.side))}</em><button type="button" data-cbx="rm|${esc(x.slug)}" aria-label="Remove pick">×</button></div>`}).join('');
+ const chips=[5,10,25,50].map(v=>`<button type="button" class="${CB.stake===v?'on':''}" data-cbx="stake|${v}">$${v}</button>`).join('');
+ const sum=Q?`<p>Polymarket's price<b>${n(Q.price)?(Q.price*100).toFixed(1)+'¢':'—'}</b></p><p>You pay<b>${usd(Q.cost)}</b></p><p class="big">If all ${k.n} win<b>${usd(Q.shares)}</b></p>`
+  :`<p>Combined chance<b>${cbPct(k.p)}</b></p><p>Your stake<b>${usd(CB.stake)}</b></p><p class="big">If all ${k.n} win<b>≈ ${usd(est)}</b></p>`;
+ const cta=Q?(COMBO_PLACE?'<button type="button" class="cta" data-cbx="place">Place Combo</button>':'<button type="button" class="cta" disabled>Placing Combos opens soon</button>'):`<button type="button" class="cta" data-cbx="quote"${CB.busy?' disabled':''}>${CB.busy?'Asking Polymarket…':'Get Polymarket’s price · $'+CB.stake}</button>`;
+ el.innerHTML=`<h3>Your Combo</h3><div class="mu">${k.n} picks · every pick must win</div>${legs}<div class="amt">${chips}</div><div class="sum">${sum}</div>${CB.quote&&CB.quote.err?`<p class="err">${esc(CB.quote.err)}</p>`:''}${cta}${Q?'<div class="fine">This is Polymarket’s price right now. It is shown for information, and no money has moved.</div><button type="button" class="cta" style="margin-top:8px;background:#1c1c1c;color:#fff" data-cbx="quote">Refresh price</button>':'<div class="fine">An estimate from today’s prices. Polymarket sets the final price.</div>'}`}
+async function cbQuote(){const k=cbCalc();if(!k||k.n<2||CB.busy)return;CB.busy=true;CB.quote=null;cbSheetDraw();
+ try{if(!PMX())throw new Error('Saturn’s Prediction trading module didn’t load.');const toks=[...CB.picks.values()].map(x=>cbTok(CB.games.get(x.slug),x.side));CB.quote=await PMX().comboQuote(toks,CB.stake)}
+ catch(e){CB.quote={err:(e&&e.message)||'Couldn’t get a price.'}}
+ CB.busy=false;cbSheetDraw()}
+function cbReview(){if(!cbCalc()||CB.picks.size<2)return;CB.quote=null;sheet('<div id="cb-sh" class="cbs"></div>');cbSheetDraw()}
+if(!window.__cbBound){window.__cbBound=1;
+ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cb],[data-cbx]');if(!t)return;
+  if(t.dataset.cb){const [slug,side]=t.dataset.cb.split('|');cbToggle(slug,side==='1'?1:0);return}
+  const [a,v]=String(t.dataset.cbx).split('|');
+  if(a==='review')cbReview();else if(a==='quote')cbQuote();
+  else if(a==='stake'){const x=Number(v);if([5,10,25,50].includes(x)){CB.stake=x;CB.quote=null;cbSheetDraw()}}
+  else if(a==='rm'){CB.picks.delete(v);CB.quote=null;cbRedraw(v);cbSheetDraw()}});
+ addEventListener('hashchange',()=>{if(q('#cb-sh'))closeSheet()})}
+async function showCombos(a,my){
+ a.innerHTML=`<div class="pxr pm" data-pm-root="1">${head()}${pills('combos')}<p class="cb-note">Pick winners in 2 or more games. One price for all. Every pick must win to pay out.</p><div id="cb-list">${skel(3)}</div></div><div id="cb-bar" class="cb-bar" hidden></div>`;
+ let F=null,H=null;
+ [F,H]=await Promise.all([getFeed('sports',null,30).catch(()=>null),j('/v1/pm/livehub',15000).catch(()=>null)]);
+ if(my!==P.gen)return;
+ if(!F&&!H){q('#cb-list').innerHTML=failBox('Saturn couldn’t load the games.');return}
+ const seen=new Set(),all=[...(H&&H.live||[]),...(H&&H.soon||[]),...(F&&F.items||[])].filter(c=>c&&c.slug&&!seen.has(c.slug)&&seen.add(c.slug)&&cbOk(c));
+ all.sort((x,y)=>(gmState(y).live?1:0)-(gmState(x).live?1:0)||(Date.parse(x.startTime||'')||9e15)-(Date.parse(y.startTime||'')||9e15));
+ for(const c of all)CB.games.set(c.slug,c);
+ for(const k of [...CB.picks.keys()])if(!CB.games.has(k))CB.picks.delete(k);
+ q('#cb-list').innerHTML=all.length?all.map(cbCard).join(''):'<div class="pm-empty"><h2>No games to combine right now</h2><p>Polymarket has no open two-team games at the moment. Check back soon.</p></div>';
+ cbBar()}
 async function showFeed(a,cat,tag,my){
  if(cat==='live')return showLive(a,my);
+ if(cat==='combos')return showCombos(a,my);
  a.innerHTML=`<div class="pxr pm" data-pm-root="1">${head()}${pills(cat)}<div id="pm-sub"></div><div id="pm-hero">${skel(1)}</div><div id="pm-body"></div></div>`;
  subRow(cat,tag,my);
  const heroes=[];let F;const wantUD=cat==='trending'||cat==='crypto';
