@@ -11579,6 +11579,7 @@ window.SettingsPage=function(){const s=UI.s,w=WalletService.address,u=AuthServic
  ${grp('Preferences',ia('gear','g',act('Settings','Security, trading, alerts and privacy','','data-setsub="prefs"'))+ia('globe','w',act('Language','',E(SaturnI18n.nativeName()),'data-setsub="language"'))+ia('clock','w',`<a class="st-r" href="#/history">${L('History','Trades Saturn recorded on this browser')}<span class="st-v"></span>${chev}</a>`)+ia('doc','w',act('Export history','Trades Saturn recorded on this browser','CSV','data-hx="export"')))}
  ${grp('Support',ia('help','w',act('FAQs','Answers to common questions','','data-setsub="faq"'))+ia('doc','w',act('Legal','Terms, privacy and risk disclosures','','data-setsub="legal"'))+ia('chat','w',act('Live chat','Contact Saturn support','','data-setsub="livechat"')))}
  ${grp('About',ia('doc','w',act('Terms and risk','','','data-setsub="risk"'))+ia('shield','w',lnk('privacy','Privacy policy'))+ia('help','w',lnk('help','Help and support'))+ia('block','w',u?act('Report a problem','','','data-setsub="report"'):info('Report a problem','',TT('Sign in required')))+ia('globe','w',`<a class="st-r" href="${w?explorerAcct(w):'https://solscan.io'}" target="_blank" rel="noopener noreferrer">${L('Explorer')}<span class="st-v">Solscan</span>${chev}</a>`)+info('Version','Build identifier',SATURN_BUILD))}
+ <h2>Follow Saturn</h2><div class="ma-g"><a class="st-fx" href="https://x.com/satnxyz" target="_blank" rel="noopener noreferrer" aria-label="Saturn on X"><svg viewBox="0 0 24 24" width="24" height="24" fill="#fff" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></div>
  ${out?`<div class="ma-out">${out.replace(/class="st-btn"/g,'class="ma-so"')}</div>`:''}</div>`};
 window.pumpPrioSolLabel=k=>({low:'0.00005',medium:String(PUMP_CONFIG.PRIORITY_FEE_SOL),high:'0.0005'}[k])+' SOL';
 /* Settings secondary views live inside the same Settings route */
@@ -30065,6 +30066,7 @@ document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='adm-code'){e.preventDefault();var b=document.querySelector('[data-adm="go"]');if(b)b.click()}});
 })();
 </script>
+<style id="saturn-r858-css">.st-fx{display:grid;place-items:center;height:68px;width:100%;-webkit-tap-highlight-color:transparent}.st-fx:active{background:rgba(255,255,255,.04)}</style>
 <style id="saturn-r851-css">#ts-root .pk-gr{cursor:pointer;padding:14px 0 10px!important}#ts-root .pk-sh{touch-action:pan-y}</style>
 <style id="saturn-r849-css">
 .fd-coin.pk-av>b{display:grid;place-items:center}
