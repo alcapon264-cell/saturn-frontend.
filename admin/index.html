@@ -185,8 +185,8 @@ async overview(){
   <section class="card" style="display:flex;flex-direction:column;gap:18px;padding:22px 24px">
     <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end">
       <div><div class="kl" style="font-size:13px">Saturn earned · ${fin?'last 7 days':'all recorded trades'}</div><div style="font-size:40px;font-weight:700;letter-spacing:-1px">${earned.toLocaleString(undefined,{maximumFractionDigits:3})} <small style="font-size:18px;color:var(--mute);font-weight:600">SOL</small></div><div class="kn">treasury received in verified trades</div></div>
+      <div style="padding-left:24px;border-left:1px solid var(--line2)"><div class="kl">Total users</div><div class="kv">${o.totalUsers.toLocaleString()}</div><div class="kn">all time · ${o.activeUsers24h.toLocaleString()} active today</div></div>
       <div style="padding-left:24px;border-left:1px solid var(--line2)"><div class="kl">Volume · 24h</div><div class="kv">${sol(o.volume24hLamports)} <small>SOL</small></div><div class="kn">${sol(o.volumeLamports)} SOL recorded</div></div>
-      <div style="padding-left:24px;border-left:1px solid var(--line2)"><div class="kl">Active users · 24h</div><div class="kv">${o.activeUsers24h.toLocaleString()}</div><div class="kn">of ${o.totalUsers.toLocaleString()} users</div></div>
       <div style="padding-left:24px;border-left:1px solid var(--line2)"><div class="kl">New coins · 24h</div><div class="kv">${o.launches24h}</div><div class="kn">${o.tokensLaunched} recorded</div></div>
       <div style="padding-left:24px;border-left:1px solid var(--line2)"><div class="kl">Trades · 24h</div><div class="kv">${o.trades24h}</div><div class="kn">${o.failedTransactions} failed</div></div>
       <span style="flex:1"></span>${segH('d',[[7,'7d'],[30,'30d'],[90,'90d']],days)}
