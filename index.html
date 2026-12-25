@@ -19007,13 +19007,6 @@ if(/[?&#]chartdebug=1/.test(location.search+location.hash)){
 @keyframes pmLe{0%{transform:scale(.35);opacity:.9}100%{transform:scale(1.6);opacity:0}}
 .pm-let{position:absolute;right:0;top:0;height:22px;padding:0 8px;border-radius:7px;background:#f39b2b;color:#0b0b0b;font:800 11.5px/22px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;box-shadow:0 0 14px #f39b2b55}
 .pm-let[hidden]{display:none}
-.pm-tg{position:absolute;left:0;right:0;top:0;height:0;will-change:transform;--tc:#f39b2b}
-.pm-tg[hidden]{display:none}.pm-tg[data-c=up]{--tc:#34c77b}.pm-tg[data-c=dn]{--tc:#ff6b6b}
-.pm-tgl{position:absolute;left:0;right:0;top:0;border-top:1.5px dashed var(--tc);opacity:.95}
-.pm-tgp{position:absolute;right:0;top:-11px;height:22px;padding:0 8px;border-radius:11px;background:var(--tc);color:#0b0b0b;font:800 11.5px/22px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap}
-.pm-tgg{position:absolute;left:6px;top:-11px;height:22px;padding:0 9px;border-radius:11px;background:#0b0b0d;border:1.5px solid var(--tc);color:var(--tc);font:800 11.5px/19px Inter,system-ui,sans-serif;white-space:nowrap}
-.pm-tgg[hidden]{display:none}
-.pm-tgl,.pm-tgp,.pm-tgg{transition:background-color .3s,border-color .3s,color .3s}
 .pm-udc.pm-hasle .pm-line circle{opacity:0}
 @media(prefers-reduced-motion:reduce){.pm-led:after{animation:none;opacity:.4}}
 .pm-fi.pm-flow{transition:none;will-change:transform,opacity}
@@ -20722,8 +20715,7 @@ async function sparks(my){for(const el of qa('[data-pm-spark]')){if(el.dataset.d
 /* r144.4 LIVE LINE: the same Saturn chart (same orange line, same look) now moves. The 1-minute history is followed by the live price added
    every second (/v1/pm/px), and on the Up/Down page the end of the line glides to each new price (about 60 frames a second) instead of jumping. */
 function livePts(el,tail){const cd=el._cd||[],lv=el._lv||[],t0=lv.length?lv[0].t:Infinity;const pts=cd.filter(x=>x.t<t0-1).concat(lv);if(tail)pts.push(tail);return pts}
-function udTg(el){const c=el&&el.closest('[data-ud]'),d=c&&c.querySelector('[data-pm-diff]'),t=d?Number(String(d.dataset.pmDiff).split('|')[1]):NaN;return n(t)&&t>0?t:null}
-function drawLive(el,tail){const pts=livePts(el,tail);const html=line(pts,'#f39b2b',120,udTg(el));const old=el.querySelector('svg.pm-line,.pm-nochart');
+function drawLive(el,tail){const pts=livePts(el,tail);const html=line(pts,'#f39b2b',120);const old=el.querySelector('svg.pm-line,.pm-nochart');
  if(old){const tmp=document.createElement('div');tmp.innerHTML=html;old.replaceWith(tmp.firstElementChild)}else el.insertAdjacentHTML('afterbegin',html);
  el.dataset.last=pts.length?pts[pts.length-1].p:'';markEnd(el)}
 function pushLive(){if(!P.px||P.px.src!=='live')return;const now=Date.now()/1000;
@@ -20742,14 +20734,14 @@ function flowPts(el,td){const cd=el._cd||[],lv=el._lv||[],t0=lv.length?lv[0].t:I
 function flow(el){if(el._fl)return;let tp=performance.now();const step=now=>{el._fl=0;if(!el.isConnected)return;
   const dt=Math.min(.25,(now-tp)/1000);tp=now;const td=Date.now()/1000-FLOW_LAG,pts=flowPts(el,td);
   if(pts.length<2){el._fl=requestAnimationFrame(step);return}
-  const vis=pts.filter(x=>x.t>=td-FLOW_WIN).map(x=>x.p),tg0=udTg(el);if(tg0)vis.push(tg0);const lo=Math.min(...vis),hi=Math.max(...vis),mid=(lo+hi)/2,half=Math.max((hi-lo)/2*1.18,Math.abs(mid)*0.00003,1e-9);
+  const vis=pts.filter(x=>x.t>=td-FLOW_WIN).map(x=>x.p),lo=Math.min(...vis),hi=Math.max(...vis),mid=(lo+hi)/2,half=Math.max((hi-lo)/2*1.18,Math.abs(mid)*0.00003,1e-9);
   const f=el._fy||(el._fy={mn:mid-half,mx:mid+half}),a=1-Math.exp(-dt/0.35);f.mn+=(mid-half-f.mn)*a;f.mx+=(mid+half-f.mx)*a;
   paintFlow(el,pts,td,f);el.dataset.last=pts[pts.length-1].p;markEnd(el);el._fl=requestAnimationFrame(step)};
  el._fl=requestAnimationFrame(step)}
 function paintFlow(el,pts,td,f){const W=360,H=120,x0=td-FLOW_WIN,rg=(f.mx-f.mn)||1;
  const xy=pts.map(p=>[(p.t-x0)/FLOW_WIN*(W-8),H-6-((p.p-f.mn)/rg)*(H-14)]),d=xy.map((p,i)=>(i?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' '),L=xy[xy.length-1];
  let svg=el.querySelector('svg.pm-line');if(!svg||!svg._fp){drawLive(el);svg=el.querySelector('svg.pm-line');if(!svg)return;const ps=svg.querySelectorAll('path');svg._fp=[ps[0],ps[1],svg.querySelector('circle')]}
- svg.dataset.mn=f.mn;svg.dataset.rg=rg;const [ar,ln,c]=svg._fp;ar.setAttribute('d',d+' L '+L[0].toFixed(2)+' '+H+' L '+xy[0][0].toFixed(2)+' '+H+' Z');ln.setAttribute('d',d);c.setAttribute('cx',L[0].toFixed(2));c.setAttribute('cy',L[1].toFixed(2))}
+ const [ar,ln,c]=svg._fp;ar.setAttribute('d',d+' L '+L[0].toFixed(2)+' '+H+' L '+xy[0][0].toFixed(2)+' '+H+' Z');ln.setAttribute('d',d);c.setAttribute('cx',L[0].toFixed(2));c.setAttribute('cy',L[1].toFixed(2))}
 function glide(el){if(el._gl)return;const step=()=>{el._gl=0;if(!el.isConnected||!el._tw)return;const w=el._tw,k=Math.min(1,(performance.now()-w.t0)/900),e=1-Math.pow(1-k,3),lv=el._lv;
   if(k>=1||lv.length<2){drawLive(el);return}
   const last=lv[lv.length-1],save=lv;el._lv=lv.slice(0,-1);drawLive(el,{t:last.t,p:w.from+(w.to-w.from)*e});el._lv=save;el._gl=requestAnimationFrame(step)};
@@ -20762,16 +20754,7 @@ function markEnd(el){const svg=el&&el.querySelector('svg.pm-line'),c=svg&&svg.qu
  const x=r.left-hr.left+(+c.getAttribute('cx'))/vb[2]*r.width,y=r.top-hr.top+(+c.getAttribute('cy'))/vb[3]*r.height;
  d.firstChild.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
  const a=String(el.dataset.pmSpark||'').split('|')[0],fresh=P.px&&Date.now()-P.px.at<15000,v=fresh&&n(P.px.m[a])?P.px.m[a]:Number(el.dataset.last);
- const t=d.lastChild,txt=n(v)&&v>0?usd(v):'';if(t.textContent!==txt)t.textContent=txt;t.hidden=!txt;t.style.transform=`translateY(${(y-11).toFixed(1)}px)`;udTgPaint(el,d,svg,vb,r,hr,v)}
-/* r807 TARGET PRICE on the Up/Down chart: dashed line at the target, target price pill on the right and the gap pill on the left.
-   Green = price above target, red = below, orange = very close (under 0.02% away). It slides with the chart's moving scale. */
-function udTgPaint(el,d,svg,vb,r,hr,v){const tg=udTg(el),mn=Number(svg.dataset.mn),rg=Number(svg.dataset.rg);let g=d.querySelector('.pm-tg');
- if(!tg||!n(mn)||!n(rg)||!rg){if(g)g.hidden=true;return}
- if(!g){g=document.createElement('div');g.className='pm-tg';g.innerHTML='<i class="pm-tgl"></i><b class="pm-tgg"></b><b class="pm-tgp"></b>';d.prepend(g)}g.hidden=false;
- const yv=vb[3]-6-((tg-mn)/rg)*(vb[3]-14),y=Math.max(0,Math.min(r.height,r.top-hr.top+yv/vb[3]*r.height));
- const df=n(v)&&v>0?v-tg:0,cls=n(v)&&v>0?(Math.abs(df)<tg*0.0002?'or':df>0?'up':'dn'):'or';if(g.dataset.c!==cls){g.dataset.c=cls}
- g.style.transform=`translateY(${y.toFixed(1)}px)`;const p=g.lastChild,pt=usd(tg);if(p.textContent!==pt)p.textContent=pt;
- const gp=g.children[1],full=!!el.closest('.pm-udfull'),gt=full&&n(v)&&v>0?usd(Math.abs(df))+(df>=0?' above':' below')+' target':'';if(gp.textContent!==gt)gp.textContent=gt;gp.hidden=!gt}
+ const t=d.lastChild,txt=n(v)&&v>0?usd(v):'';if(t.textContent!==txt)t.textContent=txt;t.hidden=!txt;t.style.transform=`translateY(${(y-11).toFixed(1)}px)`}
 addEventListener('resize',()=>qa('.pm-hasle').forEach(markEnd));
 /* Polymarket market WebSocket: live best bid/ask -> probability. Heartbeat PING every 10 s (documented). */
 let WS=null,wsSubs=new Set(),wsPing=0,wsBack=1000,wsLast=0,wsRetryT=0;
@@ -20803,10 +20786,10 @@ function paint(tok){const p=P.live[tok].p;
  qa('[data-pm-tokn="'+tok+'"]').forEach(b=>put(b,1-p));
  if(P.trade&&P.trade.m&&(P.trade.m.yes.token===tok))drawTradeHead();try{chartLive(tok)}catch(e){}}
 /* ---------- charts ---------- */
-function line(pts,col,H,tg){if(!pts||pts.length<2)return '<div class="pm-nochart">No price data for this window yet.</div>';
- const W=360,t0=pts[0].t,t1=pts[pts.length-1].t,ps=pts.map(p=>p.p);if(n(tg)&&tg>0)ps.push(tg);let mn=Math.min(...ps),mx=Math.max(...ps);if(n(tg)&&tg>0){const pd=(mx-mn)*0.08;mn-=pd;mx+=pd}const rg=(mx-mn)||Math.abs(mx)*0.0005||1;
+function line(pts,col,H){if(!pts||pts.length<2)return '<div class="pm-nochart">No price data for this window yet.</div>';
+ const W=360,t0=pts[0].t,t1=pts[pts.length-1].t,ps=pts.map(p=>p.p),mn=Math.min(...ps),mx=Math.max(...ps),rg=(mx-mn)||Math.abs(mx)*0.0005||1;
  const xy=pts.map(p=>[((p.t-t0)/((t1-t0)||1))*(W-8),H-6-((p.p-mn)/rg)*(H-14)]),d=xy.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '),L=xy[xy.length-1],id='g'+Math.random().toString(36).slice(2,7);
- return `<svg class="pm-line" data-mn="${mn}" data-rg="${rg}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Price line"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".22"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d} L ${L[0].toFixed(1)} ${H} L 0 ${H} Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${L[0].toFixed(1)}" cy="${L[1].toFixed(1)}" r="3.5" fill="${col}"/></svg>`}
+ return `<svg class="pm-line" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Price line"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".22"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d} L ${L[0].toFixed(1)} ${H} L 0 ${H} Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${L[0].toFixed(1)}" cy="${L[1].toFixed(1)}" r="3.5" fill="${col}"/></svg>`}
 async function loadChart(token,my){const box=q('#pm-chartbox');if(!box||!token)return;box.innerHTML='<div class="pm-nochart">Loading…</div>';qa('[data-pm-range]').forEach(b=>b.classList.toggle('on',b.dataset.pmRange===P.range));
  try{const r=await j('/v1/pm/history?token='+token+'&range='+P.range,P.range==='1d'?60000:300000);if(my!==P.gen)return;const C=chanceOpts(token);box.dataset.tok=token;if(C){P.ch={tok:token,pts:r.points,o:C,at:Date.now()};box.innerHTML=chanceLine(r.points,C,190);chancePulse(box)}else{P.ch=null;box.innerHTML=line(r.points,'#5aa2ff',170)}}catch(e){if(my===P.gen)box.innerHTML='<div class="pm-nochart">Price history didn’t load.</div>'}}
 const rangesHtml=()=>`<div class="pm-ranges">${RANGES.map(([k,l])=>`<button type="button" data-pm-range="${k}" class="${P.range===k?'on':''}">${l}</button>`).join('')}</div>`;
