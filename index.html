@@ -22585,6 +22585,15 @@ function fix(t){if(!t)return;const cur=t.img;
 const B58=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/,PIC=new Map(),ASK=new Map(),SQ=new Set(),GQ=new Set();let sBusy=false,gBusy=false,gWait=0;
 /* r400 DexScreener first: the token page gets its picture from DexScreener (info.imageUrl), so list tokens without one ask the same source, 30 at a time, right away */
 const DQ=new Set(),DA=new Map();let dBusy=false,dWait=0;
+/* r842 Jupiter tier: Saturn's picture server is rate-limited (429) by IPFS, Jupiter and Pump.fun because all phones share its one address, so many tokens stayed letters.
+   The phone asks Jupiter's token list itself (own address, up to 50 mints per request) - the same call the backend makes, but not rate-limited together. */
+const JQ=new Set(),JA=new Map();let jBusy=false,jWait=0;
+async function jRun(){if(jBusy||!JQ.size||Date.now()<jWait)return;jBusy=true;const c=[...JQ].slice(0,50);c.forEach(m=>JQ.delete(m));
+ try{const r=await fetch('https://lite-api.jup.ag/tokens/v2/search?query='+c.join(','),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'});
+  if(r.status===429){jWait=Date.now()+10000;c.forEach(m=>{JA.delete(m);JQ.add(m)});return}
+  const j=r.ok?await r.json():null,seen=new Set();(Array.isArray(j)?j:[]).forEach(a=>{if(a&&typeof a.id==='string'&&c.includes(a.id)&&!seen.has(a.id)&&gotPic(a.id,a.icon))seen.add(a.id)});
+  c.forEach(m=>{if(!seen.has(m)){const n=(JA.get(m)||0)+1;JA.set(m,n);if(n<2)setTimeout(()=>JQ.add(m),6000)}})}
+ catch(x){c.forEach(m=>{const n=(JA.get(m)||0)+1;JA.set(m,n);if(n<2)setTimeout(()=>JQ.add(m),5000)})}finally{jBusy=false;jWait=Math.max(jWait,Date.now()+1200)}}
 async function dRun(){if(dBusy||!DQ.size||Date.now()<dWait)return;dBusy=true;const c=[...DQ].slice(0,30);c.forEach(m=>DQ.delete(m));
  try{const r=await fetch('https://api.dexscreener.com/tokens/v1/solana/'+c.join(','),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'});
   if(r.status===429){dWait=Date.now()+8000;c.forEach(m=>{DA.delete(m);DQ.add(m)});return}
@@ -22599,10 +22608,11 @@ function noteMissing(t){if(!t||typeof t.id!=='string')return;if(!isSol(t)){evMis
  if(PIC.has(id)){const u=PIC.get(id);if(u&&!t.img){const e0=t.__src201&&IMG.get(t.__src201);if(!t.__src201)t.img=u;else if(e0&&e0.st==='bad'&&t.__src201!==u)t.__src201=u}return}
  const e=t.__src201&&IMG.get(t.__src201);if(t.img||(t.__src201&&(!e||e.st!=='bad')))return;
  if(!DA.has(id)){DA.set(id,0);DQ.add(id);if(DA.size>6000)DA.delete(DA.keys().next().value)}
+ if(!JA.has(id)){JA.set(id,0);JQ.add(id);if(JA.size>6000)JA.delete(JA.keys().next().value)}
  const a=ASK.get(id)||{s:0,g:0,at:0};ASK.set(id,a);if(Date.now()<a.at)return;
  if(a.s<4)SQ.add(id);else if(a.g<2)GQ.add(id)} /* r692: Saturn's metadata lookup is asked even when the token's own picture failed (it often has a working copy on another host); it was skipped, so those tokens only had GeckoTerminal left */
 /* r663 a token that still has no picture is asked again every minute (it used to give up after a few tries until the app was reloaded) */
-setInterval(()=>{try{DA.clear();PIC.forEach((v,k)=>{if(v===null)PIC.delete(k)});ASK.forEach(x=>{x.s=0;x.g=0;x.at=0})}catch(e){}},60000);
+setInterval(()=>{try{DA.clear();JA.clear();PIC.forEach((v,k)=>{if(v===null)PIC.delete(k)});ASK.forEach(x=>{x.s=0;x.g=0;x.at=0})}catch(e){}},60000);
 function gotPic(id,u){if(typeof u!=='string'||!/^https:\/\//.test(u)||/missing/.test(u))return false;PIC.set(id,u);if(PIC.size>6000)PIC.delete(PIC.keys().next().value);return true}
 async function sRun(){if(sBusy||!SQ.size)return;sBusy=true;const c=[...SQ].slice(0,40);c.forEach(m=>SQ.delete(m));
  try{const r=await fetch('https://saturn-perps-staging.onrender.com/v1/tok/meta?m='+c.join(','),{headers:{accept:'application/json'},referrerPolicy:'no-referrer'});const j=r.ok?await r.json():null;const M=j&&j.meta||{};
@@ -22638,7 +22648,7 @@ async function eRun(){if(eBusy||Date.now()<eWait)return;let nk=null;for(const [k
    staying a letter until the app is reloaded */
 function retryBad(){try{const now=Date.now();IMG.forEach((e,src)=>{if(e&&e.st==='bad'&&e.c&&e.c.length&&(e.fails||0)<3&&now-(e.badAt||0)>90000){e.st='q';Q.push(src)}});run()}catch(x){}}
 setInterval(retryBad,15000);
-setInterval(()=>{dRun();sRun();gRun();eRun()},500);
+setInterval(()=>{dRun();jRun();sRun();gRun();eRun()},500);
 function pass(){const seen=[];try{(S.items||[]).forEach(t=>seen.push(t))}catch(e){}for(const k of ['new','hot'])(F[k].list||[]).forEach(t=>seen.push(t));
  try{if(typeof CACHE!=='undefined')CACHE.forEach(x=>{if(x&&x.t)seen.push(x.t)})}catch(e){}
  try{const st=window.INF&&INF.store&&INF.store();if(st)st.forEach(t=>{if(t)seen.push(t)})}catch(e){} /* r692: tokens loaded by scrolling (r688 pages) get pictures too */
