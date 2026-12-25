@@ -21055,7 +21055,9 @@ function pzSwipe(b){const sh=q('#pm-sheet-w .pm-sheet');if(!sh||sh.dataset.sw)re
  const end=e=>{if(!D||e.pointerId!==D.id)return;const d=D;D=null;const v=d.dy/Math.max(1,performance.now()-d.t0);
   if(d.dy>110||(v>0.6&&d.dy>40)||(d.grab&&d.dy<8)){sh.style.transition='transform .26s cubic-bezier(.4,0,.8,.4)';sh.style.transform='translateY(100%)';setTimeout(()=>{if(q('#pm-sheet-w .pm-sheet')===sh)closeSheet()},250)}
   else{sh.style.transition='transform .26s cubic-bezier(.2,.9,.3,1)';sh.style.transform='translateY(0)'}};
- sh.addEventListener('pointerup',end,true);sh.addEventListener('pointercancel',end,true)}
+ sh.addEventListener('pointerup',end,true);sh.addEventListener('pointercancel',end,true);
+ /* r792: on iPhone a touch on the sheet also scrolled the page behind it, so taps on buttons were often eaten as scrolls; touches on the sheet never scroll the page now */
+ sh.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false})}
 function pzMoney(v){return v%1?usd(v):'$'+v.toLocaleString('en-US')}
 function paintAmt(){const T=P.trade,el=q('#pz-amt');if(!T||!el)return;const s=String(T.usd||'');const z=!s||!(Number(s)>0);
  el.classList.toggle('z',z);el.innerHTML='$'+esc(s?(s.indexOf('.')<0?Number(s).toLocaleString('en-US'):Number(s.split('.')[0]).toLocaleString('en-US')+'.'+s.split('.')[1]):'0')+'<i class="pz-car"></i>';
