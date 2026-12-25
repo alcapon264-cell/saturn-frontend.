@@ -20509,7 +20509,7 @@ const I={back:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
  chev:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
  search:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
  close:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
-const ico=(src,alt,cls)=>src?`<img class="${cls||'pm-ic'}" src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:`<span class="${cls||'pm-ic'} pm-icx">${esc(String(alt||'?').trim().charAt(0).toUpperCase())}</span>`;
+const ico=(src,alt,cls)=>src?`<img class="${cls||'pm-ic'}" src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-l="${esc(String(alt||'?').trim().charAt(0).toUpperCase())}" onerror="var s=document.createElement('span');s.className=this.className+' pm-icx';s.textContent=this.dataset.l||'?';this.replaceWith(s)">`:`<span class="${cls||'pm-ic'} pm-icx">${esc(String(alt||'?').trim().charAt(0).toUpperCase())}</span>`;
 const coin=a=>{const c=COINS.find(x=>x[0]===a)||[a,a.toUpperCase(),'#777'];return `<span class="pm-coin" style="background:${c[2]}">${esc(c[1].charAt(0))}</span>`};
 const head=()=>`<div class="px-cat" role="tablist" aria-label="Discover category"><a href="#/" role="tab" aria-selected="false">Tokens</a><a href="#/perps" role="tab" aria-selected="false">Perps</a><a href="#/predict" class="on" role="tab" aria-selected="true" aria-current="page" aria-label="Prediction">Predict</a></div>`;
 const pills=cat=>`<nav class="pm-pills" aria-label="Prediction categories">${CATS.map(([k,l])=>`<a href="#/predict${k==='trending'?'':'/c/'+k}" class="${cat===k?'on':''}"${cat===k?' aria-current="page"':''}>${l}</a>`).join('')}<a href="#/predict/portfolio" class="pm-mine${cat==='portfolio'?' on':''}">My bets</a></nav>`;
@@ -20537,15 +20537,25 @@ function row(o,i,multi){const p=live(o.yes.token,o.yes.price),col=multi?PAL[i%PA
  const name=multi?(o.groupTitle||o.question):yesL(o);
  return `<div class="pm-or"><div class="pm-on"><span>${esc(name)}</span><i style="width:${Math.max(4,Math.round((n(p)?p:0)*100))}%;background:${col}"></i></div>
   <button type="button" class="pm-pill" style="background:${col}" data-pm-buy="${esc(o.slug)}|yes" data-pm-tok="${esc(o.yes.token)}" aria-label="Buy ${esc(yesL(o))}${multi?' on '+esc(name):''} at ${pct(p)}">${pct(p)}</button></div>`}
-function rowsFor(e,full){const os=full?e.outcomes:e.outcomes.slice(0,e.kind==='single'?1:3);
- if(e.kind==='single'){const o=os[0],p=live(o.yes.token,o.yes.price),pn=n(p)?1-p:o.no.price;
-  return `<div class="pm-or"><div class="pm-on"><span>${esc(yesL(o))}</span><i style="width:${Math.max(4,Math.round((n(p)?p:0)*100))}%;background:var(--pm-up)"></i></div><button type="button" class="pm-pill up" data-pm-buy="${esc(o.slug)}|yes" data-pm-tok="${esc(o.yes.token)}">${pct(p)}</button></div>
-   <div class="pm-or"><div class="pm-on"><span>${esc(noL(o))}</span><i style="width:${Math.max(4,Math.round((n(pn)?pn:0)*100))}%;background:var(--pm-dn)"></i></div><button type="button" class="pm-pill dn" data-pm-buy="${esc(o.slug)}|no" data-pm-tokn="${esc(o.yes.token)}">${pct(pn)}</button></div>`}
- return os.map((o,i)=>row(o,i,true)).join('')}
-const more=e=>e.count>3?` · +${e.count-3} more`:'';
-function listCard(e){return `<div class="pm-card" data-href="#/predict/e/${esc(e.slug)}"><div class="pm-ch">${ico(e.image,e.title)}<a class="pm-ct" href="#/predict/e/${esc(e.slug)}">${esc(e.title)}</a></div>${rowsFor(e)}<div class="pm-cf">${e.live?'<span class="pm-livedot">LIVE</span>':''}${big(e.volume)} vol${more(e)}</div></div>`}
-function heroCard(e){return `<div class="pm-hero" data-href="#/predict/e/${esc(e.slug)}"><div class="pm-hk">${ico(e.image,e.title,'pm-ic sm')}<span><b>${esc((e.category||'').toUpperCase())}</b>${e.count>1?`<small>${e.count} markets</small>`:''}${e.live?'<small class="pm-red">● LIVE'+(e.score?' '+esc(e.score):'')+'</small>':''}</span></div>
-  <a class="pm-ht" href="#/predict/e/${esc(e.slug)}">${esc(e.title)}</a>${rowsFor(e)}<div class="pm-cf">${big(e.volume)} vol</div></div>`}
+/* r802: market cards everywhere in Prediction: each row shows the name, a bar, today's move (▲/▼), the live % and quick Yes/No buttons; footer shows volume,
+   number of markets and end date. Games (moneyline or soccer win/draw/win) show as scoreboards: LIVE tag, teams, score + clock or kickoff countdown, team buy buttons. */
+const pcMv=d=>n(d)&&Math.abs(d)>=0.005?`<span class="pc-mv ${d>0?'g':'r'}">${d>0?'▲':'▼'} ${Math.round(Math.abs(d)*100)}%</span>`:'<span class="pc-mv"></span>';
+const pcS=t=>{t=String(t||'');return t.length>7?t.slice(0,6)+'…':t};
+function pcRow(o,i,multi){const p=live(o.yes.token,o.yes.price),col=multi?PAL[i%PAL.length]:'#4c9aff',name=multi?(o.groupTitle||o.question):yesL(o),yn=o.yesNo!==false;
+ return `<div class="pc-or"><div class="pc-on"><b>${esc(name)}</b><i class="pc-bar"><i style="width:${Math.max(2,Math.round((n(p)?p:0)*100))}%;background:${col}"></i></i></div>${pcMv(o.dayChange)}<b class="pc-p" data-pm-tok="${esc(o.yes.token)}">${pct(p)}</b>
+  <span class="pc-yn"><button type="button" class="pc-y" data-pm-buy="${esc(o.slug)}|yes" aria-label="Buy ${esc(yesL(o))}${multi?' on '+esc(name):''}">${esc(yn?'Yes':pcS(yesL(o)))}</button><button type="button" class="pc-n" data-pm-buy="${esc(o.slug)}|no" aria-label="Buy ${esc(noL(o))}${multi?' on '+esc(name):''}">${esc(yn?'No':pcS(noL(o)))}</button></span></div>`}
+function rowsFor(e,full){const os=full?e.outcomes:e.outcomes.slice(0,e.kind==='single'?1:2);return os.map((o,i)=>pcRow(o,i,e.kind!=='single')).join('')}
+const pcEnd=e=>{const t=Date.parse(e.endDate||'');if(!n(t))return '';const d=new Date(t),y=d.getFullYear()!==new Date().getFullYear();return 'Ends '+d.toLocaleDateString([], y?{month:'short',year:'numeric'}:{month:'short',day:'numeric'})};
+const pcFoot=e=>`<div class="pm-cf pc-cf"><span>${e.live&&!e.ended?'<span class="pm-livedot">LIVE</span>':''}${big(e.volume)} vol${e.count>1?' · '+e.count+' markets':''}</span><span>${esc(pcEnd(e))}</span></div>`;
+function gameCard(e,hero){const T=lvTeams(e),sc=lvScore(e),st=Date.parse(e.startTime||''),S=gmState(e),ms=st-Date.now(),up=!S.started&&!S.fin&&n(st)&&ms>0;
+ const mid=sc&&!up?`<b>${esc(sc[0])} – ${esc(sc[1])}</b>`:'<b class="vs">vs</b>',sub=S.fin?'<small class="f">Final</small>':S.live||S.started?`<small>${esc(S.per||'Live')}${S.el?' · '+esc(S.el):''}</small>`:n(st)?`<small class="k">${esc(new Date(st).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}))}</small>`:'';
+ return `<div class="${hero?'pm-hero':'pm-card'} pc-gm" data-href="#/predict/e/${esc(e.slug)}"><div class="pc-gh"><span>${lvSport(e)} ${esc(lvLeague(e))}${e.count>1?' · '+e.count+' markets':''}</span>${S.live?'<span class="gm-live">LIVE</span>':up&&ms<7*864e5?`<span class="pc-in">in ${esc(evDur(ms).replace(/ \d+s$/,''))}</span>`:''}</div>
+ <div class="pc-sc"><div class="pc-tm"><span class="gm-lg a">${esc(T.a)}</span><b>${esc(T.A)}</b></div><div class="pc-mid">${mid}${sub}</div><div class="pc-tm r"><b>${esc(T.B)}</b><span class="gm-lg b">${esc(T.b)}</span></div></div>
+ <div class="pm-buys lv-bt"><button type="button" class="pm-bup lg pm-pays" data-pm-buy="${esc(T.o[0].o.slug)}|${T.o[0].s}" data-pm-tok="${esc(T.o[0].t)}" data-pm-lbl="${esc(T.a)}">${bt(T.a,lvP(T.o[0]))}</button><button type="button" class="pm-bdn lg pm-pays" data-pm-buy="${esc(T.o[1].o.slug)}|${T.o[1].s}" ${T.o[1].neg?'data-pm-tokn':'data-pm-tok'}="${esc(T.o[1].t)}" data-pm-lbl="${esc(T.b)}">${bt(T.b,lvP(T.o[1]))}</button></div>
+ <div class="pm-cf pc-cf"><span>${big(e.volume)} vol</span><span>${T.draw?'Draw '+pct(live(T.draw.yes.token,T.draw.yes.price)):''}</span></div></div>`}
+function listCard(e){if(lvTeams(e))return gameCard(e,false);return `<div class="pm-card pc" data-href="#/predict/e/${esc(e.slug)}"><div class="pm-ch">${ico(e.image,e.title)}<a class="pm-ct" href="#/predict/e/${esc(e.slug)}">${esc(e.title)}</a></div>${rowsFor(e)}${pcFoot(e)}</div>`}
+function heroCard(e){if(lvTeams(e))return gameCard(e,true);return `<div class="pm-hero pc" data-href="#/predict/e/${esc(e.slug)}"><div class="pm-hk">${ico(e.image,e.title,'pm-ic sm')}<span><b>${esc((e.category||'').toUpperCase())}</b>${e.count>1?`<small>${e.count} markets</small>`:''}${e.live?'<small class="pm-red">● LIVE'+(e.score?' '+esc(e.score):'')+'</small>':''}</span></div>
+  <a class="pm-ht" href="#/predict/e/${esc(e.slug)}">${esc(e.title)}</a>${rowsFor(e)}${pcFoot(e)}</div>`}
 function udCard(u){const o=u.outcomes[0],up=live(o.yes.token,o.yes.price),dn=n(up)?1-up:o.no.price;
  return `<div class="pm-hero pm-ud" data-href="#/predict/ud/${u.asset}/${u.interval}" data-ud="${u.asset}|${u.interval}"><div class="pm-udh">${coin(u.asset)}<b>${u.asset.toUpperCase()}</b><span class="pm-chip">${u.interval==='15m'?'15 min':'5 min'}</span><span class="pm-udp" data-pm-px="${u.asset}">—</span></div>
   <div class="pm-udt"><span data-pm-tgt="${u.asset}|${u.interval}|${u.windowStart}"${n(u.priceToBeat)?' data-ok="1"':''}>${n(u.priceToBeat)?'Target '+usd(u.priceToBeat):'Target loading…'}</span><span class="pm-cd" data-pm-end="${u.windowEnd}">●</span></div>
@@ -20618,6 +20628,7 @@ async function showFeed(a,cat,tag,my){
  const items=F.items,top=cat==='trending'?items.slice(0,4):items.slice(0,3);
  for(const e of top)heroes.push(heroCard(e));
  const id='pm-car-'+cat;q('#pm-hero').innerHTML=heroes.length?carousel(heroes,id):'';
+ if(cat==='trending'){q('#pm-hero').insertAdjacentHTML('beforeend','<div id="pm-lstrip"></div>');pmLiveStrip(my)}
  if(udP)udP.then(uds=>{if(my!==P.gen)return;const cards=uds.filter(Boolean).map(udCard);if(!cards.length)return;let car=document.getElementById(id);
   if(!car){q('#pm-hero').innerHTML=carousel(cards,id)}else{car.insertAdjacentHTML('afterbegin',cards.join(''));const d=q('.pm-dots[data-for="'+id+'"]');if(d)d.innerHTML=[...car.children].map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');car.scrollLeft=0}
   wire(my)});
@@ -20625,16 +20636,20 @@ async function showFeed(a,cat,tag,my){
  if(cat==='trending'){q('#pm-body').innerHTML=items.slice(4,8).map(listCard).join('')+SECTIONS.map(s=>`<section class="pm-sec" data-pm-sec="${s}"><a class="pm-sech" href="#/predict/c/${s}">${CATN[s]}${I.chev}</a><div class="pm-secb">${skel(1)}</div></section>`).join('');lazySections(my)}
  else{q('#pm-body').innerHTML=items.slice(top.length).map(listCard).join('')+(F.next!=null?`<div class="pm-auto" data-pm-auto="${esc(cat+'|'+(tag||''))}" aria-live="polite"><span class="pm-spin sm"></span></div>`:'')}
  wire(my)}
+/* r802: Trending shows the games in play as small scoreboards (tap: game page; "See all": Live tab); the Live pill gets a red dot while games are on */
+async function pmLiveStrip(my){let d;try{d=await j('/v1/pm/livehub',15000)}catch(e){return}if(my!==P.gen)return;const g=(d.live||[]).filter(c=>lvTeams(c));
+ const pl=q('.pm-pills a[href$="/c/live"]');if(pl)pl.classList.toggle('pm-haslive',g.length>0);const b=q('#pm-lstrip');if(!b||!g.length)return;
+ b.innerHTML=`<div class="lv-sec"><b><span class="gm-live">LIVE</span> Live games</b><a href="#/predict/c/live">See all ›</a></div><div class="pc-strip">${g.slice(0,8).map(c=>{const T=lvTeams(c),sc=lvScore(c),S=gmState(c);
+  return `<div class="pc-mg" data-lv-go="#/predict/e/${esc(c.slug)}"><div class="t">${lvSport(c)} ${esc(lvLeague(c))} · ${esc(S.per||'Live')}${S.el?' '+esc(S.el):''}</div>${[0,1].map(k=>`<div class="r"><i class="${k?'b':'a'}">${esc(k?T.b:T.a)}</i><b>${esc(k?T.B:T.A)}</b><em>${sc?esc(sc[k]):''}</em>${lvBtn(T.o[k],k?'d':'u')}</div>`).join('')}</div>`}).join('')}</div>`;wire(my)}
 async function subRow(cat,tag,my){const box=q('#pm-sub');if(!box)return;
  if(cat==='crypto'){box.innerHTML=`<div class="pm-coins">${COINS.map(c=>`<a href="#/predict/ud/${c[0]}/15m">${coin(c[0])}<span>${c[1]}</span></a>`).join('')}</div>`;return}
  if(cat==='trending'||cat==='live')return;
  let T=P.tags[cat];try{if(!T){const r=await j('/v1/pm/tags?cat='+cat,3600000);T=P.tags[cat]=r.tags||[]}}catch(e){T=[]}
  if(my!==P.gen||!q('#pm-sub'))return;
  q('#pm-sub').innerHTML=`<nav class="pm-subs"><a href="#/predict/c/${cat}" class="${tag?'':'on'}">All</a>${T.map(x=>`<a href="#/predict/c/${cat}/${esc(x.slug)}" class="${tag===x.slug?'on':''}">${esc(x.label)}</a>`).join('')}</nav>`}
-function lazySections(my){const secs=qa('[data-pm-sec]');const load=async el=>{if(el.dataset.l)return;el.dataset.l='1';const s=el.dataset.pmSec;
+function lazySections(my){const secs=qa('[data-pm-sec]');/* r802: sections load one after another right away (they used to wait for scrolling and some never loaded) */const load=async el=>{if(el.dataset.l)return;el.dataset.l='1';const s=el.dataset.pmSec;
   try{const F=await getFeed(s,null,6);if(my!==P.gen)return;const b=el.querySelector('.pm-secb');b.innerHTML=F.items.slice(0,3).map(listCard).join('')||'<p class="pm-note">No open markets.</p>';wire(my)}catch(e){const b=el.querySelector('.pm-secb');if(b)b.innerHTML='<p class="pm-note">Didn’t load. '+esc(why(e))+'</p>'}};
- if(!('IntersectionObserver' in window)){secs.forEach(load);return}
- const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){io.unobserve(x.target);load(x.target)}}),{rootMargin:'600px'});secs.forEach(s=>io.observe(s))}
+ (async()=>{for(let i=0;i<secs.length;i+=2){if(my!==P.gen)return;await Promise.all(secs.slice(i,i+2).map(el=>load(el).catch(()=>{})))}})()}
 async function moreFeed(K,btn){const F=P.feed[K];if(!F||F.next==null||btn.dataset.busy)return;btn.dataset.busy='1';btn.innerHTML='<span class="pm-spin sm"></span>';
  try{const r=await j('/v1/pm/feed?cat='+F.cat+(F.tag?'&tag='+enc(F.tag):'')+'&limit=12&offset='+F.next,30000);const seen=new Set(F.items.map(x=>x.slug));const add=r.markets.filter(x=>!seen.has(x.slug));F.items.push(...add);F.next=r.nextOffset;
   btn.insertAdjacentHTML('beforebegin',add.map(listCard).join(''));delete btn.dataset.busy;if(F.next==null)btn.remove();wire(P.gen);
@@ -34241,5 +34256,30 @@ window.CMGATE=(()=>{const G=new Map(),MIN=2,WSOL='So1111111111111111111111111111
 .lv-cc{flex:none;width:170px;background:#0e0f13;border:1px solid #1a1c22;border-radius:16px;padding:11px;text-decoration:none;color:#fff}
 .lv-cc .h{display:flex;align-items:center;gap:7px;font:800 13.5px var(--font,Inter,system-ui,sans-serif)}.lv-cc .h .pm-coin{width:22px;height:22px;font-size:11px}
 .lv-cc .t{color:#ff6b6b;font:700 11.5px var(--font,Inter,system-ui,sans-serif);margin-top:6px}.lv-cc .b2{display:flex;gap:6px;margin-top:8px}.lv-cc .b2 .lv-p{flex:1;width:auto;height:30px;border-radius:9px}
+</style>
+<style id="saturn-r802-cards">
+.pc-or{display:flex;align-items:center;gap:8px;margin-top:9px}
+.pc-on{flex:1;min-width:0}.pc-on b{display:block;font:700 14px var(--font,Inter,system-ui,sans-serif);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-bar{display:block;height:4px;border-radius:2px;background:#1c1e25;margin-top:5px;overflow:hidden}.pc-bar i{display:block;height:100%;border-radius:2px}
+.pc-mv{font:800 11px var(--font,Inter,system-ui,sans-serif);min-width:34px;text-align:right;flex:none}.pc-mv.g{color:#34c77b}.pc-mv.r{color:#ff6b6b}
+.pc-p{font:800 15px var(--font,Inter,system-ui,sans-serif);color:#fff;min-width:42px;text-align:right;flex:none}
+.pc-yn{display:flex;gap:5px;flex:none}.pc-yn button{border:0;font:800 11.5px var(--font,Inter,system-ui,sans-serif);padding:6px 8px;border-radius:8px;color:#06111f;cursor:pointer;min-width:34px;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-y{background:#4c9aff}.pc-n{background:#a878ff}
+.pc-cf{display:flex!important;justify-content:space-between;gap:10px;margin-top:10px}
+.pc-gm .pc-gh{display:flex;align-items:center;justify-content:space-between;color:#8a8b93;font:700 12px var(--font,Inter,system-ui,sans-serif)}
+.pc-in{color:#e1b863;font-weight:700}
+.pc-sc{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:6px}
+.pc-tm{display:flex;align-items:center;gap:8px;flex:1;min-width:0}.pc-tm.r{justify-content:flex-end}.pc-tm b{font:700 14px var(--font,Inter,system-ui,sans-serif);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-tm .gm-lg{width:32px;height:32px;border-radius:16px;font-size:9.5px;flex:none}
+.pc-mid{text-align:center;flex:none;min-width:70px}.pc-mid b{display:block;font:800 22px/1 var(--font,Inter,system-ui,sans-serif);color:#fff}.pc-mid b.vs{font-size:15px;color:#8a8b93}
+.pc-mid small{display:block;color:#ff6b6b;font:700 11.5px var(--font,Inter,system-ui,sans-serif);margin-top:4px}.pc-mid small.k{color:#c9cad0}.pc-mid small.f{color:#8a8b93}
+.pc-gm .lv-bt{margin-top:10px}
+#pm-lstrip .lv-sec{margin-top:16px}#pm-lstrip .lv-sec a{color:#8a8b93;font:700 12.5px var(--font,Inter,system-ui,sans-serif);text-decoration:none}
+.pc-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:8px;padding-bottom:2px}.pc-strip::-webkit-scrollbar{display:none}
+.pc-mg{flex:none;width:200px;background:#0e0f13;border:1px solid #1d2230;border-radius:16px;padding:10px 11px;cursor:pointer}
+.pc-mg .t{color:#8a8b93;font:700 11px var(--font,Inter,system-ui,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-mg .r{display:flex;align-items:center;gap:7px;margin-top:7px}.pc-mg .r i{width:20px;height:20px;border-radius:10px;font:900 6.5px/20px var(--font,Inter,system-ui,sans-serif);font-style:normal;text-align:center;color:#fff;background:#111520;flex:none;overflow:hidden}.pc-mg .r i.a{box-shadow:inset 0 0 0 2px #4c9aff}.pc-mg .r i.b{box-shadow:inset 0 0 0 2px #a878ff}
+.pc-mg .r b{flex:1;font:700 13px var(--font,Inter,system-ui,sans-serif);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc-mg .r em{font-style:normal;font:800 14px var(--font,Inter,system-ui,sans-serif);color:#fff;min-width:18px;text-align:right}.pc-mg .lv-p{width:46px}
+.pm-pills a.pm-haslive::after{content:'';display:inline-block;width:6px;height:6px;border-radius:3px;background:#ff4d4d;box-shadow:0 0 6px #ff4d4d;margin-left:5px;vertical-align:2px}
 </style>
 </body></html>
