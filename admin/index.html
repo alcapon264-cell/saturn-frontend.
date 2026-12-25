@@ -128,7 +128,7 @@ function provCards(items){const rank={down:0,low:1,expiring:1,unknown:2,ok:3};
   const lab=st==='down'?'Down':st==='ok'?'All good':st==='unknown'?'Not checked':'Needs attention',cl=st==='down'?'red':st==='ok'?'green':st==='unknown'?'mute':'goldt',dot=st==='down'?'d-bad':st==='ok'?'d-ok':st==='unknown'?'d-mute':'d-warn';
   const bad=its.filter(i=>i.status!=='ok'&&i.status!=='unknown');
   return `<div class="kc"><div class="row"><b>${n}</b><span class="dot ${dot}" style="width:10px;height:10px"></span></div><div style="font-size:13px;margin-top:6px" class="${cl}">${lab}</div><div class="kn" style="margin-top:8px">${bad.length?esc(bad.slice(0,2).map(i=>i.headline||i.name).join(' · ')):sub}</div></div>`}).join('')}
-const NAV=[['PLATFORM',[['overview','Overview','overview.read'],['growth','Growth','overview.read'],['users','Users','users.read'],['tokens','Tokens','tokens.read'],['trades','Trades & activity','trades.read']]],['MONEY',[['money','Money','rewards.read'],['finance','Solana fees','rewards.read'],['rewards','Rewards & payouts','rewards.read']]],['SAFETY',[['reports','Reports','reports.read'],['support','Live support','support.read'],['community','Community','community.read'],['system','System','system.read'],['security','Security','security.read'],['deletions','Failed deletions','security.read']]],['ADMIN',[['features','Feature switches','settings.read'],['notify','Notifications','users.notify'],['broadcast','Banner & maintenance','config.write'],['activity','Activity log','security.read'],['settings','Settings','settings.read']]]];
+const NAV=[['PLATFORM',[['overview','Overview','overview.read'],['growth','Growth','overview.read'],['users','Users','users.read'],['tokens','Tokens','tokens.read'],['trades','Trades & activity','trades.read']]],['MONEY',[['money','Money','rewards.read'],['finance','Solana fees','rewards.read'],['rewards','Rewards & payouts','rewards.read']]],['SAFETY',[['reports','Reports','reports.read'],['support','Live support','support.read'],['community','Community','community.read'],['system','System','system.read'],['server','Saturn server','system.read'],['security','Security','security.read'],['deletions','Failed deletions','security.read']]],['ADMIN',[['features','Feature switches','settings.read'],['notify','Notifications','users.notify'],['broadcast','Banner & maintenance','config.write'],['activity','Activity log','security.read'],['settings','Settings','settings.read']]]];
 const MOB=[['overview','Home'],['users','Users'],['reports','Reports'],['system','System'],['more','More']];
 
 async function api(action,p={}){
@@ -587,6 +587,38 @@ function pump(){while(run<4&&Q.length){var j=Q.shift();run++;(function(j){var m=
 var t=0;function scan(){t=0;document.querySelectorAll('[data-m] .av:not([data-pf])').forEach(function(el){if(el.querySelector('img'))return;var h=el.closest('[data-m]'),m=h&&h.getAttribute('data-m');if(!m||m.length<32)return;el.setAttribute('data-pf','1');Q.push({el:el,m:m})});pump()}
 new MutationObserver(function(){if(!t)t=setTimeout(scan,150)}).observe(document.documentElement,{childList:true,subtree:true});
 })();
+
+/* r874: Saturn server page (was a separate page inside the app). Signs in with the owner code; the server checks it. Read-only. */
+const SVAPI='https://saturn-perps-staging.onrender.com';
+const svN=x=>x==null?'—':Number(x).toLocaleString('en-US'),svU=x=>x==null?'—':'$'+Number(x).toLocaleString('en-US',{maximumFractionDigits:2});
+const svAgo=sec=>{if(sec==null)return'—';const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60);return d?d+'d '+h+'h':h?h+'h '+m+'m':m+'m'};
+const svR=(l,v,c='')=>`<div class="lr" style="border-bottom:1px solid var(--line2)"><span class="mute">${l}</span><b class="${c}">${v}</b></div>`;
+const svEv=(o,k)=>(o&&o.c&&o.c[k])||0;
+function svCards(d){
+  const p=d.revenue&&d.revenue.perps,h=d.health||{},m=h.memory,pr=d.providers||{},t=d.events.today,w=d.events.week,ok=svEv(t,'launch_ok'),f=svEv(t,'launch_fail');
+  const R=(k,r)=>svEv({c:t.r},k+'|'+r),h429=pr.hosts429||{},ks=Object.keys(h429),n=w.n||{},tot=Object.values(n).reduce((a,b)=>a+b,0),P=k=>tot?Math.round((n[k]||0)/tot*100)+'%':'—';
+  const card=(t,b)=>`<section class="card"><div class="card-h"><b>${t}</b></div>${b}</section>`;
+  return `<section class="g2">`
+  +card('Revenue',svR('Perps fees earned',p?svU(p.builderRewardsUsd):'—')+svR('Fee wallet balance',p?svU(p.feeWalletAccountUsd):'—')+(p?svR('Perps fee rate',esc(p.feePercent)+'%')+svR('Fee collection',p.collecting?'On':'Off',p.collecting?'green':'red'):svR('Perps fees','Not available','goldt'))+svR('Swap and token trading fees','Not tracked here','goldt')+`<div class="kn" style="margin-top:10px">Perps fees are read from Hyperliquid. Swap fees go straight to the treasury wallet on-chain, so they are not shown instead of guessed.</div>`)
+  +card('Server health',svR('Data server',h.ok?'Up · '+svAgo(h.uptimeSec):'Problem',h.ok?'green':'red')+svR('Database',h.dbOk==null?'—':h.dbOk?'OK':'Down',h.dbOk?'green':'red')+svR('Memory',m?m.heapUsedMb+(m.heapLimitMb?' / '+m.heapLimitMb:'')+' MB':'—')+(pr.lookups!=null?svR('Pictures found',svN(pr.withPicture)+' of '+svN(pr.lookups),pr.lookups&&pr.withPicture/pr.lookups<.7?'goldt':'green')+svR('Tokens with no picture',svN(pr.noPicture)):'')+svR('Build',esc((h.commit||'').slice(0,7)||'—')))
+  +`</section><section class="g2">`
+  +card('Launches today',svR('Launched',svN(ok))+svR('Failed',svN(f),f?'red':'')+svR('With first buy',svN(svEv(t,'first_buy')))+svR('Success rate',ok+f?Math.round(ok/(ok+f)*100)+'%':'—')+svR('Not enough SOL',svN(R('launch_fail','no_sol')))+svR('Upload failed',svN(R('launch_fail','upload')))+svR('Network busy',svN(R('launch_fail','busy')+R('launch_fail','timeout')))+svR('Declined in wallet',svN(R('launch_fail','rejected')))+svR('Other',svN(R('launch_fail','other')))+`<div class="kn" style="margin-top:10px">Counted since the data server last restarted.</div>`)
+  +card('Errors today',svR('Swap or trade failed',svN(svEv(t,'swap_fail')),svEv(t,'swap_fail')?'goldt':'')+svR('Launch failed',svN(f),f?'goldt':'')+svR('Wallet connect failed',svN(svEv(t,'wallet_fail')))+svR('Swaps: not enough SOL',svN(R('swap_fail','no_sol')))+svR('Swaps: route or quote',svN(R('swap_fail','route')))+svR('Swaps: slippage',svN(R('swap_fail','slippage')))+svR('Swaps: declined in wallet',svN(R('swap_fail','rejected')))+`<div class="kn" style="margin-top:10px">Counted since the data server last restarted.</div>`)
+  +`</section><section class="g2">`
+  +card('Sign-ins',svR('Sign-ins today',svN(svEv(t,'signin')))+svR('Wallets connected today',svN(svEv(t,'wallet_ok')))+svR('Sign-ins, 7 days',svN(svEv(w,'signin')))+svR('Wallets, 7 days',svN(svEv(w,'wallet_ok')))+(tot?svR('Solana',P('sol'))+svR('Base',P('base'))+svR('Ethereum',P('eth'))+svR('Other',P('other')):'')+`<div class="kn" style="margin-top:10px">Totals of all users are on the Users page.</div>`)
+  +card('Provider limits',(ks.length?ks.map(k=>svR(esc(k),svN(h429[k])+' slow-downs','goldt')).join(''):svR('Sites telling the server to slow down','None','green'))+svR('Cooling off right now',(pr.cooling||[]).length?esc(pr.cooling.join(', ')):'None',(pr.cooling||[]).length?'goldt':'green')+`<div class="kn" style="margin-top:10px">Providers do not publish a usage meter to the server, so only slow-down answers are counted.</div>`)
+  +`</section>`}
+V.server=async function(){
+  let code='';try{code=sessionStorage.getItem('sat_adm')||''}catch(e){}
+  const form=err=>{set('Saturn server','Data server, launches, swaps and fee wallet',`<section class="card" style="max-width:460px"><div class="ct">Owner code</div><p class="mute" style="margin:8px 0 14px;line-height:1.5">This page reads from the data server. The server checks the code. Nothing here can change a fee, wallet or setting.</p><input id="sv-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Admin code" style="width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);font:inherit"><div class="red" style="margin-top:8px;min-height:18px">${esc(err||'')}</div><div class="acts" style="margin-top:8px"><button class="btn" id="sv-go">Sign in</button></div></section>`);
+    const go=()=>{const v=($('#sv-code').value||'').trim();if(!v){form('Enter the admin code.');return}try{sessionStorage.setItem('sat_adm',v)}catch(e){}V.server()};
+    $('#sv-go').onclick=go;$('#sv-code').onkeydown=e=>{if(e.key==='Enter')go()};$('#sv-code').focus()};
+  if(!code){form('');return}
+  let r;try{r=await fetch(SVAPI+'/v1/admin/overview',{headers:{authorization:'Bearer '+code},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})}catch(e){form('Could not reach the server.');return}
+  if(r.status!==200){try{sessionStorage.removeItem('sat_adm')}catch(e){}form(r.status===401?'That code is not right.':r.status===404?'Sign-in is not set up on the server yet (ADMIN_TOKEN in Render).':r.status===429?'Too many tries. Wait a minute.':'The server answered '+r.status+'.');return}
+  const d=await r.json(),tt=new Date(d.at*1000),hh=('0'+tt.getHours()).slice(-2)+':'+('0'+tt.getMinutes()).slice(-2);
+  set('Saturn server','Updated '+hh,svCards(d),`<button class="btn sm" id="sv-rf">Refresh</button> <button class="btn sm" id="sv-out">Sign out</button>`);
+  $('#sv-rf').onclick=()=>V.server();$('#sv-out').onclick=()=>{try{sessionStorage.removeItem('sat_adm')}catch(e){}V.server()}};
 </script>
 </body>
 </html>
