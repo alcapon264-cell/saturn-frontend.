@@ -20560,6 +20560,8 @@ window.SaturnPMX=Object.freeze({version:'r143',config,geoblock,locate,createWall
 #pm-tr .pz-ft{justify-content:flex-end}
 /* r824: roomier keypad like Pump.fun: taller keys, thin ‹ delete, square dot, tighter chips/rows to make room */
 .pm-sheet.pz .pz-kp button{height:clamp(46px,6.5vh,56px)}
+/* r826: same big keys on the buy sheet as the Combo sheet (the short-screen rule was shrinking them to 36px / 22px) */
+#pm-sheet-w #pm-tr .pz-kp button{height:clamp(46px,6.5vh,56px);font-size:clamp(26px,3.7vh,32px);font-weight:800}
 .pm-sheet.pz .cbs2 .pz-kp button{height:clamp(46px,6.5vh,56px)}
 .pz-dot{display:block;width:6px;height:6px;background:currentColor}
 /* r825: no Up/Down (Yes/No) switch inside the buy sheet; the side is picked before it opens */
