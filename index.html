@@ -20743,7 +20743,7 @@ function drawEvent(my){const e=P.e,b=q('#pm-body');if(!b||!e)return;const o=e.ou
 
 /* ---------- Other market pages: Messages | About (same system as the Up/Down page; chat room id = hash of the event slug) ---------- */
 const EVX={tab:'m',amt:10,tm:0};
-function evTabsHtml(){return `<div class="udx-tabs" role="tablist"><button type="button" role="tab" data-ev-t="m" class="${EVX.tab==='m'?'on':''}">Messages<sup id="ev-cnt" hidden></sup></button><button type="button" role="tab" data-ev-t="a" class="${EVX.tab==='a'?'on':''}">About</button></div><div id="udx-pn"></div>`}
+function evTabsHtml(){return `<div class="udx-tabs" role="tablist"><button type="button" role="tab" data-ev-t="m" class="${EVX.tab==='m'?'on':''}">Messages<sup id="ev-cnt" hidden></sup></button><button type="button" role="tab" data-ev-t="x" class="${EVX.tab==='x'?'on':''}">Activity</button><button type="button" role="tab" data-ev-t="a" class="${EVX.tab==='a'?'on':''}">About</button></div><div id="udx-pn"></div>`}
 function evCnt(){const c=q('#ev-cnt'),e=P.e;if(!c||!e||!window.R18||!R18.n)return;try{const v=R18.n(udRoom(e.slug));c.hidden=!(v>0);c.textContent=v>=30?'30+':String(v)}catch(x){}}
 function evFix(pn){evCnt();const i=pn.querySelector('.r18-cin input.in');if(i&&!i.disabled&&i.placeholder!=='Send a message…')i.placeholder='Send a message…';pn.querySelectorAll('.cm-empty p').forEach(x=>{if(/this token/.test(x.textContent))x.textContent=x.textContent.replace('this token','this market')})}
 const evDur=ms=>{if(ms<=0)return 'Closed';const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d>0?d+'d '+String(h).padStart(2,'0')+'h':h>0?h+'h '+String(m%60).padStart(2,'0')+'m':String(m)+'m '+String(Math.floor(ms/1000)%60).padStart(2,'0')+'s'};
@@ -20768,6 +20768,7 @@ function evAboutRun(e){clearInterval(EVX.tm);const single=e.kind==='single';
   const w=(pr,a,b)=>{if(!(n(pr)&&pr>0)){q(a).textContent='—';q(b).innerHTML='&nbsp;';return}const t=A/pr;q(a).textContent=uaMoney(t);q(b).textContent='+'+uaMoney(t-A)};w(py,'#ev-wu','#ev-wu2');w(pn,'#ev-wd','#ev-wd2')};
  EVX.tk=tick;tick();EVX.tm=setInterval(tick,1000)}
 function evPanel(e){const pn=q('#udx-pn');if(!pn||!e)return;
+ if(EVX.tab==='x'){if(EVX.mo){EVX.mo.disconnect();EVX.mo=null}clearInterval(EVX.ct);EVX.ct=setInterval(evCnt,2000);return actPanel(pn,e.outcomes||[])}
  if(EVX.tab==='m'){clearInterval(EVX.tm);try{const o0=e.outcomes[P.sel]||e.outcomes[0];pmGate(udRoom(e.slug),e.slug,'this market',e.outcomes||[],o0&&o0.slug)}catch(x){}pn.innerHTML=(window.R18&&R18.cm)?R18.cm(udRoom(e.slug)):'<p class="pm-note">Messages aren’t available right now.</p>';evFix(pn);clearInterval(EVX.ct);EVX.ct=setInterval(evCnt,2000);if(EVX.mo)EVX.mo.disconnect();try{EVX.mo=new MutationObserver(()=>evFix(pn));EVX.mo.observe(pn,{childList:true,subtree:true})}catch(x){}return}
  if(EVX.mo){EVX.mo.disconnect();EVX.mo=null}clearInterval(EVX.ct);pn.innerHTML=evAboutHtml(e);evAboutRun(e);evCnt()}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-pm-all]');if(a){const l=q('#pm-ol');if(l){const cut=l.classList.toggle('cut');P.evAll=!cut;a.textContent=cut?'Show more':'Show less'}return}const c=e.target.closest&&e.target.closest('[data-ev-t],[data-ev-more]');if(!c)return;
@@ -20785,7 +20786,78 @@ function pmGate(room,key,label,outs,buySlug){if(!window.CMGATE)return;CMGATE.set
  for(const o of outs){for(const p of L){if(!(p.size>0)||!p.asset)continue;if(p.asset===o.yes.token||(o.no&&p.asset===o.no.token)){const now=live(p.asset,n(p.curPrice)?p.curPrice:null);v+=n(now)?p.size*now:(n(p.currentValue)?p.currentValue:0)}}}return v},
  buy:()=>{if(buySlug)openTrade(buySlug,'yes')}})}
 const udTime=s=>new Date(s*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
-function udTabsHtml(u){return `<div class="udx-tabs" role="tablist"><button type="button" role="tab" data-udx-t="m" class="${UDX.tab==='m'?'on':''}">Messages<sup id="udx-cnt" hidden></sup></button><button type="button" role="tab" data-udx-t="a" class="${UDX.tab==='a'?'on':''}">About</button></div><div id="udx-pn"></div>`}
+/* r796: Activity tab on prediction pages (Up/Down and events): live public trades on this market from Polymarket's Data API (/trades by condition id),
+   newest first, refreshed every 5 s while the tab is open. Filters All / Up / Down / $100+; your own trades are marked YOU; tap a row for its details. No copy trading. */
+const ACT2={f:'all',cid:{},rows:[],seen:null,key:'',tm:0,outs:[],me:null,busy:0,err:''};
+async function pmCid(slug){if(ACT2.cid[slug])return ACT2.cid[slug];const r=await j('/v1/pm/market?slug='+enc(slug),60000);const c=r&&r.market&&r.market.conditionId;if(typeof c==='string'&&/^0x[0-9a-fA-F]{64}$/.test(c))ACT2.cid[slug]=c;return ACT2.cid[slug]||null}
+const actAgo=t=>{const s=Math.max(0,Math.floor(Date.now()/1000-t));return s<5?'now':s<60?s+'s':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d'};
+const actShort=a=>a.slice(0,6)+'…'+a.slice(-4);
+const actAv=(x,sz)=>{if(x.img)return `<img class="a2-av" src="${esc(x.img)}" alt="" loading="lazy" style="width:${sz}px;height:${sz}px" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'a2-av',style:this.dataset.g}))" data-g="width:${sz}px;height:${sz}px;background:${actGrad(x.who)}">`;return `<span class="a2-av" style="width:${sz}px;height:${sz}px;background:${actGrad(x.who)}"></span>`};
+const actGrad=w=>{let h=0;for(let i=2;i<w.length;i++)h=(h*31+w.charCodeAt(i))>>>0;const a=h%360,b=(a+50+(h>>9)%80)%360;return `linear-gradient(135deg,hsl(${a} 75% 58%),hsl(${b} 70% 32%))`};
+const actSh=v=>v>=100?Math.round(v).toLocaleString('en-US'):v>=10?v.toFixed(1):v.toFixed(2);
+const actK=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e4?'$'+(v/1e3).toFixed(1)+'K':usd(v);
+async function actFetch(){const outs=ACT2.outs.slice(0,12);const cids=(await Promise.all(outs.map(o=>pmCid(o.slug).catch(()=>null)))).filter(Boolean);
+ if(!cids.length)throw new Error('nocid');
+ const r=await fetch('https://data-api.polymarket.com/trades?market='+cids.join(',')+'&limit=100',{credentials:'omit',cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);const a=await r.json();
+ const multi=outs.length>1,bySlug=new Map(outs.map(o=>[o.slug,o]));
+ return (Array.isArray(a)?a:[]).map(x=>{const sz=+x.size,px=+x.price,t=+x.timestamp,who=String(x.proxyWallet||'').toLowerCase();if(!(sz>0)||!(px>0&&px<1)||!(t>0)||!/^0x[0-9a-f]{40}$/.test(who)||(x.side!=='BUY'&&x.side!=='SELL'))return null;
+  const idx=+x.outcomeIndex===1?1:0,o=bySlug.get(x.slug),img=/^https:\/\/[^\s"'<>]+$/.test(x.profileImage||'')?x.profileImage:null;
+  return{id:String(x.transactionHash||'')+'_'+x.asset+'_'+sz,who,name:String(x.name||x.pseudonym||'').slice(0,28),img,side:x.side==='BUY'?'buy':'sell',idx,out:String(x.outcome||(idx?'No':'Yes')).slice(0,20),sz,px,usd:sz*px,t,
+   mkt:multi?String((o&&(o.groupTitle||o.question))||x.title||'').slice(0,60):'',slug:x.slug}}).filter(Boolean).sort((a,b)=>b.t-a.t)}
+function actPass(x){const f=ACT2.f;return f==='all'||(f==='big'?x.usd>=100:f==='up'?x.idx===0:x.idx===1)}
+function actRow(x,fresh){const me=ACT2.me&&x.who===ACT2.me,nm=me?'You':x.name||actShort(x.who),c=x.idx?'pzd':'pzu';
+ return `<button type="button" class="a2-it${fresh?' new':''}${me?' me':''}" data-a2="${esc(x.id)}">${actAv(x,36)}<span class="a2-m"><span class="a2-l1"><b>${esc(nm)}</b>${me?'<i class="a2-you">YOU</i>':''}<i class="a2-tg ${c}">${esc(x.out)}</i></span><span class="a2-l2">${x.side==='buy'?'Bought':'Sold'} ${actSh(x.sz)} shares at ${cents(x.px)}${x.mkt?' · '+esc(x.mkt):''}</span></span>
+  <span class="a2-r"><b class="${x.usd>=500?'g':''}">${usd(x.usd)}</b><small data-a2t="${x.t}">${actAgo(x.t)}</small></span></button>`}
+function actDraw(){const b=q('#a2');if(!b)return;const R=ACT2.rows,L0=yesL(ACT2.outs[0]||{}),L1=noL(ACT2.outs[0]||{});
+ if(ACT2.err&&!R.length){b.innerHTML=`<div class="a2-e">Couldn’t load trades from Polymarket right now.<br><button type="button" class="btn" data-a2f="retry">Retry</button></div>`;return}
+ if(!ACT2.seen){b.innerHTML='<div class="a2-e">Loading trades…</div>';return}
+ let up=0,dn=0,tot=0;for(const x of R){tot+=x.usd;if(x.side==='buy'){if(x.idx)dn+=x.usd;else up+=x.usd}}const pu=up+dn>0?Math.round(up/(up+dn)*100):50;
+ const vis=R.filter(actPass).slice(0,60),old=b.querySelector('.a2-l');
+ const html=`<div class="a2-sum"><div class="a2-sb"><small>${R.length>=100?'Last 100 trades':'Trades'}</small><b>${R.length}</b><em>${actK(tot)} traded</em></div><div class="a2-sb w"><small>Buys · ${esc(L0)} ${pu}% · ${esc(L1)} ${100-pu}%</small><b>${actK(up+dn)}</b><div class="a2-bar"><i style="width:${pu}%"></i></div></div></div>
+  <div class="a2-ch">${[['all','All'],['up',L0],['dn',L1],['big','$100+']].map(([k,l])=>`<button type="button" data-a2f="${k}" class="${ACT2.f===k?'on':''}">${esc(l)}</button>`).join('')}<span class="a2-live">Live</span></div>
+  <div class="a2-l">${vis.length?vis.map(x=>actRow(x,ACT2.fresh&&ACT2.fresh.has(x.id))).join(''):`<div class="a2-e">${R.length?'No trades match this filter yet.':'No trades on this market yet.'}</div>`}</div>`;
+ b.innerHTML=html}
+async function actTick(){const b=q('#a2');if(!b){clearInterval(ACT2.tm);ACT2.tm=0;return}if(document.hidden||ACT2.busy)return;ACT2.busy=1;const key=ACT2.key;
+ try{const rows=await actFetch();if(key!==ACT2.key)return;const first=!ACT2.seen;ACT2.fresh=new Set();if(!first)for(const x of rows)if(!ACT2.seen.has(x.id))ACT2.fresh.add(x.id);ACT2.seen=new Set(rows.map(x=>x.id));ACT2.rows=rows;ACT2.err=''}
+ catch(e){ACT2.err=String(e&&e.message||e)}finally{ACT2.busy=0}
+ if(key===ACT2.key)actDraw()}
+function actPanel(pn,outs){const key=outs.map(o=>o.slug).join(',');if(key!==ACT2.key){ACT2.key=key;ACT2.rows=[];ACT2.seen=null;ACT2.err='';ACT2.fresh=null}ACT2.outs=outs;
+ pn.innerHTML='<div id="a2"></div>';actDraw();clearInterval(ACT2.tm);ACT2.tm=setInterval(actTick,5000);actTick();
+ if(!ACT2.me){try{const X=PMX();if(X&&WalletService.address)X.config().then(()=>X.locate()).then(st=>{if(st&&st.dw){ACT2.me=String(st.dw).toLowerCase();actDraw()}}).catch(()=>{})}catch(e){}}}
+setInterval(()=>{qa('[data-a2t]').forEach(el=>{const v=actAgo(+el.dataset.a2t);if(el.textContent!==v)el.textContent=v})},1000);
+function actDetail(id){const x=ACT2.rows.find(r=>r.id===id);if(!x)return;const me=ACT2.me&&x.who===ACT2.me,nm=me?'You':x.name||actShort(x.who),c=x.idx?'pzd':'pzu',o=ACT2.outs.find(z=>z.slug===x.slug)||ACT2.outs[0]||{};
+ const u=P.udCur,rnd=u&&u.outcomes&&u.outcomes[0]&&u.outcomes[0].slug===x.slug?u.asset.toUpperCase()+' '+(u.interval==='15m'?'15 min':u.interval==='5m'?'5 min':u.interval):(o.groupTitle||o.question||'');
+ sheet(`<div class="a2-d"><div class="a2-dh">${actAv(x,46)}<div><b>${esc(nm)}</b><small>${esc(actAgo(x.t)==='now'?'just now':actAgo(x.t)+' ago')} · Polymarket</small></div></div>
+  <div class="a2-dc"><i class="a2-tg ${c}">${x.side==='buy'?'Bought':'Sold'} ${esc(x.out)}</i><div class="a2-da">${usd(x.usd)}</div><p>${actSh(x.sz)} shares at ${cents(x.px)}</p></div>
+  <div class="a2-dr">${x.side==='buy'?`<div><span>Pays if ${esc(x.out)} wins</span><b class="${c}">${usd(x.sz)}</b></div>`:''}${rnd?`<div><span>Market</span><b>${esc(rnd)}</b></div>`:''}<div><span>Time</span><b>${new Date(x.t*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})}</b></div><div><span>Trader</span><b>${esc(actShort(x.who))}</b></div></div>
+  <a class="a2-vt" href="https://polymarket.com/profile/${esc(x.who)}" target="_blank" rel="noopener">View trader on Polymarket</a></div>`)}
+document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('[data-a2f]');if(f){const k=f.dataset.a2f;if(k==='retry'){ACT2.err='';actDraw();actTick();return}ACT2.f=k;ACT2.fresh=null;actDraw();return}
+ const r=e.target.closest&&e.target.closest('[data-a2]');if(r){actDetail(r.dataset.a2)}});
+(()=>{const st=document.createElement('style');st.id='saturn-r796-activity';st.textContent=`
+#a2{padding:2px 0 120px}
+.a2-sum{display:flex;gap:8px;margin-top:14px}.a2-sb{flex:1;background:#0f1014;border:1px solid #1a1c22;border-radius:12px;padding:9px 11px;min-width:0}.a2-sb.w{flex:1.4}
+.a2-sb small{display:block;font:600 11.5px/1.3 var(--font,Inter,system-ui,sans-serif);color:#8a8b93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.a2-sb b{display:block;font:700 16px/1.2 var(--font,Inter,system-ui,sans-serif);color:#fff;margin-top:3px}
+.a2-sb em{display:block;font:600 11.5px var(--font,Inter,system-ui,sans-serif);font-style:normal;color:#8a8b93;margin-top:4px}
+.a2-bar{height:6px;border-radius:3px;background:var(--pm-dn,#a878ff);margin-top:7px;overflow:hidden}.a2-bar i{display:block;height:100%;background:var(--pm-up,#4c9aff)}
+.a2-ch{display:flex;gap:7px;align-items:center;margin:12px 0 4px}.a2-ch button{border:0;padding:6px 12px;border-radius:16px;background:#121318;font:600 12.5px var(--font,Inter,system-ui,sans-serif);color:#9a9ba3;cursor:pointer}.a2-ch button.on{background:#24272f;color:#fff}
+.a2-live{margin-left:auto;display:flex;align-items:center;gap:5px;font:600 12px var(--font,Inter,system-ui,sans-serif);color:#8a8b93}.a2-live:before{content:'';width:7px;height:7px;border-radius:4px;background:#34c77b;box-shadow:0 0 8px #34c77b}
+.a2-it{display:flex;align-items:center;gap:11px;width:100%;padding:11px 0;border:0;border-bottom:1px solid #15171c;background:none;text-align:left;color:#fff;cursor:pointer;font-family:var(--font,Inter,system-ui,sans-serif)}
+.a2-it.new{animation:a2in .9s ease-out;background:linear-gradient(90deg,rgba(76,154,255,.10),transparent 70%)}@keyframes a2in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.a2-it.me{background:#0d0f14;box-shadow:inset 3px 0 0 #e1b863;padding-left:10px}
+.a2-av{border-radius:50%;flex:none;object-fit:cover;display:inline-block;background:#1a1c22}
+.a2-m{flex:1;min-width:0;display:block}.a2-l1{display:flex;align-items:center;gap:6px;min-width:0}.a2-l1 b{font:700 14px var(--font,Inter,system-ui,sans-serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a2-l2{display:block;font:500 12.5px var(--font,Inter,system-ui,sans-serif);color:#8a8b93;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a2-tg{font-style:normal;font:800 11px/1 var(--font,Inter,system-ui,sans-serif);border-radius:6px;padding:3px 6px;flex:none}.a2-tg.pzu{background:rgba(76,154,255,.16);color:#6aaeff}.a2-tg.pzd{background:rgba(168,120,255,.18);color:#b994ff}
+.a2-you{font-style:normal;font:800 10.5px/1 var(--font,Inter,system-ui,sans-serif);color:#e1b863;border:1px solid rgba(225,184,99,.4);border-radius:6px;padding:2px 5px;flex:none}
+.a2-r{text-align:right;flex:none}.a2-r b{display:block;font:700 14.5px var(--font,Inter,system-ui,sans-serif);color:#fff}.a2-r b.g{color:#e1b863}.a2-r small{font:500 12px var(--font,Inter,system-ui,sans-serif);color:#8a8b93}
+.a2-e{text-align:center;color:#8a8b93;font:500 14px/1.5 var(--font,Inter,system-ui,sans-serif);padding:28px 0}.a2-e .btn{margin-top:10px}
+.a2-d{padding:6px 0 10px;font-family:var(--font,Inter,system-ui,sans-serif)}.a2-dh{display:flex;align-items:center;gap:12px}.a2-dh b{display:block;font:700 17px var(--font,Inter,system-ui,sans-serif);color:#fff}.a2-dh small{display:block;color:#8a8b93;font-size:13px;margin-top:3px}
+.a2-dc{text-align:center;margin-top:22px}.a2-dc .a2-tg{font-size:13px;padding:5px 10px;display:inline-block}.a2-da{font:700 44px/1 var(--font,Inter,system-ui,sans-serif);letter-spacing:-1.5px;color:#fff;margin-top:12px}.a2-dc p{color:#8a8b93;font-size:14px;margin-top:6px}
+.a2-dr{margin-top:18px}.a2-dr div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;color:#8a8b93;font-size:14px}.a2-dr b{color:#fff;font-weight:600;text-align:right}.a2-dr b.pzu{color:#6aaeff}.a2-dr b.pzd{color:#b994ff}
+.a2-vt{display:flex;align-items:center;justify-content:center;height:52px;border-radius:26px;background:#16181e;color:#fff;font:700 15px var(--font,Inter,system-ui,sans-serif);text-decoration:none;margin-top:18px}
+`;document.head.appendChild(st)})();
+
+function udTabsHtml(u){return `<div class="udx-tabs" role="tablist"><button type="button" role="tab" data-udx-t="m" class="${UDX.tab==='m'?'on':''}">Messages<sup id="udx-cnt" hidden></sup></button><button type="button" role="tab" data-udx-t="x" class="${UDX.tab==='x'?'on':''}">Activity</button><button type="button" role="tab" data-udx-t="a" class="${UDX.tab==='a'?'on':''}">About</button></div><div id="udx-pn"></div>`}
 function udCnt(){const c=q('#udx-cnt'),u=P.udCur;if(!c||!u||!window.R18||!R18.n)return;try{const o=u.outcomes[0],k=udRoom('ud:'+u.asset+':'+u.interval),v=R18.n(k);c.hidden=!(v>0);c.textContent=v>=30?'30+':String(v)}catch(e){}}
 function udFix(pn){udCnt();const i=pn.querySelector('.r18-cin input.in');if(i&&!i.disabled&&i.placeholder!=='Send a message…')i.placeholder='Send a message…';pn.querySelectorAll('.cm-empty p').forEach(x=>{if(/this token/.test(x.textContent))x.textContent=x.textContent.replace('this token','this market')})}
 
@@ -20842,6 +20914,7 @@ function udAboutRun(u){clearInterval(UDX.tm);const o=u.outcomes[0],key=u.asset+'
   
  };UDX.tk=tick;tick();UDX.tm=setInterval(tick,500)}
 function udPanel(u){const pn=q('#udx-pn');if(!pn||!u)return;const o=u.outcomes[0];
+ if(UDX.tab==='x'){if(UDX.mo){UDX.mo.disconnect();UDX.mo=null}clearInterval(UDX.ct);UDX.ct=setInterval(udCnt,2000);return actPanel(pn,[o])}
  if(UDX.tab==='m'){try{pmGate(udRoom('ud:'+u.asset+':'+u.interval),'ud:'+u.asset+':'+u.interval,u.asset.toUpperCase()+' Up or Down',[u.outcomes[0]],u.outcomes[0].slug)}catch(x){}pn.innerHTML=(window.R18&&R18.cm)?R18.cm(udRoom('ud:'+u.asset+':'+u.interval)):'<p class="pm-note">Messages aren’t available right now.</p>';udFix(pn);clearInterval(UDX.ct);UDX.ct=setInterval(udCnt,2000);if(UDX.mo)UDX.mo.disconnect();try{UDX.mo=new MutationObserver(()=>udFix(pn));UDX.mo.observe(pn,{childList:true,subtree:true})}catch(e){}return}
  if(UDX.mo){UDX.mo.disconnect();UDX.mo=null}
 UDX.amt=UDX.amt||10;pn.innerHTML=udAboutHtml(u);udAboutRun(u)}
