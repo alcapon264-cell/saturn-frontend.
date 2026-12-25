@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r868';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r869';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -9381,7 +9381,18 @@ function socPaintFeed(){const el=$('#soc-feed');if(!el||S.view!=='social'){feedS
  if(rows&&el._tag===tag&&keys.length>=prev.length&&prev.every((k,i)=>k===keys[i])){if(keys.length>prev.length)rows.insertAdjacentHTML('beforeend',fl.slice(prev.length).map(tr=>socItem(tr)).join(''))} // append-only: nothing above is re-rendered, scroll position is untouched
  else{/* r787: keep the row you're reading in the same place when the list is redrawn (iPhone Safari has no scroll anchoring, so the feed shook) */
   let ak=null,ay=0,sc=null;try{sc=document.documentElement.classList.contains('q2-soc')&&document.getElementById('app')||document.scrollingElement;if(rows&&sc&&sc.scrollTop>40){const top=sc===document.scrollingElement?0:sc.getBoundingClientRect().top;for(const r of rows.children){const b=r.getBoundingClientRect();if(b.bottom>top+60&&r.dataset&&r.dataset.p2){ak=r.dataset.p2;ay=b.top;break}}}}catch(x){}
-  el.innerHTML='<div id="soc-rows">'+fl.map(tr=>socItem(tr)).join('')+'</div><div id="soc-more"></div>';
+  let done=false;
+  if(rows){try{ /* r869: keep the rows that did not change (same element, same pictures); only new or changed rows are built, the rest is re-ordered. Before, every redraw threw away and rebuilt ALL rows, which made coin pictures flash and scrolling stutter. */
+   const strip=h=>h.replace(/<span class="q2-r">[\s\S]*$/,'').replace(/<span class="q2-tm p2-tm">[^<]*<\/span>/,'').replace(/<button type="button" class="q2-lk[\s\S]*?<\/button>/,'').replace(/<i class="q2-cn[\s\S]*?<\/i>/,'');
+   const old=new Map();for(const c of rows.children){if(c.dataset&&c.dataset.p2)old.set(c.dataset.p2,c)}
+   const tp=document.createElement('template'),nodes=[],seen=new Set();
+   for(const tr of fl){const sg=String(tr.signature);if(seen.has(sg))continue;seen.add(sg);const h=socItem(tr),st=strip(h),ex=old.get(sg);
+    if(ex&&(ex._s===undefined||ex._s===st)){ex._s=st;nodes.push(ex)}
+    else{tp.innerHTML=h;const n=tp.content.firstElementChild;if(!n)throw 0;n._s=st;nodes.push(n)}}
+   const keep=new Set(nodes);for(const c of Array.from(rows.children))if(!keep.has(c))c.remove();
+   let cur=rows.firstElementChild;for(const n of nodes){if(n===cur)cur=cur.nextElementSibling;else rows.insertBefore(n,cur)}
+   done=true}catch(x){done=false}}
+  if(!done)el.innerHTML='<div id="soc-rows">'+fl.map(tr=>socItem(tr)).join('')+'</div><div id="soc-more"></div>';
   if(ak&&sc){try{const n=el.querySelector('#soc-rows [data-p2="'+CSS.escape(ak)+'"]');if(n){const d=n.getBoundingClientRect().top-ay;if(Math.abs(d)>0.5)sc.scrollTop+=d}}catch(x){}}}
  el._keys=keys;el._tag=tag;if(F)F.keys=new Set(f.items.map(feedKey));
  feedPaintMore(f);feedPaintPill(f);socSparks()}
@@ -30073,6 +30084,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
 window.SAT_WN=[
+{v:'r869',d:'25 Dec 2026',n:['Pulse feed redraws only what changed, so coin pictures stop flashing and scrolling is smoother']},
 {v:'r868',d:'25 Dec 2026',n:['Pulse coin pictures no longer flash and scrolling is smoother']},
 {v:'r867',d:'25 Dec 2026',n:['Pulse feed no longer shakes or jumps while scrolling']},
 {v:'r866',d:'25 Dec 2026',n:['Pulse hearts no longer blink or shift names when the feed refreshes']},
