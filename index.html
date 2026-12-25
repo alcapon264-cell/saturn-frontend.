@@ -14158,7 +14158,7 @@ function pickHtml(){
   return `<button type="button" class="pk-it" data-ts="pickset" data-i="${i}"${dis?' disabled style="opacity:.45"':''} data-s="${E((a.sym+' '+a.name+' '+net).toLowerCase())}">${nat?swCoin(a):'<span class="pk-cw">'+swCoin(a)+pkBadge(a)+'</span>'}<span class="pk-t"><b>${E(a.name)}</b><small>${E(sub)}</small></span>${xsSameA(a,sel)?`<span class="pk-ck">${ck}</span>`:''}</button>`};
  const nets=[],toks=[];L.forEach((a,i)=>{(a.native?nets:toks).push(row(a,i))});
  return `<button type="button" class="pk-bd" data-ts="pickback" aria-label="Close"></button>
- <div class="pk-sh" role="dialog" aria-modal="true" aria-label="${side==='from'?'Swap from':'Swap to'}"><div class="pk-gr"><i></i></div>
+ <div class="pk-sh" role="dialog" aria-modal="true" aria-label="${side==='from'?'Swap from':'Swap to'}"><div class="pk-gr" data-ts="pickback" role="button" aria-label="Close"><i></i></div>
  <h2 class="pk-h">${side==='from'?'Swap from':'Swap to'}</h2>
  <label class="pk-s"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#858585" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="pk-q" type="search" placeholder="Search token or network" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Search token or network"></label>
  <div class="pk-list"><div class="ts-lbl pk-lb">Network</div><div class="pk-nets">${nets.join('')}</div><div class="ts-lbl pk-lb">Stablecoins &amp; tokens</div>${toks.join('')}
@@ -29976,6 +29976,23 @@ document.addEventListener('keydown',e=>{if(ST.open&&e.key==='Escape')closeSheet(
 addEventListener('hashchange',()=>{if(ST.open)closeSheet()});
 })();
 </script>
+<script id="saturn-r851-pick">
+/* r851: the Swap picker closes by tapping or dragging its grab bar (or the sheet while it is at the top) down */
+(function(){var y0=null,dy=0,sh=null,on=false;
+function pt(e){return e.touches&&e.touches[0]?e.touches[0].clientY:e.clientY}
+document.addEventListener('touchstart',function(e){var t=e.target&&e.target.closest&&e.target.closest('#ts-root .pk-sh');if(!t){y0=null;return}
+ var head=e.target.closest('.pk-gr,.pk-h');if(!head&&t.scrollTop>0){y0=null;return}
+ sh=t;y0=pt(e);dy=0;on=false},{passive:true,capture:true});
+document.addEventListener('touchmove',function(e){if(y0==null||!sh)return;dy=pt(e)-y0;
+ if(dy>6){on=true;if(e.cancelable)e.preventDefault();sh.style.transition='none';sh.style.transform='translateY('+dy+'px)'}},{passive:false,capture:true});
+function end(){if(y0==null||!sh)return;var s=sh;y0=null;
+ if(on&&dy>90){var b=document.querySelector('#ts-root .pk-bd');if(b)b.click()}
+ else{s.style.transition='transform .2s ease';s.style.transform='';setTimeout(function(){s.style.transition=''},220)}
+ on=false;dy=0;sh=null}
+document.addEventListener('touchend',end,{capture:true});document.addEventListener('touchcancel',end,{capture:true});
+})();
+</script>
+<style id="saturn-r851-css">#ts-root .pk-gr{cursor:pointer;padding:14px 0 10px!important}#ts-root .pk-sh{touch-action:pan-y}</style>
 <style id="saturn-r849-css">
 /* r849: Swap sheet: amount on the left, coin pill on the right, USD / Half / Max / balance underneath, a bigger even keypad */
 html body #ts-root #p11 .p11-ci,html body #p11 .p11-ci{width:32px!important;height:32px!important;min-width:32px;border-radius:50%;overflow:hidden;position:relative;flex:none}
