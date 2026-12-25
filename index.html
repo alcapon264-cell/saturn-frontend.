@@ -3626,6 +3626,55 @@ html body .ct.ct-s1 .up-ic{background:none;width:auto;height:auto}
 html body .ct.ct-s1 textarea.in{resize:none}
 html body .ct .ct-btn{font-weight:700}
 </style>
+<style id="saturn-r833-css">
+/* r833: Create token redesign (Details, First buy keypad, progress bar) */
+html body .ct{--cb:#4a9bff}
+html body .ct .ct-pg{margin:16px 0 6px}
+html body .ct .ct-pgb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+html body .ct .ct-pgb i{height:4px;border-radius:2px;background:#1a1d24}
+html body .ct .ct-pgb i.on{background:#4a9bff}
+html body .ct .ct-pg span{display:block;margin-top:8px;font:600 12.5px Inter,system-ui,sans-serif;color:#7d8696}
+html body .ct.ct-s1 .ct-f{background:#12141a;border:0;border-radius:16px}
+html body .ct.ct-s1 .ct-up{width:104px}
+html body .ct.ct-s1 .upw,html body .ct.ct-s1 .up-img{width:104px}
+html body .ct.ct-s1 .up-img{min-height:116px;background:#12141a;border:1.5px dashed #2a3446;border-radius:20px}
+html body .ct.ct-s1 .up-t{color:#4a9bff}
+html body .ct.ct-s1 .ct-lk{background:#12141a;border:0;border-radius:16px}
+html body .ct .ct-btn.gold,html body .ct>.ct-btn.gold{background:#4a9bff;color:#fff;border-radius:999px;min-height:54px}
+html body .ct.ct-rv .ct-rows .tot b{color:#4a9bff}
+html body .ct.ct-rv .ct-s2,html body .ct.ct-rv .ct-rows{background:#12141a;border:0}
+html body .ct.ct-rv .ct-act .ct-btn.ghost{background:#12141a;border:0;border-radius:999px}
+html body:has(.ct-fb2) nav.rn,html body:has(.ct-fb2) .rn{display:none!important}
+html body .ct.ct-s1 .up-ic{color:#4a9bff}
+/* first buy step */
+html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 90px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 70px)}
+.ct-fb2 .fb-amt{display:flex;align-items:baseline;justify-content:center;gap:10px;margin-top:8px;color:#fff;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.ct-fb2 .fb-amt b{font-weight:800}.ct-fb2 .fb-amt.z b{color:#3a4150}
+.ct-fb2 .fb-amt u{display:inline-block;width:3px;height:.8em;background:#4a9bff;align-self:center;animation:fbbl 1s steps(1) infinite}
+.ct-fb2 .fb-amt span{font-size:.42em;color:#7d8696;font-weight:700}
+@keyframes fbbl{50%{opacity:0}}
+.ct-fb2 .fb-usd{text-align:center;color:#7d8696;font-size:16px;font-weight:600;margin-top:6px}
+.ct-fb2 .fb-pay{align-self:center;margin-top:8px;background:#12141a;color:#aab3c2;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
+.ct-fb2 .fb-pay b{color:#fff}
+.ct-fb2 .fb-err{min-height:14px;margin-top:4px;line-height:14px;text-align:center;color:#f07a6a;font-size:13px}
+.ct-fb2 .fb-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.ct-fb2 .fb-chips button{height:46px;border:1px solid #1b1d23;border-radius:14px;background:#0e0f12;color:#fff;font-size:17px;font-weight:800;padding:0}
+.ct-fb2 .fb-chips button.on{color:#4a9bff;border-color:#2b4a78}.ct-fb2 .fb-chips button:disabled{color:#4a505c}
+.ct-fb2 .fb-kp{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px}
+.ct-fb2 .fb-kp button{height:50px;background:none;border:0;color:#fff;font-size:32px;font-weight:800;padding:0;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.ct-fb2 .fb-kp button:active{background:#12141a;border-radius:14px}
+.ct-fb2 .fb-tot{display:flex;justify-content:space-between;align-items:center;margin-top:4px;color:#7d8696;font-size:14px;font-weight:600}
+.ct-fb2 .fb-tot b{color:#fff}
+.ct-fb2 .fb-tot button{background:none;border:0;color:#7d8696;font:600 14px Inter,system-ui,sans-serif;padding:6px 0}
+.ct-fb2 .fb-tot button i{font-style:normal;display:inline-block;transition:transform .15s}.ct-fb2 .fb-tot button.open i{transform:rotate(180deg)}
+.ct-fb2 .fb-det{background:#12141a;border-radius:16px;margin-top:8px;overflow:hidden}
+.ct-fb2 .fb-det div{display:flex;justify-content:space-between;padding:11px 14px;font-size:14px}.ct-fb2 .fb-det div+div{border-top:1px solid rgba(255,255,255,.06)}
+.ct-fb2 .fb-det span{color:#7d8696}.ct-fb2 .fb-det p{margin:0;padding:10px 14px;color:#7d8696;font-size:12.5px;border-top:1px solid rgba(255,255,255,.06)}
+.ct-fb2 .fb-sl{position:relative;height:56px;border-radius:999px;background:#12141a;margin-top:6px;overflow:hidden;touch-action:none;user-select:none}
+.ct-fb2 .fb-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(74,155,255,.35)}
+.ct-fb2 .fb-sl>span{position:absolute;inset:0;display:grid;place-items:center;color:#aab3c2;font-size:16px;font-weight:700;pointer-events:none}
+.ct-fb2 .fb-knob{position:absolute;left:4px;top:4px;width:48px;height:48px;border-radius:50%;background:#4a9bff;color:#fff;display:grid;place-items:center;touch-action:none;cursor:grab}
+</style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
 (function(){var B='r713';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
@@ -8077,7 +8126,7 @@ function showErrs(errs){document.querySelectorAll('.ferr').forEach(e=>{e.textCon
 const CT_BACK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const CT_CAM='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.2-2h5.6L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg>';
 const CT_IMG_HINT='PNG, JPG, WEBP or GIF. Square works best.';
-function ctSteps(n,done){const it=[['1','Details'],['2','Review'],['3','Launch']];return `<ol class="ct-steps" id="ctsteps" aria-label="Progress">${it.map((x,k)=>{const c=(k+1<n||done)?'done':(k+1===n?'on':'');return `<li class="${c}"${c==='on'?' aria-current="step"':''}><i>${c==='done'?'✓':x[0]}</i><span>${x[1]}</span></li>`}).join('<li class="ln" aria-hidden="true"></li>')}</ol>`}
+function ctSteps(n,done,lab){const L=['Details','Review','Launch'];return `<div class="ct-pg" id="ctsteps" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${n}"><div class="ct-pgb">${[1,2,3].map(k=>`<i class="${done||k<=n?'on':''}"></i>`).join('')}</div><span>Step ${n} of 3 · ${lab||L[n-1]}</span></div>`}
 function ctHead(back){return `<div class="ct-top"><button type="button" class="ct-back" ${back} aria-label="Back">${CT_BACK}</button><h1>Create token</h1></div>`}
 function ctBack(){if(history.length>1)history.back();else location.hash='#/'}
 function ctUp(el){const a=el.selectionStart,b=el.selectionEnd,u=el.value.toUpperCase();if(u!==el.value){el.value=u;try{el.setSelectionRange(a,b)}catch(e){}}}
@@ -8087,7 +8136,7 @@ function ctSync(){try{window.__satLaunchScene&&window.__satLaunchScene(S.createS
  const sp=$('#ctsteps');if(sp)sp.outerHTML=ctSteps(busy||done?3:2,done);
  const lb=r.querySelector('[data-act="launch"]');if(lb){lb.disabled=busy||done||!WalletService.address;const sh=st==='failed'&&ctShort();lb.dataset.act=sh?'ctaddsol':'launch';lb.textContent=WalletService.address?(st==='failed'?(sh?'Add SOL':'Try again'):'Confirm & launch'):'Connect wallet to continue'}
  const bb=r.querySelector('[data-act="createback"]');if(bb)bb.disabled=busy||done}
-function Create(){if(S.createStep==='review')return CreateReview();
+function Create(){if(S.createStep==='review')return CreateReview();if(S.createStep==='firstbuy')return CreateFirstBuy();
  const d=S.createDraft||{},g=(id,v)=>v==null?'':esc(v),pm=S.createMode==='pump'&&pumpUiOn(),fe=id=>`<div class="ferr" id="e-${id}" role="alert"></div>`,ev='oninput="prev();cnt(this);fieldCheck(this,1)" onblur="fieldCheck(this)"',
   lab=(id,t,n,x)=>`<div class="ct-l"><label for="${id}">${t}</label>${n?`<span class="cnt" id="n-${id}">${x}/${n}</span>`:''}</div>`,
   lk=(id,t,ph,v)=>`${lab(id,t,0)}<input class="in" id="${id}" type="text" placeholder="${ph}" inputmode="url" enterkeyhint="next" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" value="${g(id,v)}" oninput="prev()">`,
@@ -8099,16 +8148,50 @@ return `<div class="ct ct-s1">${ctHead('onclick="ctBack()"')}${ctSteps(1)}${PUMP
  ${pm?'':`<div class="ct-two"><div>${lab('dec','DECIMALS',0)}<input class="in" id="dec" type="number" min="0" max="9" step="1" value="${d.decimals!=null?d.decimals:6}" ${ev}>${fe('dec')}</div><div>${lab('sup','INITIAL SUPPLY',0)}<input class="in" id="sup" type="text" inputmode="numeric" placeholder="e.g. 1000000000" value="${g('sup',d.supply)}" ${ev}>${fe('sup')}</div></div><p class="ct-note">Whole numbers only. Supply is minted to your wallet in the same transaction.</p>`}
  <div class="ct-f ct-fd">${lab('cd','DESCRIPTION',500,(d.description||'').length)}<textarea class="in" id="cd" rows="3" maxlength="500" placeholder="What is this token about?" oninput="cnt(this);prev()">${g('cd',d.description)}</textarea>${fe('cd')}</div>
  ${pm?'':`<p class="ct-note">This creates a real SPL (Token-2022) token on Solana mainnet, signed by your connected wallet. Image and metadata are stored permanently.</p>`}
- ${pm?`<div class="ct-f ct-fb"><div class="ct-l"><label for="cdb">FIRST BUY</label><span class="ct-opt">optional</span></div><div class="ct-amt"><input class="in" id="cdb" type="text" inputmode="decimal" enterkeyhint="done" placeholder="0" autocomplete="off" value="${esc(fbv)}" oninput="prev();fieldCheck(this,1)" onblur="fieldCheck(this)"><span>SOL</span></div>${fe('cdb')}<div class="ct-chips" id="ctchips" role="group" aria-label="First buy presets">${['0','0.1','0.5','1'].map(v=>`<button type="button" class="ct-chip" data-v="${v}" onclick="setFB('${v}')">${v}</button>`).join('')}</div></div>`:''}
+ ${pm?`<input id="cdb" type="hidden" value="${esc(fbv)}">`:''}
  <details class="ct-lk"${(d.website||d.twitter||d.telegram)?' open':''}><summary><span><b>Links</b><em>Website, X, Telegram · optional</em></span><i aria-hidden="true">›</i></summary>
  ${lk('c1','WEBSITE','https://yoursite.xyz',d.website)}${lk('c2','X / TWITTER','https://x.com/yourhandle',d.twitter)}${lk('c3','TELEGRAM','https://t.me/yourgroup',d.telegram)}</details>
  <div id="pv" class="ct-pv" hidden></div>
- <button class="ct-btn gold" type="button" data-act="review">Review</button><p class="ct-foot">You’ll approve everything in your wallet before anything is sent.${pm?'':'<br>'+launchFeeNote()}</p></div>`}
+ <button class="ct-btn gold" type="button" data-act="review">${pm?'Next':'Review'}</button><p class="ct-foot">You’ll approve everything in your wallet before anything is sent.${pm?'':'<br>'+launchFeeNote()}</p></div>`}
 const CT_CREATE_LAM=20000000n,CT_FEE_LAM=50000n;
 const ctSol=l=>{const v=Number(l)/1e9;return (v>=0.01?v.toFixed(3):v>=0.001?v.toFixed(4):v.toFixed(5)).replace(/0+$/,'').replace(/\.$/,'')||'0'};
 function ctNeed(d){let fb=0n;try{const n=Number(d&&d.devBuySol)||0;if(n>0)fb=BigInt(Math.round(n*1e9))}catch(e){}return{fb,total:fb+CT_CREATE_LAM+CT_FEE_LAM}}
 function ctShort(){const d=S.createDraft;if(!d||S.createSig||S.createSt!=='failed')return false;if(!/Custom\W{1,4}1\b|insufficient|not enough|0x1\b|lamports/i.test(String(S.createErr||'')))return false;return S.ctBalL==null||S.ctBalL<ctNeed(d).total}
 async function ctLoadBal(){try{const l=await solBalNow(true);S.ctBalL=l;const el=$('#ct-bal'),d=S.createDraft;if(el){el.textContent=l==null?'Unavailable':ctSol(l)+' SOL';el.parentNode.classList.toggle('low',l!=null&&d&&l<ctNeed(d).total)}}catch(e){}}
+const FB_DEL='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9.5l-5 5M12 9.5l5 5"/></svg>';
+function fbPx(){try{return typeof SOLUSD==='number'&&SOLUSD>0?SOLUSD:null}catch(e){return null}}
+function fbMax(){const b=S.ctBalL;if(b==null)return null;const m=(Number(b)-Number(CT_CREATE_LAM+CT_FEE_LAM))/1e9-0.005;return Math.max(0,Math.min(PUMP_CONFIG.MAX_DEV_BUY_SOL,Math.floor(m*10000)/10000))}
+function fbPaint(){const r=document.querySelector('.ct-fb2');if(!r)return;const a=S.fbAmt||'',n=Number(a)||0,px=fbPx(),big=r.querySelector('.fb-amt'),tot=(n*1e9+Number(CT_CREATE_LAM+CT_FEE_LAM))/1e9;
+ if(big){big.innerHTML=`<b>${esc(a||'0')}</b><u></u><span>SOL</span>`;big.classList.toggle('z',!a);big.style.fontSize=(a.length>7?44:a.length>5?56:68)+'px'}
+ const u=r.querySelector('.fb-usd');if(u)u.textContent=px?'\u2248 $'+(n*px).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'\u2248 $\u2014';
+ const bl=r.querySelector('#fb-bal');if(bl)bl.textContent=S.ctBalL==null?'\u2026':ctSol(S.ctBalL);
+ const t=r.querySelector('.fb-tot b');if(t)t.textContent='\u2248 '+ctSol(BigInt(Math.round(tot*1e9)))+' SOL';
+ const o=r.querySelector('.fb-det');if(o){o.innerHTML=[['First buy',n>0?ctSol(BigInt(Math.round(n*1e9)))+' SOL':'None'],['Launch cost (est.)','\u2248 '+ctSol(CT_CREATE_LAM)+' SOL'],['Network fee','\u2248 '+ctSol(CT_FEE_LAM)+' SOL'],['Total','\u2248 '+ctSol(BigInt(Math.round(tot*1e9)))+' SOL']].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')+'<p>You\u2019ll approve it in your wallet. Launching can\u2019t be undone.</p>'}
+ r.querySelectorAll('.fb-chips button').forEach(c=>{const v=c.dataset.v;c.classList.toggle('on',v!=='max'&&a!==''&&Number(v)===n);if(v==='max'){const m=fbMax();c.disabled=m==null||m<=0}});
+ const er=r.querySelector('.fb-err');if(er){const m=fbMax();er.textContent=n>PUMP_CONFIG.MAX_DEV_BUY_SOL?'First buy can be at most '+PUMP_CONFIG.MAX_DEV_BUY_SOL+' SOL.':(m!=null&&n>m?'Not enough SOL for this first buy plus launch costs.':'')}}
+function fbKey(k){let a=S.fbAmt||'';if(k==='del')a=a.slice(0,-1);else if(k==='.'){if(a.indexOf('.')<0)a=(a||'0')+'.'}else if(/^\d$/.test(k)){if(a==='0')a=k;else{const[i,f]=a.split('.');if(f!==undefined?f.length>=4:i.length>=2)return;a+=k}}
+ S.fbAmt=a;fbPaint()}
+function fbSet(v){if(v==='max'){const m=fbMax();if(m==null||m<=0)return;S.fbAmt=String(m)}else S.fbAmt=String(v);fbPaint()}
+function fbGo(){const n=S.fbAmt===''?0:Number(S.fbAmt),d=S.createDraft;if(!d)return false;const mx=fbMax();
+ if(!isFinite(n)||n<0||n>PUMP_CONFIG.MAX_DEV_BUY_SOL){toast('First buy must be between 0 and '+PUMP_CONFIG.MAX_DEV_BUY_SOL+' SOL.');return false}
+ if(mx!=null&&n>mx){toast('Not enough SOL for this first buy plus launch costs.');return false}
+ const dr={...d,devBuySol:n},pv=validatePumpDraft(dr);if(!pv.ok){toast(Object.values(pv.errors)[0]);return false}
+ S.createDraft=dr;S.createStep='review';S.createSt='idle';S.createErr=null;S.createSig=null;S.createMint=null;$('#app').innerHTML=Create();
+ if(!WalletService.address)openWM();else setTimeout(()=>{const b=document.querySelector('.ct-rv [data-act="launch"]');if(b&&!b.disabled)b.click()},60);return true}
+function CreateFirstBuy(){setTimeout(()=>{fbPaint();if(WalletService.address)solBalNow(true).then(l=>{S.ctBalL=l;fbPaint()}).catch(()=>{})},0);
+ return `<div class="ct ct-fb2">${ctHead('data-act="createback"')}${ctSteps(2,false,'First buy')}
+ <div class="fb-amt z"><b>0</b><u></u><span>SOL</span></div><div class="fb-usd">\u2248 $0.00</div><div class="fb-pay">Pay with <b id="fb-bal">\u2026</b> SOL</div><div class="fb-err" role="alert"></div>
+ <div class="fb-chips">${['0.1','0.5','1'].map(v=>`<button type="button" data-fk="chip" data-v="${v}">${v}</button>`).join('')}<button type="button" data-fk="chip" data-v="max">Max</button></div>
+ <div class="fb-kp">${['1','2','3','4','5','6','7','8','9','.','0','del'].map(k=>`<button type="button" data-fk="key" data-v="${k}" aria-label="${k==='del'?'Delete':k}">${k==='del'?FB_DEL:k}</button>`).join('')}</div>
+ <div class="fb-tot"><span>Total <b>\u2248 0.02 SOL</b></span><button type="button" data-fk="det">Order details <i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button></div><div class="fb-det" hidden></div>
+ <div class="fb-sl" id="fbsl" role="slider" aria-label="Slide to launch"><div class="fb-fill"></div><span>Slide to launch</span><div class="fb-knob"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></div>`}
+(function(){if(window.__fbInit)return;window.__fbInit=1;
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fk]');if(!b||!b.closest('.ct-fb2'))return;const k=b.dataset.fk;if(k==='key')fbKey(b.dataset.v);else if(k==='chip')fbSet(b.dataset.v);else if(k==='det'){const o=document.querySelector('.fb-det');if(o){o.hidden=!o.hidden;b.classList.toggle('open',!o.hidden)}}});
+ let dr=null;
+ document.addEventListener('pointerdown',e=>{const k=e.target.closest&&e.target.closest('.ct-fb2 .fb-knob');if(!k)return;const sl=k.parentNode,w=sl.clientWidth-k.offsetWidth-8;dr={k,sl,w,x:e.clientX};try{k.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+ document.addEventListener('pointermove',e=>{if(!dr)return;const d=Math.max(0,Math.min(dr.w,e.clientX-dr.x));dr.d=d;dr.k.style.transform='translateX('+d+'px)';const f=dr.sl.querySelector('.fb-fill');if(f)f.style.width=(d+dr.k.offsetWidth+8)+'px'});
+ const end=()=>{if(!dr)return;const o=dr;dr=null;if((o.d||0)>=o.w*.85){o.k.style.transform='translateX('+o.w+'px)';if(!fbGo()){o.k.style.transform='';const f=o.sl.querySelector('.fb-fill');if(f)f.style.width=''}}else{o.k.style.transform='';const f=o.sl.querySelector('.fb-fill');if(f)f.style.width=''}};
+ document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
 function CreateReview(){const d=S.createDraft,row=(l,x,c)=>`<div class="kvr${c?' '+c:''}"><span>${l}</span><b>${x}</b></div>`,sym=String(d.symbol||'').toUpperCase();
  const busy=['uploading','preparing','verifying','building','approve','sending','confirming'].includes(S.createSt),done=S.createSt==='confirmed',w=WalletService.address;
  const cls=busy?' ct-busy':done?' ct-done':S.createSt==='failed'?' ct-fail':'',nd=ctNeed(d),pump=d.mode==='pump';
@@ -9602,7 +9685,7 @@ if(r.ok){if(sd0==='buy')BuySound.play();loadBalance(S.cur,true);if(r.signature&&
   if(pumpUiOn()&&S.createMode==='pump'){const rawDb=(($('#cdb')||{}).value||'').trim();
    const dr={mode:'pump',name:$('#cn').value.trim(),symbol:$('#ct').value.trim(),description:$('#cd').value.trim(),website:$('#c1').value.trim(),twitter:$('#c2').value.trim(),telegram:$('#c3').value.trim(),imageDataUrl:S.img,devBuySol:rawDb===''?0:Number(rawDb)};
    const pv=validatePumpDraft(dr);if(!pv.ok){showErrs(pv.errors);toast(Object.values(pv.errors)[0]);return}
-   S.createDraft=dr;S.createStep='review';S.createSt='idle';S.createErr=null;S.createSig=null;S.createMint=null;$('#app').innerHTML=Create();return}
+   S.createDraft=dr;S.fbAmt=dr.devBuySol>0?String(dr.devBuySol):'';S.createStep='firstbuy';S.createSt='idle';S.createErr=null;S.createSig=null;S.createMint=null;$('#app').innerHTML=Create();return}
   const draft={name:$('#cn').value.trim(),symbol:$('#ct').value.trim(),decimals:parseInt($('#dec').value,10),
    supply:$('#sup').value.trim(),description:$('#cd').value.trim(),website:$('#c1').value.trim(),twitter:$('#c2').value.trim(),telegram:$('#c3').value.trim(),imageDataUrl:S.img};
   const v=validateCreateInput(draft);
