@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r871';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r872';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -15968,9 +15968,13 @@ window.DiscoverCard=function(t){let h=DC0(t);h=wav(h,t);
  if(isEvm(t)){const id=esc(t.id);h=h.replace('data-go="'+id+'"','data-go="'+esc(path(t))+'"')}return h};
 const TK0=window.TkRow;if(typeof TK0==='function')window.TkRow=function(t,i){let h=TK0(t,i);h=wav(h,t);if(isEvm(t)){const id=esc(t.id),p=esc(path(t));h=h.replace('data-go="'+id+'"','data-go="'+p+'"').replace('href="#/token/'+id+'"','href="#/token/'+p+'"')}return h};
 /* r844: Followed with nothing followed: a short card, then the same rows as the main list for tokens worth following */
-document.addEventListener('click',function(e){const b=e.target&&e.target.closest&&e.target.closest('[data-fe="hot"]');if(!b)return;e.preventDefault();e.stopPropagation();
- try{const t=document.querySelector('#tabs .tab[data-v="hot"],[data-act="tab"][data-v="hot"]');if(t&&t!==b){t.click()}else{S.tab='hot';loadHome()}}catch(x){try{S.tab='hot';loadHome()}catch(y){}}
- try{window.scrollTo(0,0)}catch(x){}},true);
+/* r872: the button switches to Hot by itself (no dependence on the Hot chip being tappable) and checks that it worked; it also answers a touch/pointer tap, not only a click */
+(function(){let last=0;function go(e){const b=e.target&&e.target.closest&&e.target.closest('[data-fe="hot"]');if(!b)return;e.preventDefault();e.stopPropagation();if(e.type==='click'&&Date.now()-last<600)return;if(e.type!=='click')last=Date.now();else last=Date.now();
+ const doit=function(){try{S.tab='hot'}catch(x){}try{document.querySelectorAll('#tabs .tab').forEach(function(t){const on=t.dataset.v==='hot';t.classList.toggle('on',on);t.setAttribute('aria-selected',on)})}catch(x){}try{loadHome()}catch(x){}};
+ try{const t=document.querySelector('#tabs .tab[data-v="hot"],[data-act="tab"][data-v="hot"]');if(t&&t!==b)t.click();else doit()}catch(x){doit()}
+ setTimeout(function(){try{if(document.querySelector('[data-fe="hot"]')){doit();setTimeout(function(){try{if(document.querySelector('[data-fe="hot"]')){if(typeof route==='function')route(true)}}catch(x){}},400)}}catch(x){}},350);
+ try{window.scrollTo(0,0)}catch(x){}}
+ document.addEventListener('click',go,true);document.addEventListener('pointerup',function(e){if(e.pointerType==='touch')go(e)},true)})();
 window.folEmpty=function(g){let pop=[];try{const f=new Set(follows);const L=(MCH&&MCH.net==='all'?S.items:S.items.filter(isEvm)).filter(t=>!f.has(t.id));
   /* only vetted trending tokens: hotTokens() already drops honeypot/rug flags, thin liquidity, low volume, few trades, tiny holder counts and pools under an hour old; on top of that no absurd gains, no impossible market caps, and a real price */
   pop=hotTokens(L).filter(t=>{const fin=v=>v!=null&&isFinite(Number(v));return fin(t.price)&&Number(t.price)>0&&fin(t.mc)&&Number(t.mc)<2e11&&fin(t.chg)&&Number(t.chg)<=1000&&Number(t.liq)>=2e4&&t.honeypot!==true&&t.rug!==true}).slice(0,10)}catch(e){}
@@ -30084,6 +30088,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
 window.SAT_WN=[
+{v:'r872',d:'25 Dec 2026',n:['Followed tab: Browse hot tokens button made more reliable']},
 {v:'r871',d:'25 Dec 2026',n:['The "Updated to" message is gone; the version only shows in Settings']},
 {v:'r870',d:'25 Dec 2026',n:['Tapping the heart no longer moves it','Smoother scrolling in Pulse']},
 {v:'r869',d:'25 Dec 2026',n:['Pulse feed redraws only what changed, so coin pictures stop flashing and scrolling is smoother']},
