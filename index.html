@@ -20557,7 +20557,57 @@ const carousel=(items,id)=>items.length?`<div class="pm-car" id="${id}">${items.
 async function getFeed(cat,tag,limit){const K=cat+'|'+(tag||'');const F=P.feed[K];if(F&&Date.now()-F.at<60000)return F;
  const r=await j('/v1/pm/feed?cat='+cat+(tag?'&tag='+enc(tag):'')+'&limit='+(limit||12),30000);return P.feed[K]={at:Date.now(),items:r.markets.slice(),next:r.nextOffset,cat,tag}}
 async function getUD(a,iv){const k=a+iv,c=P.ud[k];if(c&&c.v.windowEnd*1000>Date.now()&&Date.now()-c.at<20000)return c.v;const r=await j('/v1/pm/updown?asset='+a+'&interval='+iv,10000);P.ud[k]={at:Date.now(),v:r.event};return r.event}
+/* r801: Live tab: featured live games (scoreboard + team buttons), every game in play grouped by league with score, clock and both teams' chances,
+   BTC/ETH 15-minute rounds, games starting in the next 6 hours and games that just ended. Data: Saturn's /v1/pm/livehub (Polymarket's live flags, score,
+   period, clock, moneyline); refreshed every 20 s; prices move live over the order-book socket. */
+const LV={f:'all',d:null,ud:null,tm:0};
+const lvSport=c=>{const t=((c.tags||[]).join(' ')+' '+(c.league||'')+' '+(c.category||'')).toLowerCase();return /soccer|football club|epl|la liga|serie|bundesliga|ucl|mls|fifa/.test(t)?'⚽':/nba|basketball|ncaab|wnba|cbb/.test(t)?'🏀':/nfl|ncaaf|cfb|football/.test(t)?'🏈':/nhl|hockey/.test(t)?'🏒':/mlb|baseball/.test(t)?'⚾':/tennis|atp|wta/.test(t)?'🎾':/esport|lol|cs2|dota|valorant/.test(t)?'🎮':/ufc|mma|boxing/.test(t)?'🥊':/cricket/.test(t)?'🏏':'🏆'};
+const lvLeague=c=>String(c.league||((c.tags||[]).find(x=>x&&x!=='Sports'&&x!=='Games')||c.category||'Live')).toUpperCase().slice(0,22);
+function lvTeams(c){const ab=(slug,A,B)=>{const m=/^[a-z]+-([a-z0-9]{2,5})-([a-z0-9]{2,5})-\d{4}-\d\d-\d\d/i.exec(slug||''),a3=t=>String(t).replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).pop().slice(0,3).toUpperCase();return m?[m[1].toUpperCase(),m[2].toUpperCase()]:[a3(A),a3(B)]};
+ if(c.ml){const A=yesL(c.ml),B=noL(c.ml),x=ab(c.slug,A,B);return{A,B,a:x[0],b:x[1],o:[{o:c.ml,s:'yes',t:c.ml.yes.token,neg:false},{o:c.ml,s:'no',t:c.ml.yes.token,neg:true}]}}
+ if(c.wdl){const A=c.wdl[0].groupTitle,B=c.wdl[2].groupTitle,x=ab(c.slug,A,B);return{A,B,a:x[0],b:x[1],draw:c.wdl[1],o:[{o:c.wdl[0],s:'yes',t:c.wdl[0].yes.token},{o:c.wdl[2],s:'yes',t:c.wdl[2].yes.token}]}}
+ return null}
+const lvP=x=>{const p=live(x.t,x.o.yes.price);return x.neg?(n(p)?1-p:x.o.no.price):p};
+const lvBtn=(x,cl,txt)=>`<button type="button" class="lv-p ${cl}" data-pm-buy="${esc(x.o.slug)}|${x.s}" ${x.neg?'data-pm-tokn':'data-pm-tok'}="${esc(x.t)}">${txt!=null?esc(txt):pct(lvP(x))}</button>`;
+function lvScore(c){const m=/(\d+)\s*-\s*(\d+)/.exec(c.score||'');return m?[m[1],m[2]]:null}
+function lvHero(c){const T=lvTeams(c),sc=lvScore(c);
+ return `<div class="lv-hero" data-lv-go="#/predict/e/${esc(c.slug)}"><div class="lv-hh"><span>${lvSport(c)} ${esc(lvLeague(c))}${c.count>1?' · '+c.count+' markets':''}</span><span class="gm-live">LIVE</span></div>
+ <div class="gm-sb lv-sb"><div class="gm-tm"><span class="gm-lg a">${esc(T.a)}</span><b>${esc(T.A)}</b></div><div class="gm-mid"><div class="gm-sc">${sc?`<b>${esc(sc[0])}</b><i>–</i><b>${esc(sc[1])}</b>`:'<i class="gm-vs">vs</i>'}</div><div class="gm-cl">${gmClockHtml(c)}</div></div><div class="gm-tm"><span class="gm-lg b">${esc(T.b)}</span><b>${esc(T.B)}</b></div></div>
+ <div class="pm-buys lv-bt"><button type="button" class="pm-bup lg pm-pays" data-pm-buy="${esc(T.o[0].o.slug)}|${T.o[0].s}" data-pm-tok="${esc(T.o[0].t)}" data-pm-lbl="${esc(T.a)}">${bt(T.a,lvP(T.o[0]))}</button><button type="button" class="pm-bdn lg pm-pays" data-pm-buy="${esc(T.o[1].o.slug)}|${T.o[1].s}" ${T.o[1].neg?'data-pm-tokn':'data-pm-tok'}="${esc(T.o[1].t)}" data-pm-lbl="${esc(T.b)}">${bt(T.b,lvP(T.o[1]))}</button></div>
+ <div class="lv-hf"><span>${big(c.volume)} vol${c.volume24h?' · '+big(c.volume24h)+' today':''}</span>${T.draw?`<span>Draw ${pct(live(T.draw.yes.token,T.draw.yes.price))}</span>`:''}</div></div>`}
+function lvRow(c,mode){const T=lvTeams(c);if(!T)return '';const sc=lvScore(c),st=Date.parse(c.startTime||''),sa=sc?+sc[0]:null,sb=sc?+sc[1]:null;
+ let left='';if(mode==='soon'){const d=new Date(st),ms=st-Date.now();left=`<b class="g">${esc(d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))}</b><small>${ms>0?'in '+esc(evDur(ms).replace(/ \d+s$/,'')):'soon'}</small>`}
+ else if(mode==='done')left=`<b class="f">Final</b><small>${n(st)?esc(evDur(Date.now()-st).replace(/ \d+s$/,''))+' ago':''}</small>`;
+ else{const S=gmState(c);left=`<b>${esc(S.per||'Live')}</b><small>${esc(S.el||'')}</small>`}
+ const lose=i=>sc&&sa!==sb&&(i?sb<sa:sa<sb)?' lose':'';
+ const right=mode==='done'&&sc?`<span class="lv-p w">${sa>sb?'Won':sa<sb?'Lost':'Tie'}</span><span class="lv-p l">${sb>sa?'Won':sb<sa?'Lost':'Tie'}</span>`
+  :lvBtn(T.o[0],'u')+lvBtn(T.o[1],'d')+(T.draw?lvBtn({o:T.draw,s:'yes',t:T.draw.yes.token},'x','Draw '+pct(live(T.draw.yes.token,T.draw.yes.price))):'');
+ return `<div class="lv-row${mode==='soon'?' lv-soon':''}" data-lv-go="#/predict/e/${esc(c.slug)}"><div class="lv-st">${left}</div><div class="lv-tms"><div class="lv-tl${lose(0)}"><i class="a">${esc(T.a)}</i><span>${esc(T.A)}</span><em>${sc&&mode!=='soon'?esc(sc[0]):''}</em></div><div class="lv-tl${lose(1)}"><i class="b">${esc(T.b)}</i><span>${esc(T.B)}</span><em>${sc&&mode!=='soon'?esc(sc[1]):''}</em></div></div><div class="lv-ps${T.draw?' three':''}">${right}</div></div>`}
+function lvUD(u){if(!u||!u.outcomes||!u.outcomes[0])return '';const o=u.outcomes[0],p=live(o.yes.token,o.yes.price);
+ return `<a class="lv-cc" href="#/predict/ud/${esc(u.asset)}/${esc(u.interval)}"><div class="h">${coin(u.asset)}<b>${esc(u.asset.toUpperCase())} · ${u.interval==='15m'?'15 min':'5 min'}</b></div><div class="t"><span class="pm-cd" data-pm-end="${u.windowEnd}">●</span> left · <span data-pm-px="${esc(u.asset)}">—</span></div>
+  <div class="b2"><button type="button" class="lv-p u" data-pm-buy="${esc(o.slug)}|yes" data-pm-tok="${esc(o.yes.token)}" data-pm-lbl="${esc(yesL(o))}">${esc(yesL(o))} ${pct(p)}</button><button type="button" class="lv-p d" data-pm-buy="${esc(o.slug)}|no" data-pm-tokn="${esc(o.yes.token)}" data-pm-lbl="${esc(noL(o))}">${esc(noL(o))} ${pct(n(p)?1-p:o.no.price)}</button></div></a>`}
+function lvDraw(my){const box=q('#lv');if(!box||!LV.d)return;const d=LV.d,games=d.live.filter(c=>lvTeams(c)),other=d.live.filter(c=>!lvTeams(c));
+ const lg={};for(const c of games){const k=lvLeague(c);(lg[k]=lg[k]||{k,ic:lvSport(c),list:[]}).list.push(c)}const groups=Object.values(lg).sort((a,b)=>b.list.length-a.list.length);
+ if(LV.f!=='all'&&!lg[LV.f])LV.f='all';const shown=LV.f==='all'?groups:groups.filter(g=>g.k===LV.f),heroes=(LV.f==='all'?games:lg[LV.f].list).slice(0,3);
+ const car=q('#lv-car'),sl=car?car.scrollLeft:0;
+ box.innerHTML=`${groups.length?`<nav class="lv-chips"><button type="button" data-lv-f="all" class="${LV.f==='all'?'on':''}">All <em>${games.length}</em></button>${groups.map(g=>`<button type="button" data-lv-f="${esc(g.k)}" class="${LV.f===g.k?'on':''}">${g.ic} ${esc(g.k)} <em>${g.list.length}</em></button>`).join('')}</nav>`:''}
+  ${heroes.length?carousel(heroes.map(lvHero),'lv-car'):''}
+  <div class="lv-sec"><b><span class="gm-live">LIVE</span> Live now</b><span>${games.length} game${games.length===1?'':'s'}</span></div>
+  ${shown.length?shown.map(g=>`<div class="lv-lg">${g.ic} ${esc(g.k)}</div>${g.list.map(c=>lvRow(c,'live')).join('')}`).join(''):'<p class="lv-none">No games are being played right now.</p>'}
+  ${LV.ud&&LV.ud.length&&LV.f==='all'?`<div class="lv-sec"><b>₿ Crypto rounds</b><span>live now</span></div><div class="lv-cry">${LV.ud.map(lvUD).join('')}</div>`:''}
+  ${d.soon.length?`<div class="lv-sec"><b>⏱ Starting soon</b><span>next 6 hours</span></div>${d.soon.filter(c=>LV.f==='all'||lvLeague(c)===LV.f).map(c=>lvRow(c,'soon')).join('')}`:''}
+  ${d.done.length&&LV.f==='all'?`<div class="lv-sec"><b>🏁 Just finished</b><span>results</span></div>${d.done.map(c=>lvRow(c,'done')).join('')}`:''}
+  ${other.length&&LV.f==='all'?`<div class="lv-sec"><b>Other live markets</b><span>${other.length}</span></div>${other.map(listCard).join('')}`:''}`;
+ const c2=q('#lv-car');if(c2&&sl)c2.scrollLeft=sl;wire(my)}
+async function lvLoad(my,first){let d;try{d=await j('/v1/pm/livehub',15000)}catch(e){if(first&&my===P.gen){const b=q('#lv');if(b)b.innerHTML=failBox(why(e))}return}
+ if(my!==P.gen)return;LV.d={live:d.live||[],soon:d.soon||[],done:d.done||[]};lvDraw(my)}
+async function showLive(a,my){a.innerHTML=`<div class="pxr pm" data-pm-root="1">${head()}${pills('live')}<div id="lv">${skel(2)}</div></div>`;
+ Promise.all([getUD('btc','15m').catch(()=>null),getUD('eth','15m').catch(()=>null)]).then(u=>{LV.ud=u.filter(Boolean);if(my===P.gen&&LV.d)lvDraw(my)});
+ await lvLoad(my,true);clearInterval(LV.tm);LV.tm=setInterval(()=>{if(my!==P.gen||!q('#lv')){clearInterval(LV.tm);return}if(!document.hidden&&!(window.__pmPress&&Date.now()-window.__pmPress<1500))lvLoad(my,false)},20000)}
+document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('[data-lv-f]');if(f){LV.f=f.dataset.lvF;lvDraw(P.gen);return}
+ const g=e.target.closest&&e.target.closest('[data-lv-go]');if(g&&!e.target.closest('button,a')){location.hash=g.dataset.lvGo.slice(1)}});
 async function showFeed(a,cat,tag,my){
+ if(cat==='live')return showLive(a,my);
  a.innerHTML=`<div class="pxr pm" data-pm-root="1">${head()}${pills(cat)}<div id="pm-sub"></div><div id="pm-hero">${skel(1)}</div><div id="pm-body"></div></div>`;
  subRow(cat,tag,my);
  const heroes=[];let F;const wantUD=cat==='trending'||cat==='crypto';
@@ -34166,5 +34216,30 @@ window.CMGATE=(()=>{const G=new Map(),MIN=2,WSOL='So1111111111111111111111111111
 .pm-chartbox.gm-box{margin-bottom:22px}
 .pm-eh[hidden],.pm-big[hidden]{display:none!important}
 .gm-buys{margin-top:12px}
+</style>
+<style id="saturn-r801-live">
+#lv{padding-bottom:120px}
+.lv-chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:12px 0 2px;padding-bottom:2px}.lv-chips::-webkit-scrollbar{display:none}
+.lv-chips button{flex:none;border:0;padding:7px 12px;border-radius:16px;background:#121318;font:700 13px var(--font,Inter,system-ui,sans-serif);color:#9a9ba3;display:flex;align-items:center;gap:6px;cursor:pointer}.lv-chips button.on{background:#24272f;color:#fff}.lv-chips em{font-style:normal;font-size:11px;color:#ff6b6b;font-weight:800}
+#lv .pm-car{margin-top:12px}
+.lv-hero{flex:0 0 100%;scroll-snap-align:center;border-radius:22px;padding:14px;background:radial-gradient(120% 90% at 50% 0%,rgba(76,154,255,.14),transparent 60%),#0e0f13;border:1px solid #1d2230;cursor:pointer;box-sizing:border-box}
+.lv-hh{display:flex;align-items:center;justify-content:space-between;color:#8a8b93;font:700 12.5px var(--font,Inter,system-ui,sans-serif)}
+.lv-sb{margin-top:10px;background:none;border:0;padding:4px 0}
+.lv-bt{margin-top:10px}.lv-hf{display:flex;justify-content:space-between;color:#8a8b93;font:600 12px var(--font,Inter,system-ui,sans-serif);margin-top:10px}
+.lv-sec{display:flex;align-items:center;justify-content:space-between;margin:20px 0 4px}.lv-sec b{font:800 17px var(--font,Inter,system-ui,sans-serif);color:#fff;display:flex;align-items:center;gap:8px}.lv-sec>span{color:#8a8b93;font:700 12.5px var(--font,Inter,system-ui,sans-serif)}
+.lv-lg{color:#8a8b93;font:800 12px var(--font,Inter,system-ui,sans-serif);letter-spacing:.6px;margin:14px 0 2px}
+.lv-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #15171c;cursor:pointer}
+.lv-st{width:56px;flex:none}.lv-st b{display:block;color:#ff6b6b;font:800 12px var(--font,Inter,system-ui,sans-serif)}.lv-st b.g{color:#e1b863}.lv-st b.f{color:#8a8b93}.lv-st small{display:block;color:#8a8b93;font:600 11px var(--font,Inter,system-ui,sans-serif);margin-top:2px;white-space:nowrap}
+.lv-tms{flex:1;min-width:0}.lv-tl{display:flex;align-items:center;gap:8px;height:24px}.lv-tl i{width:22px;height:22px;border-radius:11px;flex:none;font:900 7.5px/22px var(--font,Inter,system-ui,sans-serif);font-style:normal;text-align:center;color:#fff;background:#111520;overflow:hidden}.lv-tl i.a{box-shadow:inset 0 0 0 2px #4c9aff}.lv-tl i.b{box-shadow:inset 0 0 0 2px #a878ff}
+.lv-tl span{flex:1;font:700 14px var(--font,Inter,system-ui,sans-serif);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv-tl em{font-style:normal;font:800 15px var(--font,Inter,system-ui,sans-serif);color:#fff;min-width:22px;text-align:right}
+.lv-tl.lose span,.lv-tl.lose em{color:#8a8b93}
+.lv-ps{display:flex;flex-direction:column;gap:4px;flex:none}.lv-p{width:62px;height:22px;border:0;border-radius:7px;font:800 12px var(--font,Inter,system-ui,sans-serif);display:flex;align-items:center;justify-content:center;color:#06111f;cursor:pointer;white-space:nowrap;padding:0 4px}
+.lv-p.u{background:#4c9aff}.lv-p.d{background:#a878ff}.lv-p.x{background:#2b2e37;color:#c9cad0;font-size:10.5px}.lv-p.w{background:#1d3a2a;color:#34c77b}.lv-p.l{background:#2b2e37;color:#8a8b93}
+.lv-ps.three .lv-p{height:18px;font-size:11px}
+.lv-none{color:#8a8b93;font:500 14px var(--font,Inter,system-ui,sans-serif);padding:14px 0}
+.lv-cry{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:6px}.lv-cry::-webkit-scrollbar{display:none}
+.lv-cc{flex:none;width:170px;background:#0e0f13;border:1px solid #1a1c22;border-radius:16px;padding:11px;text-decoration:none;color:#fff}
+.lv-cc .h{display:flex;align-items:center;gap:7px;font:800 13.5px var(--font,Inter,system-ui,sans-serif)}.lv-cc .h .pm-coin{width:22px;height:22px;font-size:11px}
+.lv-cc .t{color:#ff6b6b;font:700 11.5px var(--font,Inter,system-ui,sans-serif);margin-top:6px}.lv-cc .b2{display:flex;gap:6px;margin-top:8px}.lv-cc .b2 .lv-p{flex:1;width:auto;height:30px;border-radius:9px}
 </style>
 </body></html>
