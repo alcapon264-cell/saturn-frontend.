@@ -20564,6 +20564,9 @@ window.SaturnPMX=Object.freeze({version:'r143',config,geoblock,locate,createWall
 #pm-sheet-w #pm-tr .pz-kp button{height:auto;min-height:46px;font-size:clamp(26px,3.7vh,32px);font-weight:800}
 /* r827: the keypad takes all the free space under the amount (up to ~65pt rows) instead of leaving a gap above it */
 #pm-sheet-w #pm-tr>.pz-kp{flex:1 1 0;min-height:200px;max-height:264px;grid-template-rows:repeat(4,1fr);margin-top:10px;padding-top:0}
+/* r828: drag handle like Pump.fun: shorter (36x4), fully rounded, a little higher and softer; the touch area stays big */
+#pm-sheet-w .pm-sheet.pz>.px-grab{background:none!important;top:calc(env(safe-area-inset-top,0px) - 10px)!important}
+#pm-sheet-w .pm-sheet.pz>.px-grab:after{content:'';position:absolute;left:50%;top:50%;width:36px;height:4px;margin:-2px 0 0 -18px;border-radius:2px;background:#46474d}
 .pm-sheet.pz .cbs2 .pz-kp button{height:clamp(46px,6.5vh,56px)}
 .pz-dot{display:block;width:6px;height:6px;background:currentColor}
 /* r825: no Up/Down (Yes/No) switch inside the buy sheet; the side is picked before it opens */
