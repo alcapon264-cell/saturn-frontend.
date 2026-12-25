@@ -20558,6 +20558,14 @@ window.SaturnPMX=Object.freeze({version:'r143',config,geoblock,locate,createWall
 #pm-tr .pz-qa button:last-child{color:#8a8d98}
 #pm-tr .pz-kp button{font-weight:800}
 #pm-tr .pz-ft{justify-content:flex-end}
+/* r824: roomier keypad like Pump.fun: taller keys, thin ‹ delete, square dot, tighter chips/rows to make room */
+.pm-sheet.pz .pz-kp button{height:clamp(46px,6.5vh,56px)}
+.pm-sheet.pz .cbs2 .pz-kp button{height:clamp(46px,6.5vh,56px)}
+.pz-dot{display:block;width:6px;height:6px;background:currentColor}
+.pz-kp button svg{display:block}
+#pm-tr .pz-qa button,.cbs2 .pz-qa button{height:42px}
+.pm-sheet.pz .pz-rows{margin-top:clamp(6px,1.4vh,12px);row-gap:4px}
+.pm-sheet.pz #pm-tr>.pz-rows,.pm-sheet.pz .cbs2>.pz-rows{margin-bottom:6px}
 /* r823: the buy / Combo sheet sits above the whole app (top bar included); Add funds stays above it */
 #pm-sheet-w .px-sheet.pm-sheet.pz{z-index:2147482000}
 </style>
@@ -20804,7 +20812,7 @@ function cbSheetDraw(){const el=q('#cb-sh');if(!el)return;const k=cbCalc(),L=[..
   <div class="pz-rows" id="cb-rows">${cbRowsH(k)}</div>
   <p class="pz-warn" id="pz-warn"${CB.perr?'':' hidden'}>${esc(CB.perr||'')}</p>
   <div class="pz-qa">${[5,10,25].map(x=>`<button type="button" data-cbx="add|${x}">+$${x}</button>`).join('')}<button type="button" data-cbx="max">Max</button></div>
-  <div class="pz-kp" role="group" aria-label="Amount keypad">${pzKeys.map(x=>`<button type="button" data-cbx="key|${x}" aria-label="${x==='del'?'Delete':x}">${x==='del'?'‹':x}</button>`).join('')}</div>
+  <div class="pz-kp" role="group" aria-label="Amount keypad">${pzKeys.map(x=>`<button type="button" data-cbx="key|${x}" aria-label="${x==='del'?'Delete':x}">${x==='del'?pzCh:x==='.'?'<i class="pz-dot"></i>':x}</button>`).join('')}</div>
   <div class="cb2-od"><button type="button" data-cbx="det" aria-expanded="${!!CB.det}">Order details <i>${CB.det?'⌃':'⌄'}</i></button></div>
   ${CB.det?`<div class="cb2-det"><p>You pay at most <b>${cbMoney(Math.max(cbAmt(),0))}</b>, fees included.</p><p>Polymarket sets the final price when you place it. Every pick must win to pay out.</p><p>Limit: $1 to $${CB_MAX} per Combo for now.</p></div>`:''}
   <div id="pm-cta" class="pz-cta">${cbCtaH(k)}</div>`}
@@ -21464,6 +21472,7 @@ setInterval(()=>{try{const now=Date.now()/1000;document.querySelectorAll('[data-
 const tShort=m=>{const u=tUDx(m);if(u)return u.asset.toUpperCase();const g=String((m&&(m.groupTitle||m.question))||'');return g.length>26?g.slice(0,25)+'…':g};
 const tIcon=(m,cls)=>{const u=tUDx(m);return u?coin(u.asset):ico(m&&m.image,m&&m.question,cls||'pm-ic')};
 const pzKeys=['1','2','3','4','5','6','7','8','9','.','0','del'];
+const pzCh='<svg width="14" height="24" viewBox="0 0 14 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2L2.5 12 11 22"/></svg>';
 const pzDel='<svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5h15.5v17H8L1.5 10z"/><path d="M12.5 6.5l7 7m0-7l-7 7" stroke-linecap="round"/></svg>';
 async function drawTrade(){const T=P.trade,m=T&&T.m,b=q('#pm-tr');if(!b||!m)return;
  if(!(m.acceptingOrders&&!m.closed)){b.innerHTML=`<h2 class="pm-h2">${esc(m.question)}</h2><p class="pm-note">This market isn’t accepting orders on Polymarket right now.</p>`;return}
@@ -21476,7 +21485,7 @@ async function drawTrade(){const T=P.trade,m=T&&T.m,b=q('#pm-tr');if(!b||!m)retu
   <div class="pz-qa">${[5,10,25].map(x=>`<button type="button" data-pm-add="${x}">+$${x}</button>`).join('')}<button type="button" data-pm="max">Max</button></div>
   <div class="pz-rows"><div><small>Avg price</small><b id="pz-avg">—</b></div><div id="pm-acct"><small>Prediction balance</small><b class="pz-g">…</b></div></div>
   <p class="pz-warn" id="pz-warn" hidden></p>
-  <div class="pz-kp" role="group" aria-label="Amount keypad">${pzKeys.map(k=>`<button type="button" data-pm-key="${k}" aria-label="${k==='del'?'Delete':k}">${k==='del'?pzDel:k}</button>`).join('')}</div>
+  <div class="pz-kp" role="group" aria-label="Amount keypad">${pzKeys.map(k=>`<button type="button" data-pm-key="${k}" aria-label="${k==='del'?'Delete':k}">${k==='del'?pzCh:k==='.'?'<i class="pz-dot"></i>':k}</button>`).join('')}</div>
   <div class="pz-ft"><b hidden id="pz-sh"></b><button type="button" data-pm="det" aria-expanded="false">Order details <i>⌄</i></button></div>
   <div id="pm-quote" class="pz-det" hidden></div>
   <div id="pm-cta" class="pz-cta"></div>`;
