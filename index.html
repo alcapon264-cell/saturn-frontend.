@@ -18888,7 +18888,7 @@ if(/[?&#]chartdebug=1/.test(location.search+location.hash)){
 .pm-coins{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;margin:12px 0 0}
 .pm-coins a{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--pm-mu)}
 .pm-coin{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:800;font-size:14px;flex:0 0 auto}
-.pm-coin{position:relative;overflow:hidden}.pm-cimg{position:absolute;inset:0;width:100%!important;height:100%!important;border-radius:50%;object-fit:cover;background:#111}
+.pm-coin{position:relative;overflow:hidden}.pm-cimg{position:absolute;inset:0;width:100%!important;height:100%!important;border-radius:50%;object-fit:cover;background:#111}.pm-cimg.lt{background:#fff;object-fit:contain;padding:20%;box-sizing:border-box} /* r812: ETH/XRP logos are dark, show them on white */
 [data-pm-root] .cm-empty .cm-pl{display:none!important} /* r810: no Saturn mark in prediction chat */
 /* hero carousel */
 .pm-car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -16px 0;padding:0 16px;scrollbar-width:none}
@@ -20513,7 +20513,7 @@ const I={back:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
  close:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 const ico=(src,alt,cls)=>src?`<img class="${cls||'pm-ic'}" src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-l="${esc(String(alt||'?').trim().charAt(0).toUpperCase())}" onerror="var s=document.createElement('span');s.className=this.className+' pm-icx';s.textContent=this.dataset.l||'?';this.replaceWith(s)">`:`<span class="${cls||'pm-ic'} pm-icx">${esc(String(alt||'?').trim().charAt(0).toUpperCase())}</span>`;
 /* r810: real coin pictures (same Hyperliquid coin icons the Perps tab uses); the letter stays as the fallback */
-const coinImg=c=>`<img class="pm-cimg" src="https://app.hyperliquid.xyz/coins/${esc(c[1])}.svg" alt="" loading="lazy" onerror="this.remove()">`;
+const coinImg=c=>`<img class="pm-cimg${['eth','xrp'].includes(c[0])?' lt':''}" src="https://app.hyperliquid.xyz/coins/${esc(c[1])}.svg" alt="" loading="lazy" onerror="this.remove()">`;
 const coin=a=>{const c=COINS.find(x=>x[0]===a)||[a,a.toUpperCase(),'#777'];return `<span class="pm-coin" style="background:${c[2]}">${esc(c[1].charAt(0))}${coinImg(c)}</span>`};
 const head=()=>`<div class="px-cat" role="tablist" aria-label="Discover category"><a href="#/" role="tab" aria-selected="false">Tokens</a><a href="#/perps" role="tab" aria-selected="false">Perps</a><a href="#/predict" class="on" role="tab" aria-selected="true" aria-current="page" aria-label="Prediction">Predict</a></div>`;
 const pills=cat=>`<nav class="pm-pills" aria-label="Prediction categories">${CATS.map(([k,l])=>`<a href="#/predict${k==='trending'?'':'/c/'+k}" class="${cat===k?'on':''}"${cat===k?' aria-current="page"':''}>${l}</a>`).join('')}<a href="#/predict/portfolio" class="pm-mine${cat==='portfolio'?' on':''}">My bets</a></nav>`;
