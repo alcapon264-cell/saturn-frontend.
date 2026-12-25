@@ -20798,7 +20798,8 @@ const actSh=v=>v>=100?Math.round(v).toLocaleString('en-US'):v>=10?v.toFixed(1):v
 const actK=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e4?'$'+(v/1e3).toFixed(1)+'K':usd(v);
 async function actFetch(){const outs=ACT2.outs.slice(0,12);const cids=(await Promise.all(outs.map(o=>pmCid(o.slug).catch(()=>null)))).filter(Boolean);
  if(!cids.length)throw new Error('nocid');
- const r=await fetch('https://data-api.polymarket.com/trades?market='+cids.join(',')+'&limit=100',{credentials:'omit',cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);const a=await r.json();
+ let a;try{const v=await j('/v1/pm/trades?market='+cids.join(','),3000);a=v&&v.trades}catch(e){}   /* r797: through Saturn's server (Polymarket's Data API refused the browser on iPhone) */
+ if(!Array.isArray(a)){const r=await fetch('https://data-api.polymarket.com/trades?market='+cids.join(',')+'&limit=100',{credentials:'omit',cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);a=await r.json()}
  const multi=outs.length>1,bySlug=new Map(outs.map(o=>[o.slug,o]));
  return (Array.isArray(a)?a:[]).map(x=>{const sz=+x.size,px=+x.price,t=+x.timestamp,who=String(x.proxyWallet||'').toLowerCase();if(!(sz>0)||!(px>0&&px<1)||!(t>0)||!/^0x[0-9a-f]{40}$/.test(who)||(x.side!=='BUY'&&x.side!=='SELL'))return null;
   const idx=+x.outcomeIndex===1?1:0,o=bySlug.get(x.slug),img=/^https:\/\/[^\s"'<>]+$/.test(x.profileImage||'')?x.profileImage:null;
