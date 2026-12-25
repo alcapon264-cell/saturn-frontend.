@@ -33989,12 +33989,14 @@ window.CMGATE=(()=>{const G=new Map(),MIN=2,WSOL='So1111111111111111111111111111
 /* r786: no overflow lock on html/body (on iPhone Safari it shifted where taps land, so nothing in the sheet could be tapped); the sheet covers the page instead */
 @media (max-height:700px){.pm-sheet.pz .pz-kp button{height:36px}.pm-sheet.pz .pz-rows{margin-top:8px}.pm-sheet.pz{padding-top:calc(env(safe-area-inset-top,0px) + 28px)}}
 </style>
-<style id="saturn-r788-pz-card">/* r788: Prediction buy sheet shaped like the mock: a rounded card with a thin border on a black background, small gap around it */
-#pm-sheet-w:has(.pm-sheet.pz) .px-bd{display:block;background:#000;opacity:1}
-.px-sheet.pm-sheet.pz{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:8px;right:8px;height:auto;max-width:704px;border-radius:24px;border:1px solid #1f2229;background:#0c0d11;
- padding:30px 18px 16px;box-shadow:0 0 0 1px rgba(255,255,255,.02)}
-.pm-sheet.pz>.px-grab{top:0;padding:10px 60px}.pm-sheet.pz>.px-grab::before,.pm-sheet.pz>.px-grab{background-clip:content-box}
-.pm-sheet.pz .pz-det{left:18px;right:18px;bottom:88px}
-@media (max-height:700px){.pm-sheet.pz{padding-top:26px}}
+<style id="saturn-r790-pz-font">/* r790: back to the full-screen sheet (no card), and the sheet uses the Inter font from the mock on every phone (iPhone has no Inter, so it fell back to a heavier system font) */
+@font-face{font-family:SatInter;src:url(fonts/sat-inter-Regular.woff) format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:SatInter;src:url(fonts/sat-inter-Medium.woff) format('woff');font-weight:500;font-display:swap}
+@font-face{font-family:SatInter;src:url(fonts/sat-inter-SemiBold.woff) format('woff');font-weight:600;font-display:swap}
+@font-face{font-family:SatInter;src:url(fonts/sat-inter-Bold.woff) format('woff');font-weight:700 900;font-display:swap}
+.pm-sheet.pz,.pm-sheet.pz *{font-family:SatInter,Inter,-apple-system,system-ui,sans-serif!important}
+/* spare height is shared between the gaps like the mock (header / switch / amount / details / keypad), not all dumped above the keypad */
+.pm-sheet.pz #pm-tr>.pz-seg,.pm-sheet.pz #pm-tr>.pz-lab,.pm-sheet.pz #pm-tr>.pz-rows,.pm-sheet.pz #pm-tr>.pz-kp{margin-top:auto}
+.pm-sheet.pz #pm-tr>.pz-seg{min-height:0}.pm-sheet.pz #pm-tr>.pz-hd{margin-bottom:12px}.pm-sheet.pz #pm-tr>.pz-seg{margin-bottom:10px}.pm-sheet.pz #pm-tr>.pz-qa{margin-bottom:12px}.pm-sheet.pz #pm-tr>.pz-rows{margin-bottom:12px}
 </style>
 </body></html>
