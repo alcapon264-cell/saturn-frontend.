@@ -20444,7 +20444,7 @@ async function comboPlace(tokens,usd,ref,onStage){
  const q=await comboQuote(tokens,usd);
  if(!q.quoteId||!q.token||!q.mk||!q.tk||!q.rfqId||!q.expiresAt||!/^[0-9]{6,90}$/.test(String(q.token)))throw new PmxErr('rfq_shape','Polymarket’s answer was missing something, so nothing was placed.');
  if(ref&&typeof ref.shares==='number'&&typeof q.shares==='number'&&q.shares<ref.shares*0.97)throw new PmxErr('price_moved','The price moved against you, so nothing was placed. New price: '+(q.price!=null?(q.price*100).toFixed(1)+'¢':'—')+'. Tap Place Combo again to accept it.',{quote:q});
- const bal=await balance();if(typeof bal==='number'&&bal+1e-6<Number(usd))throw new PmxErr('funds','Your Polymarket balance is $'+bal.toFixed(2)+', less than $'+Number(usd).toFixed(2)+'. Add funds from any market’s Buy screen, then try again. Nothing was placed.');
+ const bal=await balance();if(typeof bal==='number'&&bal+1e-6<Number(usd))throw new PmxErr('funds','Not enough funds. Your prediction balance is $'+bal.toFixed(2)+'.',{need:Math.max(0.01,Number(usd)-bal)});
  onStage&&onStage('sign');
  const order={salt:randSalt(),maker:A.dw,signer:A.dw,tokenId:String(q.token),makerAmount:q.mk,takerAmount:q.tk,side:0,signatureType:3,timestamp:String(Date.now()),metadata:ZERO32,builder:ZERO32};
  const signature=await signComboOrder(order);
@@ -20707,7 +20707,7 @@ document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest
  const g=e.target.closest&&e.target.closest('[data-lv-go]');if(g&&!e.target.closest('button,a')){location.hash=g.dataset.lvGo.slice(1)}});
 /* ===== r815: Combos (pick winners in 2+ games, one price). Browse + price + Polymarket quote. Placing is OFF until a verified quote path exists. ===== */
 const COMBO_PLACE=true;
-const CB={picks:new Map(),games:new Map(),stake:10,quote:null,busy:false,err:'',stage:'',perr:'',done:null};
+const CB={picks:new Map(),games:new Map(),stake:10,quote:null,busy:false,err:'',stage:'',perr:'',done:null,need:0};
 const cbOk=c=>{const T=lvTeams(c);return !!(T&&!T.draw&&c.ml&&c.ml.yes&&c.ml.no&&c.ml.yes.token&&c.ml.no.token&&!gmState(c).fin)};
 const cbTok=(c,k)=>k?c.ml.no.token:c.ml.yes.token;
 const cbPrice=(c,k)=>lvP(lvTeams(c).o[k]);
@@ -20737,27 +20737,27 @@ function cbSheetDraw(){const el=q('#cb-sh');if(!el)return;const k=cbCalc(),L=[..
  const chips=[5,10,25,50].map(v=>`<button type="button" class="${CB.stake===v?'on':''}" data-cbx="stake|${v}">$${v}</button>`).join('');
  const sum=Q?`<p>Polymarket's price<b>${n(Q.price)?(Q.price*100).toFixed(1)+'¢':'—'}</b></p><p>You pay<b>${usd(Q.cost)}</b></p><p class="big">If all ${k.n} win<b>${usd(Q.shares)}</b></p>`
   :`<p>Combined chance<b>${cbPct(k.p)}</b></p><p>Your stake<b>${usd(CB.stake)}</b></p><p class="big">If all ${k.n} win<b>≈ ${usd(est)}</b></p>`;
- const cta=Q?(COMBO_PLACE?`<button type="button" class="cta" data-cbx="place"${CB.busy?' disabled':''}>${CB.busy?esc(CB.stage||'Placing…'):'Place Combo · $'+CB.stake}</button>`:'<button type="button" class="cta" disabled>Placing Combos opens soon</button>'):`<button type="button" class="cta" data-cbx="quote"${CB.busy?' disabled':''}>${CB.busy?'Asking Polymarket…':'Get Polymarket’s price · $'+CB.stake}</button>`;
- el.innerHTML=`<h3>Your Combo</h3><div class="mu">${k.n} picks · every pick must win</div>${legs}<div class="amt">${chips}</div><div class="sum">${sum}</div>${CB.quote&&CB.quote.err?`<p class="err">${esc(CB.quote.err)}</p>`:''}${CB.perr?`<p class="err">${esc(CB.perr)}</p>`:''}${cta}${Q?`<div class="fine">${COMBO_PLACE?'You pay at most $'+CB.stake+', fees included. If Polymarket’s price gets more than 3% worse before it is placed, nothing is placed.':'This is Polymarket’s price right now. It is shown for information, and no money has moved.'}</div>${CB.busy?'':'<button type="button" class="cta" style="margin-top:8px;background:#1c1c1c;color:#fff" data-cbx="quote">Refresh price</button>'}`:'<div class="fine">An estimate from today’s prices. Polymarket sets the final price.</div>'}`}
+ const cta=CB.need?`<button type="button" class="cta" data-cbx="fund|${CB.need.toFixed(2)}">Add funds</button>`:`<button type="button" class="cta" data-cbx="place"${CB.busy?' disabled':''}>${CB.busy?esc(CB.stage||'Placing…'):'Place Combo · $'+CB.stake}</button>`;
+ el.innerHTML=`<h3>Your Combo</h3><div class="mu">${k.n} picks · every pick must win</div>${legs}<div class="amt">${chips}</div><div class="sum">${sum}</div>${CB.quote&&CB.quote.err?`<p class="err">${esc(CB.quote.err)}</p>`:''}${CB.perr?`<p class="err">${esc(CB.perr)}</p>`:''}${cta}<div class="fine">An estimate from today’s prices. You pay at most $${CB.stake}, fees included. Polymarket sets the final price.</div>`}
 async function cbQuote(){const k=cbCalc();if(!k||k.n<2||CB.busy)return;CB.busy=true;CB.quote=null;cbSheetDraw();
  try{if(!PMX())throw new Error('Saturn’s Prediction trading module didn’t load.');const toks=[...CB.picks.values()].map(x=>cbTok(CB.games.get(x.slug),x.side));CB.quote=await PMX().comboQuote(toks,CB.stake)}
  catch(e){CB.quote={err:(e&&e.message)||'Couldn’t get a price.'}}
  CB.busy=false;cbSheetDraw()}
-async function cbPlace(){const k=cbCalc();if(!COMBO_PLACE||!k||k.n<2||CB.busy||!CB.quote||CB.quote.err)return;
- CB.busy=true;CB.perr='';CB.stage='Checking the price…';cbSheetDraw();const ref=CB.quote,stake=CB.stake;
+async function cbPlace(){const k=cbCalc();if(!COMBO_PLACE||!k||k.n<2||CB.busy)return;
+ CB.busy=true;CB.perr='';CB.need=0;CB.stage='Placing…';cbSheetDraw();const ref=null,stake=CB.stake;
  try{if(!PMX()||!PMX().comboPlace)throw new Error('Saturn’s Prediction trading module didn’t load.');const toks=[...CB.picks.values()].map(x=>cbTok(CB.games.get(x.slug),x.side));
   const res=await PMX().comboPlace(toks,stake,ref,s=>{CB.stage=s==='sign'?'Signing…':s==='send'?'Sending to Polymarket…':'Waiting for Polymarket…';cbSheetDraw()});
-  CB.done={res,k,stake,quote:res.quote||ref};CB.picks.clear();for(const g of CB.games.keys())cbRedraw(g);if(typeof toast==='function'&&!q('#cb-sh'))toast('Combo placed ✓')}
- catch(e){if(e&&e.kind==='price_moved'&&e.quote)CB.quote=e.quote;CB.perr=(e&&e.message)||'Couldn’t place the Combo. Nothing was placed.';if(typeof toast==='function'&&!q('#cb-sh'))toast(CB.perr)}
+  CB.done={res,k,stake,quote:res.quote};CB.picks.clear();for(const g of CB.games.keys())cbRedraw(g);if(typeof toast==='function'&&!q('#cb-sh'))toast('Combo placed ✓')}
+ catch(e){if(e&&e.kind==='funds'&&e.need)CB.need=e.need;CB.perr=(e&&e.message)||'Couldn’t place the Combo. Nothing was placed.';if(typeof toast==='function'&&!q('#cb-sh'))toast(CB.perr)}
  CB.busy=false;CB.stage='';cbSheetDraw()}
 function cbDone(){CB.quote=null;CB.done=null;CB.perr='';closeSheet();cbBar()}
-function cbReview(){if(!cbCalc()||CB.picks.size<2)return;CB.quote=null;CB.perr='';CB.done=null;sheet('<div id="cb-sh" class="cbs"></div>');cbSheetDraw()}
+function cbReview(){if(!cbCalc()||CB.picks.size<2)return;CB.quote=null;CB.need=0;CB.perr='';CB.done=null;sheet('<div id="cb-sh" class="cbs"></div>');cbSheetDraw()}
 if(!window.__cbBound){window.__cbBound=1;
  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cb],[data-cbx]');if(!t)return;
   if(t.dataset.cb){const [slug,side]=t.dataset.cb.split('|');cbToggle(slug,side==='1'?1:0);return}
   const [a,v]=String(t.dataset.cbx).split('|');
-  if(a==='review')cbReview();else if(a==='quote')cbQuote();else if(a==='place')cbPlace();else if(a==='done')cbDone();
-  else if(a==='stake'){const x=Number(v);if([5,10,25,50].includes(x)&&!CB.busy){CB.stake=x;CB.quote=null;CB.perr='';cbSheetDraw()}}
+  if(a==='review')cbReview();else if(a==='quote')cbQuote();else if(a==='place')cbPlace();else if(a==='fund'){CB.need=0;CB.perr='';if(!P.trade){P.trade={step:'fund'};sheet('<div id="pm-tr"></div>')}fund(Number(v)||null)}else if(a==='done')cbDone();
+  else if(a==='stake'){const x=Number(v);if([5,10,25,50].includes(x)&&!CB.busy){CB.stake=x;CB.quote=null;CB.perr='';CB.need=0;cbSheetDraw()}}
   else if(a==='rm'){if(CB.busy)return;CB.picks.delete(v);CB.quote=null;CB.perr='';cbRedraw(v);cbSheetDraw()}});
  addEventListener('hashchange',()=>{if(q('#cb-sh'))closeSheet()})}
 async function showCombos(a,my){
