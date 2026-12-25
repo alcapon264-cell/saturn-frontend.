@@ -8196,20 +8196,21 @@ return `<div class="ct ct-s1">${ctHead('onclick="ctBack()"')}${ctSteps(1)}${PUMP
  <div class="ct-lki">${lk('c1','WEBSITE','https://yoursite.xyz',d.website)}${lk('c2','X / TWITTER','https://x.com/yourhandle',d.twitter)}${lk('c3','TELEGRAM','https://t.me/yourgroup',d.telegram)}</div>
  
  <button class="ct-btn gold" type="button" data-act="review">${pm?'Next \u00b7 First buy':'Review'}</button>${pm?'':'<p class="ct-foot">You’ll approve everything in your wallet before anything is sent.<br>'+launchFeeNote()+'</p>'}</div>`}
-const CT_CREATE_LAM=20000000n,CT_FEE_LAM=50000n;
+const CT_CREATE_LAM=20000000n,CT_FEE_LAM=50000n,CT_PUMP_BUY_LAM=25000000n;
+const ctCl=(fb,pump)=>pump?(fb>0n?CT_PUMP_BUY_LAM:0n):CT_CREATE_LAM;
 const ctSol=l=>{const v=Number(l)/1e9;return (v>=0.01?v.toFixed(3):v>=0.001?v.toFixed(4):v.toFixed(5)).replace(/0+$/,'').replace(/\.$/,'')||'0'};
-function ctNeed(d){let fb=0n;try{const n=Number(d&&d.devBuySol)||0;if(n>0)fb=BigInt(Math.round(n*1e9))}catch(e){}return{fb,total:fb+CT_CREATE_LAM+CT_FEE_LAM}}
+function ctNeed(d){let fb=0n;try{const n=Number(d&&d.devBuySol)||0;if(n>0)fb=BigInt(Math.round(n*1e9))}catch(e){}const cl=ctCl(fb,!!(d&&d.mode==='pump'));return{fb,cl,total:fb+cl+CT_FEE_LAM}}
 function ctShort(){const d=S.createDraft;if(!d||S.createSig||S.createSt!=='failed')return false;if(!/Custom\W{1,4}1\b|insufficient|not enough|0x1\b|lamports|InvalidAccountForFee/i.test(String(S.createErr||'')))return false;return S.ctBalL==null||S.ctBalL<ctNeed(d).total}
 async function ctLoadBal(){try{const l=await solBalNow(true);S.ctBalL=l;const el=$('#ct-bal'),d=S.createDraft;if(el){el.textContent=l==null?'Unavailable':ctSol(l)+' SOL';el.parentNode.classList.toggle('low',l!=null&&d&&l<ctNeed(d).total)}}catch(e){}}
 const FB_DEL='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 function fbPx(){try{return typeof SOLUSD==='number'&&SOLUSD>0?SOLUSD:null}catch(e){return null}}
-function fbMax(){const b=S.ctBalL;if(b==null)return null;const m=(Number(b)-Number(CT_CREATE_LAM+CT_FEE_LAM))/1e9-0.005;return Math.max(0,Math.min(PUMP_CONFIG.MAX_DEV_BUY_SOL,Math.floor(m*10000)/10000))}
-function fbPaint(){const r=document.querySelector('.ct-fb2');if(!r)return;const a=S.fbAmt||'',n=Number(a)||0,px=fbPx(),big=r.querySelector('.fb-amt'),tot=(n*1e9+Number(CT_CREATE_LAM+CT_FEE_LAM))/1e9;
+function fbMax(){const b=S.ctBalL;if(b==null)return null;const m=(Number(b)-Number(CT_PUMP_BUY_LAM+CT_FEE_LAM))/1e9-0.005;return Math.max(0,Math.min(PUMP_CONFIG.MAX_DEV_BUY_SOL,Math.floor(m*10000)/10000))}
+function fbPaint(){const r=document.querySelector('.ct-fb2');if(!r)return;const a=S.fbAmt||'',n=Number(a)||0,px=fbPx(),big=r.querySelector('.fb-amt'),cl=n>0?CT_PUMP_BUY_LAM:0n,tot=(n*1e9+Number(cl+CT_FEE_LAM))/1e9;
  if(big){big.innerHTML=`<b>${esc(a||'0')}</b><u></u><span>SOL</span>`;big.classList.toggle('z',!a);big.style.fontSize=(a.length>7?36:a.length>5?44:54)+'px'}
  const u=r.querySelector('.fb-usd');if(u)u.textContent=px?'\u2248 $'+(n*px).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'\u2248 $\u2014';
  const bl=r.querySelector('#fb-bal');if(bl)bl.textContent=S.ctBalL==null?'\u2026':ctSol(S.ctBalL);
  const t=r.querySelector('.fb-tot b');if(t)t.textContent='\u2248 '+ctSol(BigInt(Math.round(tot*1e9)))+' SOL';
- const o=r.querySelector('.fb-det');if(o){o.innerHTML=[['First buy',n>0?ctSol(BigInt(Math.round(n*1e9)))+' SOL':'None'],['Launch cost (est.)','\u2248 '+ctSol(CT_CREATE_LAM)+' SOL'],['Network fee','\u2248 '+ctSol(CT_FEE_LAM)+' SOL'],['Total','\u2248 '+ctSol(BigInt(Math.round(tot*1e9)))+' SOL']].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')+'<p>You\u2019ll approve it in your wallet. Launching can\u2019t be undone.</p>'}
+ const o=r.querySelector('.fb-det');if(o){o.innerHTML=[['First buy',n>0?ctSol(BigInt(Math.round(n*1e9)))+' SOL':'None'],['Launch cost (est.)',cl>0n?'\u2248 '+ctSol(cl)+' SOL':'Free'],['Network fee','\u2248 '+ctSol(CT_FEE_LAM)+' SOL'],['Total','\u2248 '+ctSol(BigInt(Math.round(tot*1e9)))+' SOL']].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')+'<p>You\u2019ll approve it in your wallet. Launching can\u2019t be undone.</p>'}
  r.querySelectorAll('.fb-chips button').forEach(c=>{const v=c.dataset.v;c.classList.toggle('on',v!=='max'&&a!==''&&Number(v)===n);if(v==='max'){const m=fbMax();c.disabled=m==null||m<=0}});
  const er=r.querySelector('.fb-err');if(er){const m=fbMax();er.textContent=n>PUMP_CONFIG.MAX_DEV_BUY_SOL?'First buy can be at most '+PUMP_CONFIG.MAX_DEV_BUY_SOL+' SOL.':(m!=null&&n>m?'Not enough SOL for this first buy plus launch costs.':'')}}
 function fbKey(k){let a=S.fbAmt||'';if(k==='del')a=a.slice(0,-1);else if(k==='.'){if(a.indexOf('.')<0)a=(a||'0')+'.'}else if(/^\d$/.test(k)){if(a==='0')a=k;else{const[i,f]=a.split('.');if(f!==undefined?f.length>=4:i.length>=2)return;a+=k}}
@@ -8241,7 +8242,7 @@ function CreateReview(){const d=S.createDraft,row=(l,x,c)=>`<div class="kvr${c?'
  setTimeout(()=>{if(WalletService.address)ctLoadBal()},0);
  return `<div class="ct ct-rv${cls}">${ctHead(`data-act="createback" ${busy||done?'disabled':''}`)}${ctSteps(busy||done?3:2,done)}
  <div class="ct-sum"><section class="ct-card ct-s2"><div class="ct-who big">${Avatar({img:d.imageDataUrl,tick:sym,id:sym},60)}<div><b>${esc(d.name)}</b><span>$${esc(sym)} · ${pump?'Launchpad':'Token'}</span>${d.description?`<p class="ct-desc">${esc(d.description)}</p>`:''}</div></div></section>
- <section class="ct-card ct-rows">${pump?'':row('Decimals',d.decimals)+row('Initial supply',BigInt(d.supply).toLocaleString())}${row('First buy',nd.fb>0n?esc(ctSol(nd.fb))+' SOL':'None')}${row('Launch cost (est.)','≈ '+ctSol(CT_CREATE_LAM)+' SOL')}${row('Network fee','≈ '+ctSol(CT_FEE_LAM)+' SOL')}${row('Total','≈ '+ctSol(nd.total)+' SOL','tot')}${row('Your balance','<span id="ct-bal">'+(w?'…':'Not connected')+'</span>')}</section></div>
+ <section class="ct-card ct-rows">${pump?'':row('Decimals',d.decimals)+row('Initial supply',BigInt(d.supply).toLocaleString())}${row('First buy',nd.fb>0n?esc(ctSol(nd.fb))+' SOL':'None')}${row('Launch cost (est.)',nd.cl>0n?'≈ '+ctSol(nd.cl)+' SOL':'Free')}${row('Network fee','≈ '+ctSol(CT_FEE_LAM)+' SOL')}${row('Total','≈ '+ctSol(nd.total)+' SOL','tot')}${row('Your balance','<span id="ct-bal">'+(w?'…':'Not connected')+'</span>')}</section></div>
  <div class="ct-act"><button class="ct-btn gold" data-act="launch" ${busy||done||!w?'disabled':''}>${w?(S.createSt==='failed'?(ctShort()?'Add SOL':'Try again'):'Confirm & launch'):'Connect wallet to continue'}</button><button class="ct-btn ghost" data-act="createback" ${busy||done?'disabled':''}>Back to edit</button></div>
  <p class="ct-foot ct-sumfoot">You’ll approve it in your wallet. Launching can’t be undone.</p>
  <div id="crstat">${CreateStatus()}</div></div>`}
