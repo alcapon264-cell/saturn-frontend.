@@ -14090,8 +14090,8 @@ function swCoin(a){const s=(a.sym||'').toUpperCase();
  if(a.native){try{const k=xsEvm(a)?a.chain:'sol';if(window.MCH&&MCH.BY&&MCH.BY[k]&&MCH.lg){const h=MCH.lg(k,52,'mn-li');if(h)return '<span class="pk-lg">'+h+'</span>'}}catch(e){}} /* same real network logos as the Filters sheet */
  if(xsEvm(a)&&a.native&&SaturnEVM.BY[a.chain])return nwCoin(SaturnEVM.BY[a.chain]);
  if(a.native)return FD_SOLCOIN;
- if(s==='USDC')return '<span class="fd-coin" style="background:#2775ca"><b>$</b></span>';
- if(s==='USDT')return '<span class="fd-coin" style="background:#63f7ae"><b>\u20ae</b></span>';
+ if(s==='USDC')return '<span class="fd-coin pk-av" style="background:#2775ca;position:relative"><b>$</b><img src="https://assets.coingecko.com/coins/images/6319/small/usdc.png" alt="" referrerpolicy="no-referrer" loading="eager" style="position:absolute;inset:0;background:#2775ca" onerror="this.remove()"></span>';
+ if(s==='USDT')return '<span class="fd-coin pk-av" style="background:#26a17b;position:relative"><b>\u20ae</b><img src="https://assets.coingecko.com/coins/images/325/small/Tether.png" alt="" referrerpolicy="no-referrer" loading="eager" style="position:absolute;inset:0;background:#26a17b" onerror="this.remove()"></span>';
  /* r852: any other token shows its real picture (same finder as the token lists); the letter is only the fallback */
  try{if(a.mint&&typeof Avatar==='function'){let img=a.img||a.image||a.logoURI||a.icon||null;
   if(!img){try{const c=CACHE.get(a.mint);if(c&&c.t&&c.t.img)img=c.t.img}catch(e){}}
@@ -29999,6 +29999,7 @@ document.addEventListener('touchend',end,{capture:true});document.addEventListen
 </script>
 <style id="saturn-r851-css">#ts-root .pk-gr{cursor:pointer;padding:14px 0 10px!important}#ts-root .pk-sh{touch-action:pan-y}</style>
 <style id="saturn-r849-css">
+.fd-coin.pk-av>b{display:grid;place-items:center}
 .fd-coin.pk-av{overflow:hidden;padding:0}.fd-coin.pk-av>*{width:100%!important;height:100%!important;border-radius:50%;display:block;object-fit:cover}
 /* r849: Swap sheet: amount on the left, coin pill on the right, USD / Half / Max / balance underneath, a bigger even keypad */
 html body #ts-root #p11 .p11-ci,html body #p11 .p11-ci{width:32px!important;height:32px!important;min-width:32px;border-radius:50%;overflow:hidden;position:relative;flex:none}
