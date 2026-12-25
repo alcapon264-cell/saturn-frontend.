@@ -20422,7 +20422,50 @@ async function comboQuote(tokens,usd){
  if(!r.ok)throw new PmxErr('rfq_http_'+r.status,'Polymarket answered '+r.status+(emsg?': '+String(emsg).slice(0,140):'.'),{status:r.status,response:v});
  if(!v||v.status==='FAILED'||!v.quote){const code=v&&v.error&&v.error.code;throw new PmxErr(code==='NO_QUOTES'?'no_quotes':'rfq_failed',code==='NO_QUOTES'?'No market maker is quoting this combination right now.':'Polymarket couldn’t price this Combo'+(emsg?': '+String(emsg).slice(0,140):'.'),{response:v})}
  const Q=v.quote,e6=x=>{const k=Number(x);return Number.isFinite(k)?k/1e6:null};
- return{rfqId:v.rfq_id||null,status:v.status||null,expiresAt:Number(v.expires_at)||null,price:e6(Q.blended_price_e6),cost:e6(Q.total_required_e6),shares:e6(Q.taker_amount_e6),at:Date.now()}}
+ return{rfqId:v.rfq_id||null,status:v.status||null,expiresAt:Number(v.expires_at)||null,price:e6(Q.blended_price_e6),cost:e6(Q.total_required_e6),shares:e6(Q.taker_amount_e6),at:Date.now(),quoteId:Q.quote_id||null,token:(v.request&&v.request.yes_position_id)||null,mk:Q.maker_amount_e6==null?null:String(Q.maker_amount_e6),tk:Q.taker_amount_e6==null?null:String(Q.taker_amount_e6)}}
+
+/* ---------- r816 Combos: PLACE. Polymarket docs (requesters): create RFQ -> sign Exchange v3 order with the Deposit Wallet -> accept within the window -> poll.
+   Safeguards: spends at most the stake (fees included); cancels if the fresh quote is >3% worse than the one shown; checks balance and quote expiry before signing;
+   never reports success unless Polymarket says FILLED/CONFIRMED; an unclear answer is reported as "not confirmed", never as failed. ---------- */
+const COMBO_EXCHANGE='0xe3333700cA9d93003F00f0F71f8515005F6c00Aa';
+async function rfqCall(method,path,bodyObj){const body=bodyObj==null?'':JSON.stringify(bodyObj);let r;
+ try{r=await fetch(RFQ+path,{method,headers:Object.assign({accept:'application/json'},body?{'content-type':'application/json'}:{},await l2(method,path,body)),body:body||undefined,credentials:'omit'})}
+ catch(e){throw new PmxErr('rfq_unreachable','Polymarket’s Combos service couldn’t be reached from your browser.')}
+ let v=null;try{v=await r.json()}catch(e){}return{status:r.status,ok:r.ok,v}}
+async function signComboOrder(order){
+ if(lc(CFG.contracts.v2Exchange)!==lc(COMBO_EXCHANGE))throw new PmxErr('config','Saturn’s exchange address doesn’t match Polymarket’s Combos exchange, so nothing was signed.');
+ const dom={name:'Polymarket CTF Exchange',version:'3',chainId:137,verifyingContract:COMBO_EXCHANGE};
+ const td={domain:dom,types:{Order:ORDER_FIELDS,TypedDataSign:[{name:'contents',type:'Order'},{name:'name',type:'string'},{name:'version',type:'string'},{name:'chainId',type:'uint256'},{name:'verifyingContract',type:'address'},{name:'salt',type:'bytes32'}]},
+  primaryType:'TypedDataSign',message:{contents:{...order,salt:String(order.salt)},name:'DepositWallet',version:'1',chainId:137,verifyingContract:A.dw,salt:ZERO32}};
+ const inner=await signTyped(td),ts=utf8(ORDER_TYPE),len=new Uint8Array([ts.length>>8,ts.length&255]);
+ return hexOf(cat(bytesOf(inner),domainSeparator(dom),hashStruct('Order',{...order,salt:String(order.salt)},{Order:ORDER_FIELDS}),ts,len))}
+const RFQ_OK=new Set(['CONFIRMED','FILLED']),RFQ_BAD=new Set(['FAILED','EXPIRED','CANCELED']);
+async function comboPlace(tokens,usd,ref,onStage){
+ const q=await comboQuote(tokens,usd);
+ if(!q.quoteId||!q.token||!q.mk||!q.tk||!q.rfqId||!q.expiresAt||!/^[0-9]{6,90}$/.test(String(q.token)))throw new PmxErr('rfq_shape','Polymarket’s answer was missing something, so nothing was placed.');
+ if(ref&&typeof ref.shares==='number'&&typeof q.shares==='number'&&q.shares<ref.shares*0.97)throw new PmxErr('price_moved','The price moved against you, so nothing was placed. New price: '+(q.price!=null?(q.price*100).toFixed(1)+'¢':'—')+'. Tap Place Combo again to accept it.',{quote:q});
+ const bal=await balance();if(typeof bal==='number'&&bal+1e-6<Number(usd))throw new PmxErr('funds','Your Polymarket balance is $'+bal.toFixed(2)+', less than $'+Number(usd).toFixed(2)+'. Add funds from any market’s Buy screen, then try again. Nothing was placed.');
+ onStage&&onStage('sign');
+ const order={salt:randSalt(),maker:A.dw,signer:A.dw,tokenId:String(q.token),makerAmount:q.mk,takerAmount:q.tk,side:0,signatureType:3,timestamp:String(Date.now()),metadata:ZERO32,builder:ZERO32};
+ const signature=await signComboOrder(order);
+ if(Date.now()>=q.expiresAt-300)throw new PmxErr('expired','The price expired before it could be placed. Nothing was placed. Try again.');
+ onStage&&onStage('send');
+ let r;try{r=await rfqCall('POST',RFQP+'/requests/'+enc(q.rfqId)+'/accept',{quote_id:q.quoteId,signed_order:{salt:String(order.salt),maker:order.maker,signer:order.signer,tokenId:order.tokenId,makerAmount:order.makerAmount,takerAmount:order.takerAmount,side:0,signatureType:3,timestamp:order.timestamp,metadata:order.metadata,builder:order.builder,signature}})}
+ catch(e){throw new PmxErr('unconfirmed','Saturn couldn’t confirm whether Polymarket placed it. Check your Polymarket positions before trying again.',{rfqId:q.rfqId})}
+ const em=x=>{const e=x&&x.v&&(typeof x.v.error==='string'?x.v.error:x.v.error&&(x.v.error.message||x.v.error.code)||x.v.message);return e?String(e).slice(0,140):''};
+ if(r.status>=500)throw new PmxErr('unconfirmed','Polymarket’s service had an error, so Saturn can’t tell whether it was placed. Check your Polymarket positions before trying again.',{rfqId:q.rfqId});
+ if(!r.ok)throw new PmxErr('rejected','Polymarket didn’t accept it ('+r.status+(em(r)?': '+em(r):'')+'). Nothing was placed.',{status:r.status,response:r.v});
+ let st=r.v&&r.v.status;
+ if(st==='FAILED')throw new PmxErr('rejected','Polymarket didn’t fill it'+(em(r)?': '+em(r):'')+'. Nothing was placed.',{response:r.v});
+ const t0=Date.now();let last=r.v||{};
+ while(!RFQ_OK.has(st)){
+  if(RFQ_BAD.has(st))throw new PmxErr('rejected','Polymarket reported '+st.toLowerCase()+'. Nothing was placed.',{response:last});
+  if(Date.now()-t0>45000)throw new PmxErr('unconfirmed','Polymarket is still processing it. Check your Polymarket positions before trying again.',{rfqId:q.rfqId});
+  onStage&&onStage('wait');await sleep(1500);
+  let g;try{g=await rfqCall('GET',RFQP+'/requests/'+enc(q.rfqId))}catch(e){continue}
+  if(g.ok&&g.v){last=g.v;st=g.v.status||st}
+ }
+ return{status:st,txHash:(last&&last.tx_hash)||(r.v&&r.v.tx_hash)||null,rfqId:q.rfqId,quote:q}}
 async function positions(){if(!A.dw)return[];const v=await j('/v1/pm/positions?user='+A.dw);return v.positions||[]}
 async function balance(){if(!A.dw||!A.deployed)return null;A.bal=await pusdBalance(A.dw);return A.bal}
 async function bridge(){if(!A.dw)throw new PmxErr('wallet','Set up your Polymarket wallet first.');return j('/v1/pm/x/bridge-deposit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({address:A.dw})})}
@@ -20484,7 +20527,7 @@ async function fundSend(plan,onStage){const W=solWallet();if(W.address!==plan.fr
   if(v&&(v.confirmationStatus==='confirmed'||v.confirmationStatus==='finalized'))return{sig,confirmed:true}}
  return{sig,confirmed:false}}
 async function bridgeStatus(addr){return j('/v1/pm/x/bridge-status?address='+enc(addr))}
-window.SaturnPMX=Object.freeze({version:'r143',config,geoblock,locate,createWallet,missingApprovals,approve,auth,balance,positions,bridge,fundingInfo,fundPlan,fundSend,bridgeStatus,solBalances,submitBuy,orderStatus,buyAmounts,comboQuote,state:()=>({...A,creds:!!A.creds}),
+window.SaturnPMX=Object.freeze({version:'r143',config,geoblock,locate,createWallet,missingApprovals,approve,auth,balance,positions,bridge,fundingInfo,fundPlan,fundSend,bridgeStatus,solBalances,submitBuy,orderStatus,buyAmounts,comboQuote,comboPlace,state:()=>({...A,creds:!!A.creds}),
  _test:Object.freeze({digest,hashStruct,domainSeparator,encodeType,ORDER_TYPE,ORDER_FIELDS,exchangeDomain:m=>exchangeDomain(m),bytesOf,hexOf}),PmxErr});
 })();
 </script>
@@ -20663,8 +20706,8 @@ async function showLive(a,my){a.innerHTML=`<div class="pxr pm" data-pm-root="1">
 document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('[data-lv-f]');if(f){LV.f=f.dataset.lvF;lvDraw(P.gen);return}
  const g=e.target.closest&&e.target.closest('[data-lv-go]');if(g&&!e.target.closest('button,a')){location.hash=g.dataset.lvGo.slice(1)}});
 /* ===== r815: Combos (pick winners in 2+ games, one price). Browse + price + Polymarket quote. Placing is OFF until a verified quote path exists. ===== */
-const COMBO_PLACE=false;
-const CB={picks:new Map(),games:new Map(),stake:10,quote:null,busy:false,err:''};
+const COMBO_PLACE=true;
+const CB={picks:new Map(),games:new Map(),stake:10,quote:null,busy:false,err:'',stage:'',perr:'',done:null};
 const cbOk=c=>{const T=lvTeams(c);return !!(T&&!T.draw&&c.ml&&c.ml.yes&&c.ml.no&&c.ml.yes.token&&c.ml.no.token&&!gmState(c).fin)};
 const cbTok=(c,k)=>k?c.ml.no.token:c.ml.yes.token;
 const cbPrice=(c,k)=>lvP(lvTeams(c).o[k]);
@@ -20685,28 +20728,37 @@ function cbBar(){const bar=q('#cb-bar');if(!bar)return;const k=CB.calc=cbCalc();
 function cbRedraw(slug){const g=CB.games.get(slug),el=q('[data-cbg="'+slug.replace(/["\\]/g,'')+'"]');if(g&&el)el.outerHTML=cbCard(g);cbBar()}
 function cbToggle(slug,side){const g=CB.games.get(slug);if(!g||!(side===0||side===1))return;const cur=CB.picks.get(slug);
  if(cur&&cur.side===side)CB.picks.delete(slug);else{if(!cur&&CB.picks.size>=10){typeof toast==='function'&&toast('A Combo can have up to 10 picks.');return}CB.picks.set(slug,{slug,side})}
- CB.quote=null;CB.err='';cbRedraw(slug);if(q('#cb-sh'))cbSheetDraw()}
+ CB.quote=null;CB.err='';CB.perr='';cbRedraw(slug);if(q('#cb-sh'))cbSheetDraw()}
 function cbSheetDraw(){const el=q('#cb-sh');if(!el)return;const k=cbCalc(),L=[...CB.picks.values()];
- if(!k||k.n<2){closeSheet();return}
+ if((!k||k.n<2)&&!CB.done){closeSheet();return}
+ if(CB.done){const D=CB.done;el.innerHTML=`<h3>Combo placed ✓</h3><div class="mu">${D.k.n} picks · every pick must win</div><div class="sum" style="margin-top:14px"><p>You paid<b>${usd(D.quote.cost)}</b></p><p>Polymarket’s price<b>${n(D.quote.price)?(D.quote.price*100).toFixed(1)+'¢':'—'}</b></p><p class="big">If all ${D.k.n} win<b>${usd(D.quote.shares)}</b></p></div>${D.res.txHash?`<div class="fine"><a href="https://polygonscan.com/tx/${esc(D.res.txHash)}" target="_blank" rel="noopener" style="color:#4f9bff">View on Polygonscan</a></div>`:''}<button type="button" class="cta" style="margin-top:14px" data-cbx="done">Done</button>`;return}
  const Q=CB.quote&&!CB.quote.err?CB.quote:null,est=CB.stake*k.x;
  const legs=L.map(x=>{const g=CB.games.get(x.slug),T=lvTeams(g);return `<div class="leg"><i class="${x.side?'v':''}"></i><div>${esc(cbName(g,x.side))} to win<small>${esc(T.A)} vs ${esc(T.B)} · ${esc(lvLeague(g))}</small></div><em>${pct(cbPrice(g,x.side))}</em><button type="button" data-cbx="rm|${esc(x.slug)}" aria-label="Remove pick">×</button></div>`}).join('');
  const chips=[5,10,25,50].map(v=>`<button type="button" class="${CB.stake===v?'on':''}" data-cbx="stake|${v}">$${v}</button>`).join('');
  const sum=Q?`<p>Polymarket's price<b>${n(Q.price)?(Q.price*100).toFixed(1)+'¢':'—'}</b></p><p>You pay<b>${usd(Q.cost)}</b></p><p class="big">If all ${k.n} win<b>${usd(Q.shares)}</b></p>`
   :`<p>Combined chance<b>${cbPct(k.p)}</b></p><p>Your stake<b>${usd(CB.stake)}</b></p><p class="big">If all ${k.n} win<b>≈ ${usd(est)}</b></p>`;
- const cta=Q?(COMBO_PLACE?'<button type="button" class="cta" data-cbx="place">Place Combo</button>':'<button type="button" class="cta" disabled>Placing Combos opens soon</button>'):`<button type="button" class="cta" data-cbx="quote"${CB.busy?' disabled':''}>${CB.busy?'Asking Polymarket…':'Get Polymarket’s price · $'+CB.stake}</button>`;
- el.innerHTML=`<h3>Your Combo</h3><div class="mu">${k.n} picks · every pick must win</div>${legs}<div class="amt">${chips}</div><div class="sum">${sum}</div>${CB.quote&&CB.quote.err?`<p class="err">${esc(CB.quote.err)}</p>`:''}${cta}${Q?'<div class="fine">This is Polymarket’s price right now. It is shown for information, and no money has moved.</div><button type="button" class="cta" style="margin-top:8px;background:#1c1c1c;color:#fff" data-cbx="quote">Refresh price</button>':'<div class="fine">An estimate from today’s prices. Polymarket sets the final price.</div>'}`}
+ const cta=Q?(COMBO_PLACE?`<button type="button" class="cta" data-cbx="place"${CB.busy?' disabled':''}>${CB.busy?esc(CB.stage||'Placing…'):'Place Combo · $'+CB.stake}</button>`:'<button type="button" class="cta" disabled>Placing Combos opens soon</button>'):`<button type="button" class="cta" data-cbx="quote"${CB.busy?' disabled':''}>${CB.busy?'Asking Polymarket…':'Get Polymarket’s price · $'+CB.stake}</button>`;
+ el.innerHTML=`<h3>Your Combo</h3><div class="mu">${k.n} picks · every pick must win</div>${legs}<div class="amt">${chips}</div><div class="sum">${sum}</div>${CB.quote&&CB.quote.err?`<p class="err">${esc(CB.quote.err)}</p>`:''}${CB.perr?`<p class="err">${esc(CB.perr)}</p>`:''}${cta}${Q?`<div class="fine">${COMBO_PLACE?'You pay at most $'+CB.stake+', fees included. If Polymarket’s price gets more than 3% worse before it is placed, nothing is placed.':'This is Polymarket’s price right now. It is shown for information, and no money has moved.'}</div>${CB.busy?'':'<button type="button" class="cta" style="margin-top:8px;background:#1c1c1c;color:#fff" data-cbx="quote">Refresh price</button>'}`:'<div class="fine">An estimate from today’s prices. Polymarket sets the final price.</div>'}`}
 async function cbQuote(){const k=cbCalc();if(!k||k.n<2||CB.busy)return;CB.busy=true;CB.quote=null;cbSheetDraw();
  try{if(!PMX())throw new Error('Saturn’s Prediction trading module didn’t load.');const toks=[...CB.picks.values()].map(x=>cbTok(CB.games.get(x.slug),x.side));CB.quote=await PMX().comboQuote(toks,CB.stake)}
  catch(e){CB.quote={err:(e&&e.message)||'Couldn’t get a price.'}}
  CB.busy=false;cbSheetDraw()}
-function cbReview(){if(!cbCalc()||CB.picks.size<2)return;CB.quote=null;sheet('<div id="cb-sh" class="cbs"></div>');cbSheetDraw()}
+async function cbPlace(){const k=cbCalc();if(!COMBO_PLACE||!k||k.n<2||CB.busy||!CB.quote||CB.quote.err)return;
+ CB.busy=true;CB.perr='';CB.stage='Checking the price…';cbSheetDraw();const ref=CB.quote,stake=CB.stake;
+ try{if(!PMX()||!PMX().comboPlace)throw new Error('Saturn’s Prediction trading module didn’t load.');const toks=[...CB.picks.values()].map(x=>cbTok(CB.games.get(x.slug),x.side));
+  const res=await PMX().comboPlace(toks,stake,ref,s=>{CB.stage=s==='sign'?'Signing…':s==='send'?'Sending to Polymarket…':'Waiting for Polymarket…';cbSheetDraw()});
+  CB.done={res,k,stake,quote:res.quote||ref};CB.picks.clear();for(const g of CB.games.keys())cbRedraw(g);if(typeof toast==='function'&&!q('#cb-sh'))toast('Combo placed ✓')}
+ catch(e){if(e&&e.kind==='price_moved'&&e.quote)CB.quote=e.quote;CB.perr=(e&&e.message)||'Couldn’t place the Combo. Nothing was placed.';if(typeof toast==='function'&&!q('#cb-sh'))toast(CB.perr)}
+ CB.busy=false;CB.stage='';cbSheetDraw()}
+function cbDone(){CB.quote=null;CB.done=null;CB.perr='';closeSheet();cbBar()}
+function cbReview(){if(!cbCalc()||CB.picks.size<2)return;CB.quote=null;CB.perr='';CB.done=null;sheet('<div id="cb-sh" class="cbs"></div>');cbSheetDraw()}
 if(!window.__cbBound){window.__cbBound=1;
  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cb],[data-cbx]');if(!t)return;
   if(t.dataset.cb){const [slug,side]=t.dataset.cb.split('|');cbToggle(slug,side==='1'?1:0);return}
   const [a,v]=String(t.dataset.cbx).split('|');
-  if(a==='review')cbReview();else if(a==='quote')cbQuote();
-  else if(a==='stake'){const x=Number(v);if([5,10,25,50].includes(x)){CB.stake=x;CB.quote=null;cbSheetDraw()}}
-  else if(a==='rm'){CB.picks.delete(v);CB.quote=null;cbRedraw(v);cbSheetDraw()}});
+  if(a==='review')cbReview();else if(a==='quote')cbQuote();else if(a==='place')cbPlace();else if(a==='done')cbDone();
+  else if(a==='stake'){const x=Number(v);if([5,10,25,50].includes(x)&&!CB.busy){CB.stake=x;CB.quote=null;CB.perr='';cbSheetDraw()}}
+  else if(a==='rm'){if(CB.busy)return;CB.picks.delete(v);CB.quote=null;CB.perr='';cbRedraw(v);cbSheetDraw()}});
  addEventListener('hashchange',()=>{if(q('#cb-sh'))closeSheet()})}
 async function showCombos(a,my){
  a.innerHTML=`<div class="pxr pm" data-pm-root="1">${head()}${pills('combos')}<p class="cb-note">Pick winners in 2 or more games. One price for all. Every pick must win to pay out.</p><div id="cb-list">${skel(3)}</div></div><div id="cb-bar" class="cb-bar" hidden></div>`;
