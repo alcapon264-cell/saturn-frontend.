@@ -9658,7 +9658,7 @@ function route(force){var __t0=performance.now();if(typeof ONB!=='undefined'&&ON
  if(pg==='token'){const id=p[1]||'';if(window.MCH&&MCH.evmRoute(p)){a.innerHTML=TokSkel;MCH.loadToken(p[1],p[2]||'',force===true)}else if(!MINT.test(id))a.innerHTML=Empty('search','Invalid token address','That is not a valid Solana mint address. Check it and try again.','<a class="btn pri" href="#/trade">Browse tokens</a>');else{a.innerHTML=TokSkel;loadToken(id,force===true)}}
  else if(pg==='create'){a.innerHTML=openCreate();prev()}
  else if(pg==='creator'){a.innerHTML=CreatorPage();loadCreator(force===true)}
-  else if(pg==='admin'){a.innerHTML='<div class="box sk" style="height:160px"></div>';loadAdmin()}
+  else if(pg==='admin'){a.innerHTML='<div class="box sk" style="height:160px"></div>';(window.satAdmin||loadAdmin)()}
  else if(pg==='trade'){S.view='trade';a.innerHTML=Markets('trade');loadHome(force===true);PoolTimer.start(()=>loadHome(true))}
  else if(pg==='watchlist'){S.view='watch';a.innerHTML=Markets('watch');loadHome(force===true)}
  else if(pg==='portfolio'){S.view='portfolio';a.innerHTML=Portfolio();loadPortfolio(force===true);try{const hw=WalletService.address;if(hw)histResolvePending(hw).then(()=>{if(S.view==='portfolio'&&typeof YouPaint==='function')YouPaint()}).catch(()=>{})}catch(e){}}
@@ -30000,6 +30000,69 @@ function end(){if(y0==null||!sh)return;var s=sh;y0=null;
  else{s.style.transition='transform .2s ease';s.style.transform='';setTimeout(function(){s.style.transition=''},220)}
  on=false;dy=0;sh=null}
 document.addEventListener('touchend',end,{capture:true});document.addEventListener('touchcancel',end,{capture:true});
+})();
+</script>
+<style id="saturn-r855-css">
+.adm{padding:6px 2px 90px;color:#fff}.adm h1{font-size:24px;font-weight:800;margin:6px 4px 2px}.adm .asub{color:#6b6f7a;font-size:13px;margin:0 4px 14px;font-weight:600}
+.adm .atabs{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}.adm .atabs::-webkit-scrollbar{display:none}
+.adm .at{flex:none;border:0;padding:9px 14px;border-radius:14px;background:#12141a;color:#7d818c;font-weight:700;font-size:13px;font-family:inherit}.adm .at.on{background:#1a1d26;color:#fff}
+.adm .ac{background:#12141a;border-radius:20px;padding:16px;margin-bottom:12px}.adm .ac h2{font-size:12px;font-weight:800;letter-spacing:.7px;color:#6b6f7a;margin:0 0 12px;display:flex;justify-content:space-between;text-transform:uppercase}
+.adm .ac h2 button{border:0;background:none;color:#4a9bff;font-weight:700;font-size:12px;font-family:inherit;letter-spacing:0;text-transform:none;padding:0}
+.adm .ag{display:grid;grid-template-columns:1fr 1fr;gap:10px}.adm .ak{background:#0e1015;border-radius:14px;padding:12px}.adm .ak small{display:block;color:#6b6f7a;font-size:11.5px;font-weight:700}.adm .ak b{display:block;font-size:20px;font-weight:800;margin-top:4px}
+.adm .ar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #1a1c22;font-size:13.5px;font-weight:600}.adm .ar:last-child{border:0}.adm .ar span{color:#9a9ea9}.adm .ar b{font-weight:800;text-align:right}
+.adm .ok{color:#7be0a0}.adm .bad{color:#ff7b86}.adm .warn{color:#e7b04a}.adm .mu2{color:#6b6f7a;font-size:12.5px;line-height:1.45;margin-top:8px;font-weight:600}
+.adm .abtn{border:0;background:#4a9bff;color:#fff;font-weight:800;font-size:14px;font-family:inherit;padding:14px;border-radius:14px;width:100%}.adm .abtn.g{background:#1a1d26}
+.adm .ain{width:100%;background:#12141a;border:0;border-radius:14px;height:50px;padding:0 16px;color:#fff;font-weight:600;font-size:15px;font-family:inherit;outline:0;margin-top:10px}
+.adm .alog{min-height:70vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}.adm .acu{width:72px;height:72px;border-radius:22px;background:#12141a;border:1px solid #1b1d23;display:grid;place-items:center;margin-bottom:16px}
+.adm .aerr{color:#ff7b86;font-size:13px;font-weight:700;margin-top:10px;min-height:18px}.adm .lockd{opacity:.6}
+</style>
+<script id="saturn-r855-admin">
+/* r855: Admin dashboard (owner only). The server checks the code; nothing here can change a fee, wallet or setting. Also: anonymous event counts (launch/swap/sign-in), no addresses. */
+(function(){var API='https://saturn-perps-staging.onrender.com';
+function post(kind,reason,net){try{var b={kind:kind};if(reason)b.reason=reason;if(net)b.net=net;fetch(API+'/v1/ev',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(function(){})}catch(e){}}
+window.satEv=post;
+function why(){try{var t=String(S.createErr&&S.createErr.message||S.createErr||S.tradeErr||'');if(typeof ctShort==='function'&&ctShort())return'no_sol';if(/not enough sol|insufficient|InvalidAccountForFee/i.test(t))return'no_sol';if(/upload|irys/i.test(t))return'upload';if(/reject|declin|cancel|denied/i.test(t))return'rejected';if(/slippage/i.test(t))return'slippage';if(/timeout|timed out/i.test(t))return'timeout';if(/busy|congest|blockhash|rate/i.test(t))return'busy';if(/route|quote|liquidity/i.test(t))return'route'}catch(e){}return'other'}
+var sc=window.setCreateSt;if(typeof sc==='function')window.setCreateSt=function(st){try{if(st==='confirmed'){post('launch_ok');var d=S.createDraft;if(d&&Number(d.devBuySol)>0)post('first_buy')}else if(st==='failed')post('launch_fail',why())}catch(e){}return sc.apply(this,arguments)};
+var ts=window.setTradeSt;if(typeof ts==='function')window.setTradeSt=function(st){try{if(st==='confirmed')post('swap_ok');else if(st==='failed')post('swap_fail',why())}catch(e){}return ts.apply(this,arguments)};
+try{var lw=null;WalletService.on(function(){var a=WalletService.address;if(a&&a!==lw)post('wallet_ok');lw=a||null})}catch(e){}
+try{var lu=null;AuthService.on(function(){var u=AuthService.user,k=u&&(u.id||u.uid||u.email||'x');if(k&&k!==lu)post('signin');lu=k||null})}catch(e){}
+var A={code:'',data:null,err:'',tab:'overview',busy:false,at:0};try{A.code=sessionStorage.getItem('sat_adm')||''}catch(e){}
+var TABS=[['overview','Overview'],['revenue','Revenue'],['health','Health'],['launches','Launches'],['users','Users'],['reports','Reports'],['errors','Errors'],['limits','Limits'],['controls','Controls']];
+var E=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var N=function(x){return x==null?'—':Number(x).toLocaleString('en-US')};
+var ago=function(sec){if(sec==null)return'—';var d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60);return d?d+'d '+h+'h':h?h+'h '+m+'m':m+'m'};
+var rw=function(l,v,c){return'<div class="ar"><span>'+l+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>'};
+var kk=function(l,v,c){return'<div class="ak"><small>'+l+'</small><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>'};
+var card=function(id,t,body){return'<section class="ac"><h2><span>'+t+'</span>'+(A.tab==='overview'?'<button type="button" data-adm-tab="'+id+'">Details</button>':'')+'</h2>'+body+'</section>'};
+var ev=function(o,k){return(o&&o.c&&o.c[k])||0};
+function secRevenue(d){var p=d.revenue&&d.revenue.perps,u=function(x){return x==null?'—':'$'+Number(x).toLocaleString('en-US',{maximumFractionDigits:2})};
+ return card('revenue','Revenue','<div class="ag">'+kk('Perps fees earned',p?u(p.builderRewardsUsd):'—')+kk('Fee wallet balance',p?u(p.feeWalletAccountUsd):'—')+'</div>'+(p?rw('Perps fee rate',E(p.feePercent)+'%')+rw('Fee collection',p.collecting?'On':'Off',p.collecting?'ok':'bad'):rw('Perps fees','Not available','warn'))+rw('Swap and token trading fees','Not tracked yet','warn')+rw('Launch fees','None charged')+rw('Treasury balance','Not connected','warn')+'<div class="mu2">Perps fees are read from Hyperliquid. Swap fees go straight to the treasury wallet on-chain; this server cannot see them yet, so they are not shown instead of guessed.</div>')}
+function secHealth(d){var h=d.health||{},m=h.memory,pr=d.providers;return card('health','Server health',rw('Data server',h.ok?'● Up · '+ago(h.uptimeSec):'● Problem',h.ok?'ok':'bad')+rw('Database',h.dbOk==null?'—':h.dbOk?'● OK':'● Down',h.dbOk?'ok':'bad')+rw('Memory',m?m.heapUsedMb+(m.heapLimitMb?' / '+m.heapLimitMb:'')+' MB':'—')+(pr?rw('Pictures found','<span class="'+(pr.lookups&&pr.withPicture/pr.lookups<.7?'warn':'ok')+'">'+N(pr.withPicture)+' of '+N(pr.lookups)+'</span>')+rw('Tokens with no picture',N(pr.noPicture))+rw('Sites asked to slow down (429)',N(Object.values(pr.hosts429||{}).reduce(function(a,b){return a+b},0)),Object.keys(pr.hosts429||{}).length?'warn':'ok'):'')+rw('Build',E((h.commit||'').slice(0,7)||'—')))}
+function secLaunch(d){var t=d.events.today,w=d.events.week,ok=ev(t,'launch_ok'),f=ev(t,'launch_fail'),R=function(k){return ev({c:t.r},'launch_fail|'+k)};
+ return card('launches','Launches today','<div class="ag">'+kk('Launched',N(ok))+kk('Failed',N(f),f?'bad':'')+kk('With first buy',N(ev(t,'first_buy')))+kk('Success rate',ok+f?Math.round(ok/(ok+f)*100)+'%':'—')+'</div>'+rw('Not enough SOL',N(R('no_sol')))+rw('Upload failed',N(R('upload')))+rw('Network busy',N(R('busy')+R('timeout')))+rw('Declined in wallet',N(R('rejected')))+rw('Other',N(R('other')))+rw('Last 7 days',N(ev(w,'launch_ok'))+' launched · '+N(ev(w,'launch_fail'))+' failed')+'<div class="mu2">Counted since the server last restarted.</div>')}
+function secUsers(d){var t=d.events.today,w=d.events.week,n=w.n||{},tot=Object.values(n).reduce(function(a,b){return a+b},0),P=function(k){return tot?Math.round((n[k]||0)/tot*100)+'%':'—'};
+ return card('users','Users','<div class="ag">'+kk('Sign-ins today',N(ev(t,'signin')))+kk('Wallets connected today',N(ev(t,'wallet_ok')))+kk('Sign-ins 7 days',N(ev(w,'signin')))+kk('Wallets 7 days',N(ev(w,'wallet_ok')))+'</div>'+(tot?rw('Solana',P('sol'))+rw('Base',P('base'))+rw('Ethereum',P('eth'))+rw('Other',P('other')):'')+'<div class="mu2">Counted since the server last restarted. Active-user totals need a user database and are not shown.</div>')}
+function secReports(){return card('reports','Reports','<div class="ar"><span>Problem reports, chat reports, token reports</span><b class="warn">Not connected</b></div><div class="mu2">Reports are stored in the app\u2019s settings database, which this page cannot read yet. Connecting it, with buttons to remove content or restrict an account, is the next step.</div>')}
+function secErrors(d){var t=d.events.today,R=function(k,r){return ev({c:t.r},k+'|'+r)};
+ return card('errors','Errors today',rw('Swap or trade failed',N(ev(t,'swap_fail')),ev(t,'swap_fail')?'warn':'')+rw('Launch failed',N(ev(t,'launch_fail')),ev(t,'launch_fail')?'warn':'')+rw('Wallet connect failed',N(ev(t,'wallet_fail')))+rw('Swaps: not enough SOL',N(R('swap_fail','no_sol')))+rw('Swaps: route or quote',N(R('swap_fail','route')))+rw('Swaps: slippage',N(R('swap_fail','slippage')))+rw('Swaps: declined in wallet',N(R('swap_fail','rejected')))+'<div class="mu2">Counted since the server last restarted.</div>')}
+function secLimits(d){var pr=d.providers||{},h=pr.hosts429||{},ks=Object.keys(h);return card('limits','Provider limits',(ks.length?ks.map(function(k){return rw(E(k),N(h[k])+' slow-downs','warn')}).join(''):rw('Sites telling the server to slow down','None','ok'))+rw('Cooling off right now',(pr.cooling||[]).length?E(pr.cooling.join(', ')):'None',(pr.cooling||[]).length?'warn':'ok')+rw('Solana Tracker quota','Not available','warn')+rw('Jupiter and RPC quota','Not available','warn')+'<div class="mu2">The providers do not publish a usage meter to the server, so only slow-down answers are counted.</div>')}
+function secControls(){return'<section class="ac lockd"><h2><span>Controls</span><span>\ud83d\udd12 Not built</span></h2>'+rw('Trading fee','Set in code')+rw('Treasury wallet','Set on the server')+'<div class="mu2">Changing fees, rotating the treasury wallet or pausing trading will be added later behind an extra confirmation step, and only on your separate go-ahead.</div></section>'}
+var SEC={revenue:secRevenue,health:secHealth,launches:secLaunch,users:secUsers,reports:secReports,errors:secErrors,limits:secLimits,controls:secControls};
+function login(){return'<div class="adm"><div class="alog"><div class="acu"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4a9bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div><h1 style="margin:0">Saturn admin</h1><div class="asub" style="max-width:270px;margin-top:6px">Owner access only. The sign-in is checked by the server.</div><div style="width:100%"><input class="ain" id="adm-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Admin code"><div class="aerr" id="adm-err">'+E(A.err)+'</div><button type="button" class="abtn" data-adm="go"'+(A.busy?' disabled':'')+'>'+(A.busy?'Checking\u2026':'Sign in')+'</button></div></div></div>'}
+function dash(){var d=A.data,tt=new Date(d.at*1000),hh=('0'+tt.getHours()).slice(-2)+':'+('0'+tt.getMinutes()).slice(-2);
+ var body=A.tab==='overview'?['revenue','health','launches','users','reports','errors','limits','controls'].map(function(k){return SEC[k](d)}).join(''):SEC[A.tab](d);
+ return'<div class="adm"><h1>Admin</h1><div class="asub">Signed in \u00b7 updated '+hh+' \u00b7 <a href="#" data-adm="refresh" style="color:#4a9bff">Refresh</a> \u00b7 <a href="#" data-adm="out" style="color:#4a9bff">Sign out</a></div><div class="atabs">'+TABS.map(function(t){return'<button type="button" class="at'+(A.tab===t[0]?' on':'')+'" data-adm-tab="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>'+body+'</div>'}
+function paint(){var a=document.getElementById('app');if(!a||!/^#\/admin/.test(location.hash))return;a.innerHTML=A.data?dash():login()}
+async function fetchOv(){A.busy=true;A.err='';paint();try{var r=await fetch(API+'/v1/admin/overview',{headers:{authorization:'Bearer '+A.code},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+  if(r.status===200){A.data=await r.json();try{sessionStorage.setItem('sat_adm',A.code)}catch(e){}}
+  else{A.data=null;try{sessionStorage.removeItem('sat_adm')}catch(e){}A.code='';A.err=r.status===401?'That code is not right.':r.status===404?'Admin sign-in is not set up on the server yet (set ADMIN_TOKEN, 24+ characters, in Render).':r.status===429?'Too many tries. Wait a minute.':'The server answered '+r.status+'.'}}
+ catch(e){A.data=null;A.err='Could not reach the server.'}A.busy=false;A.at=Date.now();paint()}
+window.satAdmin=async function(){if(A.code&&!A.data){await fetchOv()}else paint()};
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-adm],[data-adm-tab]');if(!t||!/^#\/admin/.test(location.hash))return;e.preventDefault();
+ if(t.dataset.admTab){A.tab=t.dataset.admTab;paint();window.scrollTo(0,0);return}
+ var k=t.dataset.adm;if(k==='go'){var i=document.getElementById('adm-code');A.code=(i&&i.value||'').trim();if(!A.code){A.err='Enter the admin code.';paint();return}fetchOv()}
+ else if(k==='refresh')fetchOv();else if(k==='out'){A.code='';A.data=null;A.err='';try{sessionStorage.removeItem('sat_adm')}catch(x){}paint()}},true);
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='adm-code'){e.preventDefault();var b=document.querySelector('[data-adm="go"]');if(b)b.click()}});
 })();
 </script>
 <style id="saturn-r851-css">#ts-root .pk-gr{cursor:pointer;padding:14px 0 10px!important}#ts-root .pk-sh{touch-action:pan-y}</style>
