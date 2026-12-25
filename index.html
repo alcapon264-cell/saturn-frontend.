@@ -3626,6 +3626,7 @@ html body .ct.ct-s1 .up-ic{background:none;width:auto;height:auto}
 html body .ct.ct-s1 textarea.in{resize:none}
 html body .ct .ct-btn{font-weight:700}
 </style>
+<style id="saturn-r844-css">.fe{text-align:center;padding:26px 20px 6px}.fe-c{width:64px;height:64px;margin:0 auto 14px;border-radius:18px;background:#12141a;border:1px solid #1b1d23;display:grid;place-items:center}.fe h3{font-size:19px;font-weight:800;margin:0}.fe p{margin:7px auto 0;max-width:270px;font-size:13.5px;line-height:1.4;color:#7d818c}.fe-b{margin-top:16px;border:0;background:#4a9bff;color:#fff;font-weight:800;font-size:14px;font-family:inherit;padding:13px 26px;border-radius:14px}.fe-s{padding:26px 2px 6px;font-size:12px;font-weight:800;letter-spacing:.6px;color:#6b6f7a}</style>
 <style id="saturn-r843-css">html,body{overscroll-behavior-y:none}</style>
 <style id="saturn-r833-css">
 /* r833: Create token redesign (Details, First buy keypad, progress bar) */
@@ -7298,7 +7299,7 @@ function renderList(){const g=$('#grid');if(!g)return;const ok=S.st==='ok',L=poo
  if(!l.length&&window.__satHold&&!ca&&S.view==='home'){g.innerHTML=`${window.__tkShim?__tkShim(8):''}`;return}
  const open=addr?`<div class="addrcard"><div><b>${short(ca)}</b><span class="mu" style="font-size:12.5px">Looks like a Solana address — open it as a token or look it up as a wallet.</span></div><div class="acts"><a class="btn pri sm" href="#/token/${esc(ca)}">Open as token</a><a class="btn sm" href="${explorerAcct(ca)}" target="_blank" rel="noopener">View wallet on Solscan ↗</a></div></div>`:'';
  const lim=S.view==='home'&&!ca?12:l.length;
- if((S.view==='home'||S.view==='watch')&&!ca&&ct!=='leaderboard'){if(l.length)dcPatch(g,open,window.DF&&S.view==='home'?DF.view(l,ct):l.slice(0,lim));else if(S.view==='watch'){if(window.DF)DF.off();g.innerHTML=open+`<div class="discover-empty"><b>Nothing on your watchlist yet</b><span>Tap the star on any token to follow it. It will show up here.</span></div>`}else{if(window.DF)DF.off();g.innerHTML=open+`<div class="discover-empty"><b>${esc(emptyMsg())}</b><span>${ct==='followed'?'Tokens you watch, and tokens bought by traders you follow on Pulse, show up here.':'Market data isn’t available right now.'}</span></div>`}}else{if(window.DF)DF.off();g.innerHTML=open+(l.length?TokenTable(l.slice(0,lim)):`<div class="empty"><div class="ei" aria-hidden="true">${ico('search')}</div>${esc(emptyMsg())}</div>`)}}
+ if((S.view==='home'||S.view==='watch')&&!ca&&ct!=='leaderboard'){if(l.length)dcPatch(g,open,window.DF&&S.view==='home'?DF.view(l,ct):l.slice(0,lim));else if(S.view==='watch'){if(window.DF)DF.off();g.innerHTML=open+`<div class="discover-empty"><b>Nothing on your watchlist yet</b><span>Tap the star on any token to follow it. It will show up here.</span></div>`}else if(ct==='followed'&&S.view==='home'&&!(S.q||'').trim()){if(window.DF)DF.off();folEmpty(g)}else{if(window.DF)DF.off();g.innerHTML=open+`<div class="discover-empty"><b>${esc(emptyMsg())}</b><span>${ct==='followed'?'Tokens you watch, and tokens bought by traders you follow on Pulse, show up here.':'Market data isn’t available right now.'}</span></div>`}}else{if(window.DF)DF.off();g.innerHTML=open+(l.length?TokenTable(l.slice(0,lim)):`<div class="empty"><div class="ei" aria-hidden="true">${ico('search')}</div>${esc(emptyMsg())}</div>`)}}
 function railMsg(t,m){return `<h3>${t}</h3><div class="note" style="text-align:left;margin:0">${m}</div>`}
 function renderRail(){const f=$('#feat');if(!f)return;const L=pool(),mv=$('#mov'),ac=$('#act5');
  const orbit=`<div class="rail-head"><div><span class="eyebrow">DAILY ORBIT</span><h3>Daily Orbit</h3></div></div><a class="btn w" href="#/rewards">Open Rewards</a>`;
@@ -15913,6 +15914,10 @@ const DC0=window.DiscoverCard;
 window.DiscoverCard=function(t){let h=DC0(t);h=wav(h,t);
  if(isEvm(t)){const id=esc(t.id);h=h.replace('data-go="'+id+'"','data-go="'+esc(path(t))+'"')}return h};
 const TK0=window.TkRow;if(typeof TK0==='function')window.TkRow=function(t,i){let h=TK0(t,i);h=wav(h,t);if(isEvm(t)){const id=esc(t.id),p=esc(path(t));h=h.replace('data-go="'+id+'"','data-go="'+p+'"').replace('href="#/token/'+id+'"','href="#/token/'+p+'"')}return h};
+/* r844: Followed with nothing followed: a short card, then the same rows as the main list for tokens worth following */
+window.folEmpty=function(g){let pop=[];try{const f=new Set(follows);const L=(MCH&&MCH.net==='all'?S.items:S.items.filter(isEvm)).filter(t=>!f.has(t.id));pop=hotTokens(L).slice(0,6);if(pop.length<4){const have=new Set(pop.map(t=>t.id));for(const t of L.filter(t=>!have.has(t.id)&&Number(t.vol)>0&&Number(t.price)>0&&!(Number(t.chg)<=-50)).sort((x,y)=>y.vol-x.vol)){if(pop.length>=6)break;pop.push(t)}}}catch(e){}
+ const open='<div class="fe"><div class="fe-c"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4a9bff" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div><h3>No followed tokens yet</h3><p>Tap the star on any token to keep it here and watch its price.</p><button type="button" class="fe-b" onclick="var b=document.querySelector(\'#tabs .tab[data-v=hot]\');b&&b.click()">Browse hot tokens</button></div>'+(pop.length?'<div class="fe-s">POPULAR TO FOLLOW</div>':'');
+ if(pop.length)dcPatch(g,open,pop);else g.innerHTML=open};
 const evList=ct=>{const l=MCH.net==='all'?S.items.slice():S.items.filter(isEvm);
  if(ct==='launches')return MCH.net==='all'?l:[];
  if(ct==='new')return l.filter(t=>t.born).sort((a,b)=>b.born-a.born);
@@ -15930,6 +15935,7 @@ function evRender(){const g=$('#grid');if(!g)return;const n=BY[MCH.net]||{name:'
  if(S.st==='loading'&&!(MCH.net==='all'?S.items:S.items.filter(isEvm)).length){g.innerHTML=`${window.__tkShim?__tkShim(8):''}`;if(fn)fn.remove();return}
  const l=evList(ct);
  if(l.length){if(!(window.__liveDrawsAll&&window.__liveDrawsAll()))dcPatch(g,'',(window.INF&&INF.view(l,ct,evList))||l.slice(0,30))}   /* the live list draws this grid right after (allNet): drawing a different list here first made every row flip between the two lists on every refresh */
+ else if(ct==='followed')folEmpty(g);
  else g.innerHTML=`<div class="discover-empty"><b>${esc(ct==='launches'?'Token launches are Solana-only.':ct==='followed'?'Nothing followed on '+n.name+' yet.':'No '+n.name+' tokens in this list right now.')}</b><span>${esc(ct==='launches'?'Switch the network to Solana to see launches.':ct==='followed'?'Tokens you watch on '+n.name+' show up here.':'The market-data provider lists a limited set per network. Use Search to find any token by name, ticker or contract address.')}</span></div>`;
  if(!fn){fn=document.createElement('p');fn.id='mn-fn';fn.className='mu';fn.style.cssText='margin:14px 4px 0;font-size:12.5px;line-height:1.5';g.insertAdjacentElement('afterend',fn)}
  fn.textContent=/*r244 no footer note*/''+(MCH.net==='all'&&MCH.allFail&&MCH.allFail.length?' Couldn’t load: '+MCH.allFail.join(', ')+'.':'')}
