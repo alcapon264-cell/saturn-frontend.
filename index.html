@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r865';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r866';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B);if(typeof toast==='function')toast('Updated to '+B)}}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -24386,7 +24386,7 @@ function pass(x){if(x.kind){if(FL.a!=='all'&&FL.a!==KA[x.kind])return false;cons
 /* ---- page shell: Everyone / Following + filter button ---- */
 const SVGF='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M7 12h10M10 17.5h4"/></svg>';
 const SVGC='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5c4.4 0 8 3 8 6.8s-3.6 6.8-8 6.8c-1 0-2-.15-2.9-.45L4.5 19l1.3-3.6C4.7 14.2 4 12.8 4 11.3 4 7.5 7.6 4.5 12 4.5Z"/></svg>';
-const cnH=n=>`<i class="q2-cn${n?'':' z'}" role="button" aria-label="${n?n+' comment'+(n===1?'':'s'):'Comments'}">${SVGC}${n?`<span>${n}</span>`:''}</i>`;
+const cnH=(n,k)=>(k&&window.satLkHtml?window.satLkHtml(k):'')+`<i class="q2-cn${n?'':' z'}" role="button" aria-label="${n?n+' comment'+(n===1?'':'s'):'Comments'}">${SVGC}${n?`<span>${n}</span>`:''}</i>`;
 const SP=window.SocialPage;window.SocialPage=function(){SOC.filt='bigall';let h=SP.apply(this,arguments);try{
  h=h.replace('<div class="soc rf-soc p2">','<div class="soc rf-soc p2 q2">');
  h=h.replace(/<div class="rf-flt">[\s\S]*?<\/div>(?=<div id="soc-feed")/,'');
@@ -24446,7 +24446,7 @@ const PL=(w,h)=>w&&SATURN_WALLET_ADDR.test(String(w))?'<a class="q2-pl" data-pro
 function actRow(x){const k=e(x.signature),nm=e(actName(x)),P=pl(x);let cn=0;try{cn=x.room?R18.n(x.room)||0:0}catch(z){}
  return `<article class="sf-i p2r q2r q2x ${x.side}" data-p2="${k}" tabindex="0" role="button" aria-label="${nm} ${e(x.kind)} trade. Open trade">
  <span class="q2-av">${PL(x.who,avH(x.who,36,actName(x)))}</span>
- <span class="q2-l1"><b class="q2-nm">${PL(x.who,nm)}</b>${actBadge(x)}<span class="q2-tm p2-tm">${e(agoSec(x.time))}</span>${cnH(cn)}</span>
+ <span class="q2-l1"><b class="q2-nm">${PL(x.who,nm)}</b>${actBadge(x)}<span class="q2-tm p2-tm">${e(agoSec(x.time))}</span>${cnH(cn,k)}</span>
  <span class="q2-l2">${actL2(x)}</span>
  <span class="q2-c" data-ck="${x.room?e(x.room):''}"></span><span class="q2-r">${tagHtml(x,P,k)}</span></article>`}
 window.socItem=function(tr){TR.set(tr.signature,tr);if(tr.kind)return actRow(tr);try{P2.tokOf(tr.mint)}catch(x){}
@@ -24456,7 +24456,7 @@ window.socItem=function(tr){TR.set(tr.signature,tr);if(tr.kind)return actRow(tr)
  const u=usdOf(tr),mc=tr.ms?"":mcS(tr.mcAt||tr.mcIn);
  return `<article class="sf-i p2r q2r ${tr.side}" data-p2="${k}" tabindex="0" role="button" aria-label="${nm} ${tr.side==='buy'?'bought':'sold'} ${tk}. Open trade">
  <span class="q2-av">${PL(tr.wallet,av)}</span>
- <span class="q2-l1"><b class="q2-nm">${PL(tr.wallet,nm)}</b>${badge(tr,P)}<span class="q2-tm p2-tm">${e(agoSec(tr.time))}</span>${cnH(cn)}</span>
+ <span class="q2-l1"><b class="q2-nm">${PL(tr.wallet,nm)}</b>${badge(tr,P)}<span class="q2-tm p2-tm">${e(agoSec(tr.time))}</span>${cnH(cn,k)}</span>
  <span class="q2-l2"><span class="q2-ti">${ti}</span><b>${tk}</b><span class="q2-am">${tr.ms?msAm(tr):u!=null?kU(u):socSol(tr.solAmt)}${mc?` at ${mc} MC`:''}</span>${tr.grp>0?`<i class="q2-grp" title="${tr.grp} more trade${tr.grp>1?'s':''} on ${tk} in this moment">+${tr.grp}</i>`:''}</span>
  <span class="q2-c" data-ck="${k}"></span><span class="q2-r">${tagHtml(tr,P,k)}</span></article>`};
 
@@ -30072,6 +30072,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
 window.SAT_WN=[
+{v:'r866',d:'25 Dec 2026',n:['Pulse hearts no longer blink or shift names when the feed refreshes']},
 {v:'r865',d:'25 Dec 2026',n:['Like button (heart) on Pulse posts']},
 {v:'r864',d:'25 Dec 2026',n:['Admin System page shows Firebase, Render and Vercel status']},
 {v:'r863',d:'25 Dec 2026',n:['Pulse feed scrolls and updates more smoothly']},
@@ -34980,8 +34981,9 @@ var HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-7.5-4.
 function paint(b,k){var n=cnt[k]||0,on=!!mine[k];if(on&&n<1)n=1;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');
  b.setAttribute('aria-label',on?'Unlike':'Like');var s=b.querySelector('span');
  if(n>0){if(!s){s=document.createElement('span');b.appendChild(s)}if(s.textContent!==String(n))s.textContent=n}else if(s)s.remove()}
+window.satLkHtml=function(k){var n=cnt[k]||0,on=!!mine[k];if(on&&n<1)n=1;return '<button type="button" class="q2-lk'+(on?' on':'')+'" data-lk-k="'+k+'" aria-pressed="'+(on?'true':'false')+'" aria-label="'+(on?'Unlike':'Like')+'">'+HEART+(n>0?'<span>'+n+'</span>':'')+'</button>'};
 function inject(){var rows=document.querySelectorAll('#soc-feed .q2r[data-p2]:not([data-lk])');
- for(var i=0;i<rows.length;i++){var r=rows[i],k=r.getAttribute('data-p2'),l1=r.querySelector('.q2-l1');if(!l1||!k)continue;r.setAttribute('data-lk','1');
+ for(var i=0;i<rows.length;i++){var r=rows[i],k=r.getAttribute('data-p2'),l1=r.querySelector('.q2-l1');if(!l1||!k)continue;r.setAttribute('data-lk','1');if(l1.querySelector('.q2-lk'))continue;
   var b=document.createElement('button');b.type='button';b.className='q2-lk';b.setAttribute('data-lk-k',k);b.innerHTML=HEART;
   var c=l1.querySelector('.q2-cn');l1.insertBefore(b,c||null);paint(b,k)}}
 function repaint(){var bs=document.querySelectorAll('.q2-lk[data-lk-k]');for(var i=0;i<bs.length;i++)paint(bs[i],bs[i].getAttribute('data-lk-k'))}
