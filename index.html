@@ -20563,7 +20563,7 @@ function heroCard(e){if(lvTeams(e))return gameCard(e,true);return `<div class="p
 function udCard(u){const o=u.outcomes[0],up=live(o.yes.token,o.yes.price),dn=n(up)?1-up:o.no.price;
  return `<div class="pm-hero pm-ud" data-href="#/predict/ud/${u.asset}/${u.interval}" data-ud="${u.asset}|${u.interval}"><div class="pm-udh">${coin(u.asset)}<b>${u.asset.toUpperCase()}</b><span class="pm-chip">${u.interval==='15m'?'15 min':'5 min'}</span><span class="pm-udp" data-pm-px="${u.asset}">—</span></div>
   <div class="pm-udt"><span data-pm-tgt="${u.asset}|${u.interval}|${u.windowStart}"${n(u.priceToBeat)?' data-ok="1"':''}>${n(u.priceToBeat)?'Target '+usd(u.priceToBeat):'Target loading…'}</span><span class="pm-cd" data-pm-end="${u.windowEnd}">●</span></div>
-  <div class="pm-udc" data-pm-spark="${u.asset}|${u.windowStart}"></div>
+  <div class="pm-udc" data-pm-spark="${u.asset}|${u.windowStart}" data-pm-ft="${esc(o.yes.token)}|${esc(o.no&&o.no.token||'')}"></div>
   <div class="pm-udd"><span data-pm-diff="${u.asset}|${n(u.priceToBeat)?u.priceToBeat:''}"></span><span class="pm-vol">${big(u.volume)} vol</span></div>
   <div class="pm-udb"><button type="button" class="pm-bup pm-pays" data-pm-buy="${esc(o.slug)}|yes" data-pm-tok="${esc(o.yes.token)}" data-pm-lbl="${esc(yesL(o))}">${bt(yesL(o),up)}</button><button type="button" class="pm-bdn pm-pays" data-pm-buy="${esc(o.slug)}|no" data-pm-tokn="${esc(o.yes.token)}" data-pm-lbl="${esc(noL(o))}">${bt(noL(o),dn)}</button></div></div>`}
 const carousel=(items,id)=>items.length?`<div class="pm-car" id="${id}">${items.join('')}</div><div class="pm-dots" data-for="${id}">${items.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:'';
@@ -20715,7 +20715,11 @@ async function sparks(my){for(const el of qa('[data-pm-spark]')){if(el.dataset.d
   el._cd=[];el._lv=el._lv||[];
   const kb=a+'|'+ws;P.lvb=P.lvb||{};el._lv=P.lvb[kb]||(P.lvb[kb]=el._lv);
   if(['btc','eth','sol'].includes(a))try{const r=await j('/v1/perps/candles?market='+a.toUpperCase()+'&tf=1m&limit=60&includeForming=1',20000);el._cd=(r.candles||[]).filter(c=>n(c.c)&&c.t>=+ws-60).map(c=>({t:c.t,p:c.c}));if(my!==P.gen)return}catch(e){}
-  drawLive(el);if(el.closest('.pm-udfull'))flow(el)}}
+  drawLive(el);if(el.closest('.pm-udfull'))flow(el);else cardFeed(el)}}
+/* r813: the floating trade column also runs on the small Up/Down cards (Trending/Crypto), same look as the Up/Down page */
+const CF=new Set();
+function cardFeed(el){const ft=String(el.dataset.pmFt||'').split('|');if(!ft[0]||el._cf)return;for(const f of [...CF])if(!f.el.isConnected){f.stop();CF.delete(f)}
+ el._cf=tradeFeed(el,{outcomes:[{yes:{token:ft[0]},no:ft[1]?{token:ft[1]}:null}]});CF.add(el._cf);subscribe(ft.filter(Boolean))}
 /* r144.4 LIVE LINE: the same Saturn chart (same orange line, same look) now moves. The 1-minute history is followed by the live price added
    every second (/v1/pm/px), and on the Up/Down page the end of the line glides to each new price (about 60 frames a second) instead of jumping. */
 function livePts(el,tail){const cd=el._cd||[],lv=el._lv||[],t0=lv.length?lv[0].t:Infinity;const pts=cd.filter(x=>x.t<t0-1).concat(lv);if(tail)pts.push(tail);return pts}
@@ -20781,7 +20785,7 @@ function setLive(tok,bid,ask,last){let p=null;const b=+bid,a=+ask;if(n(b)&&n(a)&
 function onMsg(m){if(!m||!m.event_type)return;
  if(m.event_type==='best_bid_ask')setLive(m.asset_id,m.best_bid,m.best_ask,null);
  else if(m.event_type==='price_change')for(const c of (m.price_changes||[]))setLive(c.asset_id,c.best_bid,c.best_ask,null);
- else if(m.event_type==='last_trade_price'){const l=P.live[m.asset_id];if(!l)setLive(m.asset_id,null,null,m.price);if(LC)LC.trade(m)}
+ else if(m.event_type==='last_trade_price'){const l=P.live[m.asset_id];if(!l)setLive(m.asset_id,null,null,m.price);if(LC)LC.trade(m);for(const f of CF)f.trade(m)}
  else if(m.event_type==='book'){const bb=(m.bids||[]).reduce((x,l)=>Math.max(x,+l.price),0),aa=(m.asks||[]).reduce((x,l)=>Math.min(x,+l.price),1);setLive(m.asset_id,bb,aa,null)}}
 function paint(tok){const p=P.live[tok].p;
  /* r144.4: a number that changes gives a short pop, so live odds are visible as they move */
