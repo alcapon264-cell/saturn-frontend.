@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r882';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r883';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -28569,8 +28569,11 @@ html body .psx .tsx-fw.on{border-color:#2a2e3a!important;color:#9aa0ad!important
       if(r.ok){const j=await r.json();if(j&&j.ok&&Array.isArray(j.candles)){const all=j.candles.filter(a=>Array.isArray(a)&&a[4]>0&&isFinite(a[4])).sort((a,b)=>a[0]-b[0]).map(a=>[a[0],a[1]*k,a[2]*k,a[3]*k,a[4]*k]);cs=all.filter(a=>a[0]>=now-span);if(cs.length<3&&all.length>=3)cs=all.slice(-Math.min(all.length,80))}}}}}
    else if(kind==='predict'){const tk=String(tr.token||'');if(!/^\d{6,90}$/.test(tk))throw 0;   /* r257: the market's own price history from Polymarket (the chance of this outcome, 0 to 1) */
     const PI={'1H':['1h',1],'6H':['6h',2],'1D':['1d',5],'1W':['1w',30],'1M':['1m',180],'ALL':['max',720]}[tf]||['1d',5];
-    const r=await fetch('https://clob.polymarket.com/prices-history?market='+encodeURIComponent(tk)+'&interval='+PI[0]+'&fidelity='+PI[1],{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});
-    if(r.ok){const j=await r.json(),H=j&&j.history;if(Array.isArray(H)){const g=H.map(a=>[+a.t,+a.p,+a.p,+a.p,+a.p]).filter(a=>a[0]>0&&a[4]>=0&&a[4]<=1&&isFinite(a[4])).sort((a,b)=>a[0]-b[0]);if(g.length>=3)cs=g}}}
+    /* r883: Saturn's own Polymarket history first (the same feed the Predict page charts), Polymarket directly as the backup */
+    try{const RG={'1H':'1d','6H':'1d','1D':'1d','1W':'1w','1M':'1m','ALL':'all'}[tf]||'1d',r1=await fetch(PAPIX+'/v1/pm/history?token='+encodeURIComponent(tk)+'&range='+RG,{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});
+     if(r1.ok){const j=await r1.json(),H=j&&j.points;if(Array.isArray(H)){const g=H.map(a=>[+a.t,+a.p,+a.p,+a.p,+a.p]).filter(a=>a[0]>0&&a[4]>=0&&a[4]<=1&&isFinite(a[4])).sort((a,b)=>a[0]-b[0]);if(g.length>=3)cs=g}}}catch(z){}
+    if(!cs){const r=await fetch('https://clob.polymarket.com/prices-history?market='+encodeURIComponent(tk)+'&interval='+PI[0]+'&fidelity='+PI[1],{signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});
+    if(r.ok){const j=await r.json(),H=j&&j.history;if(Array.isArray(H)){const g=H.map(a=>[+a.t,+a.p,+a.p,+a.p,+a.p]).filter(a=>a[0]>0&&a[4]>=0&&a[4]<=1&&isFinite(a[4])).sort((a,b)=>a[0]-b[0]);if(g.length>=3)cs=g}}}}
    else{const hc=hlCoin(tr),HI={'Live':['1m',2400],'1H':['1m',3600],'4H':['5m',14400],'1D':['15m',86400],'1W':['1h',604800],'1M':['4h',2592000],'ALL':['1d',10368000]}[tf]||['15m',86400];
     if(hc){try{const r0=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'candleSnapshot',req:{coin:hc,interval:HI[0],startTime:Math.floor((now-HI[1])*1000),endTime:Date.now()}}),signal:ctl.signal,referrerPolicy:'no-referrer',cache:'no-store'});
       if(r0.ok){const L=await r0.json();if(Array.isArray(L)){const g=L.map(c=>[Math.floor(+c.t/1000),+c.o,+c.h,+c.l,+c.c]).filter(a=>a[0]>0&&a[4]>0&&a[1]>0&&a[2]>0&&a[3]>0).sort((a,b)=>a[0]-b[0]);if(g.length>=3)cs=g}}}catch(z){}}
@@ -29759,6 +29762,7 @@ try{var lu=null;AuthService.on(function(){var u=AuthService.user,k=u&&(u.id||u.u
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
 window.SAT_WN=[
+{v:'r883',d:'26 Dec 2026',n:['Pulse: the prediction chart in the position sheet now loads from Saturn\'s own price history']},
 {v:'r882',d:'26 Dec 2026',n:['Pulse: tap a position bar to see the trader\'s chart, their trades and their message, and buy from the same sheet']},
 {v:'r881',d:'26 Dec 2026',n:['Chat: you can now send short videos (up to 10 seconds) from the attach button']},
 {v:'r880',d:'26 Dec 2026',n:['Combos: removed the $100 limit per Combo']},
