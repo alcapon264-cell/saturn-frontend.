@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r880';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r881';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -15142,7 +15142,7 @@ const Chat=window.Chat={w:'',conv:'',msgs:[],st:'idle',next:null,canSend:false,p
   ms.forEach((m,k)=>{const d=this.day(m.t);if(d!==last){out+='<div class="chx-day">'+d+'</div>';last=d}
    const pc=cont(ms[k-1],m),nc=cont(m,ms[k+1]),st=m.state==='sending'?'sending':m.state==='failed'?'failed':'ok';
    const tk=m.mine?(st==='sending'?'<svg class="chx-tk" viewBox="0 0 18 12"><circle cx="9" cy="6" r="4.2"/><path d="M9 4v2.2l1.4.9"/></svg>':st==='ok'?this.tick(m):''):'';
-   out+='<div class="chx-m '+(m.mine?'me':'th')+(st==='sending'?' sending':'')+(pc?' cont':'')+(nc?' more':' last')+'">'+(m.voice?this.vHtml(m):m.image?this.iHtml(m):'<div class="chx-b">'+esc(m.text).replace(/\n/g,'<br>')+'<span class="chx-ti">'+this.clk(m.t)+tk+'</span></div>')+(st==='failed'?'<div class="chx-t"><span class="chx-bad">Not sent</span> · '+esc(m.err||'')+' <button type="button" data-cx="retry" data-cid="'+esc(m.cid)+'">Retry</button></div>':'')+'</div>'});return out},
+   out+='<div class="chx-m '+(m.mine?'me':'th')+(st==='sending'?' sending':'')+(pc?' cont':'')+(nc?' more':' last')+'">'+(m.voice?this.vHtml(m):m.video&&this.kHtml?this.kHtml(m):m.image?this.iHtml(m):'<div class="chx-b">'+esc(m.text).replace(/\n/g,'<br>')+'<span class="chx-ti">'+this.clk(m.t)+tk+'</span></div>')+(st==='failed'?'<div class="chx-t"><span class="chx-bad">Not sent</span> · '+esc(m.err||'')+' <button type="button" data-cx="retry" data-cid="'+esc(m.cid)+'">Retry</button></div>':'')+'</div>'});return out},
  paint(){const el=document.getElementById('chx');if(!el)return;const p=this.peer||{wallet:this.w},st=this.st;
   const keep=(document.getElementById('chx-in')||{}).value||'';
   let main='';
@@ -29626,6 +29626,7 @@ try{var lu=null;AuthService.on(function(){var u=AuthService.user,k=u&&(u.id||u.u
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
 window.SAT_WN=[
+{v:'r881',d:'26 Dec 2026',n:['Chat: you can now send short videos (up to 10 seconds) from the attach button']},
 {v:'r880',d:'26 Dec 2026',n:['Combos: removed the $100 limit per Combo']},
 {v:'r879',d:'26 Dec 2026',n:['Predict Add funds: you can now swipe the sheet down (or drag its handle) to close it']},
 {v:'r878',d:'26 Dec 2026',n:['Predict Add funds: shorter, cleaner sheet; the extra details are under More info; the amount no longer gets cut off']},
@@ -31377,12 +31378,12 @@ Chat.sendImage=async function(file,retryCid){let m,cid;
  else{mm.state='failed';if(r&&r.http===403){this.canSend=false;mm.err='Messaging is off: you both need to follow each other.'}else if(r&&r.http===429)mm.err='Too fast. Wait a second and retry.';else if(r&&r.http===404)mm.err='Pictures aren’t available yet. Try again in a minute.';else if(r&&r.http===400)mm.err='This picture can’t be sent.';else mm.err='Couldn’t send. Check your connection and retry.'}
  this.paint()};
 const _s=Chat.send;Chat.send=function(rc){if(rc){const m=this.msgs.find(x=>x.cid===rc);if(m&&m.image)return this.sendImage(null,rc)}return _s.apply(this,arguments)};
-Chat.attach=function(){let f=$('chx-file');if(!f){f=document.createElement('input');f.type='file';f.accept='image/*';f.id='chx-file';f.style.display='none';f.onchange=()=>{const x=f.files&&f.files[0];f.value='';if(x)Chat.sendImage(x)};document.body.appendChild(f)}f.click()};
+Chat.attach=function(){let f=$('chx-file');if(!f){f=document.createElement('input');f.type='file';f.accept='image/*,video/*';f.id='chx-file';f.style.display='none';f.onchange=()=>{const x=f.files&&f.files[0];f.value='';if(x){if(/^video\//.test(x.type)&&Chat.sendVideo)Chat.sendVideo(x);else Chat.sendImage(x)}};document.body.appendChild(f)}f.click()};
 Chat.iOpen=function(id){const u=this.ic.get(id)||(this.msgs.find(x=>x.id===id)||{}).url;if(!u)return;const d=document.createElement('div');d.className='chx-iv';d.innerHTML='<img alt="" src="'+u+'"><button type="button" aria-label="Close">✕</button>';d.onclick=()=>d.remove();document.body.appendChild(d)};
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-cx]');if(!c||S.view!=='chat')return;const a=c.dataset.cx;
  if(a==='attach'){e.preventDefault();e.stopImmediatePropagation();Chat.attach()}
  else if(a==='iview'){e.preventDefault();e.stopImmediatePropagation();Chat.iOpen(c.dataset.iid)}},true);
-const AT='<button type="button" class="chx-at" data-cx="attach" aria-label="Send a picture"><svg viewBox="0 0 24 24"><path d="M20 11.5l-8 8a5 5 0 01-7-7l8.5-8.5a3.3 3.3 0 014.7 4.7L9.7 17.2a1.6 1.6 0 01-2.3-2.3l7.3-7.3"/></svg></button>';
+const AT='<button type="button" class="chx-at" data-cx="attach" aria-label="Send a picture or video"><svg viewBox="0 0 24 24"><path d="M20 11.5l-8 8a5 5 0 01-7-7l8.5-8.5a3.3 3.3 0 014.7 4.7L9.7 17.2a1.6 1.6 0 01-2.3-2.3l7.3-7.3"/></svg></button>';
 const _p=Chat.paint;Chat.paint=function(){const r=_p.apply(this,arguments);try{const f=$('chx-f');if(f&&!f.querySelector('.chx-at'))f.insertAdjacentHTML('afterbegin',AT);this.iLoad()}catch(e){}return r};
 })();
 </script>
@@ -31422,6 +31423,71 @@ Chat.iHtml=function(m){let h=_i.call(this,m);const w=(m.image&&m.image.w)||4,ht=
  return h.replace('class="chx-b chx-im"','class="chx-b chx-im" style="width:'+(bw+4)+'px!important;height:'+(bh+4)+'px"').replace(/aspect-ratio:[^"';]+/g,'aspect-ratio:auto')};
 })();
 </script>
+<script id="saturn-r880-video">
+(function(){'use strict';
+if(window.__satR880||typeof Chat==='undefined'||!Chat.iHtml)return;window.__satR880=1;
+const $=id=>document.getElementById(id),tt=m=>{try{(window.toast||window.Toast&&Toast.show||function(){})(m)}catch(e){}};
+const MAXS=10,rd=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(b)});
+const fmt=ms=>{const s=Math.max(1,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+Chat.kc=new Map();
+const box=m=>{const w=(m.video&&m.video.w)||9,h=(m.video&&m.video.h)||16,vw=Math.min(window.innerWidth||390,480),mw=Math.min(230,Math.round(vw*.6)),mh=330,k=Math.min(mw/w,mh/h);return{w:Math.max(110,Math.round(w*k)),h:Math.max(90,Math.round(h*k))}};
+Chat.kHtml=function(m){const b=box(m),u=this.kc.get(m.id)||m.url||'',
+ tk=m.mine?(m.state==='sending'?'<svg class="chx-tk" viewBox="0 0 18 12"><circle cx="9" cy="6" r="4.2"/><path d="M9 4v2.2l1.4.9"/></svg>':(m.state==='failed'?'':this.tick(m))):'';
+ return '<div class="chx-b chx-vd" data-cx="kplay" data-kid="'+esc(m.id)+'" role="button" aria-label="Play video" style="width:'+b.w+'px;height:'+b.h+'px">'+(u?'<video muted playsinline preload="metadata" src="'+u+'#t=0.1"></video>':'')+'<span class="chx-kp"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="chx-kd">'+fmt((m.video&&m.video.ms)||1000)+'</span><span class="chx-ti">'+this.clk(m.t)+tk+'</span></div>'};
+Chat.kOpen=async function(id){const m=this.msgs.find(x=>x.id===id);if(!m||!m.video)return;
+ const d=document.createElement('div');d.className='chx-iv chx-kv';d.innerHTML='<div class="chx-kl">Loading…</div><button type="button" aria-label="Close">✕</button>';
+ d.addEventListener('click',e=>{if(e.target.tagName==='VIDEO')return;d.remove()});document.body.appendChild(d);
+ let u=this.kc.get(id)||m.url||'';
+ if(!u){let r=null;try{r=await SyncService._post('/api/chat-video',{conversation:this.conv,id},true)}catch(e){}
+  if(!d.isConnected)return;if(!r||r.ok!==true||!r.d){d.querySelector('.chx-kl').textContent='Couldn’t load this video.';return}
+  try{const bin=atob(r.d),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);u=URL.createObjectURL(new Blob([a],{type:r.mime||'video/mp4'}));this.kc.set(id,u);
+   document.querySelectorAll('.chx-vd[data-kid="'+CSS.escape(id)+'"]:not(:has(video))').forEach(el=>el.insertAdjacentHTML('afterbegin','<video muted playsinline preload="metadata" src="'+u+'#t=0.1"></video>'))}catch(e){d.querySelector('.chx-kl').textContent='Couldn’t play this video.';return}}
+ if(!d.isConnected)return;const l=d.querySelector('.chx-kl');if(l)l.remove();
+ const v=document.createElement('video');v.src=u;v.controls=true;v.playsInline=true;v.autoplay=true;v.setAttribute('playsinline','');v.onerror=()=>{v.replaceWith(Object.assign(document.createElement('div'),{className:'chx-kl',textContent:'This phone can’t play this video.'}))};d.insertBefore(v,d.firstChild);try{v.play()}catch(e){}};
+/* squeeze a clip (10 s at most) into ~0.5 MB: re-record it small on a canvas */
+const shrinkVideo=async f=>{const url=URL.createObjectURL(f),v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=url;v.style.cssText='position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0';document.body.appendChild(v);
+ let ac=null;const done=x=>{try{v.pause()}catch(e){}try{v.remove()}catch(e){}try{ac&&ac.close()}catch(e){}URL.revokeObjectURL(url);return x};
+ try{await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=no;setTimeout(no,15000)});
+  const dur=v.duration;if(!isFinite(dur)||dur<.5)return done({err:'Couldn’t use that video.'});if(dur>MAXS+.5)return done({err:'Video clips can be up to 10 seconds. Pick a shorter one.'});
+  const W=v.videoWidth,H=v.videoHeight;if(!W||!H)return done({err:'Couldn’t use that video.'});
+  const k=Math.min(1,480/Math.max(W,H)),w=Math.max(2,Math.round(W*k/2)*2),h=Math.max(2,Math.round(H*k/2)*2),ms=Math.min(MAXS*1000,Math.round(dur*1000));
+  const rawOk=/^video\/(mp4|webm)$/.test(f.type)&&f.size*1.34<740000;
+  if(rawOk)return done({blob:f,w:Math.min(W,1280),h:Math.min(H,1280),ms,mime:f.type});
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return done({err:'Video isn’t supported on this phone yet.'});
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Android/.test(navigator.userAgent));
+  let mime='';for(const t of(ios?['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm']:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4']))if(MediaRecorder.isTypeSupported(t)){mime=t;break}
+  if(!mime)return done({err:'Video isn’t supported on this phone yet.'});
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),st=c.captureStream(24);
+  let played=false;try{ac=new(window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaElementSource(v),dst=ac.createMediaStreamDestination();src.connect(dst);dst.stream.getAudioTracks().forEach(t=>st.addTrack(t))}catch(e){ac=null}
+  try{await v.play();played=true}catch(e){}
+  if(!played){v.muted=true;try{await v.play();played=true}catch(e){}}
+  if(!played)return done({err:'Couldn’t read that video.'});
+  const mr=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:300000,audioBitsPerSecond:32000}),ch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  const fin=new Promise(ok=>{mr.onstop=ok});let run=true;const t0=performance.now();
+  const draw=()=>{if(!run)return;try{g.drawImage(v,0,0,w,h)}catch(e){}requestAnimationFrame(draw)};
+  v.currentTime=0;mr.start(500);draw();
+  await new Promise(ok=>{v.onended=ok;setTimeout(ok,(MAXS+1.5)*1000)});run=false;try{mr.stop()}catch(e){}await fin;
+  const blob=new Blob(ch,{type:mime.split(';')[0]});if(!blob.size||blob.size*1.34>740000)return done({err:'That video is too big. Try a shorter one.'});
+  return done({blob,w,h,ms:Math.min(MAXS*1000,Math.round(Math.max(ms*.9,Math.min(ms,performance.now()-t0)))),mime:mime.split(';')[0]})}
+ catch(e){return done({err:'Couldn’t use that video.'})}};
+Chat.sendVideo=async function(file,retryCid){let m,cid;
+ if(retryCid){m=this.msgs.find(x=>x.cid===retryCid);if(!m||!m.blob)return;cid=retryCid;m.state='sending';m.err=''}
+ else{if(!this.canSend||!this.conv)return;if(this._vbusy){tt('Still preparing your video…');return}this._vbusy=1;tt('Preparing your video…');let o=null;try{o=await shrinkVideo(file)}catch(e){}finally{this._vbusy=0}
+  if(!o||o.err){tt((o&&o.err)||'Couldn’t use that video.');return}
+  cid=this.cid();m={id:'l'+cid,cid,local:true,state:'sending',text:'',t:Date.now(),mine:true,video:{w:o.w,h:o.h,ms:o.ms},vmime:o.mime,blob:o.blob,url:URL.createObjectURL(o.blob)};this.msgs.push(m)}
+ try{this._r112pre=new Set(this.msgs.filter(x=>!x.local).map(x=>x.id))}catch(e){}
+ if(this.busy.has(cid))return;this.busy.add(cid);this.paint();this.toBottom();const ep=this.ep;let r=null;
+ try{const d=await rd(m.blob);r=await SyncService._post('/api/chat-send',{conversation:this.conv,cid,video:{d,w:m.video.w,h:m.video.h,ms:m.video.ms,mime:m.vmime}},true)}catch(e){}
+ this.busy.delete(cid);if(ep!==this.ep)return;const mm=this.msgs.find(x=>x.cid===cid);if(!mm)return;
+ if(this.okr(r)){mm.id=r.id;mm.t=r.t;mm.local=false;mm.state='ok';this.kc.set(r.id,mm.url);this.cacheSave();this.kick()}
+ else{mm.state='failed';if(r&&r.http===403){this.canSend=false;mm.err='Messaging is off: you both need to follow each other.'}else if(r&&r.http===429)mm.err='Too fast. Wait a second and retry.';else if(r&&r.http===404)mm.err='Videos aren’t available yet. Try again in a minute.';else if(r&&r.http===400)mm.err='This video can’t be sent.';else mm.err='Couldn’t send. Check your connection and retry.'}
+ this.paint()};
+const _s2=Chat.send;Chat.send=function(rc){if(rc){const m=this.msgs.find(x=>x.cid===rc);if(m&&m.video)return this.sendVideo(null,rc)}return _s2.apply(this,arguments)};
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-cx="kplay"]');if(!c||S.view!=='chat')return;e.preventDefault();e.stopImmediatePropagation();Chat.kOpen(c.dataset.kid)},true);
+const css=document.createElement('style');css.textContent='html body .chx-b.chx-vd{position:relative;padding:2px!important;min-width:0!important;max-width:none!important;border-radius:18px;overflow:hidden;cursor:pointer;background:#131316;box-sizing:content-box}html body .chx-m.me .chx-b.chx-vd{background:#e1bb69}html body .chx-vd video{display:block;width:100%;height:100%;object-fit:cover;border-radius:16px;pointer-events:none;background:#131316}html body .chx-vd .chx-kp{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(0,0,0,.5);display:grid;place-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}html body .chx-vd .chx-kp svg{width:22px;height:22px;fill:#fff;margin-left:2px}html body .chx-vd .chx-kd{position:absolute;left:10px;top:9px;background:rgba(0,0,0,.45);color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:10px}html body .chx-vd .chx-ti{position:absolute;right:10px;bottom:9px;float:none;margin:0;background:rgba(0,0,0,.45);color:#fff!important;padding:4px 8px;border-radius:11px}html body .chx-m.sending .chx-vd{opacity:.7}.chx-kv video{max-width:100%;max-height:100%;border-radius:0}.chx-kv .chx-kl{color:#fff;font-size:15px;opacity:.8}';document.head.appendChild(css);
+})();
+</script>
+
 <style id="saturn-r519-gap">
 html body .chx-m.cont{margin-top:7px}
 html body .chx-m.me.cont .chx-b,html body .chx-m.th.cont .chx-b{border-top-left-radius:19px;border-top-right-radius:19px}
