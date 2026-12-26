@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r877';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r878';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -19158,7 +19158,7 @@ if(/[?&#]chartdebug=1/.test(location.search+location.hash)){
 .pm-seg{height:44px;border:0;border-radius:11px;background:var(--pm-card2);color:var(--pm-mu);font:700 15px var(--font);cursor:pointer}
 .pm-seg.up.on{background:var(--pm-up);color:var(--pm-on)}.pm-seg.dn.on{background:var(--pm-dn);color:var(--pm-on)}
 .pm-amt{display:flex;align-items:center;justify-content:center;gap:2px;margin:16px 0 8px}.pm-amt span{font-size:34px;color:var(--pm-mu);font-weight:700}
-.pm-amt input{width:6ch;background:none;border:0;outline:0;color:var(--tx);font:800 42px var(--font);text-align:center}
+.pm-amt input{width:8ch;background:none;border:0;outline:0;color:var(--tx);font:800 42px var(--font);text-align:center}
 .pm-qa{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.pm-qa button{height:32px;padding:0 12px;border:0;border-radius:16px;background:var(--pm-card2);color:var(--tx);font:600 13px var(--font);cursor:pointer}
 .pm-acct{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 4px;font-size:13px;color:var(--pm-mu)}.pm-acct b{color:var(--tx)}
 .pm-link{border:0;background:none;color:var(--tx);font:700 13px var(--font);text-decoration:underline;cursor:pointer;padding:4px 0}
@@ -21882,16 +21882,15 @@ async function fund(need){const X=PMX(),b=q('#pm-tr');if(!b)return;const F=P.fun
  F.usd=String(Math.max(F.need?Math.ceil(F.need*100)/100:10,F.info.assets[F.asset]&&F.info.assets[F.asset].min||2));drawFund()}
 function drawFund(){const F=P.fund,b=q('#pm-tr');if(!F||!b)return;const I=F.info,bal=F.bal,m=I.assets[F.asset],px=(typeof SOLUSD==='number'&&SOLUSD>0)?SOLUSD:null,v=Number(F.usd)||0;
  const opt=k=>I.assets[k]?`<button type="button" class="pm-seg up${F.asset===k?' on':''}" data-pm-fasset="${k}">${k}${bal?`<small>${k==='USDC'?bal.usdc.toFixed(2):bal.sol.toFixed(4)}</small>`:''}</button>`:'';
- b.innerHTML=`<div class="pm-rvh">Add funds</div><p class="pm-note">Move money from your Saturn wallet into your Prediction balance. Polymarket’s bridge turns it into pUSD in your Polymarket wallet (${esc(short(I.dw))}).</p>
+ b.innerHTML=`<div class="pm-rvh">Add funds</div><p class="pm-note">Move money into your Prediction balance.</p>
   <div class="pm-trh">${opt('USDC')}${opt('SOL')}</div>
   <label class="pm-amt"><span>$</span><input id="pm-fusd" inputmode="decimal" autocomplete="off" value="${esc(F.usd)}" aria-label="Amount in dollars"></label>
   <div class="pm-qa">${[5,10,25,50].map(x=>`<button type="button" data-pm-fset="${x}">$${x}</button>`).join('')}</div>
-  <div class="pm-kv"><span>You send</span><b id="pm-fsendamt">${F.asset==='USDC'?(v?v.toFixed(2):'—')+' USDC':(px&&v?(v/px).toFixed(4)+' SOL':'—')}</b></div>
+  <div class="pm-kv" style="margin-top:14px"><span>You send</span><b id="pm-fsendamt">${F.asset==='USDC'?(v?v.toFixed(2):'—')+' USDC':(px&&v?(v/px).toFixed(4)+' SOL':'—')}</b></div>
   ${F.asset==='SOL'?`<p class="pm-note">At Saturn’s SOL price${px?' ($'+px.toFixed(2)+')':''}. Polymarket’s bridge converts at its own rate, so the pUSD you get can differ a little.</p>`:''}
-  <div class="pm-kv"><span>Polymarket minimum</span><b>${m&&m.min?'$'+m.min:'—'}</b></div>
-  <div class="pm-kv"><span>Network fee</span><b>~0.00001 SOL${F.asset==='USDC'?' (+~0.002 SOL once, if new)':''}</b></div>
-  <p class="pm-note">Polymarket’s bridge may charge conversion costs. Usually takes a few minutes.</p>
-  <div id="pm-ferr"></div><button type="button" class="pm-cta up" data-pm="fplan">Continue</button>
+  <p class="pm-note" style="margin-top:2px;font-size:12px">${m&&m.min?'Min $'+m.min+' · ':''}Fee ~0.00001 SOL · Takes a few minutes</p>
+  <div id="pm-ferr"></div><button type="button" class="pm-cta up" style="margin-top:18px" data-pm="fplan">Continue</button>
+  <details class="pm-rules"><summary>More info</summary><p class="pm-note">Polymarket’s bridge turns your money into pUSD in your Polymarket wallet (${esc(short(I.dw))}) and may charge conversion costs.${F.asset==='USDC'?' A new wallet pays ~0.002 SOL once.':''}</p></details>
   <details class="pm-rules"><summary>Or send it yourself</summary>
    <div class="pm-dep"><span>Solana (${esc(Object.keys(I.assets).filter(k=>I.assets[k]).join(' or '))})</span><code>${esc(I.svm)}</code><button type="button" class="pm-link" data-pm-copy="${esc(I.svm)}">Copy</button><small>Only send listed tokens on Solana. Other tokens can be lost.</small></div></details>
   <button type="button" class="pm-edit" data-pm="edit">Back</button>`}
@@ -29626,6 +29625,7 @@ try{var lu=null;AuthService.on(function(){var u=AuthService.user,k=u&&(u.id||u.u
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
 window.SAT_WN=[
+{v:'r878',d:'26 Dec 2026',n:['Predict Add funds: shorter, cleaner sheet; the extra details are under More info; the amount no longer gets cut off']},
 {v:'r877',d:'26 Dec 2026',n:['Predict share card: shows the real Saturn logo instead of a gold dot']},
 {v:'r876',d:'26 Dec 2026',n:['Perps: the old Jupiter trading and positions code is removed; everything runs on Hyperliquid']},
 {v:'r875',d:'26 Dec 2026',n:['Perps: price source now says Hyperliquid, not Jupiter','Perps: BTC, ETH and SOL no longer fall back to the old Jupiter route']},
