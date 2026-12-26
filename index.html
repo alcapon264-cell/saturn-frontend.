@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r887';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r888';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -28460,6 +28460,8 @@ html body .q2-bar{box-shadow:none!important;border:0!important}
 .tsx-cta{appearance:none;flex:1;display:grid;place-items:center;height:52px;border:0;border-radius:17px;background:linear-gradient(135deg,#f8d68c,#df9f36);color:#0c0c0c;font:800 17px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 22px rgba(223,159,54,.26),inset 0 1px 0 rgba(255,255,255,.4)}
 </style>
 <style id="r882-psx">
+@keyframes psxIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.psx-act .nw{animation:psxIn .35s ease-out}
 /* r882: Pulse position sheet. Tap a position bar on any Pulse row: the trader, their P&L, the real chart, their trades, their message and a Buy button. */
 html body .tsx-sh.psx{top:58px;bottom:0;max-height:none;overflow:hidden;display:flex;flex-direction:column;padding:0;background:#0a0b0f;border-radius:26px 26px 0 0;border-top:0;box-shadow:0 -20px 60px rgba(0,0,0,.6)}
 .psx .tsx-gr{flex:none;width:44px;height:5px;border-radius:3px;background:#363a45;margin:8px auto 2px}
@@ -28715,8 +28717,12 @@ html body .psx .tp.tp3 #chart #sc #scw,html body .psx .tp.tp3 #chart #sc #sc-cv{
   else{at=x.px>0?'at '+fp(x.px):'';sub=x.lev>0?x.lev+'x':''}
   return `<div class="r"><span class="c ${s}">${chipTx(x)}</span><span class="l">${hm(x.time)}<small>${E(at)}</small></span><span class="v">${u?kR(u):'—'}<small>${E(sub)}</small></span></div>`}
  function paintAct(my){if(!my||!my._tr)return;const box=my.querySelector('.psx-act'),M=window.__p2TR;if(!box||!M)return;
-  const L=[...M.values()].filter(x=>sameAs(x,my._tr)&&uU(x)>0).sort((a,b)=>a.time-b.time).slice(-5);
-  const h=L.map((x,i)=>{const s=dirS(x);return `<div class="${s}" style="opacity:${(.55+.45*(i+1)/L.length).toFixed(2)}"><i>${s==='s'?'▼':'▲'}</i>${kS(uU(x))}</div>`}).join('');if(box._h!==h){box._h=h;box.innerHTML=h}}
+  let L=null;
+  if(my._real&&typeof CanvasSChart!=='undefined'&&CanvasSChart.trades&&CanvasSChart.trades.size){try{const sol=(typeof SOLUSD==='number'&&SOLUSD>0)?SOLUSD:0;
+    L=[...CanvasSChart.trades.values()].map(x=>{const u=x.usd>0?x.usd:(x.sol>0&&sol?x.sol*sol:(x.tok>0&&x.pu>0?x.tok*x.pu:0));return{k:x.sig,s:x.side==='sell'||x.side==='s'?'s':'b',u,time:x.time}}).filter(x=>x.u>0).sort((a,b)=>a.time-b.time).slice(-5)}catch(z){L=null}}
+  if(!L||!L.length)L=[...M.values()].filter(x=>sameAs(x,my._tr)&&uU(x)>0).sort((a,b)=>a.time-b.time).slice(-5).map(x=>({k:x.signature||x.room||String(x.time),s:dirS(x),u:uU(x),time:x.time}));
+  const seen=box._k||(box._k=new Set()),first=!box._h&&box._h!=='';
+  const h=L.map((x,i)=>{const nw=!seen.has(x.k)&&!first;seen.add(x.k);return `<div class="${x.s}${nw?' nw':''}" style="opacity:${(.55+.45*(i+1)/L.length).toFixed(2)}"><i>${x.s==='s'?'▼':'▲'}</i>${kS(x.u)}</div>`}).join('');if(box._h!==h){box._h=h;box.innerHTML=h}}
  function placeAct(ys,H,bot){const my=el,ac=my&&my.querySelector('.psx-act');if(!ac)return;ac.parentNode.classList.add('ok');const rh=15.5,n=Math.max(1,ac.children.length||5),ch=n*rh;let best=44,bs=1e9;
   for(let t=38;t<=H-ch-4;t+=4){let sc=0;for(let i=0;i<n;i++){const y0=t+i*rh-9,y1=t+(i+1)*rh+9;if(ys.some(y=>y>=y0&&y<=y1))sc++}sc=sc*1000+Math.abs(t-44);if(sc<bs){bs=sc;best=t}}
   ac.style.top=best+'px'}
@@ -28787,7 +28793,7 @@ html body .psx .tp.tp3 #chart #sc #scw,html body .psx .tp.tp3 #chart #sc #sc-cv{
    const end=()=>{if(y0==null)return;const d=dy,was=drag;y0=null;dy=0;drag=false;if(was&&d>110){sh.style.transition='transform .22s ease';sh.style.transform='translateY(105%)';o.style.opacity='0';setTimeout(close,180)}else if(was){sh.style.transition='transform .22s ease';sh.style.transform='';o.style.opacity='';setTimeout(()=>{sh.style.transition=''},240)}};
    sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
    const gr=sh.querySelector('.tsx-gr');let m0=null;gr.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){m0=e.clientY;try{gr.setPointerCapture(e.pointerId)}catch(z){}}});gr.addEventListener('pointermove',e=>{if(m0==null)return;const d=Math.max(0,e.clientY-m0);sh.style.transition='none';sh.style.transform='translateY('+d+'px)'});gr.addEventListener('pointerup',e=>{if(m0==null)return;const d=e.clientY-m0;m0=null;if(d>110)close();else{sh.style.transition='transform .22s ease';sh.style.transform=''}})}
-  el._st={type:'line',mk:false};paintAct(el);msgPaint(el);el._ta=setInterval(()=>{paintAct(el);msgPaint(el)},2000);
+  el._st={type:'line',mk:false};paintAct(el);msgPaint(el);el._ta=setInterval(()=>{paintAct(el);msgPaint(el)},1000);
   if(real){el._kind=kind;el._tl=setInterval(tick,1500);if(kind==='token')startWs(tr);mountReal(el,tr,def)}
   else if(hasChart){loadChart(tr,def);el._tl=setInterval(tick,1500);startWs(tr);el._tm=setInterval(()=>{if(!el||document.hidden)return;loadChart(cur,(el.querySelector('[data-tsx=tf].on')||{dataset:{v:def}}).dataset.v,true)},30000)}}
  window.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;   /* r252: window capture runs before the Trade-screen handler, so a row opens the sheet only */
@@ -29782,7 +29788,7 @@ try{var lu=null;AuthService.on(function(){var u=AuthService.user,k=u&&(u.id||u.u
 <style id="saturn-r861-css">.wn{background:#12141a;border-radius:20px;padding:16px 18px;margin:0 0 12px}.wn-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.wn-h b{background:#1a1d26;color:#4a9bff;border-radius:10px;padding:5px 11px;font-size:13px;font-weight:800}.wn-h span{color:#6b6f7a;font-size:12.5px;font-weight:600}.wn ul{margin:0;padding:0;list-style:none}.wn li{color:#d6d9e0;font-size:14.5px;font-weight:600;line-height:1.4;padding:7px 0 7px 18px;position:relative}.wn li:before{content:"";position:absolute;left:2px;top:14px;width:6px;height:6px;border-radius:50%;background:#4a9bff}</style>
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
-window.SAT_WN=[{v:'r887',d:'26 Dec 2026',n:['Pulse position sheet: stocks and perps now use the real token / perp chart too']},{v:'r886',d:'26 Dec 2026',n:['Pulse position sheet: the token chart now moves live like the token page']},
+window.SAT_WN=[{v:'r888',d:'26 Dec 2026',n:['Pulse position sheet: the activity column now moves live with the chart trades']},{v:'r887',d:'26 Dec 2026',n:['Pulse position sheet: stocks and perps now use the real token / perp chart too']},{v:'r886',d:'26 Dec 2026',n:['Pulse position sheet: the token chart now moves live like the token page']},
 {v:'r885',d:'26 Dec 2026',n:['Pulse position sheet: tokens now show the real Saturn token chart with its own range buttons']},
 {v:'r884',d:'26 Dec 2026',n:['Pulse position sheet: the trade amounts no longer float on screen when a market has no chart']},
 {v:'r883',d:'26 Dec 2026',n:['Pulse: the prediction chart in the position sheet now loads from Saturn\'s own price history']},
