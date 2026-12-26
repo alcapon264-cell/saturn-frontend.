@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r885';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r886';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -28539,7 +28539,7 @@ html body .psx .tp.tp3 #chart #sc #scw,html body .psx .tp.tp3 #chart #sc #sc-cv{
  const fp=v=>MCM>0&&v>0?mcF(v*MCM):PMODE?(!(v>=0)?'—':v<0.01?'<1%':Math.round(v*100)+'%'):!(v>0)?'—':v>=1000?'$'+Math.round(v).toLocaleString('en-US'):v>=1?'$'+v.toFixed(2):'$'+v.toPrecision(3);
  const su=()=>typeof SOLUSD==='number'&&isFinite(SOLUSD)&&SOLUSD>0?SOLUSD:0;
  window.__tsxBlk=0;addEventListener('click',ev=>{if(Date.now()<window.__tsxBlk){ev.preventDefault();ev.stopImmediatePropagation()}},true);   /* r251: the tap that closes the sheet must not also open the row (comments) underneath */
- function close(){if(!el)return;window.__tsxBlk=Date.now()+500;clearInterval(el._tm);clearInterval(el._tl);clearInterval(el._ta);if(el._real){try{SChart.stop()}catch(z){}try{if(typeof LiveMarket!=='undefined'&&LiveMarket.stop)LiveMarket.stop()}catch(z){}try{S.cur=el._prevCur||null}catch(z){}}clearTimeout(el._ra);['_wa','_wb'].forEach(k=>{const w=el[k];el[k]=null;if(w){try{w.onclose=w.onmessage=w.onerror=null;w.close()}catch(z){}}});const a=el,b=ov;el=ov=null;cur=null;a.classList.remove('on');b.classList.remove('on');document.documentElement.classList.remove('tsx-lock');setTimeout(()=>{a.remove();b.remove()},260)}
+ function close(){if(!el)return;window.__tsxBlk=Date.now()+500;clearInterval(el._tm);clearInterval(el._tl);clearInterval(el._ta);if(el._real){try{SChart.stop()}catch(z){}try{if(typeof LiveMarket!=='undefined'&&LiveMarket.stop)LiveMarket.stop()}catch(z){}try{stopLiveTrades()}catch(z){}try{PumpStream.stop()}catch(z){}try{S.cur=el._prevCur||null}catch(z){}}clearTimeout(el._ra);['_wa','_wb'].forEach(k=>{const w=el[k];el[k]=null;if(w){try{w.onclose=w.onmessage=w.onerror=null;w.close()}catch(z){}}});const a=el,b=ov;el=ov=null;cur=null;a.classList.remove('on');b.classList.remove('on');document.documentElement.classList.remove('tsx-lock');setTimeout(()=>{a.remove();b.remove()},260)}
  function holding(tr,P,sym){
   const kind=tr.kind||'token';let pill='',sub='',tiles=[],head='HIS HOLDING';
   const pv=P&&P.usd!=null&&isFinite(P.usd)?P.usd:null,pc=P&&P.pct!=null&&isFinite(P.pct)?P.pct:null;
@@ -28732,6 +28732,7 @@ html body .psx .tp.tp3 #chart #sc #scw,html body .psx .tp.tp3 #chart #sc #sc-cv{
   my._real=1;my._prevCur=S.cur;S.cur=t;
   try{SChart.mount(t,true)}catch(z){console.warn('sheet chart',z)}
   try{if(typeof LiveMarket!=='undefined'&&LiveMarket.start)LiveMarket.start(t)}catch(z){}
+  try{startLiveTrades(t)}catch(z){}try{PumpStream.start(t)}catch(z){}
   paintAct(my)}
  function open(row,tr){close();const kind=tr.kind||'token',w=trdr(tr),sig=tr.signature;
   const nm=(row.querySelector('.q2-nm')||{}).textContent||'Trader',av=(row.querySelector('.q2-av')||{}).innerHTML||'';
@@ -29779,7 +29780,7 @@ try{var lu=null;AuthService.on(function(){var u=AuthService.user,k=u&&(u.id||u.u
 <style id="saturn-r861-css">.wn{background:#12141a;border-radius:20px;padding:16px 18px;margin:0 0 12px}.wn-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.wn-h b{background:#1a1d26;color:#4a9bff;border-radius:10px;padding:5px 11px;font-size:13px;font-weight:800}.wn-h span{color:#6b6f7a;font-size:12.5px;font-weight:600}.wn ul{margin:0;padding:0;list-style:none}.wn li{color:#d6d9e0;font-size:14.5px;font-weight:600;line-height:1.4;padding:7px 0 7px 18px;position:relative}.wn li:before{content:"";position:absolute;left:2px;top:14px;width:6px;height:6px;border-radius:50%;background:#4a9bff}</style>
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
-window.SAT_WN=[
+window.SAT_WN=[{v:'r886',d:'26 Dec 2026',n:['Pulse position sheet: the token chart now moves live like the token page']},
 {v:'r885',d:'26 Dec 2026',n:['Pulse position sheet: tokens now show the real Saturn token chart with its own range buttons']},
 {v:'r884',d:'26 Dec 2026',n:['Pulse position sheet: the trade amounts no longer float on screen when a market has no chart']},
 {v:'r883',d:'26 Dec 2026',n:['Pulse: the prediction chart in the position sheet now loads from Saturn\'s own price history']},
