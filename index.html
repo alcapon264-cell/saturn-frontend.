@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r879';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r880';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -20987,7 +20987,7 @@ function cbRedraw(slug){const g=CB.games.get(slug),el=q('[data-cbg="'+slug.repla
 function cbToggle(slug,side){const g=CB.games.get(slug);if(!g||!(side===0||side===1))return;const cur=CB.picks.get(slug);
  if(cur&&cur.side===side)CB.picks.delete(slug);else{if(!cur&&CB.picks.size>=10){typeof toast==='function'&&toast('A Combo can have up to 10 picks.');return}CB.picks.set(slug,{slug,side})}
  CB.quote=null;CB.err='';CB.perr='';cbRedraw(slug);if(q('#cb-sh'))cbSheetDraw()}
-const CB_MAX=100;
+const CB_MAX=1e9;
 function cbAmt(){const v=Number(String(CB.usd||'').replace(/[^0-9.]/g,''));return n(v)&&v>0?Math.floor(v*100)/100:0}
 const cbMoney=v=>v%1?usd(v):'$'+v.toLocaleString('en-US');
 function cbAmtH(){const s0=String(CB.usd||''),z=!(Number(s0)>0);let t='0';if(s0){const d=s0.split('.');t=Number(d[0]||0).toLocaleString('en-US')+(s0.indexOf('.')<0?'':'.'+(d[1]||''))}return{z,h:'$'+esc(t)+'<i class="pz-car"></i>'}}
@@ -21022,7 +21022,7 @@ function cbSheetDraw(){const el=q('#cb-sh');if(!el)return;const k=cbCalc(),L=[..
   <div class="pz-qa">${[5,10,25].map(x=>`<button type="button" data-cbx="add|${x}">+$${x}</button>`).join('')}<button type="button" data-cbx="max">Max</button></div>
   <div class="pz-kp" role="group" aria-label="Amount keypad">${pzKeys.map(x=>`<button type="button" data-cbx="key|${x}" aria-label="${x==='del'?'Delete':x}">${x==='del'?pzCh:x==='.'?'<i class="pz-dot"></i>':x}</button>`).join('')}</div>
   <div class="cb2-od"><button type="button" data-cbx="det" aria-expanded="${!!CB.det}">Order details <i>${CB.det?'⌃':'⌄'}</i></button></div>
-  ${CB.det?`<div class="cb2-det"><p>You pay at most <b>${cbMoney(Math.max(cbAmt(),0))}</b>, fees included.</p><p>Polymarket sets the final price when you place it. Every pick must win to pay out.</p><p>Limit: $1 to $${CB_MAX} per Combo for now.</p></div>`:''}
+  ${CB.det?`<div class="cb2-det"><p>You pay at most <b>${cbMoney(Math.max(cbAmt(),0))}</b>, fees included.</p><p>Polymarket sets the final price when you place it. Every pick must win to pay out.</p><p>Minimum: $1 per Combo.</p></div>`:''}
   <div id="pm-cta" class="pz-cta">${cbCtaH(k)}</div>`}
 function cbKey(k){if(CB.busy)return;let s0=String(CB.usd||'');
  if(k==='del')s0=s0.slice(0,-1);
@@ -29626,6 +29626,7 @@ try{var lu=null;AuthService.on(function(){var u=AuthService.user,k=u&&(u.id||u.u
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
 window.SAT_WN=[
+{v:'r880',d:'26 Dec 2026',n:['Combos: removed the $100 limit per Combo']},
 {v:'r879',d:'26 Dec 2026',n:['Predict Add funds: you can now swipe the sheet down (or drag its handle) to close it']},
 {v:'r878',d:'26 Dec 2026',n:['Predict Add funds: shorter, cleaner sheet; the extra details are under More info; the amount no longer gets cut off']},
 {v:'r877',d:'26 Dec 2026',n:['Predict share card: shows the real Saturn logo instead of a gold dot']},
