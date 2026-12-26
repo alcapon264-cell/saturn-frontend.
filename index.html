@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r883';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r884';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -28489,6 +28489,7 @@ html body .psx .tsx-fw.on{border-color:#2a2e3a!important;color:#9aa0ad!important
 .psx-cw .tsx-cv{margin:0;height:250px}
 .psx .tsx-ms{height:250px}
 .psx .tsx-sv{height:250px}
+.psx-cw:not(.ok) .psx-act{display:none}
 .psx-act{position:absolute;left:10px;top:42px;pointer-events:none;z-index:2;font:700 12px ui-monospace,Menlo,monospace;line-height:15.5px}
 .psx-act div{display:flex;align-items:center;gap:4px;white-space:nowrap}.psx-act i{font-style:normal;font-size:9px}
 .psx-act .b{color:#4be08f}.psx-act .s{color:#ff6b6b}
@@ -28553,7 +28554,7 @@ html body .psx .tsx-fw.on{border-color:#2a2e3a!important;color:#9aa0ad!important
  const ICN='<svg viewBox="0 0 24 24" fill="none" stroke="#c6c6c6" stroke-width="2.2" stroke-linecap="round"><path d="M7 3v4M7 17v4M17 6v3M17 15v4"/><rect x="4.5" y="7" width="5" height="10" rx="1.2" fill="#c6c6c6"/><rect x="14.5" y="9" width="5" height="6" rx="1.2" fill="#c6c6c6"/></svg>',
   ISL='<svg viewBox="0 0 24 24" fill="none" stroke="#c6c6c6" stroke-width="2.2" stroke-linecap="round"><path d="M3 8h9M17 8h4M3 16h4M12 16h9"/><circle cx="14.5" cy="8" r="2.4"/><circle cx="9.5" cy="16" r="2.4"/></svg>',
   IEX='<svg viewBox="0 0 24 24" fill="none" stroke="#c6c6c6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/></svg>';
- async function loadChart(tr,tf,silent){const box=el&&el.querySelector('.tsx-cv');if(!box)return;const my=box._my=(box._my||0)+1;if(!silent||!box.querySelector('svg'))box.innerHTML='<div class="tsx-ms">Loading chart…</div>';
+ async function loadChart(tr,tf,silent){const box=el&&el.querySelector('.tsx-cv');if(!box)return;const my=box._my=(box._my||0)+1;if(!silent||!box.querySelector('svg'))box.parentNode.classList.remove('ok');box.innerHTML='<div class="tsx-ms">Loading chart…</div>';
   const kind=tr.kind||'token',now=Date.now()/1000;let cs=null,u=1;
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),7000);
   try{
@@ -28583,7 +28584,7 @@ html body .psx .tsx-fw.on{border-color:#2a2e3a!important;color:#9aa0ad!important
   }catch(z){}finally{clearTimeout(to)}
   if(box._my!==my||!el)return;
   if(kind==='token')setTimeout(()=>{try{startWs(tr)}catch(z){}},0);
-  if(!cs||cs.length<3){if(silent&&box.querySelector('svg'))return;box.innerHTML='<div class="tsx-ms">'+(kind==='token'?'Not enough chart data yet.':'No chart for this market yet.')+'</div>';return}
+  if(!cs||cs.length<3){if(silent&&box.querySelector('svg'))return;box.parentNode.classList.remove('ok');box.innerHTML='<div class="tsx-ms">'+(kind==='token'?'Not enough chart data yet.':'No chart for this market yet.')+'</div>';return}
   if(el._px>0&&el._wsOk){const K=cs[cs.length-1];K[4]=el._px;if(el._px>K[2])K[2]=el._px;if(el._px<K[3])K[3]=el._px}box._d={tr,cs,tf,u};if(!(el._p0>0))el._p0=cs[cs.length-1][4]*u;draw(box,tr,cs,tf,el._st||{type:'line',mk:true},u)}
  async function livePx(tr){const kind=tr.kind||'token';
   if(kind!=='token'){try{const sym=String(tr.sym||tr.ticker||tr.coin||'').toUpperCase(),P=window.SaturnPerps&&SaturnPerps.provider,lp=P&&P.livePrice&&P.livePrice(sym);if(lp&&lp.price>0&&(lp.state==='live'||lp.state==='stale'))return lp.price}catch(z){}return 0}
@@ -28708,7 +28709,7 @@ html body .psx .tsx-fw.on{border-color:#2a2e3a!important;color:#9aa0ad!important
  function paintAct(my){if(!my||!my._tr)return;const box=my.querySelector('.psx-act'),M=window.__p2TR;if(!box||!M)return;
   const L=[...M.values()].filter(x=>sameAs(x,my._tr)&&uU(x)>0).sort((a,b)=>a.time-b.time).slice(-5);
   const h=L.map((x,i)=>{const s=dirS(x);return `<div class="${s}" style="opacity:${(.55+.45*(i+1)/L.length).toFixed(2)}"><i>${s==='s'?'▼':'▲'}</i>${kS(uU(x))}</div>`}).join('');if(box._h!==h){box._h=h;box.innerHTML=h}}
- function placeAct(ys,H,bot){const my=el,ac=my&&my.querySelector('.psx-act');if(!ac)return;const rh=15.5,n=Math.max(1,ac.children.length||5),ch=n*rh;let best=44,bs=1e9;
+ function placeAct(ys,H,bot){const my=el,ac=my&&my.querySelector('.psx-act');if(!ac)return;ac.parentNode.classList.add('ok');const rh=15.5,n=Math.max(1,ac.children.length||5),ch=n*rh;let best=44,bs=1e9;
   for(let t=38;t<=H-ch-4;t+=4){let sc=0;for(let i=0;i<n;i++){const y0=t+i*rh-9,y1=t+(i+1)*rh+9;if(ys.some(y=>y>=y0&&y<=y1))sc++}sc=sc*1000+Math.abs(t-44);if(sc<bs){bs=sc;best=t}}
   ac.style.top=best+'px'}
  function msgPaint(my){if(!my||!my._tr)return;const box=my.querySelector('.psx-msg');if(!box)return;const tr=my._tr,room=tr.kind?tr.room:tr.signature;let p=null;try{p=window.R18&&R18.pv&&room?R18.pv(room):null}catch(z){}
@@ -29762,6 +29763,7 @@ try{var lu=null;AuthService.on(function(){var u=AuthService.user,k=u&&(u.id||u.u
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
 window.SAT_WN=[
+{v:'r884',d:'26 Dec 2026',n:['Pulse position sheet: the trade amounts no longer float on screen when a market has no chart']},
 {v:'r883',d:'26 Dec 2026',n:['Pulse: the prediction chart in the position sheet now loads from Saturn\'s own price history']},
 {v:'r882',d:'26 Dec 2026',n:['Pulse: tap a position bar to see the trader\'s chart, their trades and their message, and buy from the same sheet']},
 {v:'r881',d:'26 Dec 2026',n:['Chat: you can now send short videos (up to 10 seconds) from the attach button']},
