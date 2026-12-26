@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r884';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r885';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -28490,6 +28490,14 @@ html body .psx .tsx-fw.on{border-color:#2a2e3a!important;color:#9aa0ad!important
 .psx .tsx-ms{height:250px}
 .psx .tsx-sv{height:250px}
 .psx-cw:not(.ok) .psx-act{display:none}
+.psx-real{height:auto;min-height:250px}
+.psx .tp.tp3{padding:0;margin:0;background:none;display:block;min-height:0;border:0}
+.psx #r83-price,.psx #r83-stats{display:none!important}
+html body .psx #r83-tb{margin:2px 0 12px!important;padding:0 12px!important}
+html body .tsx-sh.psx .tp.tp3 #chart #sc #scw.scw.sc-host,html body .tsx-sh.psx .tp.tp3 #chart #sc.sv2 #scw.scw.sc-host,html body .tsx-sh.psx #scw,html body .tsx-sh.psx #sc,html body .tsx-sh.psx #chart{background:transparent!important;border-radius:0!important;box-shadow:none!important}
+.psx #bm,.psx .bm{display:none!important}
+html body .psx .tp.tp3 #chart #sc #scw,html body .psx .tp.tp3 #chart #sc #sc-cv{background:none!important;border-radius:0!important}
+.psx-real .psx-act{top:62px}
 .psx-act{position:absolute;left:10px;top:42px;pointer-events:none;z-index:2;font:700 12px ui-monospace,Menlo,monospace;line-height:15.5px}
 .psx-act div{display:flex;align-items:center;gap:4px;white-space:nowrap}.psx-act i{font-style:normal;font-size:9px}
 .psx-act .b{color:#4be08f}.psx-act .s{color:#ff6b6b}
@@ -28531,7 +28539,7 @@ html body .psx .tsx-fw.on{border-color:#2a2e3a!important;color:#9aa0ad!important
  const fp=v=>MCM>0&&v>0?mcF(v*MCM):PMODE?(!(v>=0)?'—':v<0.01?'<1%':Math.round(v*100)+'%'):!(v>0)?'—':v>=1000?'$'+Math.round(v).toLocaleString('en-US'):v>=1?'$'+v.toFixed(2):'$'+v.toPrecision(3);
  const su=()=>typeof SOLUSD==='number'&&isFinite(SOLUSD)&&SOLUSD>0?SOLUSD:0;
  window.__tsxBlk=0;addEventListener('click',ev=>{if(Date.now()<window.__tsxBlk){ev.preventDefault();ev.stopImmediatePropagation()}},true);   /* r251: the tap that closes the sheet must not also open the row (comments) underneath */
- function close(){if(!el)return;window.__tsxBlk=Date.now()+500;clearInterval(el._tm);clearInterval(el._tl);clearInterval(el._ta);clearTimeout(el._ra);['_wa','_wb'].forEach(k=>{const w=el[k];el[k]=null;if(w){try{w.onclose=w.onmessage=w.onerror=null;w.close()}catch(z){}}});const a=el,b=ov;el=ov=null;cur=null;a.classList.remove('on');b.classList.remove('on');document.documentElement.classList.remove('tsx-lock');setTimeout(()=>{a.remove();b.remove()},260)}
+ function close(){if(!el)return;window.__tsxBlk=Date.now()+500;clearInterval(el._tm);clearInterval(el._tl);clearInterval(el._ta);if(el._real){try{SChart.stop()}catch(z){}try{if(typeof LiveMarket!=='undefined'&&LiveMarket.stop)LiveMarket.stop()}catch(z){}try{S.cur=el._prevCur||null}catch(z){}}clearTimeout(el._ra);['_wa','_wb'].forEach(k=>{const w=el[k];el[k]=null;if(w){try{w.onclose=w.onmessage=w.onerror=null;w.close()}catch(z){}}});const a=el,b=ov;el=ov=null;cur=null;a.classList.remove('on');b.classList.remove('on');document.documentElement.classList.remove('tsx-lock');setTimeout(()=>{a.remove();b.remove()},260)}
  function holding(tr,P,sym){
   const kind=tr.kind||'token';let pill='',sub='',tiles=[],head='HIS HOLDING';
   const pv=P&&P.usd!=null&&isFinite(P.usd)?P.usd:null,pc=P&&P.pct!=null&&isFinite(P.pct)?P.pct:null;
@@ -28717,6 +28725,14 @@ html body .psx .tsx-fw.on{border-color:#2a2e3a!important;color:#9aa0ad!important
   const r=p.row,mine=r.wallet&&r.wallet===my._w,ms=r.t>1e12?r.t:r.t*1000,nm=r.by||(mine?my._nm:'Trader');
   const h=`<div class="a">${mine&&my._av?my._av:E(String(nm).slice(0,2))}</div><div class="b"><b>${E(nm)}</b><span>${agoM(ms)}</span><p>${E(r.text)}</p><div class="m"><button type="button" data-tsx="cm">Reply${p.n>1?' '+(p.n-1):''}</button></div></div>`;
   if(box._h!==h){box._h=h;box.innerHTML=h;box.hidden=false}}
+ async function mountReal(my,tr,def){let t=null;
+  try{const c=typeof CACHE!=='undefined'&&CACHE.get(tr.mint);t=c&&c.t||null;if(!t&&typeof fetchTokens==='function'){await Promise.race([fetchTokens([tr.mint],false),new Promise(r=>setTimeout(r,6000))]);const c2=CACHE.get(tr.mint);t=c2&&c2.t||null}}catch(z){}
+  if(el!==my)return;
+  if(!t||typeof SChart==='undefined'||!document.getElementById('sc')){const w=my.querySelector('.psx-real');if(w){w.className='psx-cw';w.innerHTML='<div class="tsx-cv"></div><div class="psx-act" aria-hidden="true"></div>';const sg=document.createElement('div');sg.className='psx-seg';sg.innerHTML=['Live','1H','4H','1D','ALL'].map(k=>`<button type="button" data-tsx="tf" data-v="${k}" class="${k===def?'on':''}">${k}</button>`).join('')+`<span class="psx-ic"><button type="button" data-tsx="ct" aria-label="Candles or line">${ICN}</button><button type="button" data-tsx="mk" aria-label="Show or hide his entry">${ISL}</button><button type="button" data-tsx="ex" aria-label="Open the market">${IEX}</button></span>`;w.after(sg);paintAct(my);loadChart(tr,def)}return}
+  my._real=1;my._prevCur=S.cur;S.cur=t;
+  try{SChart.mount(t,true)}catch(z){console.warn('sheet chart',z)}
+  try{if(typeof LiveMarket!=='undefined'&&LiveMarket.start)LiveMarket.start(t)}catch(z){}
+  paintAct(my)}
  function open(row,tr){close();const kind=tr.kind||'token',w=trdr(tr),sig=tr.signature;
   const nm=(row.querySelector('.q2-nm')||{}).textContent||'Trader',av=(row.querySelector('.q2-av')||{}).innerHTML||'';
   const tg=row.querySelector('.q2-tg'),icH=((tg&&tg.querySelector('.q2-ti'))||row.querySelector('.q2-l2 .q2-ti')||{}).innerHTML||'';
@@ -28756,7 +28772,7 @@ html body .psx .tsx-fw.on{border-color:#2a2e3a!important;color:#9aa0ad!important
   <div class="psx-sc"><div class="psx-mk">${mk}</div>
   <div class="psx-hero tsx-pn"><b class="${pv==null?'z':pv>=0?'':'d'}">${pv==null?'—':E(sU(pv))}</b>${pv!=null&&pc!=null?`<small class="${pc>=0?'':'d'}">${pc>=0?'↑':'↓'} ${Math.abs(pc).toFixed(1)}%</small>`:''}</div>
   ${segs.length?`<div class="psx-pos">${segs.join(' · ')}</div>`:''}
-  ${hasChart?`<div class="psx-cw"><div class="tsx-cv"></div><div class="psx-act" aria-hidden="true"></div></div>
+  ${hasChart&&kind==='token'?`<div class="psx-cw psx-real ok"><div class="tp tp3"><div id="chart"><div class="sc" id="sc"><div class="tsx-ms">Loading chart…</div></div></div></div><div class="psx-act" aria-hidden="true"></div></div>`:hasChart?`<div class="psx-cw"><div class="tsx-cv"></div><div class="psx-act" aria-hidden="true"></div></div>
   <div class="psx-seg">${TFS.map(k=>`<button type="button" data-tsx="tf" data-v="${k}" class="${k===def?'on':''}">${k}</button>`).join('')}<span class="psx-ic"><button type="button" data-tsx="ct" aria-label="Candles or line">${ICN}</button><button type="button" data-tsx="mk" aria-label="Show or hide his entry">${ISL}</button><button type="button" data-tsx="ex" aria-label="Open the market">${IEX}</button></span></div>`:'<div style="height:14px"></div>'}
   <div class="psx-tr">${mine.slice(0,4).map(trRow).join('')}</div>
   <div class="psx-msg" hidden></div></div>
@@ -28769,7 +28785,8 @@ html body .psx .tsx-fw.on{border-color:#2a2e3a!important;color:#9aa0ad!important
    sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
    const gr=sh.querySelector('.tsx-gr');let m0=null;gr.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){m0=e.clientY;try{gr.setPointerCapture(e.pointerId)}catch(z){}}});gr.addEventListener('pointermove',e=>{if(m0==null)return;const d=Math.max(0,e.clientY-m0);sh.style.transition='none';sh.style.transform='translateY('+d+'px)'});gr.addEventListener('pointerup',e=>{if(m0==null)return;const d=e.clientY-m0;m0=null;if(d>110)close();else{sh.style.transition='transform .22s ease';sh.style.transform=''}})}
   el._st={type:'line',mk:false};paintAct(el);msgPaint(el);el._ta=setInterval(()=>{paintAct(el);msgPaint(el)},2000);
-  if(hasChart){loadChart(tr,def);el._tl=setInterval(tick,1500);startWs(tr);el._tm=setInterval(()=>{if(!el||document.hidden)return;loadChart(cur,(el.querySelector('[data-tsx=tf].on')||{dataset:{v:def}}).dataset.v,true)},30000)}}
+  if(hasChart&&kind==='token'){el._tl=setInterval(tick,1500);startWs(tr);mountReal(el,tr,def)}
+  else if(hasChart){loadChart(tr,def);el._tl=setInterval(tick,1500);startWs(tr);el._tm=setInterval(()=>{if(!el||document.hidden)return;loadChart(cur,(el.querySelector('[data-tsx=tf].on')||{dataset:{v:def}}).dataset.v,true)},30000)}}
  window.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;   /* r252: window capture runs before the Trade-screen handler, so a row opens the sheet only */
   if(el&&el.contains(t)||ov&&t===ov){const b=t.closest('[data-tsx]');
    if(t===ov){close();return}
@@ -29763,6 +29780,7 @@ try{var lu=null;AuthService.on(function(){var u=AuthService.user,k=u&&(u.id||u.u
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
 window.SAT_WN=[
+{v:'r885',d:'26 Dec 2026',n:['Pulse position sheet: tokens now show the real Saturn token chart with its own range buttons']},
 {v:'r884',d:'26 Dec 2026',n:['Pulse position sheet: the trade amounts no longer float on screen when a market has no chart']},
 {v:'r883',d:'26 Dec 2026',n:['Pulse: the prediction chart in the position sheet now loads from Saturn\'s own price history']},
 {v:'r882',d:'26 Dec 2026',n:['Pulse: tap a position bar to see the trader\'s chart, their trades and their message, and buy from the same sheet']},
