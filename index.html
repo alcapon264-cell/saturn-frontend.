@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r878';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r879';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -20763,6 +20763,7 @@ window.SaturnPMX=Object.freeze({version:'r143',config,geoblock,locate,createWall
 /* r827: the keypad takes all the free space under the amount (up to ~65pt rows) instead of leaving a gap above it */
 #pm-sheet-w #pm-tr>.pz-kp{flex:1 1 0;min-height:200px;max-height:264px;grid-template-rows:repeat(4,1fr);margin-top:10px;padding-top:0}
 /* r828: drag handle like Pump.fun: shorter (36x4), fully rounded, a little higher and softer; the touch area stays big */
+#pm-sheet-w .pm-sheet:not(.pz)>.px-grab{box-sizing:content-box;width:48px;height:5px;padding:16px 60px;margin:-12px auto 6px;background:#363636;background-clip:content-box;cursor:grab;touch-action:none}
 #pm-sheet-w .pm-sheet.pz>.px-grab{background:none!important;top:calc(env(safe-area-inset-top,0px) - 10px)!important}
 #pm-sheet-w .pm-sheet.pz>.px-grab:after{content:'';position:absolute;left:50%;top:50%;width:36px;height:4px;margin:-2px 0 0 -18px;border-radius:2px;background:#46474d}
 .pm-sheet.pz .cbs2 .pz-kp button{height:clamp(46px,6.5vh,56px)}
@@ -21702,7 +21703,7 @@ function pzSwipe(b){const sh=q('#pm-sheet-w .pm-sheet');if(!sh||sh.dataset.sw)re
  document.documentElement.classList.add('pz-lock');
  sh.style.transform='translateY(100%)';requestAnimationFrame(()=>requestAnimationFrame(()=>{sh.style.transition='transform .34s cubic-bezier(.2,.9,.25,1)';sh.style.transform='translateY(0)'}));
  const skip='button,input,a,.pz-sl,.pz-kp,.pz-qa,.pz-det,[data-pm]';
- sh.addEventListener('pointerdown',e=>{if(P.trade&&P.trade.busy)return;const grab=!!(e.target.closest&&e.target.closest('.px-grab'));if(!grab&&e.target.closest&&e.target.closest(skip))return;if(!grab&&!sh.querySelector('.pz-kp'))return;
+ sh.addEventListener('pointerdown',e=>{if(P.trade&&P.trade.busy)return;const grab=!!(e.target.closest&&e.target.closest('.px-grab'));if(!grab&&e.target.closest&&e.target.closest(skip))return;if(!grab&&!sh.querySelector('.pz-kp')&&!(sh.querySelector('#pm-fusd')&&sh.scrollTop<=2))return;
   D={y0:e.clientY,dy:0,id:e.pointerId,grab,t0:performance.now()};sh.style.transition='none'},true);
  sh.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;D.dy=Math.max(0,e.clientY-D.y0);if(D.dy>4&&!D.cap){D.cap=1;try{sh.setPointerCapture(e.pointerId)}catch(x){}}
   if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(D)sh.style.transform='translateY('+(D.dy>4?D.dy:0)+'px)'})},true);
@@ -21947,7 +21948,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(a==='max'&&P.trade){const b=P.trade.acct&&P.trade.acct.bal;if(n(b)){P.trade.usd=String(Math.floor(b*0.98*100)/100);const i=q('#pm-usd');if(i)i.value=P.trade.usd;requote()}return}
  if(a==='review')return review();if(a==='confirm')return confirm();if(a==='edit'&&P.trade){if(P.trade.m)drawTrade();else closeSheet();return}
  if(a==='setup')return setup();if(a==='setupgo')return setupGo(t);if(a==='recheck'&&P.trade)return account();
- if(a==='fund'){if(!P.trade){P.trade={step:'fund'};sheet('<div id="pm-tr"></div>')}return fund(Number(t.dataset.need)||null)}
+ if(a==='fund'){if(!P.trade){P.trade={step:'fund'};sheet('<div id="pm-tr"></div>');try{pzSwipe()}catch(e){}}return fund(Number(t.dataset.need)||null)}
  if(a==='fplan')return fundPlan(t);if(a==='fsend')return fundSend();if(a==='fback'){if(P.fund&&P.fund.info){P.fund.busy=false;drawFund()}return}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='pm-fusd'&&P.fund){const raw=e.target.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g,'$1').slice(0,9);if(raw!==e.target.value)e.target.value=raw;P.fund.usd=raw;const o=q('#pm-fsendamt'),v=Number(raw)||0,px=(typeof SOLUSD==='number'&&SOLUSD>0)?SOLUSD:null;if(o)o.textContent=P.fund.asset==='USDC'?(v?v.toFixed(2):'—')+' USDC':(px&&v?(v/px).toFixed(4)+' SOL':'—');return}
  if(e.target&&e.target.id==='pm-usd'&&P.trade){const raw=e.target.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g,'$1').slice(0,9);if(raw!==e.target.value)e.target.value=raw;P.trade.usd=raw;requote()}});
@@ -29625,6 +29626,7 @@ try{var lu=null;AuthService.on(function(){var u=AuthService.user,k=u&&(u.id||u.u
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
 window.SAT_WN=[
+{v:'r879',d:'26 Dec 2026',n:['Predict Add funds: you can now swipe the sheet down (or drag its handle) to close it']},
 {v:'r878',d:'26 Dec 2026',n:['Predict Add funds: shorter, cleaner sheet; the extra details are under More info; the amount no longer gets cut off']},
 {v:'r877',d:'26 Dec 2026',n:['Predict share card: shows the real Saturn logo instead of a gold dot']},
 {v:'r876',d:'26 Dec 2026',n:['Perps: the old Jupiter trading and positions code is removed; everything runs on Hyperliquid']},
