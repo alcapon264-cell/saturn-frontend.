@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r875';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r876';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -26359,7 +26359,7 @@ function learnMarkets(list){const keys=[];for(const r of list){if(!r||typeof r.m
   const S24=r.stats24h,hl=S24&&num(S24.high)&&num(S24.low)&&S24.high>=S24.low;
   const st=S24&&typeof S24==='object'&&num(S24.open)&&S24.open>0&&num(S24.changePct)&&Math.abs(S24.changePct)<1000?{open:S24.open,high:hl?S24.high:null,low:hl?S24.low:null,changePct:S24.changePct,hours:num(S24.hours)?S24.hours:null}:null;
   /* r120: logos are only ever this service's own cache path; any other URL is ignored */
-  MINFO[k]={icon:typeof r.icon==='string'&&r.icon==='/v1/perps/logos/'+k?API+r.icon:null,viewOnly:r.viewOnly===true,source:typeof r.source==='string'&&r.source.length<=40?r.source:null,history:r.history&&typeof r.history==='object'&&['collecting','ready'].includes(r.history.state)?{state:r.history.state,hours:num(r.history.hours)?Math.max(0,Math.min(24,Math.floor(r.history.hours))):0}:null,venue:r.venue==='hyperliquid'||r.venue==='hyperliquid:xyz'?r.venue:null,checkSource:r.crossCheck&&['coingecko','hyperliquid-oracle'].includes(r.crossCheck.source)?r.crossCheck.source:null,srcChange:r.change24h&&typeof r.change24h==='object'&&num(r.change24h.changePct)&&Math.abs(r.change24h.changePct)<1000&&r.change24h.basis==='hyperliquid_prevDayPx'&&num(r.change24h.reference)&&r.change24h.reference>0?{ref:r.change24h.reference}:null,name:typeof r.name==='string'&&r.name.length<=40?r.name:null,category:r.category==='major'||r.category==='stock'?r.category:(['SOL','ETH','BTC'].includes(k)?'major':null),maxLeverage:num(r.maxLeverage)&&r.maxLeverage>=1&&r.maxLeverage<=1000?r.maxLeverage:null,mint:typeof r.mint==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(r.mint)?r.mint:null,executable:!!CUSTODY[k]&&k!=='USDC'&&r.viewOnly!==true&&r.executable!==false,stats24h:st,volume24h:num(r.volume24h)?r.volume24h:null,openInterest:num(r.openInterest)?r.openInterest:null}}
+  MINFO[k]={icon:typeof r.icon==='string'&&r.icon==='/v1/perps/logos/'+k?API+r.icon:null,viewOnly:r.viewOnly===true,source:typeof r.source==='string'&&r.source.length<=40?r.source:null,history:r.history&&typeof r.history==='object'&&['collecting','ready'].includes(r.history.state)?{state:r.history.state,hours:num(r.history.hours)?Math.max(0,Math.min(24,Math.floor(r.history.hours))):0}:null,venue:r.venue==='hyperliquid'||r.venue==='hyperliquid:xyz'?r.venue:null,checkSource:r.crossCheck&&['coingecko','hyperliquid-oracle'].includes(r.crossCheck.source)?r.crossCheck.source:null,srcChange:r.change24h&&typeof r.change24h==='object'&&num(r.change24h.changePct)&&Math.abs(r.change24h.changePct)<1000&&r.change24h.basis==='hyperliquid_prevDayPx'&&num(r.change24h.reference)&&r.change24h.reference>0?{ref:r.change24h.reference}:null,name:typeof r.name==='string'&&r.name.length<=40?r.name:null,category:r.category==='major'||r.category==='stock'?r.category:(['SOL','ETH','BTC'].includes(k)?'major':null),maxLeverage:num(r.maxLeverage)&&r.maxLeverage>=1&&r.maxLeverage<=1000?r.maxLeverage:null,mint:typeof r.mint==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(r.mint)?r.mint:null,executable:false,stats24h:st,volume24h:num(r.volume24h)?r.volume24h:null,openInterest:num(r.openInterest)?r.openInterest:null}}
  if(keys.length){MK.length=0;MK.push(...keys)}}
 const TFS=['1m','5m','15m','1h','4h'];
 const num=v=>typeof v==='number'&&isFinite(v);
@@ -26503,307 +26503,14 @@ function ensureChange(k){const c=CH[k];if(c&&Date.now()-c.at<300000||CHP[k])retu
   CH[k]={at:Date.now(),ref}}).catch(()=>{CH[k]={at:Date.now(),ref:null}}).finally(()=>{delete CHP[k];notify()})}
 const chg=(k,p)=>{const c=CH[k];return c&&c.ref&&num(p)?(p-c.ref)/c.ref*100:null};
 
-/* ---------- r113.4 READ-ONLY ACCOUNT: Jupiter Perps positions for the wallet Saturn already has connected ----------
-   Source: GET https://perps-api.jup.ag/v1/positions?walletAddress=<WalletService.address>&includeClosedPositions=false  (official spec: perps-api.jup.ag/v2/docs).
-   The spec lists every value as a STRING and states no unit. The on-chain Position account docs give sizeUsd, collateralUsd and price as "atomic values" with 6 decimals
-   (USDC), so 1e6 is the working assumption and every figure is cross-checked before it is shown (see verifyPos). GET only, no credentials, no body, no signing,
-   no keys. The wallet address is read from WalletService.address and nothing else of the wallet is touched. */
-const JUP=API+'/v1/perps/jup',JUPM={SOL:'So11111111111111111111111111111111111111112',ETH:'7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs',BTC:'3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh'};
-const USD_SCALE=1e6,JUP_TIMEOUT=10000,B58=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-const ACC={w:'',p:null,at:0,last:null};              /* ACC.w = the wallet this cache belongs to; a different wallet never sees it */
-const aerr=(code,msg)=>{const e=new Error(msg);e.code=code;return e};
+/* ---------- r876: Jupiter Perps is gone. Trading, positions and funds for perps run on Hyperliquid (window.SaturnHL, r129 onward).
+   What stays here is only what other screens still read: the connected wallet address and the Solana wallet balance for the "Wallet available" line. ---------- */
+const B58=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const walletAddr=()=>{try{const a=typeof WalletService!=='undefined'&&WalletService.address;return typeof a==='string'&&B58.test(a)?a:''}catch(e){return''}};
-const dec=v=>{if(typeof v==='number')return isFinite(v)?v:null;if(typeof v!=='string')return null;const t=v.trim();return /^-?\d+(\.\d+)?$/.test(t)?Number(t):null};
-const usd6=v=>{const x=dec(v);return x==null?null:x/USD_SCALE};
-async function jget(path,params){                       /* the ONLY network helper for the account: method GET, fixed host, no credentials */
- const u=new URL(JUP+path);for(const k in params)u.searchParams.set(k,String(params[k]));
- const ac=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(()=>ac&&ac.abort(),JUP_TIMEOUT);let r;
- try{r=await fetch(u.toString(),{method:'GET',headers:{accept:'application/json'},credentials:'omit',cache:'no-store',signal:ac?ac.signal:undefined})}
- catch(e){throw aerr(e&&e.name==='AbortError'?'timeout':'network',e&&e.name==='AbortError'?'The positions service timed out.':'Could not reach the positions service.')}
- finally{clearTimeout(tm)}
- if(!r.ok)throw aerr('http_'+r.status,'The positions service returned HTTP '+r.status+'.');
- try{return await r.json()}catch(e){throw aerr('parse','The positions service returned unreadable data.')}}
-function readPos(p){
- if(!p||typeof p!=='object'||typeof p.asset!=='string'||!(p.asset in JUPM)||(p.side!=='long'&&p.side!=='short'))return null;
- const lev=dec(p.leverage),size=usd6(p.sizeUsd),entry=usd6(p.entryPriceUsd),mark=usd6(p.markPriceUsd),col=usd6(p.collateralUsd);
- if(![lev,size,entry,mark,col].every(v=>v!=null)||!(lev>0)||!(entry>0)||!(mark>0)||!(size>=0)||!(col>0))return null;
- return{asset:p.asset,symbol:p.asset+'-PERP',side:p.side,leverage:lev,size,entry,mark,collateral:col,liq:usd6(p.liquidationPriceUsd),raw:{entry:p.entryPriceUsd,size:p.sizeUsd,col:p.collateralUsd},before:usd6(p.pnlBeforeFeesUsd),after:usd6(p.pnlAfterFeesUsd),ct:typeof p.createdTime==='number'?p.createdTime:null,mint:typeof p.assetMint==='string'?p.assetMint:null,key:typeof p.positionPubkey==='string'?p.positionPubkey:null}}
-/* Checks that protect a headline figure FAIL CLOSED (the whole account is rejected). Checks on secondary figures hide that figure instead. */
-function verifyPos(q,mkt){
- const dir=q.side==='long'?1:-1;
- let r=q.mark/mkt;if(!(r>.95&&r<1.05))throw aerr('unit_mismatch','Position prices disagree with the live market price, so nothing is shown.');
- r=q.entry/q.mark;if(!(r>.2&&r<5))throw aerr('entry_scale','Entry price is implausible next to the mark price, so nothing is shown.');
- const impl=q.size/q.collateral;if(Math.abs(impl-q.leverage)/q.leverage>.25)throw aerr('leverage_scale','Size, collateral and leverage do not agree, so nothing is shown.');
- const liqOk=q.liq>0&&(dir>0?q.liq<q.mark:q.liq>q.mark)&&q.liq/q.mark>.05&&q.liq/q.mark<20;
- const exp=dir*(q.mark-q.entry)/q.entry*q.size,tol=.1*Math.abs(exp)+.01*q.collateral+.05;
- const bOk=q.before!=null&&Math.abs(q.before-exp)<=tol,aOk=q.after!=null&&Math.abs(q.after-(q.before!=null?q.before:exp))<=Math.min(.25*q.collateral,.01*q.size);
- const nowS=Date.now()/1000,ctOk=q.ct!=null&&q.ct>1.6e9&&q.ct<nowS+86400;
- return{symbol:q.symbol,side:q.side,leverage:q.leverage,size:q.size,entry:q.entry,mark:q.mark,collateral:q.collateral,unrealizedPnl:bOk&&aOk?q.after:null,liquidation:liqOk?q.liq:null,createdAt:ctOk?q.ct*1000:null,pubkey:q.key}}
-/* r115: every position Jupiter's API reports is checked against its ON-CHAIN Position account (Jupiter docs, Position Account: owner, pool, custody,
-   collateralCustody, openTime, updateTime, side, price, sizeUsd, collateralUsd, ... in that order). The API's raw size, collateral and entry price
-   must equal the chain's u64 values EXACTLY; this is also what proves the API's unit (atomic, 6 decimals) instead of assuming it.
-   Any mismatch, missing account or unreadable account -> nothing is shown (fails closed). The Side byte encoding (1 long, 2 short) is unverified;
-   if it is wrong this check fails closed rather than showing wrong data. */
-const rawU=v=>{if(typeof v==='number')return Number.isInteger(v)&&v>=0?BigInt(v):null;if(typeof v!=='string'||!/^\d{1,20}$/.test(v.trim()))return null;return BigInt(v.trim())};
-async function verifyOnChain(w,open){if(!open.length)return true;
- const keys=open.map(q=>q.key);if(keys.some(k=>!B58.test(k||'')))throw aerr('nokey','A position has no account address, so it cannot be checked against the chain.');
- let res;try{res=await solRpc('getMultipleAccounts',[keys,{encoding:'base64',commitment:'confirmed'}])}catch(e){throw aerr('network','Your positions could not be checked against the chain right now.')}
- const vals=res&&Array.isArray(res.value)?res.value:null;if(!vals||vals.length!==keys.length)throw aerr('chain_shape','The chain returned an unexpected answer while checking positions.');
- const D=await discs(),w32=b58dec(w);
- open.forEach((q,i)=>{const v=vals[i];if(!v)throw aerr('chain_missing','A reported position does not exist on-chain, so nothing is shown.');
-  if(v.owner!==PERPS_PROGRAM)throw aerr('chain_owner','A reported position account is not owned by the Perps program, so nothing is shown.');
-  const d=b64ToBytes(Array.isArray(v.data)?v.data[0]:'');if(d.length<177||!D.position.every((x,j)=>d[j]===x))throw aerr('chain_layout','A reported position account is not a Perps position account, so nothing is shown.');
-  const k=o=>b58encode(d.subarray(o,o+32));
-  if(!w32.every((x,j)=>d[8+j]===x))throw aerr('chain_owner','A reported position belongs to a different wallet, so nothing is shown.');
-  if(k(40)!==JLP_POOL||k(72)!==CUSTODY[q.asset])throw aerr('chain_market','A position\'s on-chain market does not match the reported position, so nothing is shown.');
-  if(SIDE_BYTE[d[152]]!==q.side)throw aerr('chain_side','A position\'s on-chain direction does not match the reported position, so nothing is shown.');
-  const price=le(d,153,8),size=le(d,161,8),col=le(d,169,8);
-  if(rawU(q.raw.entry)!==price||rawU(q.raw.size)!==size||rawU(q.raw.col)!==col)throw aerr('chain_values','The reported position figures do not match the on-chain account exactly (units or values differ), so nothing is shown. Retry in a moment.')});
- return true}
-const accStale=w=>{if(walletAddr()!==w)throw aerr('stale','The connected wallet changed while loading, so the result was discarded.')};
-async function accountRaw(w){
- try{
-  if(!w)throw aerr('no_wallet','Connect your Saturn wallet to see positions.');
-  const j=await jget('/positions',{walletAddress:w,includeClosedPositions:'false'});accStale(w);
-  if(!j||typeof j!=='object'||!Array.isArray(j.dataList))throw aerr('shape','Unexpected positions response.');
-  if(j.count!==undefined&&j.count!==null&&dec(j.count)!==j.dataList.length)throw aerr('shape','The positions count does not match the list.');
-  const rows=j.dataList.map(readPos);if(rows.some(x=>x===null))throw aerr('shape','Some positions could not be read, so none are shown.');
-  const open=rows.filter(x=>x.size>0);                    /* per the on-chain docs sizeUsd = 0 means closed */
-  const keys=open.map(x=>x.key).filter(Boolean);if(new Set(keys).size!==keys.length)throw aerr('shape','Duplicate positions in the response.');
-  for(const q of open){if(q.mint==null)throw aerr('mint_missing','A position has no asset mint, so its market cannot be confirmed.');if(q.mint!==JUPM[q.asset])throw aerr('mint_mismatch','A position\'s asset and mint disagree, so nothing is shown.')}
-  const chain=await verifyOnChain(w,open);accStale(w);
-  const out=[],px={};
-  for(const q of open){if(!px[q.asset]){const m=await jget('/market-stats',{mint:JUPM[q.asset]});accStale(w);const pr=dec(m&&m.price);if(!(pr>0))throw aerr('no_price','No live market price to verify the position against.');px[q.asset]=pr}out.push(verifyPos(q,px[q.asset]))}
-  accStale(w);
-  /* equity is collateral + unrealized P&L ONLY when every position's P&L is verified; an unverified P&L is never counted as zero. */
-  const collateral=out.reduce((a,p)=>a+p.collateral,0),unverified=out.filter(p=>!(typeof p.unrealizedPnl==='number'&&isFinite(p.unrealizedPnl))).length;
-  const equity=unverified===0?collateral+out.reduce((a,p)=>a+p.unrealizedPnl,0):null;
-  ACC.last=null;
-  return{equity,collateral,unverified,availableMargin:null,positions:out,wallet:w,ts:Date.now(),chainVerified:chain}
- }catch(e){ACC.last={code:e&&e.code||'error',at:Date.now()};throw e}}
-function account(){const w=walletAddr();
- if(ACC.p&&ACC.w===w&&Date.now()-ACC.at<4000)return ACC.p;   /* identical concurrent/rapid calls share one request; never across wallets */
- const p=accountRaw(w);ACC.w=w;ACC.p=p;ACC.at=Date.now();p.catch(()=>{if(ACC.p===p){ACC.p=null}});return p}
-let _lastW=walletAddr();
-function onWallet(){const w=walletAddr();if(w===_lastW)return;_lastW=w;ACC.p=null;ACC.w=w;ACC.last=null;try{BAL.v=null;BAL.w='';BAL.p=null;if(w)settleOld(w)}catch(e){}emit({kind:'wallet',wallet:w});try{LIVE.cb&&LIVE.cb({kind:'wallet',wallet:w})}catch(e){}notify()}
-try{if(typeof WalletService!=='undefined'&&typeof WalletService.on==='function')WalletService.on(onWallet)}catch(e){}
-/* ---------- r114 EXECUTION: Open / Close / Remove collateral through Jupiter's official Perps API, signed by the user's own Saturn wallet ----------
-   Flow (every step is the user's): prepare (Jupiter builds an UNSIGNED transaction, Saturn inspects it) -> review sheet -> explicit confirm -> wallet signs (WalletService.signOnly)
-   -> Saturn submits ONLY that signed transaction via Jupiter's POST /transaction/execute (through the Saturn Perps gateway) -> Saturn checks the signature on-chain
-   -> Saturn waits for Jupiter's keeper to execute the request and checks the POSITION itself. "Done" is shown only after that check.
-   Not done here, because the official API does not document it: adding collateral to an existing position, TP/SL, limit orders.
-   Nothing here holds a key. The gateway never signs. A prepared transaction can be signed at most once and expires after 45 s. */
-const GW=API+'/v1/perps/jup';
-/* Jupiter Perps program id. VERIFIED 2026-11-16: Jupiter's developer docs (Perps > Pool Account) link the program IDL on Solscan at this address;
-   Helius' parsed-program catalog lists the same id. Pool and custody addresses below are from Jupiter's Pool / Custody Account pages. */
-const PERPS_PROGRAM='PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQJu';
-const JLP_POOL='5BUwFW4nRbftYTDMbgxykoFWqWHPzahFSNAaaaJtVKsq';
-const CUSTODY=Object.freeze({SOL:'7xS2gz2bTp3fwCC7knJvUWTEU9Tycczu6VhJYKgi1wdz',ETH:'AQCGyheWPLeo6Qp9WpYS9m3Qj479t7R636N9ey1rEjEn',BTC:'5Pv3gM9JrFFH883SWAhvJC9RPYmo8UNxuFtv5bMMALkm',USDC:'G18jKKXQwBbrHeiK3C9MRXhkHsLHf7XgCSisykV46EZa',USDT:'4vkNeXiYEUizLdrpdPS1eC2mccyM4NUPRtERrk6ZETkk'});
-/* ---- r115 EXECUTION SWITCH. Execution stays OFF until every item below is verified and real-money execution is approved. ----
-   While it is off, Saturn still runs the whole flow up to the order review, but can never ask the wallet to sign and never submits anything. */
-const EXEC_ENABLED=true; /* r130: owner approved real-money activation on 2026-11-18 (SOL/ETH/BTC). The gateway must also be switched on (Render env). */
-const EXEC_BLOCKERS=Object.freeze([
- 'The execution venue publishes no REST contract for building and submitting Perps transactions, so the request and the execute response cannot be verified.',
- 'The venue documents a "single transaction" path that its keeper co-signs. Saturn only accepts transactions signed by your wallet alone, so that path is not supported until its contract is published.',
- 'The instruction argument layout, Side encoding and Position / PositionRequest address seeds are not in the venue\'s official docs, so a transaction cannot be fully verified before your wallet signs it.',
- 'Real-money execution has not been approved for this release.']);
-const SYS_PROG='11111111111111111111111111111111',CB_PROG='ComputeBudget111111111111111111111111111111',TOK_PROG='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',TOK22_PROG='TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',ATA_PROG='ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL';
+const XM={SOL:'So11111111111111111111111111111111111111112',ETH:'7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs',BTC:'3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh'};
 const USDC_MINT='EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
-const XA={SOL:{mint:JUPM.SOL,dec:9},ETH:{mint:JUPM.ETH,dec:8},BTC:{mint:JUPM.BTC,dec:8},USDC:{mint:USDC_MINT,dec:6}};   /* decimals are re-read from the chain; a mismatch disables that asset */
-let PREP_TTL=45000,CONFIRM_MS=60000,EFFECT_MS=120000,TRY_GAP=2500;const FEE_RESERVE=20000000n;const TIM_MAX={PREP_TTL:45000,CONFIRM_MS:60000,EFFECT_MS:120000,TRY_GAP:2500};   /* 0.02 SOL kept back for fees + refundable rent */
-const EXEC_ACTION={increase:'increase-position',decrease:'decrease-position'};            /* spec also lists *-with-fee variants; the mapping is unconfirmed (see report) */
-const xerr=(code,msg,extra)=>Object.assign(new Error(msg),{code},extra||{});
-
-/* ---- gateway client (GET + the three POSTs; fixed base; no credentials) ---- */
-async function gw(method,path,body,timeout){
- if(body&&typeof body==='object'&&typeof body.asset==='string'&&(!CUSTODY[body.asset]||body.asset==='USDC'||(MINFO[body.asset]&&MINFO[body.asset].viewOnly)))throw xerr('view_only','This market is view-only on Saturn. Nothing was sent.');   /* r120: second lock, before any network call */
- const ac=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(()=>ac&&ac.abort(),timeout||12000);let r;
- try{r=await fetch(GW+path,{method,headers:body?{accept:'application/json','content-type':'application/json'}:{accept:'application/json'},body:body?JSON.stringify(body):undefined,credentials:'omit',cache:'no-store',signal:ac?ac.signal:undefined})}
- catch(e){throw xerr(e&&e.name==='AbortError'?'timeout':'network',e&&e.name==='AbortError'?'The Perps service timed out.':'Could not reach the Perps service.',{uncertain:true})}
- finally{clearTimeout(tm)}
- let j=null;try{j=await r.json()}catch(e){}
- if(!r.ok){const m=j&&typeof j.message==='string'&&j.message?j.message:(r.status===429?'Too many requests. Wait a moment and try again.':'The Perps service returned HTTP '+r.status+'.');
-  throw xerr('http_'+r.status,m,{status:r.status,uncertain:r.status>=500})}
- if(j==null||typeof j!=='object')throw xerr('parse','The Perps service returned unreadable data.',{uncertain:true});
- if(r.status===202||j.state==='unknown')j.__uncertain=true;
- return j}
-
-/* ---- transaction inspection: structure only (program allow-list, signer, bounded outflows). This is a guard, not a full semantic decoder. ---- */
-function parseTx(b){
- if(!(b instanceof Uint8Array))throw xerr('tx','bad bytes');let o=0;
- const u8=()=>{if(o>=b.length)throw xerr('tx','truncated');return b[o++]};
- const u16=()=>{let v=0,s=0;for(let i=0;i<3;i++){const x=u8();v|=(x&127)<<s;if(!(x&128))return v;s+=7}throw xerr('tx','bad length')};
- const take=n=>{if(n<0||o+n>b.length)throw xerr('tx','truncated');const x=b.subarray(o,o+n);o+=n;return x};
- const nsig=u16();if(nsig<1||nsig>8)throw xerr('tx','bad signature count');const sigs=[];for(let i=0;i<nsig;i++)sigs.push(take(64));
- const msgStart=o;let ver='legacy';if(b[o]&128){const v=b[o]&127;if(v!==0)throw xerr('tx','unsupported transaction version');ver=0;o++}
- const req=u8(),ro=u8(),rou=u8();const nk=u16();if(nk<1||nk>64)throw xerr('tx','bad account count');const keys=[];for(let i=0;i<nk;i++)keys.push(b58encode(take(32)));
- const bh=b58encode(take(32));const ni=u16();if(ni>64)throw xerr('tx','too many instructions');const ixs=[];
- for(let i=0;i<ni;i++){const pi=u8(),na=u16(),acc=Array.from(take(na)),dl=u16(),data=take(dl);if(pi>=nk)throw xerr('tx','program index out of range');ixs.push({prog:keys[pi],acc,data})}
- let luts=0;const lutList=[];if(ver===0){luts=u16();for(let i=0;i<luts;i++){const key=b58encode(take(32)),w=Array.from(take(u16())),r=Array.from(take(u16()));lutList.push({key,w,r})}}
- if(o!==b.length)throw xerr('tx','trailing bytes');
- return{ver,nsig,sigs,req,ro,rou,keys,blockhash:bh,ixs,luts,lutList,msgStart,msg:b.subarray(msgStart)}}
-const le=(d,o,n)=>{let v=0n;for(let i=n-1;i>=0;i--)v=(v<<8n)|BigInt(d[o+i]||0);return v};
-/* ctx: {wallet, kind:'increase'|'decrease', amountRaw:BigInt(input token), input:'SOL'|..., meta:{blockhash,transactionFeeLamports,accountRentLamports}} */
-function inspectTx(b64,ctx){
- try{
-  const t=parseTx(b64ToBytes(b64));const why=m=>({ok:false,why:m});
-  if(t.keys[0]!==ctx.wallet)return why('the fee payer is not your connected wallet');
-  if(t.req!==1)return why('it needs '+t.req+' signers; only your wallet may sign');
-  if(t.nsig!==t.req)return why('signature slots do not match the required signers');
-  if(ctx.meta&&typeof ctx.meta.blockhash==='string'&&ctx.meta.blockhash!==t.blockhash)return why('the blockhash differs from the quoted one');
-  const meta=ctx.meta||{},num0=v=>{try{return typeof v==='string'&&/^\d{1,15}$/.test(v)?BigInt(v):0n}catch(e){return 0n}};
-  const cap=(ctx.input==='SOL'&&ctx.kind==='increase'?ctx.amountRaw:0n)+num0(meta.accountRentLamports)+num0(meta.transactionFeeLamports)+FEE_RESERVE;
-  let out=0n,tok=0n,perps=0,progs=new Set();
-  for(const ix of t.ixs){progs.add(ix.prog);const d=ix.data,A=ix.acc.map(i=>t.keys[i]);
-   if(ix.prog===PERPS_PROGRAM){perps++;continue}
-   if(ix.prog===CB_PROG)continue;
-   if(ix.prog===SYS_PROG){const tag=Number(le(d,0,4));
-    if(tag===2){if(A[0]===ctx.wallet)out+=le(d,4,8)}
-    else if(tag===0||tag===3){if(A[0]===ctx.wallet)out+=le(d,4,8)}
-    else return why('it contains a System Program instruction (type '+tag+') that Saturn does not allow');continue}
-   if(ix.prog===TOK_PROG||ix.prog===TOK22_PROG){const tag=d[0];
-    if(tag===3||tag===12){const amt=le(d,1,8);if(ctx.kind==='decrease'&&amt>0n)return why('it moves tokens out of your wallet, which a close or collateral removal never does');tok+=amt}
-    else if(tag===9){if(A[1]!==ctx.wallet)return why('it closes a token account and sends the balance somewhere other than your wallet')}
-    else if([1,5,16,17,18,22].includes(tag)){}
-    else return why('it contains a token instruction (type '+tag+') that Saturn does not allow (approve / authority / burn / mint)');continue}
-   if(ix.prog===ATA_PROG){if(d.length&&d[0]>1)return why('it contains an unsupported associated-token-account instruction');continue}
-   return why('it calls a program Saturn does not recognise ('+ix.prog.slice(0,4)+'…'+ix.prog.slice(-4)+')')}
-  if(!perps)return why('it does not call the Perps program');
-  if(out>cap)return why('it would send more SOL out of your wallet than the amount you approved plus fees and rent');
-  if(ctx.kind==='increase'&&tok>ctx.amountRaw)return why('it would move more tokens than the amount you approved');
-  return{ok:true,why:'',summary:{signers:t.req,instructions:t.ixs.length,programs:[...progs].length,lamportsOut:out.toString(),tokensOut:tok.toString(),version:t.ver}}
- }catch(e){return{ok:false,why:'it could not be read ('+(e&&e.message||'error')+')'}}}
-
-/* ---- r115 FULL DECODE of the Perps instruction, run before any review is shown and again right before the wallet is asked.
-   Every account the instruction uses is resolved (address lookup tables are read from the chain) and checked; the arguments are decoded and
-   compared with exactly what the user chose. Anything unexpected -> refused. Discriminators and PDAs are COMPUTED (sha256), not remembered.
-   UNVERIFIED in this build and therefore behind EXEC_ENABLED: the Borsh argument layout (ARG_LAYOUT) and the Side byte encoding. ---- */
-const ARG_LAYOUT=Object.freeze({
- increase:[['sizeUsdDelta','u64'],['collateralTokenDelta','u64'],['side','side'],['priceSlippage','u64'],['jupiterMinimumOut','opt_u64'],['counter','u64']],
- decrease:[['collateralUsdDelta','u64'],['sizeUsdDelta','u64'],['priceSlippage','u64'],['jupiterMinimumOut','opt_u64'],['entirePosition','opt_bool'],['counter','u64']],tpsl:[['collateralUsdDelta','u64'],['sizeUsdDelta','u64'],['requestType','u8'],['priceSlippage','opt_u64'],['jupiterMinimumOut','opt_u64'],['triggerPrice','opt_u64'],['triggerAboveThreshold','opt_bool'],['entirePosition','opt_bool'],['counter','u64']]});
-const SIDE_BYTE={1:'long',2:'short'};
-const IX_ROLES={increase:['owner','fundingAccount','perpetuals','pool','position','positionRequest','positionRequestAta','custody','collateralCustody','inputMint','referral','tokenProgram','associatedTokenProgram','systemProgram','eventAuthority','program'],
- decrease:['owner','receivingAccount','perpetuals','pool','position','positionRequest','positionRequestAta','custody','collateralCustody','desiredMint','referral','tokenProgram','associatedTokenProgram','systemProgram','eventAuthority','program']};
-const B58A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-function b58dec(str){if(typeof str!=='string'||!/^[1-9A-HJ-NP-Za-km-z]+$/.test(str))throw xerr('b58','bad base58');let n=0n;for(const c of str)n=n*58n+BigInt(B58A.indexOf(c));const out=[];while(n>0n){out.unshift(Number(n&255n));n>>=8n}let z=0;while(z<str.length&&str[z]==='1')z++;const r=new Uint8Array(z+out.length);r.set(out,z);return r}
-const enc=s=>new TextEncoder().encode(s);
-async function sha256(...parts){let n=0;for(const p of parts)n+=p.length;const b=new Uint8Array(n);let o=0;for(const p of parts){b.set(p,o);o+=p.length}return new Uint8Array(await crypto.subtle.digest('SHA-256',b))}
-const hex=u=>Array.from(u,x=>x.toString(16).padStart(2,'0')).join('');
-/* ed25519 point decompression test (RFC 8032 5.1.3) -- a PDA must NOT be on the curve */
-const EP=(1n<<255n)-19n,ED=(-121665n*modInv(121666n))%EP;
-function modP(a){a%=EP;return a<0n?a+EP:a}
-function modPow(b,e){let r=1n;b=modP(b);while(e>0n){if(e&1n)r=r*b%EP;b=b*b%EP;e>>=1n}return r}
-function modInv(a){return modPow(a,EP-2n)}
-function onCurve(bytes){let y=0n;for(let i=31;i>=0;i--)y=(y<<8n)|BigInt(i===31?bytes[i]&127:bytes[i]);if(y>=EP)return false;
- const y2=y*y%EP,u=modP(y2-1n),v=modP(modP(ED)*y2+1n),x2=u*modInv(v)%EP;if(x2===0n)return !(bytes[31]&128);
- let x=modPow(x2,(EP+3n)/8n);if(modP(x*x-x2)!==0n){x=x*modPow(2n,(EP-1n)/4n)%EP;if(modP(x*x-x2)!==0n)return false}return true}
-async function pda(seeds,prog){const pb=b58dec(prog);for(let bump=255;bump>=0;bump--){const hsh=await sha256(...seeds,Uint8Array.of(bump),pb,enc('ProgramDerivedAddress'));if(!onCurve(hsh))return b58encode(hsh)}throw xerr('pda','no PDA')}
-const ata=(owner,mint)=>pda([b58dec(owner),b58dec(TOK_PROG),b58dec(mint)],ATA_PROG);
-let DISC_P=null;const discs=()=>DISC_P||(DISC_P=Promise.all(['create_increase_position_market_request','create_decrease_position_market_request','account:Position','create_decrease_position_request2'].map((n,i)=>sha256(enc(i!==2?'global:'+n:n)).then(x=>x.subarray(0,8)))).then(([inc,dec,pos,tps])=>({increase:inc,decrease:dec,position:pos,tpsl:tps})));
-function readArgs(d,kind){let o=8;const out={};const need=n=>{if(o+n>d.length)throw xerr('args','instruction data is truncated')};
- for(const [k,t] of ARG_LAYOUT[kind]){if(t==='u64'){need(8);out[k]=le(d,o,8);o+=8}else if(t==='u8'){need(1);out[k]=d[o++]}else if(t==='side'){need(1);out[k]=SIDE_BYTE[d[o]]||null;o+=1}
-  else if(t==='opt_u64'){need(1);const tag=d[o++];if(tag===0)out[k]=null;else if(tag===1){need(8);out[k]=le(d,o,8);o+=8}else throw xerr('args','bad option tag')}
-  else if(t==='opt_bool'){need(1);const tag=d[o++];if(tag===0)out[k]=null;else if(tag===1){need(1);if(d[o]>1)throw xerr('args','bad bool');out[k]=d[o++]===1}else throw xerr('args','bad option tag')}}
- if(o!==d.length)throw xerr('args','instruction data has unexpected extra bytes');return out}
-/* address lookup tables: read from the chain (confirmed), header 56 bytes, then 32-byte addresses. Order: all writable, then all read-only. */
-async function resolveKeys(t){if(!t.luts||!t.lutList||!t.lutList.length)return t.keys.slice();const keys=t.keys.slice(),w=[],r=[];
- for(const l of t.lutList){const res=await solRpc('getAccountInfo',[l.key,{encoding:'base64',commitment:'confirmed'}]);const v=res&&res.value;if(!v||v.owner!=='AddressLookupTab1e1111111111111111111111111')throw xerr('lut','an address lookup table could not be read');
-  const d=b64ToBytes(v.data[0]);if(d.length<56||(d.length-56)%32)throw xerr('lut','an address lookup table is malformed');const n=(d.length-56)/32,at=i=>{if(i>=n)throw xerr('lut','lookup index out of range');return b58encode(d.subarray(56+32*i,88+32*i))};
-  l.w.forEach(i=>w.push(at(i)));l.r.forEach(i=>r.push(at(i)))}
- return keys.concat(w,r)}
-/* ctx: {kind:'increase'|'decrease', wallet, market, side, mint (input or desired), price, slipBps, expect:{collateralRaw, sizeUsdE6, mode, sizeDeltaE6, collateralDeltaE6}, position(expected key|null)} */
-async function decodePerpsTx(b64,ctx){const why=m=>({ok:false,why:m});
- try{const t=parseTx(b64ToBytes(b64));const D=await discs();
-  if(t.req!==1||t.nsig!==1)return why('it needs a signature from someone other than your wallet');
-  if(t.keys[0]!==ctx.wallet)return why('the fee payer is not your connected wallet');
-  const all=await resolveKeys(t);const per=t.ixs.filter(x=>x.prog===PERPS_PROGRAM);
-  const nT=ctx.kind==='increase'&&Array.isArray(ctx.tpsl)?ctx.tpsl.length:0,isD=(x,dd)=>dd.every((b,i)=>x.data[i]===b);
-  if(per.length!==1+nT)return why(per.length>1+nT?'it contains more Perps instructions than you asked for':per.length?'it is missing the take profit / stop loss you set':'it does not call the Perps program');
-  const dsc=D[ctx.kind],mains=per.filter(x=>isD(x,dsc));if(mains.length!==1)return why('the Perps instruction is not the expected '+(ctx.kind==='increase'?'open/increase':'close/decrease')+' market request');
-  const ix=mains[0],TPX=per.filter(x=>x!==ix);if(TPX.some(x=>!isD(x,D.tpsl)))return why('it contains a Perps instruction Saturn did not expect');
-  const roles=IX_ROLES[ctx.kind];if(ix.acc.length!==roles.length)return why('the Perps instruction has an unexpected number of accounts');
-  const A={};roles.forEach((r,i)=>{A[r]=all[ix.acc[i]]});if(Object.values(A).some(v=>!v))return why('an account could not be resolved');
-  const mk=ctx.market;
-  if(A.owner!==ctx.wallet)return why('the position owner is not your wallet');
-  if(A.pool!==JLP_POOL)return why('it uses an unexpected liquidity pool');
-  if(A.custody!==CUSTODY[mk])return why('it trades a different market than '+mk);
-  if(ctx.side==='long'?A.collateralCustody!==CUSTODY[mk]:![CUSTODY.USDC,CUSTODY.USDT].includes(A.collateralCustody))return why('its collateral account does not match a '+ctx.side+' position');
-  if(A.program!==PERPS_PROGRAM||A.tokenProgram!==TOK_PROG||A.associatedTokenProgram!==ATA_PROG||A.systemProgram!==SYS_PROG)return why('its program accounts are not the expected ones');
-  if(A.referral!==PERPS_PROGRAM)return why('it sets a referral account Saturn did not choose');
-  if(A.eventAuthority!==await pda([enc('__event_authority')],PERPS_PROGRAM))return why('its event authority is not the Perps program\'s');
-  if(A.perpetuals!==await pda([enc('perpetuals')],PERPS_PROGRAM))return why('its state account is not the Perps program\'s');
-  const mintK=ctx.kind==='increase'?'inputMint':'desiredMint',tokK=ctx.kind==='increase'?'fundingAccount':'receivingAccount';
-  if(A[mintK]!==ctx.mint)return why('it uses a different token than the one you chose');
-  if(A[tokK]!==await ata(ctx.wallet,ctx.mint))return why(ctx.kind==='increase'?'it pays from an account that is not your own token account':'it pays out to an account that is not your own token account');
-  if(ctx.position&&A.position!==ctx.position)return why('it changes a different position than the one shown');
-  if([A.positionRequest,A.positionRequestAta].includes(ctx.wallet))return why('its request accounts are malformed');
-  if(!(ctx.price>0))return why('there is no live price to check its price limit against');
-  const g=readArgs(ix.data,ctx.kind),E=ctx.expect,px6=BigInt(Math.round(ctx.price*1e6)),slip=BigInt(ctx.slipBps),lo=(px6*(10000n-slip-100n))/10000n,hi=(px6*(10000n+slip+100n))/10000n;
-  if(ctx.kind==='increase'){
-   if(g.side!==ctx.side)return why('its direction is not the '+ctx.side+' you chose');
-   if(g.collateralTokenDelta!==E.collateralRaw)return why('it would take a different collateral amount than the one you approved');
-   const sz=Number(g.sizeUsdDelta)/1e6;if(!(sz>0)||Math.abs(sz/E.sizeUsd-1)>.06)return why('its position size does not match your collateral × leverage');
-   if(ctx.side==='long'?!(g.priceSlippage>=(px6*9900n)/10000n&&g.priceSlippage<=hi):!(g.priceSlippage>=lo&&g.priceSlippage<=(px6*10100n)/10000n))return why('its price limit is outside your slippage setting')}
-  else{
-   if(E.mode==='close'){if(g.entirePosition!==true||g.collateralUsdDelta!==0n)return why('it is not a full close of this position')}
-   else if(E.mode==='partial'){if(g.entirePosition===true||g.sizeUsdDelta!==E.sizeDeltaE6||g.collateralUsdDelta!==0n)return why('it closes a different amount than you chose')}
-   else if(E.mode==='remove'){if(g.entirePosition===true||g.sizeUsdDelta!==0n||g.collateralUsdDelta!==E.collateralDeltaE6)return why('it removes a different amount of collateral than you chose')}
-   else return why('unknown action');
-   /* closing a long sells: the limit is a MINIMUM price below the market; closing a short buys back: a MAXIMUM price above it */
-   if(ctx.side==='long'?!(g.priceSlippage>=lo&&g.priceSlippage<=(px6*10100n)/10000n):!(g.priceSlippage>=(px6*9900n)/10000n&&g.priceSlippage<=hi))return why('its price limit is outside your slippage setting')}
-  /* r117: the Position and PositionRequest accounts must be the PDAs the program derives (seeds UNVERIFIED -> any mismatch refuses) */
-  const sideB=Uint8Array.of(ctx.side==='long'?1:2),posPda=await pda([enc('position'),b58dec(ctx.wallet),b58dec(JLP_POOL),b58dec(A.custody),b58dec(A.collateralCustody),sideB],PERPS_PROGRAM);
-  if(A.position!==posPda)return why('its position account is not the address derived for your wallet, this market and direction');
-  const ctr=new Uint8Array(8);{let v=BigInt(g.counter);for(let i=0;i<8;i++){ctr[i]=Number(v&255n);v>>=8n}}
-  if(A.positionRequest!==await pda([enc('position_request'),b58dec(A.position),ctr,Uint8Array.of(ctx.kind==='increase'?1:2)],PERPS_PROGRAM))return why('its position request account is not the address derived for this request');
-  /* r188: every take profit / stop loss request must close the WHOLE new position, owned by you, paid to your own account, at exactly your price and direction */
-  if(TPX.length){const R=['owner','receivingAccount','perpetuals','pool','position','positionRequest','positionRequestAta','custody','custodyDovesPriceAccount','custodyPythnetPriceAccount','collateralCustody','desiredMint','referral','tokenProgram','associatedTokenProgram','systemProgram','eventAuthority','program'],want=ctx.tpsl.map(x=>({type:x.requestType,price:BigInt(x.triggerPrice),above:(x.requestType==='tp')===(ctx.side==='long')})),recv=await ata(ctx.wallet,ctx.mint);
-   for(const x of TPX){if(x.acc.length!==R.length)return why('a take profit / stop loss request has an unexpected number of accounts');const B={};R.forEach((r,i)=>{B[r]=all[x.acc[i]]});if(Object.values(B).some(v=>!v))return why('an account could not be resolved');
-    if(B.owner!==ctx.wallet||B.pool!==JLP_POOL||B.position!==A.position||B.custody!==A.custody||B.collateralCustody!==A.collateralCustody)return why('a take profit / stop loss request is not for this position');
-    if(B.program!==PERPS_PROGRAM||B.tokenProgram!==TOK_PROG||B.associatedTokenProgram!==ATA_PROG||B.systemProgram!==SYS_PROG||B.perpetuals!==A.perpetuals||B.eventAuthority!==A.eventAuthority||B.referral!==PERPS_PROGRAM)return why('a take profit / stop loss request uses unexpected program accounts');
-    if(B.desiredMint!==ctx.mint||B.receivingAccount!==recv)return why('a take profit / stop loss would pay out somewhere other than your own '+'account');
-    let a;try{a=readArgs(x.data,'tpsl')}catch(e){return why('a take profit / stop loss request could not be read')}
-    if(a.requestType!==1||a.entirePosition!==true||a.triggerPrice==null||a.triggerAboveThreshold==null||a.sizeUsdDelta!==0n||a.collateralUsdDelta!==0n)return why('a take profit / stop loss request is not a full close at a trigger price');
-    const k=want.findIndex(w=>w.price===a.triggerPrice&&w.above===a.triggerAboveThreshold);if(k<0)return why('a take profit / stop loss price or direction differs from what you set');want.splice(k,1)}
-   if(want.length)return why('it is missing the take profit / stop loss you set')}
-  return{ok:true,args:Object.fromEntries(Object.entries(g).map(([k,v])=>[k,typeof v==='bigint'?v.toString():v])),accounts:A,msgHash:hex(await sha256(t.msg))}
- }catch(e){return why('it could not be fully decoded ('+(e&&e.message||'error')+')')}}
-
-/* ---- quotes: Jupiter's quote is only shown after it agrees with an independent calculation. The unit of its USD fields is DETECTED, never assumed. ---- */
-function detectScale(raw,expected){const v=dec(raw);if(v==null||!(expected>0))return null;
- if(Math.abs(v/expected-1)<=.06)return 1;if(Math.abs(v/1e6/expected-1)<=.06)return 1e-6;return null}
-function normOpenQuote(q,x){   /* x: {expSize, price(base), side, lev, existing} */
- if(!q||typeof q!=='object')throw xerr('quote','No quote was returned.');
- const sc=detectScale(q.sizeUsdDelta!=null?q.sizeUsdDelta:q.positionSizeUsd,x.expSize);
- if(sc==null)throw xerr('quote_size','The quoted position size does not match your margin × leverage, so nothing was prepared.');
- const f=k=>{const v=dec(q[k]);return v==null?null:v*sc};
- const size=f('sizeUsdDelta')!=null?f('sizeUsdDelta'):f('positionSizeUsd'),avg=f('averagePriceUsd'),liq=f('liquidationPriceUsd');
- if(!(size>0))throw xerr('quote_size','The quote has an invalid position size.');
- if(!(avg>0)||Math.abs(avg/x.price-1)>.05)throw xerr('quote_price','The quoted entry price is more than 5% away from the live price, so nothing was prepared.');
- const lev=dec(q.leverage);if(!x.existing&&(lev==null||Math.abs(lev/x.lev-1)>.1))throw xerr('quote_lev','The quoted leverage does not match the leverage you chose.');
- const fees={open:f('openFeeUsd'),impact:f('priceImpactFeeUsd'),borrow:f('outstandingBorrowFeeUsd')};
- for(const k in fees)if(fees[k]!=null&&(fees[k]<0||fees[k]>size*.05))throw xerr('quote_fee','The quote has an implausible '+k+' fee, so nothing was prepared.');
- const dir=x.side==='long'?1:-1,liqOk=liq!=null&&liq>0&&(dir>0?liq<avg:liq>avg)&&liq/avg>.05&&liq/avg<20;
- return{unit:sc===1?'usd':'usd_e6',size,entry:avg,leverage:lev,liquidation:liqOk?liq:null,fees,collateralDelta:f('collateralUsdDelta'),positionSize:f('positionSizeUsd'),positionCollateral:f('positionCollateralUsd'),
-  impactBps:dec(q.priceImpactFeeBps)}}
-function normCloseQuote(q,x){  /* x: {recvMint, recvDec, recvPx, kind:'close'|'remove', expUsd(remove), posCollateral, posPnl, posSize} */
- if(!q||typeof q!=='object')throw xerr('quote','No quote was returned.');
- if(q.transferTokenMint!=null&&q.transferTokenMint!==x.recvMint)throw xerr('quote_mint','The close would pay out a different asset than the one you chose, so nothing was prepared.');
- const tok=dec(q.transferAmountToken),raw=dec(q.transferAmountUsd);if(tok==null||tok<0||raw==null||raw<0)throw xerr('quote_amount','No settlement amount was returned.');
- /* neither unit is documented: find the (token unit, USD unit) pair in which the two numbers agree, in a fixed order. */
- let amount=null,sc=null,why=null;
- const bounds=u=>{if(x.kind==='remove'){return u<=x.expUsd*1.01&&u>=x.expUsd*.9?null:'The collateral returned would not match what you asked to remove.'}
-  const hi=(x.pnlKnown?x.posCollateral+Math.max(0,x.posPnl||0)+x.posSize*.05:x.posCollateral+x.posSize)*1.05;if(u>hi||u<0)return'The quoted settlement is larger than the position can return, so nothing was prepared.';
-  if(x.pnlKnown&&x.frac>0){const e=x.frac*(x.posCollateral+x.posPnl);if(e>2&&u<e*.5-1)return'The quoted settlement is far smaller than this position should return, so nothing was prepared.'}return null};
- /* the units can be ambiguous (atomic token + 1e6 USD vs decimal token + plain USD agree with each other), so the first pair that is BOTH self-consistent AND plausible for this position wins */
- for(const [tu,us] of [[Math.pow(10,-x.recvDec),1],[Math.pow(10,-x.recvDec),1e-6],[1,1],[1,1e-6]]){const a=tok*tu,u=a*x.recvPx,r=raw*us;
-  if(!(u===0&&r===0||u>0&&Math.abs(r/u-1)<=.1))continue;const b=bounds(u);if(b){why=why||b;continue}amount=a;sc=us;break}
- if(sc==null){if(why)throw xerr('quote_amount',why);throw xerr('quote_unit','The quoted settlement amount does not agree with its own token amount, so nothing was prepared.')}
- const usd=amount*x.recvPx;
-const f=k=>{const v=dec(q[k]);return v==null?null:v*sc};
- return{receiveUsd:usd,recvAmount:amount,entry:f('averagePriceUsd'),fees:{close:f('closeFeeUsd'),impact:f('priceImpactFeeUsd'),borrow:f('outstandingBorrowFeeUsd')},liquidation:null}}
-
-/* ---- balances: real chain reads only, no cache across wallets ---- */
+const XA={SOL:{mint:XM.SOL,dec:9},ETH:{mint:XM.ETH,dec:8},BTC:{mint:XM.BTC,dec:8},USDC:{mint:USDC_MINT,dec:6}};
+const FEE_RESERVE=20000000n;
 const BAL={w:'',at:0,v:null,p:null};
 async function readBalances(force){
  const w=walletAddr();if(!w)return{ok:false,reason:'nowallet',message:'Connect your wallet.'};
@@ -26828,145 +26535,26 @@ async function walletFunds(force){
   const spend=k==='SOL'?(x.raw>FEE_RESERVE?x.raw-FEE_RESERVE:0n):x.raw;
   rows[k]={raw:x.raw,dec:x.dec,amount:rawToNum(x.raw,x.dec),spendRaw:spend,spend:rawToNum(spend,x.dec),price:px,usd:px!=null?rawToNum(x.raw,x.dec)*px:null,spendUsd:px!=null?rawToNum(spend,x.dec)*px:null}}
  return{ok:true,wallet:r.wallet,at:r.at,rows,solRaw:r.b.SOL.raw,feeOk:r.b.SOL.raw>=FEE_RESERVE/2n}}
-
-/* ---- operation log (this device; public data only: ids, signatures, status) ---- */
-const OPK='saturn-perps-ops-v1';
-const OPS={load(){try{const a=JSON.parse(localStorage.getItem(OPK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}},
- save(a){try{localStorage.setItem(OPK,JSON.stringify(a.slice(-40)))}catch(e){}},
- list(w){return this.load().filter(x=>x&&x.w===w)},
- put(r){const a=this.load(),i=a.findIndex(x=>x&&x.id===r.id);if(i>=0)a[i]={...a[i],...r};else a.push(r);this.save(a)}};
-const TERMINAL=new Set(['done','failed','cancelled','unconfirmed','onchain']);
+const NO_EXEC=Object.freeze(['Perps trading runs on Hyperliquid.']);
+const EXEC_ENABLED=false,EXEC_BLOCKERS=NO_EXEC;
+const OPS={list(){return[]}};
 let LOCK=null;
-const mkid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-
-/* ---- prepare: nothing is signed or sent here ---- */
-function execGate(){
- if(!EXEC_ENABLED)return{ok:false,reason:'exec_disabled',message:'Execution is disabled in this build. '+EXEC_BLOCKERS.join(' ')};
- const w=walletAddr();if(!w)return{ok:false,reason:'nowallet',message:'Connect your Saturn wallet.'};
- let f=null;try{f=WalletService.wallet&&WalletService.wallet.features||{}}catch(e){f={}}
- if(!f['solana:signTransaction'])return{ok:false,reason:'nosign',message:'This wallet cannot sign a transaction without also sending it, which Saturn needs to submit through the Perps service.'};
- return{ok:true,wallet:w}}
-async function beforeSnapshot(w){try{return await accountRaw(w)}catch(e){throw xerr('positions','Your current positions could not be verified, so Saturn will not prepare a transaction it could not check afterwards. '+(e&&e.message||''))}}
-const findPos=(a,sym,side)=>a.positions.find(p=>p.symbol===sym&&p.side===side)||null;
-async function prepareOpen(o){
- {const b0=String(o&&o.symbol||'').replace('-PERP','');if(!CUSTODY[b0]||b0==='USDC'||(MINFO[b0]&&MINFO[b0].viewOnly))throw xerr('view_only','This market is view-only on Saturn. Nothing was prepared.')}   /* r120 */
- const g=execGate();if(!g.ok)throw xerr(g.reason,g.message);if(LOCK)throw xerr('busy','Another Perps transaction is in progress.');
- try{await snapshot(true)}catch(e){}
- const sym=String(o.symbol||''),base=sym.replace('-PERP','');if(!XA[base]||base==='USDC'||!(sym===base+'-PERP'))throw xerr('market','This market is not supported.');
- const asset=String(o.asset||'USDC');if(!XA[asset])throw xerr('asset','This collateral asset is not supported.');
- if(o.side!=='long'&&o.side!=='short')throw xerr('side','Choose Long or Short.');
- /* r188: TP/SL are checked against the live price below */
- const lev=Number(o.leverage);if(!(lev>=1.1)||!(lev<=250))throw xerr('lev','Leverage must be between 1.1x and the market maximum.');const levS=lev.toFixed(1);
- const slip=Math.round(Number(o.slippageBps||100));if(!(slip>=10&&slip<=500))throw xerr('slip','Slippage must be between 0.1% and 5%.');
- const marginUsd=Number(o.marginUsd);if(!(marginUsd>0))throw xerr('amount','Enter an amount greater than zero.');
- const [fund,pxBase]=[await walletFunds(true),livePx(base)];if(!fund.ok)throw xerr(fund.reason||'balances',fund.message||'Could not read your wallet balances.');
- if(pxBase==null)throw xerr('price','There is no live '+base+' price, so Saturn will not size this order.');
- const row=fund.rows[asset];if(!row)throw xerr('asset','Your wallet has no '+asset+' that Saturn can use.');if(row.price==null)throw xerr('price','There is no live '+asset+' price.');
- if(!fund.feeOk)throw xerr('fees','You need a little SOL in this wallet for network fees and refundable account rent.');
- const rawAmt=BigInt(Math.floor(marginUsd/row.price*Math.pow(10,row.dec)));if(rawAmt<=0n)throw xerr('amount','That amount is too small.');
- if(rawAmt>row.spendRaw)throw xerr('funds','That is more than the '+asset+' available in your wallet'+(asset==='SOL'?' after keeping SOL for fees and rent.':'.'));
- const actualUsd=rawToNum(rawAmt,row.dec)*row.price,before=await beforeSnapshot(fund.wallet),existing=findPos(before,sym,o.side);
- const tpsl=[];{const L=o.side==='long',e6=v=>BigInt(Math.round(v*1e6)).toString(),pf=v=>'$'+(v>=1000?Math.round(v).toLocaleString('en-US'):v.toPrecision(5));if(o.tp!=null&&o.tp!==''){const v=Number(o.tp);if(!(v>0)||!(L?v>pxBase:v<pxBase))throw xerr('tpsl','Your take profit must be '+(L?'above':'below')+' the current '+base+' price ('+pf(pxBase)+').');tpsl.push({requestType:'tp',triggerPrice:e6(v)})}if(o.sl!=null&&o.sl!==''){const v=Number(o.sl);if(!(v>0)||!(L?v<pxBase:v>pxBase))throw xerr('tpsl','Your stop loss must be '+(L?'below':'above')+' the current '+base+' price ('+pf(pxBase)+').');tpsl.push({requestType:'sl',triggerPrice:e6(v)})}}const res=await gw('POST','/positions/increase',Object.assign({asset:base,side:o.side,inputToken:asset,inputTokenAmount:rawAmt.toString(),leverage:levS,maxSlippageBps:String(slip),walletAddress:fund.wallet},tpsl.length?{tpsl}:{}));
- if(walletAddr()!==fund.wallet)throw xerr('stale','The connected wallet changed. Nothing was prepared.');
- if(typeof res.serializedTxBase64!=='string'||!/^[A-Za-z0-9+/]+={0,2}$/.test(res.serializedTxBase64)||typeof res.positionPubkey!=='string'||!B58.test(res.positionPubkey))throw xerr('response','The Perps service returned an unexpected response. Nothing was prepared.');
- const meta=res.txMetadata&&typeof res.txMetadata==='object'?res.txMetadata:{};
- const ins=inspectTx(res.serializedTxBase64,{wallet:fund.wallet,kind:'increase',amountRaw:rawAmt,input:asset,meta});if(!ins.ok)throw xerr('tx_refused','Saturn refused to sign this transaction because '+ins.why+'. Nothing was sent.');
- const q=normOpenQuote(res.quote,{expSize:actualUsd*lev,price:pxBase,side:o.side,lev,existing:!!existing});
- const full=await decodePerpsTx(res.serializedTxBase64,{kind:'increase',wallet:fund.wallet,market:base,side:o.side,mint:XA[asset].mint,price:pxBase,slipBps:slip,position:existing&&existing.pubkey?existing.pubkey:res.positionPubkey,expect:{collateralRaw:rawAmt,sizeUsd:q.size},tpsl});
- if(!full.ok)throw xerr('tx_refused','Saturn refused to sign this transaction because '+full.why+'. Nothing was sent.');
- if(typeof res.saturnTicket!=='string'||res.saturnTicket.length>600)throw xerr('response','The Perps service did not issue a ticket for this transaction. Nothing was prepared.');
- return deepFreeze({id:mkid(),kind:'open',tp:tpsl.find(x=>x.requestType==='tp')?Number(o.tp):null,sl:tpsl.find(x=>x.requestType==='sl')?Number(o.sl):null,ticket:res.saturnTicket,msgHash:full.msgHash,decoded:full.args,action:EXEC_ACTION.increase,wallet:fund.wallet,symbol:sym,market:base,side:o.side,asset,amountRaw:rawAmt.toString(),amount:rawToNum(rawAmt,row.dec),assetDec:row.dec,
-  marginUsd:actualUsd,leverage:lev,slippageBps:slip,tx:res.serializedTxBase64,positionPubkey:res.positionPubkey,quote:q,meta:{fee:meta.transactionFeeLamports||null,rent:meta.accountRentLamports||null,blockhash:meta.blockhash||null},
-  existing:existing?{size:existing.size,collateral:existing.collateral}:null,before:snapOf(before,sym,o.side),builtAt:Date.now(),inspect:ins.summary})}
-const deepFreeze=o=>{if(o&&typeof o==='object'&&!Object.isFrozen(o)){Object.freeze(o);for(const k of Object.keys(o))deepFreeze(o[k])}return o};
-const USED=new Set();   /* ids of prepared transactions that were handed to the wallet once; a prepared transaction is never signed twice */
-const snapOf=(a,sym,side)=>{const p=findPos(a,sym,side);return p?{size:p.size,collateral:p.collateral,key:p.pubkey||null}:null};
-async function prepareDecrease(o){   /* o: {positionIndex|symbol+side, mode:'close'|'partial'|'remove', fraction(0-1) | removeUsd, receive:'USDC'|base} */
- const g=execGate();if(!g.ok)throw xerr(g.reason,g.message);if(LOCK)throw xerr('busy','Another Perps transaction is in progress.');
- try{await snapshot(true)}catch(e){}   /* r115: the price-limit check needs a fresh live price, whatever screen this was started from */
- const w=g.wallet,before=await beforeSnapshot(w),pos=findPos(before,o.symbol,o.side);if(!pos)throw xerr('nopos','That position was not found in your verified positions.');
- if(typeof pos.pubkey!=='string'||!B58.test(pos.pubkey))throw xerr('nokey','This position could not be identified, so it cannot be changed from Saturn.');
- const receive=XA[o.receive]?o.receive:'USDC',base=pos.symbol.replace('-PERP',''),rx=livePx(receive);if(rx==null)throw xerr('price','There is no live '+receive+' price to check the settlement against.');
- const body={positionPubkey:pos.pubkey,receiveToken:receive};let kind=o.mode==='remove'?'remove':'close',expUsd=0;
- if(o.mode==='close'){body.entirePosition=true}
- else if(o.mode==='partial'){const fr=Number(o.fraction);if(!(fr>0&&fr<1))throw xerr('amount','Choose a part between 0 and 100%.');const d=Math.floor(pos.size*fr*1e6);if(!(d>0))throw xerr('amount','That is too small.');body.sizeUsdDelta=String(d);body.maxSlippageBps='200'}
- else if(o.mode==='remove'){const usd=Number(o.removeUsd);if(!(usd>0))throw xerr('amount','Enter an amount greater than zero.');if(!(usd<pos.collateral))throw xerr('amount','You cannot remove all of the collateral. Close the position instead.');
-  const newLev=pos.size/(pos.collateral-usd);const mx=Number(o.maxLeverage)>0?Number(o.maxLeverage):20;if(newLev>mx*.9)throw xerr('risk','That would raise your leverage to '+newLev.toFixed(1)+'x, too close to this market\'s maximum. Remove less.');
-  body.collateralUsdDelta=String(Math.floor(usd*1e6));body.maxSlippageBps='200';expUsd=usd;kind='remove'}
- else throw xerr('mode','Unknown action.');
- const res=await gw('POST','/positions/decrease',body);if(walletAddr()!==w)throw xerr('stale','The connected wallet changed. Nothing was prepared.');
- if(typeof res.serializedTxBase64!=='string'||!/^[A-Za-z0-9+/]+={0,2}$/.test(res.serializedTxBase64))throw xerr('response','The Perps service returned an unexpected response. Nothing was prepared.');
- const meta=res.txMetadata&&typeof res.txMetadata==='object'?res.txMetadata:{};
- const ins=inspectTx(res.serializedTxBase64,{wallet:w,kind:'decrease',amountRaw:0n,input:receive,meta});if(!ins.ok)throw xerr('tx_refused','Saturn refused to sign this transaction because '+ins.why+'. Nothing was sent.');
- const q=normCloseQuote(res.quote,{recvMint:XA[receive].mint,recvDec:XA[receive].dec,recvPx:rx,kind:o.mode==='remove'?'remove':'close',expUsd,posCollateral:pos.collateral,posPnl:typeof pos.unrealizedPnl==='number'?pos.unrealizedPnl:0,pnlKnown:typeof pos.unrealizedPnl==='number',frac:o.mode==='partial'?Number(o.fraction):1,posSize:pos.size});
- const part=o.mode==='partial'?Number(body.sizeUsdDelta)/1e6:null;
- const full=await decodePerpsTx(res.serializedTxBase64,{kind:'decrease',wallet:w,market:base,side:pos.side,mint:XA[receive].mint,price:livePx(base),slipBps:Number(body.maxSlippageBps||200),position:pos.pubkey,
-  expect:{mode:o.mode,sizeDeltaE6:o.mode==='partial'?BigInt(body.sizeUsdDelta):0n,collateralDeltaE6:o.mode==='remove'?BigInt(body.collateralUsdDelta):0n}});
- if(!full.ok)throw xerr('tx_refused','Saturn refused to sign this transaction because '+full.why+'. Nothing was sent.');
- if(typeof res.saturnTicket!=='string'||res.saturnTicket.length>600)throw xerr('response','The Perps service did not issue a ticket for this transaction. Nothing was prepared.');
- return deepFreeze({id:mkid(),kind,mode:o.mode,ticket:res.saturnTicket,msgHash:full.msgHash,decoded:full.args,action:EXEC_ACTION.decrease,wallet:w,symbol:pos.symbol,market:base,side:pos.side,receive,positionPubkey:pos.pubkey,tx:res.serializedTxBase64,quote:q,
-  fraction:o.mode==='partial'?Number(o.fraction):(o.mode==='close'?1:null),sizeDelta:part,collateralDelta:o.mode==='remove'?expUsd:null,
-  levAfter:o.mode==='remove'?pos.size/(pos.collateral-expUsd):null,meta:{fee:meta.transactionFeeLamports||null,rent:meta.accountRentLamports||null,blockhash:meta.blockhash||null},
-  position:{size:pos.size,collateral:pos.collateral,leverage:pos.leverage,entry:pos.entry,mark:pos.mark,liquidation:pos.liquidation,pnl:pos.unrealizedPnl},before:snapOf(before,pos.symbol,pos.side),builtAt:Date.now(),inspect:ins.summary})}
-
-/* ---- run: sign -> submit -> confirm -> verify the position. Returns a terminal result; success only after the position itself changed. ---- */
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function sigStatus(sig){try{const st=await solRpc('getSignatureStatuses',[[sig],{searchTransactionHistory:true}]);return st&&st.value&&st.value[0]||null}catch(e){return undefined}}
-function effectMatches(P,a){
- const cur=findPos(a,P.symbol,P.side),b=P.before;
- if(P.kind==='open'){if(!cur)return false;const exp=(b?b.size:0)+P.quote.size;return Math.abs(cur.size-exp)<=Math.max(exp*.05,1)||(!b&&cur.size>0&&Math.abs(cur.size-P.quote.size)<=Math.max(P.quote.size*.1,2))}
- if(P.kind==='close'){if(P.mode==='close')return !a.positions.some(p=>p.pubkey&&p.pubkey===P.positionPubkey);if(!cur)return false;const exp=b.size-P.sizeDelta;return Math.abs(cur.size-exp)<=Math.max(exp*.05,1)}
- if(P.kind==='remove'){if(!cur)return false;const exp=b.collateral-P.collateralDelta;return Math.abs(cur.collateral-exp)<=Math.max(exp*.05,.5)}
- return false}
-async function runPrepared(P,on){
- const st=(s,extra)=>{try{on&&on({state:s,...(extra||{})})}catch(e){}};
- if(!P||typeof P!=='object'||!P.tx)return{ok:false,state:'failed',message:'Nothing to submit.'};
- if(LOCK)return{ok:false,state:'failed',reason:'busy',message:'Another Perps transaction is in progress. Wait for it to finish.'};
- if(USED.has(P.id))return{ok:false,state:'failed',reason:'used',message:'This transaction was already used. Review a new one.'};
- if(walletAddr()!==P.wallet)return{ok:false,state:'failed',reason:'wallet_changed',message:'The connected wallet changed. Nothing was signed.'};
- if(Date.now()-P.builtAt>PREP_TTL)return{ok:false,state:'failed',reason:'expired',message:'This review expired because prices and the transaction go stale after 45 seconds. Review it again. Nothing was signed.'};
- const g=execGate();if(!g.ok)return{ok:false,state:'failed',reason:g.reason,message:g.message};
- try{const t0=parseTx(b64ToBytes(P.tx));if(hex(await sha256(t0.msg))!==P.msgHash)return{ok:false,state:'failed',reason:'changed',message:'The transaction differs from the one you reviewed. Nothing was signed.'}}catch(e){return{ok:false,state:'failed',reason:'changed',message:'The reviewed transaction could not be re-read. Nothing was signed.'}}
- LOCK=P.id;USED.add(P.id);const rec={id:P.id,w:P.wallet,kind:P.kind,market:P.symbol,side:P.side,ts:Date.now(),state:'signing',sig:null,msg:''};
- const done=(state,message,extra)=>{rec.state=state;rec.msg=message;OPS.put(rec);LOCK=null;ACC.p=null;ACC.last=null;BAL.v=null;try{emit({kind:'wallet'});try{LIVE.cb&&LIVE.cb({kind:'wallet'})}catch(e){}notify()}catch(e){}st(state,{message,...(extra||{})});return{ok:state==='done',state,message,sig:rec.sig,...(extra||{})}};
- OPS.put(rec);
- try{
-  st('signing');let signed;
-  try{signed=await WalletService.signOnly(b64ToBytes(P.tx))}catch(e){return done('cancelled','The wallet did not sign, so nothing was submitted.'+(e&&e.message?' ('+String(e.message).slice(0,120)+')':''))}
-  let ps,ss;try{ps=parseTx(b64ToBytes(P.tx));ss=parseTx(signed)}catch(e){return done('failed','The wallet returned a transaction Saturn could not read. Nothing was submitted.')}
-  if(ss.msg.length!==ps.msg.length||ss.msg.some((x,i)=>x!==ps.msg[i]))return done('failed','The signed transaction differs from the one you reviewed, so it was NOT submitted.');
-  if(!ss.sigs[0]||ss.sigs[0].every(x=>x===0))return done('failed','The wallet did not add your signature. Nothing was submitted.');
-  const sig=b58encode(ss.sigs[0]);rec.sig=sig;rec.state='submitting';OPS.put(rec);st('submitting',{sig});
-  let uncertain=false;
-  try{const r=await gw('POST','/execute',{action:P.action,serializedTxBase64:bytesToB64(signed),ticket:P.ticket},25000);if(!r||r.txid!==sig||r.__uncertain){uncertain=true;rec.msg=(r&&r.duplicate?'This transaction was already received; it was not sent again. ':'')+'Saturn is checking the signature you signed on-chain.'}}
-  catch(e){if(e&&e.status===403)return done('failed','Execution is unavailable on the Saturn Perps service ('+((e&&e.message)||'locked')+'). Your signed transaction was NOT submitted.');
-   if(e&&e.uncertain)uncertain=true;else return done('failed',(e&&e.message)||'The trade was rejected. Nothing was submitted.')}
-  rec.state='confirming';OPS.put(rec);st('confirming',{sig,uncertain});
-  const t0=Date.now();let v=null;
-  while(Date.now()-t0<CONFIRM_MS){v=await sigStatus(sig);if(v&&v.err)return done('failed','The transaction failed on-chain ('+JSON.stringify(v.err).slice(0,100)+'). Nothing was changed.',{sig});
-   if(v&&(v.confirmationStatus==='confirmed'||v.confirmationStatus==='finalized'))break;await sleep(TRY_GAP)}
-  if(!(v&&(v.confirmationStatus==='confirmed'||v.confirmationStatus==='finalized')))return done('unconfirmed','The transaction was not confirmed within '+CONFIRM_MS/1000+' seconds. It may still land. Check Positions before trying again.',{sig});
-  rec.state='verifying';OPS.put(rec);st('verifying',{sig});
-  const t1=Date.now();let last=null;
-  while(Date.now()-t1<EFFECT_MS){try{const a=await accountRaw(P.wallet);last=a;if(effectMatches(P,a))return done('done',P.kind==='open'?'Position opened and verified.':P.kind==='close'?(P.mode==='close'?'Position closed and verified.':'Position reduced and verified.'):'Collateral removed and verified.',{sig})}catch(e){}await sleep(TRY_GAP+500)}
-  return done('onchain','The transaction is confirmed on-chain, but the position change has not appeared yet. The venue executes these requests in a second step, so it may still complete, or be rejected and refunded. Check Positions. Saturn does not show success until it sees the change.',{sig})
- }catch(e){return done('failed',(e&&e.message)||'Something went wrong. Check Positions before trying again.')}}
-/* a transaction that was in flight when the page closed is re-checked (status only; it is never re-submitted) */
-async function settleOld(w){
- for(const r of OPS.list(w)){if(TERMINAL.has(r.state)||!r.sig||Date.now()-r.ts>1800000)continue;
-  const v=await sigStatus(r.sig);if(v===undefined)continue;
-  OPS.put({id:r.id,state:v&&v.err?'failed':v&&(v.confirmationStatus==='confirmed'||v.confirmationStatus==='finalized')?'onchain':'unconfirmed',msg:v&&v.err?'Failed on-chain.':v?'Confirmed on-chain. Check Positions for the result.':'Not confirmed. Check Positions.'})}}
-/* test hook: timings can only be SHORTENED (never beyond the defaults), so it cannot weaken any safety wait. */
-function setTimings(t){if(!t||typeof t!=='object')return;for(const k in TIM_MAX){const v=t[k];if(Number.isFinite(v)&&v>=0&&v<=TIM_MAX[k]){if(k==='PREP_TTL')PREP_TTL=v;else if(k==='CONFIRM_MS')CONFIRM_MS=v;else if(k==='EFFECT_MS')EFFECT_MS=v;else TRY_GAP=v}}}
-window.__saturnPerpsExec=Object.freeze({parseTx,inspectTx,decodePerpsTx,readArgs,pda,ata,onCurve,discs,verifyOnChain:(...a)=>verifyOnChain(...a),detectScale,normOpenQuote,normCloseQuote,effectMatches,setTimings,PERPS_PROGRAM,EXEC_ACTION,EXEC_ENABLED,EXEC_BLOCKERS,ARG_LAYOUT,CUSTODY,JLP_POOL});
+function execGate(){return{ok:false,reason:'hl_only',message:NO_EXEC[0]}}
+const noExec=async()=>{throw Object.assign(new Error(NO_EXEC[0]),{code:'hl_only'})};
+const prepareOpen=noExec,prepareDecrease=noExec,runPrepared=async()=>({ok:false,state:'failed',message:NO_EXEC[0]});
+/* no Jupiter positions are read any more; Hyperliquid positions are added by getAccount() */
+async function account(){const w=walletAddr();return{ok:true,wallet:w||undefined,positions:[],equity:0,collateral:0}}
+let _lastW=walletAddr();
+function onWallet(){const w=walletAddr();if(w===_lastW)return;_lastW=w;try{BAL.v=null;BAL.w='';BAL.p=null}catch(e){}emit({kind:'wallet',wallet:w});try{LIVE.cb&&LIVE.cb({kind:'wallet',wallet:w})}catch(e){}notify()}
+try{if(typeof WalletService!=='undefined'&&typeof WalletService.on==='function')WalletService.on(onWallet)}catch(e){}
 
 /* ---------- provider ---------- */
 const provider={
  id:'saturn-perps-data-staging',
- label:'Saturn Perps (signed by your Saturn wallet)',
+ label:'Saturn Perps (prices and markets; orders go to Hyperliquid)',
  capabilities:{markets:true,candles:true,funding:false,openInterest:false,get account(){return !!walletAddr()},get execute(){return execGate().ok},get manage(){return execGate().ok},get tpsl(){return execGate().ok}},
  executionStatus(){return{enabled:EXEC_ENABLED,reasons:EXEC_ENABLED?[]:EXEC_BLOCKERS.slice()}},
- accountInfo:Object.freeze({availableMargin:false,walletFunds:true,source:'jupiter-perps (positions via the Saturn Perps gateway; execution signed by your Saturn wallet)'}),
+ accountInfo:Object.freeze({availableMargin:false,walletFunds:true,source:'hyperliquid (positions and orders on Hyperliquid; Solana wallet balance only for the Wallet available line)'}),
  async funds(force){return walletFunds(!!force)},
  prepareOrder:prepareOpen,
  placeOrder:runPrepared,
@@ -30037,6 +29625,7 @@ try{var lu=null;AuthService.on(function(){var u=AuthService.user,k=u&&(u.id||u.u
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
 window.SAT_WN=[
+{v:'r876',d:'26 Dec 2026',n:['Perps: the old Jupiter trading and positions code is removed; everything runs on Hyperliquid']},
 {v:'r875',d:'26 Dec 2026',n:['Perps: price source now says Hyperliquid, not Jupiter','Perps: BTC, ETH and SOL no longer fall back to the old Jupiter route']},
 {v:'r874',d:'26 Dec 2026',n:['Admin: the Saturn server page now lives in the main admin at satn.xyz/admin']},
 {v:'r873',d:'25 Dec 2026',n:['Removed the Browse hot tokens button from the empty Followed tab']},
