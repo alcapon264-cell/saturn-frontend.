@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r875';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r874';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -27985,7 +27985,7 @@ setInterval(fill,2000);load();
    3. After the app returns to the foreground the numbers catch up silently (no mass tint / glide). */
 (function(){'use strict';
 if(window.__r312)return;window.__r312=1;
-const HYST=1,MINGAP=1800,STABT=['hot','gainers','losers'];
+const HYST=1,MINGAP=5000,STABT=['hot','gainers','losers'];
 const STAB=new Map();let lastKey='';
 const idOf=t=>{try{return window.MCH&&MCH.isEvm&&MCH.isEvm(t)?MCH.path(t):t.id}catch(e){return t.id}};
 const ctxKey=ct=>ct+'|'+((window.MCH&&MCH.net)||'')+'|'+((typeof S!=='undefined'&&S.q)||'');
@@ -30037,7 +30037,6 @@ try{var lu=null;AuthService.on(function(){var u=AuthService.user,k=u&&(u.id||u.u
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
 window.SAT_WN=[
-{v:'r875',d:'26 Dec 2026',n:['Discover: a token that starts moving now climbs the list within about 2 seconds instead of 5']},
 {v:'r874',d:'26 Dec 2026',n:['Admin: the Saturn server page now lives in the main admin at satn.xyz/admin']},
 {v:'r873',d:'25 Dec 2026',n:['Removed the Browse hot tokens button from the empty Followed tab']},
 {v:'r872',d:'25 Dec 2026',n:['Followed tab: Browse hot tokens button made more reliable']},
