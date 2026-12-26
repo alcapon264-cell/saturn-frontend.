@@ -3755,7 +3755,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r876';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r877';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -22117,12 +22117,13 @@ function close(){if(!RUN)return;cancelAnimationFrame(RUN.raf);clearInterval(RUN.
  r.w.classList.add('out');setTimeout(()=>r.w.remove(),260);document.removeEventListener('keydown',r.key)}
 async function copy(s){try{await navigator.clipboard.writeText(s);return true}catch(e){try{const a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(x){return false}}}
 function toast(w,msg){const t=w.querySelector('.ss-toast');t.textContent=msg;t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}
+const SSLOGO=new Image();SSLOGO.src='saturn-mark.png?v=753';
 function drawPng(m,mm){const c=document.createElement('canvas'),k=2,W=360,H=560;c.width=W*k;c.height=H*k;const g=c.getContext('2d');g.scale(k,k);
  const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#17142a');bg.addColorStop(.6,'#0b0b12');bg.addColorStop(1,'#120f1f');g.fillStyle=bg;g.fillRect(0,0,W,H);
  for(let i=0;i<70;i++){g.fillStyle=i%9?'#ffffff88':GOLD;g.beginPath();g.arc((i*97)%W,(i*53)%300,i%3?0.8:1.4,0,7);g.fill()}
  g.save();g.translate(W/2,160);const pg=g.createRadialGradient(-20,-25,5,0,0,70);pg.addColorStop(0,'#ffe9b0');pg.addColorStop(.45,GOLD);pg.addColorStop(1,'#5a3a0a');g.fillStyle=pg;g.beginPath();g.arc(0,0,64,0,7);g.fill();
  g.rotate(-.25);g.lineWidth=12;const p=nn(mm.p)?mm.p:.5;g.strokeStyle=UP;g.beginPath();g.ellipse(0,0,140,30,0,0,Math.PI*2*p);g.stroke();g.strokeStyle=DN;g.beginPath();g.ellipse(0,0,140,30,0,Math.PI*2*p,Math.PI*2);g.stroke();g.restore();
- g.fillStyle='#fff';g.font='700 13px Inter,sans-serif';g.fillText('Saturn',44,34);g.fillStyle='#9b9ba5';g.font='500 13px Inter,sans-serif';g.fillText('Predict',92,34);g.fillStyle=GOLD;g.beginPath();g.arc(30,30,6,0,7);g.fill();
+ g.fillStyle='#fff';g.font='700 13px Inter,sans-serif';g.fillText('Saturn',72,34);g.fillStyle='#9b9ba5';g.font='500 13px Inter,sans-serif';g.fillText('Predict',120,34);try{if(SSLOGO.complete&&SSLOGO.naturalWidth)g.drawImage(SSLOGO,18,18,46,23)}catch(e){}
  g.fillStyle='#fff';g.font="900 56px 'Inter Display',Inter,sans-serif";g.fillText(pc(mm.p),22,330);g.fillStyle='#a0a0aa';g.font='600 13px Inter,sans-serif';g.fillText((m.leadName||m.yesLabel||'').slice(0,34),22,352);
  const wrap=(s,x,y,w,lh,max)=>{const ws=s.split(' ');let l='',n=0;g.fillStyle='#fff';g.font="800 18px 'Inter Display',Inter,sans-serif";for(const x0 of ws){const tt=l?l+' '+x0:x0;if(g.measureText(tt).width>w&&l){g.fillText(l,x,y+n*lh);l=x0;n++;if(n>=max)return}else l=tt}if(l&&n<max)g.fillText(l,x,y+n*lh)};
  wrap(headline(mm),22,386,316,23,3);
@@ -22136,7 +22137,7 @@ function open(m0){if(RUN)close();const get=typeof m0.live==='function'?m0.live:(
  const w=D('ss-wrap');w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Share this market');
  w.innerHTML=`<canvas class="ss-stars"></canvas><button type="button" class="ss-x" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <div class="ss-cardw"><div class="ss-card"><div class="ss-sheen"></div>
-  <div class="ss-top"><div class="ss-brand"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="${GOLD}"/><ellipse cx="12" cy="12" rx="11" ry="3.4" fill="none" stroke="${GOLD}" stroke-width="1.6" transform="rotate(-20 12 12)"/></svg>Saturn <span>Predict</span></div><div class="ss-chip${m.live0||m.kind==='ud'?' live':''}">${esc(((m.kind==='ud'?'Crypto':m.category)||'Prediction').toUpperCase())}${m.live0||m.kind==='ud'?' · LIVE':''}</div></div>
+  <div class="ss-top"><div class="ss-brand"><img src="saturn-mark.png?v=753" alt="" width="46" height="23" style="display:block">Saturn <span>Predict</span></div><div class="ss-chip${m.live0||m.kind==='ud'?' live':''}">${esc(((m.kind==='ud'?'Crypto':m.category)||'Prediction').toUpperCase())}${m.live0||m.kind==='ud'?' · LIVE':''}</div></div>
   <div class="ss-stage"><div class="ss-world"></div></div>
   <div class="ss-info"><div class="ss-pct"><span class="ss-n">0%</span><small>${esc(m.leadName||(m.kind==='ud'?'say '+(m.yesLabel||'Up'):'say '+(m.yesLabel||'Yes')))}</small></div>
    <div class="ss-head"></div>
@@ -29625,6 +29626,7 @@ try{var lu=null;AuthService.on(function(){var u=AuthService.user,k=u&&(u.id||u.u
 <script id="saturn-r861-wn">
 /* What's new list (Settings -> Version). Newest first. Add one entry per release, in plain words. */
 window.SAT_WN=[
+{v:'r877',d:'26 Dec 2026',n:['Predict share card: shows the real Saturn logo instead of a gold dot']},
 {v:'r876',d:'26 Dec 2026',n:['Perps: the old Jupiter trading and positions code is removed; everything runs on Hyperliquid']},
 {v:'r875',d:'26 Dec 2026',n:['Perps: price source now says Hyperliquid, not Jupiter','Perps: BTC, ETH and SOL no longer fall back to the old Jupiter route']},
 {v:'r874',d:'26 Dec 2026',n:['Admin: the Saturn server page now lives in the main admin at satn.xyz/admin']},
