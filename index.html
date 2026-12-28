@@ -3757,7 +3757,7 @@ html body .ct.ct-fb2{display:flex;flex-direction:column;min-height:calc(100vh - 
 </style>
 <script id="saturn-build-check">
 /* r325: phones keep an old copy of this page for minutes (GitHub Pages cache + the tab restore), which showed the old look first. After load, ask for the tiny version file (never cached); if a newer build exists, reload once to get it. */
-(function(){var B='r1003';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
+(function(){var B='r1004';try{window.SATURN_BUILD=B;addEventListener('load',function(){setTimeout(function(){try{if(localStorage.getItem('sat_seen_build')!==B){localStorage.setItem('sat_seen_build',B)} /* r871: no popup; the version shows in Settings > Version */}catch(e){}},3500);setTimeout(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||typeof j.build!=='string'||j.build===B)return;var k='sat_rl_'+j.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.reload()}).catch(function(){})}catch(e){}},1500)})}catch(e){}})();
 </script>
 <style id="saturn-r341-css">.sn{position:fixed;inset:0;z-index:5;background:#0b0a08;overflow:hidden;color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .sn *{box-sizing:border-box}
@@ -35257,4 +35257,9 @@ function sync(){var ov=document.getElementById('srch-ov'),vv=window.visualViewpo
 try{var vv=window.visualViewport;if(vv){vv.addEventListener('resize',sync);vv.addEventListener('scroll',sync)}}catch(e){}
 addEventListener('focusin',function(){setTimeout(sync,50);setTimeout(sync,350)});addEventListener('focusout',function(){setTimeout(sync,200)});
 setInterval(sync,400)})();</script>
+<style id="saturn-r1004-confirm">/* r1004: on a phone with a tall review (Android) the sheet is a flex column and the slide-to-confirm control (overflow:hidden) was squeezed to a 1px line, so the trade could not be confirmed. It can no longer shrink; the sheet scrolls instead. */
+html body #px-sheet-w .px-btn.px-cfm,html body #px-sheet-w #px-confirm{flex:none!important;flex-shrink:0!important;min-height:60px!important;height:60px!important;margin-top:22px!important}
+html body #px-sheet-w .px-edit{flex:none!important;min-height:44px}
+html body #px-sheet-w .px-sheet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
+</style>
 </body></html>
